@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 4: The Hash Partitioning Time Bomb</title>
+<link rel="stylesheet" href="../kit/lab.css">
+<script src="../kit/lab.js"></script>
+<script src="../kit/bits.js"></script>
+<style>
+  .controls { display: grid; gap: 10px; margin: 8px 0 12px; }
+  .field { display: grid; gap: 4px; }
+  .field input[type="text"] { width: 100%; max-width: 22em; }
+  .slider-row { display: flex; align-items: center; gap: 10px; }
+  .slider-row input { flex: 1; }
+  .slider-row output { font: 700 0.95rem var(--mono); min-width: 5.5em; text-align: right; }
+
+  .hashline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+  .hashline .value { word-break: normal; white-space: nowrap; }
+
+  .strategy { border-top: 4px solid var(--line); }
+  .strategy.crash { border-top-color: var(--bad); background: var(--bad-bg); }
+  .strategy.lucky { border-top-color: var(--warn); }
+  .strategy.ok { border-top-color: var(--good); }
+  .strategy.clock { border-top-color: var(--info); }
+  .strategy .code { font: 600 0.84rem var(--mono); margin: 6px 0; }
+  .strategy .result { font: 700 1.15rem var(--mono); }
+  .strategy .detail { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
+
+  .bits { font: 600 0.8rem/1.7 var(--mono); display: grid; gap: 2px; margin-top: 6px; }
+  .bits .line { display: grid; grid-template-columns: 9em 1fr; gap: 8px; }
+  @media (max-width: 520px) { .bits .line { grid-template-columns: 1fr; gap: 0; } }
+  .bits .sep { border-top: 1px solid var(--line); margin: 2px 0; }
+  .signbit { border-radius: 3px; padding: 0 2px; }
+  .signbit.one { background: var(--bad-bg); color: var(--bad); }
+  .signbit.zero { background: var(--good-bg); color: var(--good); }
+
+  .strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 6px; margin-top: 8px; }
+  .cell { border: 1px solid var(--line); border-radius: 8px; padding: 6px 4px; text-align: center; font: 700 0.82rem var(--mono); background: var(--panel-2); color: var(--muted); }
+  .cell small { display: block; font: 600 0.62rem var(--sans); min-height: 1.2em; }
+  .cell.mask { border-color: var(--good); background: var(--good-bg); color: var(--good); }
+  .cell.floor { border-color: var(--info); background: var(--info-bg); color: var(--info); }
+  .cell.both { border-color: var(--ink); color: var(--ink); background: linear-gradient(135deg, var(--good-bg) 50%, var(--info-bg) 50%); }
+</style>
+</head>
+<body>
+<h2>Lab 4 · The Hash Partitioning Time Bomb</h2>
+<p class="sub">Type any key, or pick a preset, and watch where three formulas send it among <code>n</code> servers. Java's <code>String.hashCode()</code> is reproduced exactly, so every number here is what Java computes.</p>
+
+<div class="controls">
+  <div class="row" id="presets">
+    <button data-key="polygenelubricants">"polygenelubricants"</button>
+    <button data-key="GydZG_">"GydZG_"</button>
+    <button data-key="user:42">"user:42"</button>
+    <button data-key="hello">"hello"</button>
+    <button data-key="order-98765">"order-98765"</button>
+  </div>
+  <div class="field">
+    <label class="label" for="key">String key</label>
+    <input type="text" id="key" value="polygenelubricants" spellcheck="false" autocomplete="off">
+  </div>
+  <div class="field">
+    <label class="label" for="parts">Number of servers, n</label>
+    <div class="slider-row">
+      <input type="range" id="parts" min="2" max="16" value="10">
+      <output id="partsOut">10 servers</output>
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="label">h = key.hashCode()</div>
+  <div class="hashline"><span class="value big" id="h"></span><span class="dim mono" id="hex"></span></div>
+</div>
+
+<div class="grid two" style="margin-top:12px">
+  <div class="panel"><div class="label">h % n (Java's remainder)</div><div class="value big" id="rem"></div></div>
+  <div class="panel"><div class="label">h &amp; 0x7FFFFFFF</div><div class="value big good-text" id="masked"></div></div>
+</div>
+
+<div class="grid three" style="margin-top:12px">
+  <div class="panel strategy" id="absCard">
+    <span class="pill" id="absPill"></span>
+    <div class="code">Math.abs(h) % n</div>
+    <div class="result" id="absRes"></div>
+    <div class="detail" id="absDetail"></div>
+  </div>
+  <div class="panel strategy ok">
+    <span class="pill good">safe: clear the sign bit</span>
+    <div class="code">(h &amp; 0x7FFFFFFF) % n</div>
+    <div class="result good-text" id="maskRes"></div>
+    <div class="detail" id="maskDetail"></div>
+  </div>
+  <div class="panel strategy clock">
+    <span class="pill info">safe: n-tick clock</span>
+    <div class="code">Math.floorMod(h, n)</div>
+    <div class="result" style="color:var(--info)" id="floorRes"></div>
+    <div class="detail" id="floorDetail"></div>
+  </div>
+</div>
+
+<div class="panel" style="margin-top:12px" aria-live="polite">
+  <div class="label">The 32 switches of h, and what the mask keeps</div>
+  <div class="bits">
+    <div class="line"><span class="dim">h</span><span id="bitsH"></span></div>
+    <div class="line"><span class="dim">&amp; 0x7FFFFFFF</span><span><span class="signbit zero">0</span>1111111 11111111 11111111 11111111</span></div>
+    <div class="sep"></div>
+    <div class="line"><span class="dim">result</span><span id="bitsR"></span></div>
+  </div>
+</div>
+
+<div class="panel" style="margin-top:12px">
+  <div class="label">Servers 0 to n − 1: green is the mask's pick, blue is floorMod's</div>
+  <div class="strip" id="strip"></div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const MIN = -2147483648;
+
+  /** Java's String.hashCode(): h = 31 * h + c over the UTF-16 code units, in 32-bit int arithmetic. */
+  function hashCode(s) {
+    let h = 0;
+    for (let i = 0; i < s.length; i++) h = (Math.imul(31, h) + s.charCodeAt(i)) | 0;
+    return h;
+  }
+  /** Java's Math.abs(int): MIN_VALUE has no positive partner, so it comes back unchanged. */
+  const javaAbs = (x) => (x === MIN ? MIN : Math.abs(x));
+  /** Java's Math.floorMod(int, int) for n > 0. */
+  const floorMod = (x, n) => ((x % n) + n) % n;
+  const group = (v) => Bits.bitText(v, 32, 8);
+  const num = (v) => Bits.num(v.toLocaleString("en-US"));
+
+  function render() {
+    const key = $("key").value;
+    const n = Number($("parts").value);
+    const h = hashCode(key);
+    const masked = h & 0x7fffffff;
+    const rem = h % n; // JavaScript % truncates toward zero, exactly like Java's
+    const abs = javaAbs(h);
+    const absPart = abs % n;
+    const maskPart = masked % n;
+    const floorPart = floorMod(h, n);
+
+    $("partsOut").textContent = n + " servers";
+    $("h").textContent = num(h);
+    $("h").className = "value big " + (h < 0 ? "bad-text" : "");
+    $("hex").textContent = "0x" + (h >>> 0).toString(16).toUpperCase().padStart(8, "0");
+    $("rem").textContent = Bits.num(rem);
+    $("rem").className = "value big " + (rem < 0 ? "bad-text" : "");
+    $("masked").textContent = num(masked);
+
+    document.querySelectorAll("#presets button").forEach((b) => b.classList.toggle("on", b.dataset.key === key));
+
+    const card = $("absCard");
+    const pill = $("absPill");
+    if (absPart < 0) {
+      card.className = "panel strategy crash";
+      pill.className = "pill bad";
+      pill.textContent = "crash";
+      $("absRes").className = "result bad-text";
+      $("absRes").textContent = "index " + absPart;
+      $("absDetail").textContent = "Math.abs(" + h + ") is still " + abs + ", and " + abs + " % " + n + " = " + absPart +
+        ". servers[" + absPart + "] crashes: Index " + absPart + " out of bounds for length " + n + ".";
+    } else if (h === MIN) {
+      card.className = "panel strategy lucky";
+      pill.className = "pill bad";
+      pill.textContent = "lucky, not safe";
+      $("absRes").className = "result";
+      $("absRes").textContent = "server " + absPart;
+      $("absDetail").textContent = "Math.abs(" + h + ") is still negative. It only lands on 0 because " + n +
+        " divides 2³¹ exactly. Set n to 10 or 12 and watch it crash.";
+    } else {
+      card.className = "panel strategy ok";
+      pill.className = "pill good";
+      pill.textContent = "worked this time";
+      $("absRes").className = "result good-text";
+      $("absRes").textContent = "server " + absPart;
+      $("absDetail").textContent = "Math.abs(" + h + ") = " + abs + ", and " + abs + " % " + n + " = " + absPart +
+        ". Fine for this key, but one key in about four billion hashes to Integer.MIN_VALUE.";
+    }
+
+    $("maskRes").textContent = "server " + maskPart;
+    $("maskDetail").textContent = masked.toLocaleString("en-US") + " % " + n + " = " + maskPart +
+      (h < 0 ? ". Clearing bit 31 added 2³¹ to h." : ". h was already positive, so the mask changed nothing.");
+
+    $("floorRes").textContent = "server " + floorPart;
+    $("floorDetail").textContent = rem < 0
+      ? h + " % " + n + " = " + rem + ", one lap back, so add " + n + ": " + rem + " + " + n + " = " + floorPart + "."
+      : h + " % " + n + " = " + floorPart + ", already in 0 to " + (n - 1) + ".";
+
+    const bitsH = group(h);
+    const bitsR = group(masked);
+    $("bitsH").innerHTML = '<span class="signbit ' + (h < 0 ? "one" : "zero") + '">' + bitsH[0] + "</span>" + bitsH.slice(1);
+    $("bitsR").innerHTML = '<span class="signbit zero">' + bitsR[0] + "</span>" + bitsR.slice(1);
+
+    const strip = $("strip");
+    strip.textContent = "";
+    for (let i = 0; i < n; i++) {
+      const cell = document.createElement("div");
+      const m = i === maskPart;
+      const f = i === floorPart;
+      cell.className = "cell" + (m && f ? " both" : m ? " mask" : f ? " floor" : "");
+      cell.textContent = String(i);
+      const tag = document.createElement("small");
+      tag.textContent = m && f ? "both" : m ? "mask" : f ? "floorMod" : "";
+      cell.appendChild(tag);
+      strip.appendChild(cell);
+    }
+  }
+
+  $("key").addEventListener("input", render);
+  $("parts").addEventListener("input", render);
+  document.querySelectorAll("#presets button").forEach((b) =>
+    b.addEventListener("click", () => { $("key").value = b.dataset.key; render(); }));
+  render();
+})();
+</script>
+</body>
+</html>

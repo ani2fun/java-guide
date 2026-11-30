@@ -706,8 +706,13 @@ Main.java:5: error: incompatible types: possible lossy conversion from double to
 | `%` of a negative number has the "wrong" sign | the remainder follows the dividend | use `Math.floorMod` for a non-negative result |
 | `b = a++` gave `b` the old value | postfix `++` hands back the value before the increment | put `a++;` on its own line, or use `++a` |
 | An expression groups unexpectedly | precedence (`*` before `+`), or left-to-right order (`8 / 4 / 2`) | add parentheses to force your order |
+| `a / b * c` comes out smaller than `a * c / b` | the integer `/` dropped its fraction before the multiplication | multiply first, divide last (and check that the product can't overflow) |
+| Splitting an amount `n` ways loses a few cents | `total / n` drops the remainder, `total % n` | give one extra cent to `total % n` of the shares, then check that the shares add back up to `total` |
+| `Math.abs(x)` returns a negative number | `x` is `Integer.MIN_VALUE`, whose positive partner is too big for an `int` | use `Math.absExact` to fail loudly, or `Math.floorMod` when you need an index |
 
 </div>
+
+**Go deeper:** three deep dives follow this lesson's traps to the end. [Why Does 0.1 + 0.2 = 0.30000000000000004 in Java?!](/synapse/programming-languages/java/deep-dives/floating-point-and-money) explains `double` and how payment systems count money; [Why Does 120 + 10 = -126 in Java?!](/synapse/programming-languages/java/deep-dives/byte-overflow-and-twos-complement) explains the wrap-around, the hidden cast in `+=`, and why `Math.abs` can't fix `Integer.MIN_VALUE`; and [Why Does Splitting $115 Three Ways Lose a Cent?](/synapse/programming-languages/java/deep-dives/integer-division-and-splitting-money) shows how to divide money without losing a cent.
 
 ---
 

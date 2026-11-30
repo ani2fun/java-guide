@@ -1,6 +1,6 @@
 ---
 title: "Why Does 120 + 10 = -126 in Java?! The Secret Life of Bits"
-summary: "A story-driven deep dive with three interactive labs. How a byte stores negative numbers with 8 switches and two's complement, why big += 10 quietly turns 130 into -126 when big = big + 10 won't even compile, and how & 0xFF rescues the 130 you meant. Then the same bits in the real world: colours, IP addresses, file streams and hex dumps, plus the traps inside each one."
+summary: "A story-driven deep dive with four interactive labs. How a byte stores negative numbers with 8 switches and two's complement, why big += 10 quietly turns 130 into -126 when big = big + 10 won't even compile, and how & 0xFF rescues the 130 you meant. Then the same bits in the real world: colours, IP addresses, file streams and hex dumps, plus the traps inside each one. Finally the same cliff at 32 bits: the Math.abs hash-partitioning crash and its two fixes, the binary search midpoint, and the counters that overflowed in production."
 essential: false
 prereqs: []
 ---
@@ -13,7 +13,7 @@ The player is furious. They did nothing wrong, and neither did the addition: 120
 
 This deep dive assumes [Variables & Primitive Types](/synapse/programming-languages/java/first-steps/variables-and-primitive-types), where you met `byte`, and [Numbers & Arithmetic](/synapse/programming-languages/java/first-steps/numbers-and-arithmetic), which first showed you this bug. Here we open it up. Some code at the end uses a [record](/synapse/programming-languages/java/core-libraries/enums-and-records) and [catches an exception](/synapse/programming-languages/java/robust-oop/exceptions), but you can follow the story without them.
 
-**You'll be able to:** read any 8-bit pattern as a number, both signed and unsigned; explain how two's complement stores negatives and why it beat one's complement; trace the hidden cast that turns `big += 10` into `-126`; get the unsigned value back with `& 0xFF` or `Byte.toUnsignedInt`; and avoid the hex, shift and precedence traps that bite people who work with bytes.
+**You'll be able to:** read any 8-bit pattern as a number, both signed and unsigned; explain how two's complement stores negatives and why it beat one's complement; trace the hidden cast that turns `big += 10` into `-126`; get the unsigned value back with `& 0xFF` or `Byte.toUnsignedInt`; avoid the hex, shift and precedence traps that bite people who work with bytes; and spread hashes over servers without the `Math.abs` crash, using `& 0x7FFFFFFF` or `Math.floorMod`.
 
 ## Contents
 
@@ -22,7 +22,8 @@ This deep dive assumes [Variables & Primitive Types](/synapse/programming-langua
 3. [Cracking `big += 10`](#chapter-3-cracking-big--10)
 4. [Rescuing +130 with `& 0xFF`](#chapter-4-rescuing-130-with--0xff)
 5. [The cheat sheet and real-world bytes](#chapter-5-the-cheat-sheet-and-real-world-bytes)
-6. [Check yourself](#-check-yourself)
+6. [The same cliff at 32 bits](#chapter-6-the-same-cliff-at-32-bits)
+7. [Check yourself](#-check-yourself)
 
 ---
 
@@ -826,6 +827,218 @@ Notice what the design does for you:
 
 ---
 
+## Chapter 6: The Same Cliff at 32 Bits
+
+Everything so far happened on a clock with 256 marks. An `int` is the same clock with 4,294,967,296 marks, and its cliff sits between 2,147,483,647 and −2,147,483,648. The cliff is much further away, so code can run for weeks, or years, before anything reaches it. That's what makes 32-bit overflow bugs dangerous: they pass every test, because no test runs long enough or big enough to reach the cliff.
+
+### The hash-partitioning time bomb
+
+Imagine a service that spreads its keys over 10 servers. Each key's `hashCode()` picks the server, so the same key always lands in the same place. The natural one-liner looks perfectly safe: `hashCode()` can be negative, so take `Math.abs` first, then the remainder.
+
+```java run
+// ⚠️ ANTI-PATTERN — Math.abs(key.hashCode()) % n can still be negative.  Do not copy it.
+import static java.lang.IO.println;
+
+class Router {
+    private final String[] servers;
+
+    Router(int count) {
+        servers = new String[count];
+        for (int i = 0; i < count; i++) {
+            servers[i] = "server-" + i;
+        }
+    }
+
+    String route(String key) {
+        int partition = Math.abs(key.hashCode()) % servers.length;   // looks safe in code review
+        return servers[partition];
+    }
+}
+
+// ── Driver ──────────────────────────────────────────────
+class Main {
+    public static void main(String[] args) {
+        Router router = new Router(10);
+        String[] keys = {"hello", "user:42", "order-98765", "polygenelubricants"};
+        for (String key : keys) {
+            try {
+                println(key + " -> " + router.route(key));
+            } catch (ArrayIndexOutOfBoundsException e) {
+                println(key + " -> " + e.getMessage());
+            }
+        }
+        println("Math.abs(Integer.MIN_VALUE) = " + Math.abs(Integer.MIN_VALUE));
+        println("violation: Math.abs cannot make Integer.MIN_VALUE positive, so the index is -8");
+    }
+}
+```
+
+**Output:**
+```
+hello -> server-2
+user:42 -> server-3
+order-98765 -> server-4
+polygenelubricants -> Index -8 out of bounds for length 10
+Math.abs(Integer.MIN_VALUE) = -2147483648
+violation: Math.abs cannot make Integer.MIN_VALUE positive, so the index is -8
+```
+
+Three keys route fine, and then one crashes. `"polygenelubricants"` hashes to exactly `Integer.MIN_VALUE`, and so does `"GydZG_"`. If hashes spread evenly, about one key in 4.3 billion lands there: rare enough to pass every test, common enough that a busy service meets one eventually.
+
+**Why `Math.abs` gives back a negative number.** Remember that a byte is lopsided: it runs from −128 to +127, and −128 has no positive partner. An `int` is lopsided in exactly the same way. `Integer.MIN_VALUE` is −2,147,483,648, and there is no +2,147,483,648 to turn it into. Negating it means flipping every switch and adding one: `1000…0` becomes `0111…1`, and adding one carries all the way back to `1000…0`. The `Math` documentation says so outright: for `Integer.MIN_VALUE`, `Math.abs` returns "that same value, which is negative" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Math.html" target="_blank" rel="noopener noreferrer"><abbr title="java.lang.Math, Java SE 25 API: abs, absExact, floorMod">[14]</abbr></a>.
+
+Then `%` finishes the job. Java's remainder keeps the sign of the left-hand number <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §15.17.3 Remainder Operator %">[15]</abbr></a>, so −2,147,483,648 % 10 is −8, and `servers[-8]` throws.
+
+With 8 or 16 servers, the same code would even have seemed to work. −2,147,483,648 % 16 is 0, because 16 divides 2³¹ exactly. The bug is still there, waiting for the day someone changes the number of servers.
+
+If you really need an absolute value, `Math.absExact` throws an `ArithmeticException` for `Integer.MIN_VALUE` instead of returning a negative number <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Math.html" target="_blank" rel="noopener noreferrer"><abbr title="java.lang.Math, Java SE 25 API: abs, absExact, floorMod">[14]</abbr></a>. But for picking a server you don't need an absolute value at all. You need a number from 0 to n − 1, and there are two safe ways to get one.
+
+### Fix 1: clear the sign bit with `0x7FFFFFFF`
+
+`0x7FFFFFFF` is the 32-bit sibling of `0xFF`: a stencil. The hex digit `7` is `0111` and each `F` is `1111`, so the mask is one `0` followed by thirty-one `1`s. AND it with a hash, and it clears bit 31, the sign bit, and keeps everything else:
+
+```text
+h = Integer.MIN_VALUE        1000 0000  0000 0000  0000 0000  0000 0000   (-2,147,483,648)
+& 0x7FFFFFFF                 0111 1111  1111 1111  1111 1111  1111 1111   ( 2,147,483,647)
+──────────────────────────────────────────────────────────────────────────────────────────
+result                       0000 0000  0000 0000  0000 0000  0000 0000   (0)  ->  0 % 10 = 0
+
+h = -1                       1111 1111  1111 1111  1111 1111  1111 1111   (-1)
+& 0x7FFFFFFF                 0111 1111  1111 1111  1111 1111  1111 1111   ( 2,147,483,647)
+──────────────────────────────────────────────────────────────────────────────────────────
+result                       0111 1111  1111 1111  1111 1111  1111 1111   (2,147,483,647)  ->  % 10 = 7
+```
+
+This is **not** an absolute value: −1 becomes 2,147,483,647, not 1. Just as `b & 0xFF` adds 256 to a negative byte, clearing bit 31 adds 2³¹ to a negative `int`. For spreading keys that's fine, because every possible hash, `Integer.MIN_VALUE` included, lands somewhere in 0 to 2,147,483,647. Apache Kafka does exactly this: its `Utils.toPositive` is the single line `return number & 0x7fffffff;` <a href="https://github.com/apache/kafka/blob/trunk/clients/src/main/java/org/apache/kafka/common/utils/Utils.java" target="_blank" rel="noopener noreferrer"><abbr title="Apache Kafka source: org.apache.kafka.common.utils.Utils.toPositive">[16]</abbr></a>, and its producer picks a partition for a keyed record with `Utils.toPositive(Utils.murmur2(serializedKey)) % numPartitions` <a href="https://github.com/apache/kafka/blob/trunk/clients/src/main/java/org/apache/kafka/clients/producer/internals/BuiltInPartitioner.java" target="_blank" rel="noopener noreferrer"><abbr title="Apache Kafka source: org.apache.kafka.clients.producer.internals.BuiltInPartitioner">[17]</abbr></a>.
+
+### Fix 2: an n-tick clock with `Math.floorMod`
+
+The byte clock had 256 marks. `Math.floorMod(h, n)` uses a clock with `n` marks, numbered 0 to n − 1, and asks where `h` lands on it <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Math.html" target="_blank" rel="noopener noreferrer"><abbr title="java.lang.Math, Java SE 25 API: abs, absExact, floorMod">[14]</abbr></a>. Where `%` would give a negative remainder, one lap backwards, `floorMod` moves it forward by `n`:
+
+- `-1 % 10` is −1, and `Math.floorMod(-1, 10)` is 9: one tick back from 0 on a 10-mark clock.
+- `-17 % 10` is −7, and `Math.floorMod(-17, 10)` is 3.
+- `Integer.MIN_VALUE % 10` is −8, and `Math.floorMod(Integer.MIN_VALUE, 10)` is 2. Nothing is negated, so nothing can overflow.
+
+```java run
+import static java.lang.IO.println;
+
+class Partitions {
+    /** Clear the sign bit, then take the remainder: what Kafka's Utils.toPositive does. */
+    static int byMask(int hash, int n) {
+        return (hash & 0x7fffffff) % n;
+    }
+
+    /** Clock arithmetic: the remainder, moved into 0 .. n - 1. */
+    static int byFloorMod(int hash, int n) {
+        return Math.floorMod(hash, n);
+    }
+}
+
+// ── Driver ──────────────────────────────────────────────
+class Main {
+    public static void main(String[] args) {
+        println("-1 & 0x7FFFFFFF        = " + (-1 & 0x7FFFFFFF));          // not 1: clearing bit 31 adds 2^31
+        println("-17 % 10               = " + (-17 % 10));                 // % keeps the sign of the left side
+        println("Math.floorMod(-17, 10) = " + Math.floorMod(-17, 10));     // -7 + 10
+
+        String[] keys = {"hello", "user:42", "polygenelubricants"};
+        for (String key : keys) {
+            int h = key.hashCode();
+            println(String.format("%-19s h = %11d   mask: %d   floorMod: %d",
+                    key, h, Partitions.byMask(h, 10), Partitions.byFloorMod(h, 10)));
+        }
+    }
+}
+```
+
+**Output:**
+```
+-1 & 0x7FFFFFFF        = 2147483647
+-17 % 10               = -7
+Math.floorMod(-17, 10) = 3
+hello               h =    99162322   mask: 2   floorMod: 2
+user:42             h =  -147170163   mask: 5   floorMod: 7
+polygenelubricants  h = -2147483648   mask: 0   floorMod: 2
+```
+
+Both fixes always give a server from 0 to 9. But look at `"user:42"`: the mask sends it to server 5, `floorMod` sends it to server 7, and the broken `Math.abs` version sent it to server 3. For a positive hash, all three agree. For a negative one, the two fixes agree only when `n` is a power of two: the mask adds 2³¹ to the hash, and only a power of two divides 2³¹ evenly.
+
+<div style="border-left:4px solid #da5233;background:rgba(218,82,51,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
+
+⚠️ **Pick one, and keep it.** Both formulas are safe for any `n > 0`, but every service that reads the same partitions must use the *same* one. If a writer stores `"user:42"` on server 5 and a reader looks on server 7, the data is effectively lost. For the same reason, switching formulas on a live system is a data migration, not a refactor. Choose `Math.floorMod` when you want the intent to read clearly, or the mask when you must match Kafka's partitioning exactly.
+
+</div>
+
+### Lab #4: the hash partitioning time bomb
+
+Type any key, or pick one of the presets, and watch where the three formulas send it. Start with `"polygenelubricants"` and 10 servers, then drag the slider to 16: `Math.abs` suddenly looks safe. Drag it to 12 and the crash comes back.
+
+```simulator src=_assets/_simulators/byte-overflow/hash-partitioning.html height=980 title="Lab 4: The Hash Partitioning Time Bomb"
+```
+
+### Other cliffs that reached production
+
+**The binary search midpoint.** A binary search keeps two indexes, `low` and `high`, and looks in the middle. The obvious midpoint adds them first, and the sum can pass `Integer.MAX_VALUE` before the division ever happens:
+
+```java run
+import static java.lang.IO.println;
+
+class Main {
+    public static void main(String[] args) {
+        int low = 1_500_000_000;
+        int high = 2_000_000_000;
+        println("(low + high) / 2       = " + (low + high) / 2);          // the sum passes Integer.MAX_VALUE and wraps
+        println("low + (high - low) / 2 = " + (low + (high - low) / 2));  // the difference always fits
+        println("(low + high) >>> 1     = " + ((low + high) >>> 1));      // the wrapped sum, read as unsigned, halved
+    }
+}
+```
+
+**Output:**
+```
+(low + high) / 2       = -397483648
+low + (high - low) / 2 = 1750000000
+(low + high) >>> 1     = 1750000000
+```
+
+This bug sat in the JDK's own binary search, "lying in wait for nine years or so", until Joshua Bloch wrote it up in 2006 <a href="https://research.google/blog/extra-extra-read-all-about-it-nearly-all-binary-searches-and-mergesorts-are-broken/" target="_blank" rel="noopener noreferrer"><abbr title="Joshua Bloch, Extra, Extra - Read All About It: Nearly All Binary Searches and Mergesorts are Broken, Google Research blog, 2006">[18]</abbr></a>. It needs an array of more than about a billion elements, which is why nobody's tests found it. Both fixes work: the first never adds two large numbers, and the second lets the sum wrap, then reads all 32 switches as an unsigned number with `>>>` and halves it.
+
+**Counters of time.** Every counter that ticks forward reaches its cliff eventually, so the useful question is *when*. Integer division answers it:
+
+```java run
+import java.time.Instant;
+
+import static java.lang.IO.println;
+
+class Main {
+    public static void main(String[] args) {
+        long ticks = Integer.MAX_VALUE + 1L;                                // 2^31: the first count an int cannot hold
+        println("10 ms ticks in an int:   " + ticks / 100 / 86_400 + " days");
+        println("milliseconds in an int:  " + ticks / 1_000 / 86_400 + " days");
+        println("seconds in an int end:   " + Instant.ofEpochSecond(Integer.MAX_VALUE));
+        println("milliseconds in a long:  " + Long.MAX_VALUE / 1_000 / 86_400 / 365 + " years");
+    }
+}
+```
+
+**Output:**
+```
+10 ms ticks in an int:   248 days
+milliseconds in an int:  24 days
+seconds in an int end:   2038-01-19T03:14:07Z
+milliseconds in a long:  292471208 years
+```
+
+- **248 days: the Boeing 787.** In 2015 the FAA ordered airlines to power-cycle the 787's generator control units, because a software counter inside them "will overflow after 248 days of continuous power", and the airplane could lose all AC electrical power <a href="https://www.federalregister.gov/documents/2015/05/01/2015-10066/airworthiness-directives-the-boeing-company-airplanes" target="_blank" rel="noopener noreferrer"><abbr title="FAA Airworthiness Directive 2015-09-07, Federal Register, 1 May 2015">[19]</abbr></a>. The directive doesn't say how the counter was built, but 248 days is exactly what 10-millisecond ticks in a signed 32-bit number give.
+- **2038: the Y2038 problem.** Unix time counts seconds since 1 January 1970. In a signed 32-bit number, the last second it can hold is 03:14:07 UTC on 19 January 2038. That's why `System.currentTimeMillis()` returns a `long`, whose cliff is 292 million years away.
+- **2,147,483,647 views: YouTube.** In December 2014, "Gangnam Style" passed 2,147,483,647 views, the largest number a signed 32-bit counter can hold, and YouTube upgraded its view counter to 64 bits <a href="https://www.bbc.com/news/world-asia-30288542" target="_blank" rel="noopener noreferrer"><abbr title="BBC News, Gangnam Style music video 'broke' YouTube view limit, December 2014">[20]</abbr></a>.
+
+**Ariane 5, 1996.** About 37 seconds into the rocket's first flight, its guidance software converted a 64-bit floating-point value into a 16-bit signed integer. The value was too big to fit, the conversion wasn't protected, and the error it raised shut down the inertial reference system; the rocket veered off course and broke up <a href="https://www-users.cse.umn.edu/~arnold/disasters/ariane5rep.html" target="_blank" rel="noopener noreferrer"><abbr title="Ariane 5 Flight 501 Failure, Report by the Inquiry Board, 1996">[21]</abbr></a>. A Java `(short)` cast wouldn't have raised anything: as Chapter 3 showed, a narrowing cast quietly keeps the low bits. The symptom would differ, a wrong number instead of an error, but the root cause is the same: a narrowing that nobody checked.
+
+The habit that would have caught every one of these: for each counter and each conversion, ask how big the value can get, and how long it takes to get there.
+
+---
+
 ## ✅ Check yourself
 
 ```quiz
@@ -848,6 +1061,14 @@ Notice what the design does for you:
 {"prompt": "What does Integer.toHexString((byte) -126) print?", "options": ["82", "-7e", "ffffff82", "0x82"], "answer": "ffffff82"}
 ```
 
+```quiz
+{"prompt": "What does Math.abs(Integer.MIN_VALUE) return?", "options": ["2147483648", "2147483647", "-2147483648", "It throws an ArithmeticException"], "answer": "-2147483648"}
+```
+
+```quiz
+{"prompt": "What does Math.floorMod(-17, 10) return?", "options": ["-7", "3", "7", "-3"], "answer": "3"}
+```
+
 <details>
 <summary>Why can a byte hold −128, but not +128?</summary>
 
@@ -859,6 +1080,13 @@ Notice what the design does for you:
 <summary>Why does <code>InputStream.read()</code> return an <code>int</code> and not a <code>byte</code>?</summary>
 
 Because it needs 257 different answers: the 256 possible bytes, plus one more for "the stream is empty". A `byte` only has 256 patterns, so there would be no pattern left over to mean "the end". An `int` returns each byte as 0 to 255 and uses −1, which no byte value can be, for the end.
+
+</details>
+
+<details>
+<summary>Both <code>(h &amp; 0x7FFFFFFF) % n</code> and <code>Math.floorMod(h, n)</code> are safe. Why must a system pick one and keep it?</summary>
+
+For a negative hash they pick different servers unless `n` is a power of two: `"user:42"` goes to server 5 with the mask and server 7 with `floorMod`. If the service that writes a key and the service that reads it use different formulas, the reader looks in the wrong place. Changing the formula later can move every key with a negative hash, so it has to be planned as a data migration.
 
 </details>
 
@@ -879,6 +1107,14 @@ Because it needs 257 different answers: the 256 possible bytes, plus one more fo
 11. Java SE 25 API, `java.io.InputStream.read()` — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/InputStream.html#read()" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/InputStream.html#read()</a>
 12. Java SE 25 API, `java.util.HexFormat` — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/HexFormat.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/HexFormat.html</a>
 13. RFC 1071, "Computing the Internet Checksum" (one's-complement sums in IP headers) — <a href="https://www.rfc-editor.org/rfc/rfc1071" target="_blank" rel="noopener noreferrer">https://www.rfc-editor.org/rfc/rfc1071</a>
+14. Java SE 25 API, `java.lang.Math` (`abs`, `absExact`, `floorMod`) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Math.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Math.html</a>
+15. *The Java Language Specification, Java SE 25*, §15.17.3 "Remainder Operator %" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.3</a>
+16. Apache Kafka source, `org.apache.kafka.common.utils.Utils` (`toPositive`) — <a href="https://github.com/apache/kafka/blob/trunk/clients/src/main/java/org/apache/kafka/common/utils/Utils.java" target="_blank" rel="noopener noreferrer">https://github.com/apache/kafka/blob/trunk/clients/src/main/java/org/apache/kafka/common/utils/Utils.java</a>
+17. Apache Kafka source, `org.apache.kafka.clients.producer.internals.BuiltInPartitioner` — <a href="https://github.com/apache/kafka/blob/trunk/clients/src/main/java/org/apache/kafka/clients/producer/internals/BuiltInPartitioner.java" target="_blank" rel="noopener noreferrer">https://github.com/apache/kafka/blob/trunk/clients/src/main/java/org/apache/kafka/clients/producer/internals/BuiltInPartitioner.java</a>
+18. Joshua Bloch, *Extra, Extra - Read All About It: Nearly All Binary Searches and Mergesorts are Broken*, Google Research blog, 2006 — <a href="https://research.google/blog/extra-extra-read-all-about-it-nearly-all-binary-searches-and-mergesorts-are-broken/" target="_blank" rel="noopener noreferrer">https://research.google/blog/extra-extra-read-all-about-it-nearly-all-binary-searches-and-mergesorts-are-broken/</a>
+19. FAA, *Airworthiness Directives; The Boeing Company Airplanes* (AD 2015-09-07, Model 787 generator control units), Federal Register, 1 May 2015 — <a href="https://www.federalregister.gov/documents/2015/05/01/2015-10066/airworthiness-directives-the-boeing-company-airplanes" target="_blank" rel="noopener noreferrer">https://www.federalregister.gov/documents/2015/05/01/2015-10066/airworthiness-directives-the-boeing-company-airplanes</a>
+20. BBC News, *Gangnam Style music video 'broke' YouTube view limit*, December 2014 — <a href="https://www.bbc.com/news/world-asia-30288542" target="_blank" rel="noopener noreferrer">https://www.bbc.com/news/world-asia-30288542</a>
+21. *Ariane 5 Flight 501 Failure: Report by the Inquiry Board*, 1996 — <a href="https://www-users.cse.umn.edu/~arnold/disasters/ariane5rep.html" target="_blank" rel="noopener noreferrer">https://www-users.cse.umn.edu/~arnold/disasters/ariane5rep.html</a>
 
 ---
 

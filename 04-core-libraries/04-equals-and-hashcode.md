@@ -468,8 +468,11 @@ The cost is boilerplate that has to stay consistent. The payoff is correctness i
 | Equal objects hash differently | `equals` and `hashCode` use different fields | use the *same* fields in both |
 | An object in a `HashSet` is no longer found after an update | a field used by `hashCode` changed while it was in the set | never change those fields; remove, change, re-add; or make them `final` |
 | Lots of boilerplate to keep in sync | hand-written methods | `Objects.equals`/`Objects.hash`, an IDE generator, or a `record` |
+| `servers[Math.abs(key.hashCode()) % n]` throws `ArrayIndexOutOfBoundsException` for one rare key | that key's hash is `Integer.MIN_VALUE`, and `Math.abs` returns it unchanged, still negative | use `Math.floorMod(key.hashCode(), n)` or `(key.hashCode() & 0x7FFFFFFF) % n`, and never switch formulas once data is placed |
 
 </div>
+
+**Go deeper:** [Chapter 6 of *Why Does 120 + 10 = -126 in Java?!*](/synapse/programming-languages/java/deep-dives/byte-overflow-and-twos-complement#chapter-6-the-same-cliff-at-32-bits) builds that crash from a real `String` key, fixes it two ways, and has a lab where you type keys and watch which server each formula picks.
 
 ---
 

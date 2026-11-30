@@ -884,6 +884,8 @@ Use your own `catch` to handle the error, and your own `finally` for cleanup unr
 | `Alternatives in a multi-catch statement cannot be related by subclassing` | one listed type extends another | keep only the supertype |
 | An exception crashes despite a `catch` | the `catch` type doesn't match the thrown one | catch the actual type (the trace's first line names it) |
 | `Exception in thread "main"` and a list of `at` lines | an exception no method caught | the first `at` line is where it was thrown; the first line naming your own code is where to look |
+| The top `at` line is in a method that looks correct | the top frame is where a bad value was *noticed*; a caller further down *made* it and passed it in | walk down the `at` lines, asking at each one where the value came from, until you reach the line that made it |
+| The trace ends with `Caused by:` lines | one exception was wrapped inside another | read the last `Caused by` first: it names the root cause |
 | Cleanup didn't run on an early `return` | it was not in `finally` | put it in `finally`, or use `try`-with-resources |
 | An exception "disappeared" | a `return` or `throw` inside `finally` replaced it | never exit from `finally`; compile with `-Xlint:finally` to be warned |
 | `finally` didn't run | `System.exit` stopped the JVM inside the `try` | don't call `System.exit` where cleanup is pending; put exit-time cleanup in a shutdown hook |
@@ -895,6 +897,8 @@ Use your own `catch` to handle the error, and your own `finally` for cleanup unr
 | A file/stream/connection leaked | it was closed by hand, or not at all | use `try`-with-resources so `close()` is guaranteed |
 
 </div>
+
+**Go deeper:** [Why Does the Stack Trace Blame the Wrong Method?](/synapse/programming-languages/java/deep-dives/stack-traces-and-the-debugger) reads a stack trace with four questions, walks down the frames to the line that made a bad value, follows chained exceptions to their root cause, and shows what to do when a trace arrives in a production log.
 
 ---
 

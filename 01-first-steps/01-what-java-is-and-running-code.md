@@ -532,9 +532,12 @@ The cost is that comments are never checked against the code. The compiler ignor
 | Output runs together on one line | `print` where you meant `println` | use `println`; the "ln" is the line break |
 | A line you expected to run did nothing | it is behind `//` or inside `/* */` | remove the comment markers |
 | `illegal start of expression` at a lone `*/` | a block comment inside a block comment | disable the lines with `//` instead |
-| Edited the code, but the output didn't change (on a terminal) | you re-ran `java` without re-running `javac`, so the old `.class` ran | recompile after every edit (the Run button recompiles for you) |
+| Edited the code, but the output didn't change (on a terminal) | you re-ran `java` without re-running `javac`, so the old `.class` ran | recompile after every edit, or run the source with `java Main.java`, which compiles it every time (the Run button recompiles for you) |
+| `UnsupportedClassVersionError: Main has been compiled by a more recent version of the Java Runtime` | the `.class` file came from a newer `javac` than the `java` that runs it, usually because two JDKs are installed | compare `javac -version` with `java -version`, and use one JDK for both |
 
 </div>
+
+**Go deeper:** [Why Does the Same Java Code Get Faster While It Runs?](/synapse/programming-languages/java/deep-dives/interpreter-jit-and-class-loading) follows the `.class` file past the `java` command: the interpreter that acts out bytecode, the JIT compiler that turns hot methods into machine code, classes that load only when first used, and what the class file version in that error means.
 
 ---
 

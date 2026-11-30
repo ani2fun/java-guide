@@ -645,8 +645,12 @@ The `orders` logger had no level of its own (`null`), so it used its parent's le
 | `java -cp lib.jar -jar app.jar` still can't find the library | `-jar` ignores every other classpath setting | use one of the three fixes above |
 | A `fine` log message never appears | the default level is `INFO` | set the logger's level to `FINE`, and its handler's too |
 | Debugging by random edits | no reproduction | reproduce the failure as a test, read the stack trace to the cause, then fix — and keep the test |
+| A breakpoint inside a loop stops on every pass, but only one pass goes wrong | a plain line breakpoint stops every time the line runs | make it a conditional breakpoint whose condition describes the bad value, or set an exception breakpoint on the exception's class |
+| The failure happens on some runs and not others | the bad value depends on chance: random numbers, the clock, thread timing | make it repeatable first (a fixed seed, a fixed input, a failing test), then debug |
 
 </div>
+
+**Go deeper:** [Why Does the Stack Trace Blame the Wrong Method?](/synapse/programming-languages/java/deep-dives/stack-traces-and-the-debugger) shows what an IDE does when you press Run or Debug, when to choose a conditional or an exception breakpoint, and why a crash that depends on chance has to be made repeatable before a debugger can help.
 
 ---
 
