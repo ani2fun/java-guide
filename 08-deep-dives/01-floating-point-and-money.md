@@ -758,7 +758,7 @@ Run the three vaults side by side, from 1 transaction to 1,000,000. Then flip th
 | | `double` | `long` cents | `BigDecimal` |
 | --- | --- | --- | --- |
 | **Is `0.10` exact?** | ✗ No, it stores `0.1000000000000000055…` | ✓ Yes, it's `10` | ✓ Yes, if built from `"0.10"` |
-| **Speed** | Fastest, done in hardware | Fastest, done in hardware | Slower: an object per value |
+| **Speed** | Fast: one hardware instruction per operation | Fast: one hardware instruction per operation | Much slower: a new object per result, and the arithmetic runs in software |
 | **Rounding** | Automatic and hidden, at bit 52 | You write it yourself | You choose it: `setScale(2, RoundingMode.HALF_EVEN)` |
 | **Biggest trap** | `0.1 + 0.2 != 0.3` | Overflow (use `Math.addExact`) | `new BigDecimal(0.1)` and `equals` vs `compareTo` |
 | **Use it for** | Science, physics, graphics, measurements | Money in payment systems, counters | Money in ledgers, interest, tax, exchange rates |
