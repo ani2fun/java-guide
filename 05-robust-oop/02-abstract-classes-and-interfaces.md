@@ -655,11 +655,17 @@ One check per objective. Answer before you open anything.
 ```
 
 <details>
-<summary>The 🧪 box below: <code>Triangle</code>, <code>loudGreet()</code>, and <code>Robot</code>.</summary>
+<summary>Answers to the 🧪 box at the end of this lesson (predict first, then open)</summary>
+
+**1. `Triangle` and the three areas**
+
+| Shape | Area |
+|---|---|
+| `Circle(1)` | π × 1 × 1 = `3.14` |
+| `Square(2)` | 2 × 2 = `4.00` |
+| `Triangle(3, 4)` | 0.5 × 3 × 4 = `6.00` |
 
 ```java run
-import static java.lang.IO.println;
-
 abstract class Shape { abstract double area(); }
 
 class Circle extends Shape {
@@ -680,6 +686,30 @@ class Triangle extends Shape {
     @Override double area() { return 0.5 * base * height; }
 }
 
+public class Main {
+    public static void main(String[] args) {
+        Shape[] shapes = { new Circle(1), new Square(2), new Triangle(3, 4) };
+        for (Shape s : shapes) {
+            System.out.printf("%.2f%n", s.area());
+        }
+    }
+}
+```
+
+**Output:**
+```
+3.14
+4.00
+6.00
+```
+
+**2. A second `default` method, `loudGreet()`**
+
+It returns `HELLO, ADA`. A `default` method can call the interface's other methods, so `loudGreet()` builds on `greet()`, which builds on `name()`.
+
+```java run
+import static java.lang.IO.println;
+
 interface Greeter {
     String name();
     default String greet() { return "Hello, " + name(); }
@@ -692,6 +722,25 @@ class Person implements Greeter {
     @Override public String name() { return n; }
 }
 
+public class Main {
+    public static void main(String[] args) {
+        println(new Person("Ada").loudGreet());
+    }
+}
+```
+
+**Output:**
+```
+HELLO, ADA
+```
+
+**3. `Robot implements Swimmer, Flyer`**
+
+It compiles, even with an empty body: both interfaces supply their methods as defaults, and the names differ. `move()` returns `swimming`, and `fly()` returns `flying`.
+
+```java run
+import static java.lang.IO.println;
+
 interface Swimmer { default String move() { return "swimming"; } }
 interface Flyer { default String fly() { return "flying"; } }
 
@@ -699,29 +748,20 @@ class Robot implements Swimmer, Flyer { }
 
 public class Main {
     public static void main(String[] args) {
-        Shape[] shapes = { new Circle(1), new Square(2), new Triangle(3, 4) };
-        for (Shape s : shapes) {
-            System.out.printf("%.2f%n", s.area());
-        }
-        println(new Person("Ada").loudGreet());
         Robot r = new Robot();
-        println(r.move() + " and " + r.fly());
+        println(r.move());
+        println(r.fly());
     }
 }
 ```
 
 **Output:**
 ```
-3.14
-4.00
-6.00
-HELLO, ADA
-swimming and flying
+swimming
+flying
 ```
 
-- `Triangle(3, 4)` has area `0.5 * 3 * 4 = 6.00`.
-- `loudGreet()` is a second `default` built on top of the first.
-- `Robot` compiles with an empty body: both interfaces supply their methods as defaults, and the names differ. Two interfaces are fine because they bring no fields along. Two classes aren't, because a class has only one superclass.
+**Why two interfaces are fine but two classes aren't.** An interface brings no fields (no state) along. A class does, and Java allows only one superclass, so `extends A, B` doesn't compile.
 
 </details>
 

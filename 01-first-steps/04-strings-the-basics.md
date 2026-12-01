@@ -575,11 +575,44 @@ Without the backslashes, the String ends at the second `"`. javac reads `hi` as 
 ```
 
 <details>
-<summary>The 🧪 box below: what do the four lines print?</summary>
+<summary>Answers to the 🧪 box at the end of this lesson (predict first, then open)</summary>
 
-`true`, `true`, `false`, `true`.
+**What the four lines print**
 
-`"ja" + "va"` joins two literals, so it's a **constant expression**, which the compiler joins before the program runs. Constant strings get pooled just like literals <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §3.10.5">[4]</abbr></a>. So `y` is the same object as `x`, and `x == y` is `true`. `z` is a separate object built with `new`, so `x == z` is `false`. `.equals` compares characters, so it's `true` both times.
+| Expression | Result | Why |
+|---|---|---|
+| `x == y` | `true` | `y` is the same pooled object as `x` (see below). |
+| `x.equals(y)` | `true` | Same characters. |
+| `x == z` | `false` | `new` always builds a separate object. |
+| `x.equals(z)` | `true` | Same characters. |
+
+**Why `"ja" + "va"` lands in the pool.** It joins two literals, so it's a **constant expression**. The compiler joins it before the program runs, and constant strings are pooled just like literals <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §3.10.5">[4]</abbr></a>.
+
+**The rule.** `==` compares identity (the same object?). `.equals` compares characters.
+
+```java run
+import static java.lang.IO.println;
+
+public class Main {
+    public static void main(String[] args) {
+        String x = "java";
+        String y = "ja" + "va";
+        String z = new String("java");
+        println("x == y      " + (x == y));
+        println("x.equals(y) " + x.equals(y));
+        println("x == z      " + (x == z));
+        println("x.equals(z) " + x.equals(z));
+    }
+}
+```
+
+**Output:**
+```
+x == y      true
+x.equals(y) true
+x == z      false
+x.equals(z) true
+```
 
 </details>
 

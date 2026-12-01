@@ -606,25 +606,77 @@ One check per objective. Answer before you open anything.
 ```
 
 <details>
-<summary>The 🧪 box below: <code>IntOp</code>, the <code>Greeter</code> lambda, and the case-insensitive sort.</summary>
+<summary>Answers to the 🧪 box at the end of this lesson (predict first, then open)</summary>
+
+**1. `IntOp` and `add.apply(3, 4)`**
+
+It prints `7`. `IntOp` has exactly one abstract method, so it's a functional interface, and the lambda `(a, b) -> a + b` is its implementation.
+
+```java run
+import static java.lang.IO.println;
+
+interface IntOp { int apply(int a, int b); }
+
+public class Main {
+    public static void main(String[] args) {
+        IntOp add = (a, b) -> a + b;
+        IntOp times = (a, b) -> a * b;
+        println(add.apply(3, 4));
+        println(times.apply(3, 4));
+    }
+}
+```
+
+**Output:**
+```
+7
+12
+```
+
+**2. The anonymous `Greeter` as a lambda**
+
+The output is identical. The lambda is shorthand for the same thing: an object that implements `greet`.
+
+```java run
+import static java.lang.IO.println;
+
+interface Greeter { String greet(String name); }
+
+public class Main {
+    public static void main(String[] args) {
+        Greeter anonymous = new Greeter() {
+            @Override
+            public String greet(String name) { return "Hello, " + name; }
+        };
+        Greeter lambda = name -> "Hello, " + name;
+
+        println(anonymous.greet("Ada"));
+        println(lambda.greet("Ada"));
+    }
+}
+```
+
+**Output:**
+```
+Hello, Ada
+Hello, Ada
+```
+
+**3. The case-insensitive sort**
+
+It prints `Apple`, `banana`, `cherry`. Ignoring case, `Apple` comes first, despite its capital letter.
+
+| Method reference | Stands for |
+|---|---|
+| `String::compareToIgnoreCase` | `(a, b) -> a.compareToIgnoreCase(b)` |
+| `System.out::println` | `s -> System.out.println(s)` |
 
 ```java run
 import java.util.ArrayList;
 import java.util.List;
 
-import static java.lang.IO.println;
-
-interface IntOp { int apply(int a, int b); }
-interface Greeter { String greet(String name); }
-
 public class Main {
     public static void main(String[] args) {
-        IntOp add = (a, b) -> a + b;
-        println(add.apply(3, 4));
-
-        Greeter g = name -> "Hello, " + name;
-        println(g.greet("Ada"));
-
         List<String> fruit = new ArrayList<>(List.of("banana", "Apple", "cherry"));
         fruit.sort(String::compareToIgnoreCase);
         fruit.forEach(System.out::println);
@@ -634,16 +686,10 @@ public class Main {
 
 **Output:**
 ```
-7
-Hello, Ada
 Apple
 banana
 cherry
 ```
-
-- `add.apply(3, 4)` is `7`.
-- The `Greeter` lambda prints `Hello, Ada`, just like the [§2](#2-anonymous-classes) anonymous class.
-- `String::compareToIgnoreCase` stands for `(a, b) -> a.compareToIgnoreCase(b)`, so `Apple` sorts first despite its capital letter. `System.out::println` stands for `s -> System.out.println(s)`.
 
 </details>
 

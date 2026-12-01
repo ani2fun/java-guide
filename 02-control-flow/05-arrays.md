@@ -620,17 +620,90 @@ One check per objective. Answer before you open anything.
 ```
 
 <details>
-<summary>The 🧪 box below: the length-4 array, the jagged sum, and the reversed print.</summary>
+<summary>Answers to the 🧪 box at the end of this lesson (predict first, then open)</summary>
 
-`int[] a = new int[4]; a[0] = 5; a[3] = 9;` gives `a.length` = `4` and `a[1]` = `0` (a default). `a[4]` throws `ArrayIndexOutOfBoundsException: Index 4 out of bounds for length 4`.
+**1. The length-4 array**
 
-Summing `{ {1, 2}, {3, 4, 5} }` with nested for-each gives `15`. `m[0][2]` throws `Index 2 out of bounds for length 2`, because row `0` has only two slots.
+| Expression | Result | Why |
+|---|---|---|
+| `a.length` | `4` | The size given to `new int[4]`. |
+| `a[1]` | `0` | Never assigned, so it keeps the default for `int`. |
+| `a[4]` | throws | Valid indexes are `0` to `3`. |
 
-Reversing needs the index, so use the classic `for`, and start at the last index, `v.length - 1`:
+```java run
+// expects-exception: a[4] is one past the last index
+import static java.lang.IO.println;
 
-`for (int i = v.length - 1; i >= 0; i--) { System.out.print(v[i] + " "); }`
+public class Main {
+    public static void main(String[] args) {
+        int[] a = new int[4];
+        a[0] = 5;
+        a[3] = 9;
+        println("a.length = " + a.length);
+        println("a[1] = " + a[1]);
+        println("a[4] = " + a[4]);
+    }
+}
+```
 
-It prints `4 3 2 1`.
+**Output** *(prints two lines, then a thrown exception):*
+```
+a.length = 4
+a[1] = 0
+Exception in thread "main" java.lang.ArrayIndexOutOfBoundsException: Index 4 out of bounds for length 4
+```
+
+**2. The jagged sum**
+
+The sum is `1 + 2 + 3 + 4 + 5 = 15`. The nested for-each visits each row at its own length, so the rows' different sizes don't matter.
+
+`m[0][2]` throws `Index 2 out of bounds for length 2`, because row `0` has only two slots.
+
+```java run
+import static java.lang.IO.println;
+
+public class Main {
+    public static void main(String[] args) {
+        int[][] m = { {1, 2}, {3, 4, 5} };
+        int sum = 0;
+        for (int[] row : m) {
+            for (int x : row) {
+                sum += x;
+            }
+        }
+        println("sum = " + sum);
+    }
+}
+```
+
+**Output:**
+```
+sum = 15
+```
+
+**3. Printing in reverse**
+
+A for-each always walks forward, so use the classic `for` with an index. Start at the last index, `v.length - 1`, and count down to `0`:
+
+```java run
+import static java.lang.IO.print;
+import static java.lang.IO.println;
+
+public class Main {
+    public static void main(String[] args) {
+        int[] v = {1, 2, 3, 4};
+        for (int i = v.length - 1; i >= 0; i--) {
+            print(v[i] + " ");
+        }
+        println();
+    }
+}
+```
+
+**Output:**
+```
+4 3 2 1
+```
 
 </details>
 

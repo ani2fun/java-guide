@@ -602,12 +602,36 @@ One check per objective. Answer before you open anything.
 ```
 
 <details>
-<summary>The 🧪 box below: a <code>volatile</code> counter; plain fields and a <code>volatile</code> <code>ready</code>; records; 10 calls vs 10 million.</summary>
+<summary>Answers to the 🧪 box at the end of this lesson (predict first, then open)</summary>
 
-1. No. `volatile` makes each read and write visible, but `counter++` is still three steps. The [§1](#1-volatile-visibility-not-atomicity) runs printed `135052`, `145718` and `139859`, not `400000`.
-2. Program order puts each plain write before `ready = true` in the writer. The `volatile` write happens-before the read that sees `true`. And program order puts that read before the reader's field reads. Transitivity chains all three together, as the [§2](#2-happens-before-in-depth) example shows.
-3. A `record` uses **`final` fields**: its component fields are `private final`. Once the constructor finishes, any thread that sees the reference also sees the component values, with no synchronization needed. Mutable objects inside it are covered only as they were at construction time.
-4. In a run on JDK 25, a method called 10 times never appeared at all: it never got hot, so it stayed interpreted. A method called 10 million times appeared at tier 3, then at tier 4. A benchmark that doesn't warm up measures the interpreter and C1 — not the C2 code that actually runs in production.
+**1. A `volatile` counter**
+
+No. `volatile` makes each read and write visible, but `counter++` is still three steps: read, add, write. Two threads can still read the same value and lose an update. The [§1](#1-volatile-visibility-not-atomicity) runs printed `135052`, `145718` and `139859`, not `400000`.
+
+**2. Plain fields, then a `volatile` `ready = true`**
+
+Three happens-before edges chain together:
+
+1. **Program order** in the writer: each plain write comes before `ready = true`.
+2. **The `volatile` rule:** the write `ready = true` happens-before the read that sees `true`.
+3. **Program order** in the reader: that read comes before the reader's field reads.
+
+Happens-before is transitive, so the plain writes happen-before the reader's field reads. The [§2](#2-happens-before-in-depth) example shows it.
+
+**3. Records and safe publication**
+
+A `record` uses **`final` fields**: its component fields are `private final`. Once the constructor finishes, any thread that sees the reference also sees the component values, with no synchronization needed.
+
+One limit: a mutable object *inside* a record (a `List`, say) is covered only as it was at construction time.
+
+**4. `-XX:+PrintCompilation`: 10 calls against 10 million**
+
+| Calls | What a run on JDK 25 showed |
+|---|---|
+| 10 | nothing at all: the method never got hot, so it stayed interpreted |
+| 10 million | the method at tier 3 (C1), then at tier 4 (C2) |
+
+A benchmark that doesn't warm up measures the interpreter and C1 — not the C2 code that actually runs in production.
 
 </details>
 

@@ -771,11 +771,48 @@ One check per objective. Answer before you open anything.
 </details>
 
 <details>
-<summary>The 🧪 box below: which two of the four declarations compile?</summary>
+<summary>Answers to the 🧪 box at the end of this lesson (predict first, then open)</summary>
 
-`int a = 5;` and `byte c = 5;` compile. `5` is an `int` literal, and since it's a constant, it fits in a `byte`.
+**Which two compile**
 
-`int b = 5.0;` fails: `5.0` is a `double` literal, so javac says `possible lossy conversion from double to int`. `var d = 5; d = 5.5;` fails with the same message, because `d` is an `int`.
+| Declaration | Compiles? | Why |
+|---|---|---|
+| `int a = 5;` | yes | `5` is an `int` literal, going into an `int`. |
+| `int b = 5.0;` | **no** | `5.0` is a `double` literal, and a `double` doesn't fit in an `int` without a cast. |
+| `byte c = 5;` | yes | `5` is an `int`, but it's a constant that fits in a `byte` (−128 to 127), so javac allows it. |
+| `var d = 5; d = 5.5;` | **no** | `var` gave `d` the type `int`, from `5`. Then `5.5` is a `double`. |
+
+Both failures give the same error:
+
+```
+possible lossy conversion from double to int
+```
+
+**Run it.** The two illegal lines are commented out. Delete the first `//` on either one, and Run shows javac's rejection:
+
+```java run
+import static java.lang.IO.println;
+
+public class Main {
+    public static void main(String[] args) {
+        int a = 5;
+        byte c = 5;
+        // int b = 5.0;   // ✗ javac: possible lossy conversion from double to int
+        var d = 5;
+        // d = 5.5;       // ✗ javac: possible lossy conversion from double to int
+        println("a = " + a);
+        println("c = " + c);
+        println("d = " + d);
+    }
+}
+```
+
+**Output:**
+```
+a = 5
+c = 5
+d = 5
+```
 
 </details>
 

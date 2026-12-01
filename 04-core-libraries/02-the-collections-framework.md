@@ -765,10 +765,60 @@ One check per objective. Answer before you open anything.
 ```
 
 <details>
-<summary>The 🧪 box below: <code>set(0, "z")</code>, removing every <code>"b"</code> in a for-each, and <code>xs.remove(1)</code> against <code>xs.remove(Integer.valueOf(1))</code>.</summary>
+<summary>Answers to the 🧪 box at the end of this lesson (predict first, then open)</summary>
 
-- After `add("a")`, `add("b")`, `add("c")` and `set(0, "z")`, the list prints `[z, b, c]`.
-- Removing every `"b"` from `["a", "b", "b", "c"]` inside a for-each throws `ConcurrentModificationException`. The first `"b"` removed sits at index 1, not in the second-to-last position, so the loop calls `next()` again and the check fires. The iterator version prints `[a, c]`:
+**1. `set(0, "z")`**
+
+It prints `[z, b, c]`. `set` replaces the element at an index; it doesn't insert, so the size stays 3.
+
+```java run
+import java.util.ArrayList;
+import java.util.List;
+
+import static java.lang.IO.println;
+
+public class Main {
+    public static void main(String[] args) {
+        List<String> xs = new ArrayList<>();
+        xs.add("a");
+        xs.add("b");
+        xs.add("c");
+        xs.set(0, "z");
+        println(xs);
+    }
+}
+```
+
+**Output:**
+```
+[z, b, c]
+```
+
+**2. Removing every `"b"` inside a for-each**
+
+It throws `ConcurrentModificationException`. The first `"b"` sits at index 1, not in the second-to-last position. So after the removal the loop calls `next()` again, and the iterator notices that the list changed behind its back:
+
+```java run
+// expects-exception: list.remove inside a for-each over the same list
+import java.util.ArrayList;
+import java.util.List;
+
+public class Main {
+    public static void main(String[] args) {
+        List<String> xs = new ArrayList<>(List.of("a", "b", "b", "c"));
+        for (String s : xs) {
+            if (s.equals("b")) xs.remove(s);
+        }
+    }
+}
+```
+
+**Output** *(a thrown exception):*
+```
+Exception in thread "main" java.util.ConcurrentModificationException
+```
+
+The fix is to remove through the iterator itself, with `it.remove()`:
 
 ```java run
 import java.util.ArrayList;
@@ -794,7 +844,38 @@ public class Main {
 [a, c]
 ```
 
-- `xs.remove(1)` on `[5, 7]` removes index 1 and leaves `[5]`. `xs.remove(Integer.valueOf(1))` looks for the value `1`, finds none, returns `false`, and leaves `[5, 7]` alone.
+**3. `remove(1)` against `remove(Integer.valueOf(1))`**
+
+| Call on `[5, 7]` | Which overload | Result |
+|---|---|---|
+| `xs.remove(1)` | `remove(int index)` | removes index 1, leaving `[5]` |
+| `xs.remove(Integer.valueOf(1))` | `remove(Object o)` | looks for the *value* `1`, finds none, returns `false`, leaves `[5, 7]` |
+
+```java run
+import java.util.ArrayList;
+import java.util.List;
+
+import static java.lang.IO.println;
+
+public class Main {
+    public static void main(String[] args) {
+        List<Integer> xs = new ArrayList<>(List.of(5, 7));
+        xs.remove(1);
+        println(xs);
+
+        List<Integer> ys = new ArrayList<>(List.of(5, 7));
+        println(ys.remove(Integer.valueOf(1)));
+        println(ys);
+    }
+}
+```
+
+**Output:**
+```
+[5]
+false
+[5, 7]
+```
 
 </details>
 

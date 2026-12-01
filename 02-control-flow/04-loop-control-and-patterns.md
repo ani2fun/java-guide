@@ -657,19 +657,103 @@ One check per objective. Answer before you open anything.
 ```
 
 <details>
-<summary>The 🧪 box below: the nested loop with a plain <code>break</code> and with <code>break outer</code>; the <code>continue</code> loop; and the minimum.</summary>
+<summary>Answers to the 🧪 box at the end of this lesson (predict first, then open)</summary>
 
-With a plain `break`, the program prints `1,1  3,1  3,2  3,3`. For `i = 1` the `break` came at `j = 2`. For `i = 2` it came at `j = 1`, before any print. For `i = 3`, no pair sums to `3`.
+**1. The nested loop: plain `break` vs `break outer`**
 
-With `break outer`, it prints only `1,1`, because the first `break` ends both loops.
+The inner loop stops when `i + j == 3`. Trace the plain `break` one row at a time:
 
-The `continue` loop prints `0 3`: every `i` not divisible by 3 is skipped.
+| `i` | What happens | Prints |
+|---|---|---|
+| 1 | `j = 1` prints. At `j = 2` the sum is 3, so `break` ends the inner loop. | `1,1` |
+| 2 | At `j = 1` the sum is already 3, so `break` runs before any print. | nothing |
+| 3 | No `j` makes the sum 3, so the inner loop runs to the end. | `3,1  3,2  3,3` |
 
-Seed the minimum with `Integer.MAX_VALUE`, so any real value beats it:
+With `break outer`, the first `break` (at `i = 1`, `j = 2`) leaves **both** loops. Only `1,1` prints.
 
-`int min = Integer.MAX_VALUE; for (int x : v) { if (x < min) min = x; }`
+Run both versions side by side:
 
-It gives `2` for `{7, 3, 9, 2, 8}`, and `-11` for `{-4, -11, -6}`. A seed of `0` would report `0` for any all-positive data.
+```java run
+import static java.lang.IO.print;
+import static java.lang.IO.println;
+
+public class Main {
+    public static void main(String[] args) {
+        print("plain break: ");
+        for (int i = 1; i <= 3; i++) {
+            for (int j = 1; j <= 3; j++) {
+                if (i + j == 3) break;
+                print(i + "," + j + "  ");
+            }
+        }
+        println();
+
+        print("break outer: ");
+        outer:
+        for (int i = 1; i <= 3; i++) {
+            for (int j = 1; j <= 3; j++) {
+                if (i + j == 3) break outer;
+                print(i + "," + j + "  ");
+            }
+        }
+        println();
+    }
+}
+```
+
+**Output:**
+```
+plain break: 1,1  3,1  3,2  3,3
+break outer: 1,1
+```
+
+**2. The `continue` loop**
+
+It prints `0 3`. The `continue` skips the print for every `i` that is not divisible by 3:
+
+- `i = 0` and `i = 3` reach the print.
+- `i = 1, 2, 4, 5` hit `continue`, and the `for` goes straight to `i++`.
+
+**3. The minimum**
+
+Seed `min` with `Integer.MAX_VALUE`. Every real value is smaller, so the first element always replaces the seed. The same loop is then correct for any data, negative included:
+
+```java run
+import static java.lang.IO.println;
+
+public class Main {
+    public static void main(String[] args) {
+        int[] v = {7, 3, 9, 2, 8};
+        int min = Integer.MAX_VALUE;
+        for (int x : v) {
+            if (x < min) min = x;
+        }
+        println("min of {7, 3, 9, 2, 8}  = " + min);
+
+        int[] negatives = {-4, -11, -6};
+        min = Integer.MAX_VALUE;
+        for (int x : negatives) {
+            if (x < min) min = x;
+        }
+        println("min of {-4, -11, -6}    = " + min);
+
+        int badMin = 0;
+        for (int x : v) {
+            if (x < badMin) badMin = x;
+        }
+        println("seed 0 on {7, 3, 9, 2, 8} = " + badMin + "  (wrong: 0 is not in the data)");
+    }
+}
+```
+
+**Output:**
+```
+min of {7, 3, 9, 2, 8}  = 2
+min of {-4, -11, -6}    = -11
+seed 0 on {7, 3, 9, 2, 8} = 0  (wrong: 0 is not in the data)
+```
+
+Seeding with the first element (`int min = v[0];`) also works, but only when the array is not empty.
 
 </details>
 

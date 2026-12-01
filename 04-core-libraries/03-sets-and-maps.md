@@ -544,12 +544,82 @@ One check per objective. Answer before you open anything.
 ```
 
 <details>
-<summary>The 🧪 box below: the set size, the three sets of <code>5, 3, 5, 1</code>, <code>m.get("a")</code>, and the fixed counting loop.</summary>
+<summary>Answers to the 🧪 box at the end of this lesson (predict first, then open)</summary>
 
-- Adding `"x"`, `"y"`, `"x"`, `"z"`, `"y"` leaves size `3`.
-- Adding `5, 3, 5, 1`: `TreeSet` prints `[1, 3, 5]`, `LinkedHashSet` prints `[5, 3, 1]`, and `HashSet` printed `[1, 3, 5]` on JDK 25, by the small-`Integer` accident of [§2](#2-three-flavors-hashed-sorted-insertion-ordered).
-- `System.out.println(m.get("a"))` prints `null`. `int n = m.get("a");` throws `NullPointerException`, because the `null` gets unboxed.
-- The fixed loop is `m.put(w, m.getOrDefault(w, 0) + 1);`.
+**1. The set size**
+
+Adding `"x"`, `"y"`, `"x"`, `"z"`, `"y"` leaves size `3`. A set ignores an element it already holds, so the second `"x"` and `"y"` change nothing.
+
+**2. The three sets of `5, 3, 5, 1`**
+
+| Set | Prints | Order rule |
+|---|---|---|
+| `TreeSet` | `[1, 3, 5]` | sorted |
+| `LinkedHashSet` | `[5, 3, 1]` | insertion order |
+| `HashSet` | `[1, 3, 5]` on JDK 25 | no promised order: this is the small-`Integer` accident of [§2](#2-three-flavors-hashed-sorted-insertion-ordered) |
+
+```java run
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
+
+import static java.lang.IO.println;
+
+public class Main {
+    public static void main(String[] args) {
+        Set<String> letters = new HashSet<>(List.of("x", "y", "z"));
+        letters.add("x");
+        letters.add("y");
+        println("size: " + letters.size());
+
+        List<Integer> nums = List.of(5, 3, 5, 1);
+        println("TreeSet       " + new TreeSet<>(nums));
+        println("LinkedHashSet " + new LinkedHashSet<>(nums));
+        println("HashSet       " + new HashSet<>(nums));
+    }
+}
+```
+
+**Output:**
+```
+size: 3
+TreeSet       [1, 3, 5]
+LinkedHashSet [5, 3, 1]
+HashSet       [1, 3, 5]
+```
+
+**3. `m.get("a")` on an empty map**
+
+- `println(m.get("a"))` prints `null`: a missing key gives `null`, not an error.
+- `int n = m.get("a");` throws `NullPointerException`: Java tries to unbox that `null` into an `int`.
+
+**4. The fixed counting loop**
+
+`m.get(w)` is `null` the first time a word appears, and `null + 1` throws. Use a default for a missing key:
+
+```java run
+import java.util.HashMap;
+import java.util.Map;
+
+import static java.lang.IO.println;
+
+public class Main {
+    public static void main(String[] args) {
+        Map<String, Integer> m = new HashMap<>();
+        for (String w : new String[] {"a", "b", "a"}) {
+            m.put(w, m.getOrDefault(w, 0) + 1);
+        }
+        println(m);
+    }
+}
+```
+
+**Output:**
+```
+{a=2, b=1}
+```
 
 </details>
 

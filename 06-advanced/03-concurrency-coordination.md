@@ -940,11 +940,28 @@ One check per objective. Answer before you open anything.
 ```
 
 <details>
-<summary>The 🧪 box below: <code>if</code> with two consumers; a lucky run of <a href="#2-deadlock-the-price-of-multiple-locks">§2</a>; a semaphore released twice.</summary>
+<summary>Answers to the 🧪 box at the end of this lesson (predict first, then open)</summary>
 
-1. With `if`, the line that throws is `items.removeFirst()` in `take`. Both consumers wait on an empty buffer; one item arrives, and `notifyAll()` wakes both of them. The first to re-acquire the lock takes the item. The second skips the check and calls `removeFirst()` on an empty `ArrayDeque`, which throws `NoSuchElementException`, as the [§1](#1-waiting-for-a-condition-wait-notify-and-guarded-blocks) anti-pattern shows.
-2. Yes: without the `pause()` calls, 28 of 30 runs completed. The luck removes **circular wait**: one thread took both locks before the other took any, so no cycle formed.
-3. `maxSeen` can reach 4, because a second `release()` adds a fourth permit. The `Semaphore` doesn't object, since a permit has no owner. The [§4](#4-synchronizers-countdownlatch-semaphore-cyclicbarrier) example prints `permits after one acquire and two releases: 4`.
+**1. `if` instead of `while`, with two consumers**
+
+The line that throws is `items.removeFirst()` in `take`. The wakeup order that breaks it:
+
+1. Both consumers find the buffer empty and `wait()`.
+2. One item arrives, and `notifyAll()` wakes **both** consumers.
+3. The first consumer to re-acquire the lock takes the item.
+4. The second one doesn't re-check, because `if` tested only once. It calls `removeFirst()` on an empty `ArrayDeque`, which throws `NoSuchElementException`.
+
+With `while`, step 4 re-tests the condition, finds the buffer empty, and waits again. The [§1](#1-waiting-for-a-condition-wait-notify-and-guarded-blocks) anti-pattern shows the crash.
+
+**2. Can [§2](#2-deadlock-the-price-of-multiple-locks)'s program get lucky?**
+
+Yes. Without the `pause()` calls, 28 of 30 runs completed. The luck removes **circular wait**: one thread took both locks before the other took any, so no cycle formed.
+
+**3. A semaphore released twice**
+
+`maxSeen` can reach 4. The second `release()` adds a fourth permit, so four threads can now get in at once.
+
+The `Semaphore` doesn't object: a permit has no owner, so any thread can release one, any number of times. The [§4](#4-synchronizers-countdownlatch-semaphore-cyclicbarrier) example prints `permits after one acquire and two releases: 4`.
 
 </details>
 

@@ -595,11 +595,46 @@ One check per objective. Answer before you open anything.
 ```
 
 <details>
-<summary>The 🧪 box below: two threads, a million increments each; <code>start()</code> vs <code>run()</code>; and why a <code>running</code> flag should be <code>volatile</code>.</summary>
+<summary>Answers to the 🧪 box at the end of this lesson (predict first, then open)</summary>
 
-1. Two threads each doing an unsynchronized `counter += 1` a million times *can* print `2000000`, if no two read-modify-writes happen to interleave. But it's unlikely, because with a million chances, the collision from [§3](#3-race-conditions) happens often. The [§3](#3-race-conditions) runs lost most of their 400,000 updates.
-2. `t.start()` prints the new thread's name, while `t.run()` prints `main`, as the [§1](#1-threads-and-runnable) example showed.
-3. A `boolean` write is atomic, but atomicity isn't the problem. Without a happens-before edge, the polling thread may never see the write. A `volatile` write happens-before every later read of that field (edge 2 in [§5](#5-the-java-memory-model-and-happens-before)), so the reader sees `false` promptly.
+**1. Two threads, a million unsynchronized increments each**
+
+It *can* print exactly `2000000`, if no two read-modify-writes happen to interleave. But it usually won't: with two million chances, the collision from [§3](#3-race-conditions) happens often. The [§3](#3-race-conditions) runs lost most of their 400,000 updates.
+
+The cause: `counter += 1` is three steps — read, add, write. Two threads can read the same value, and then one write overwrites the other.
+
+**2. `t.start()` against `t.run()`**
+
+| Call | What runs the task | Prints |
+|---|---|---|
+| `t.start()` | a **new** thread | the new thread's name, such as `Thread-0` |
+| `t.run()` | the **calling** thread, like any method call | `main` |
+
+```java run
+import static java.lang.IO.println;
+
+public class Main {
+    public static void main(String[] args) throws InterruptedException {
+        Thread t = new Thread(() -> println("running in " + Thread.currentThread().getName()));
+        t.start();
+        t.join();
+        t.run();
+    }
+}
+```
+
+**Output:**
+```
+running in Thread-0
+running in main
+```
+
+**3. Why a `running` flag should be `volatile`**
+
+A `boolean` write is atomic, but atomicity isn't the problem: **visibility** is.
+
+- Without a happens-before edge, the polling thread may never see the write. It may keep reading a cached `true` forever.
+- A `volatile` write happens-before every later read of that field (edge 2 in [§5](#5-the-java-memory-model-and-happens-before)). So the reader sees `false` promptly, and the loop stops.
 
 </details>
 

@@ -866,17 +866,19 @@ One check per objective. Answer before you open anything.
 ```
 
 <details>
-<summary>The 🧪 box below: <code>Bird</code>, the hidden field, and overriding a <code>final</code> method.</summary>
+<summary>Answers to the 🧪 box at the end of this lesson (predict first, then open)</summary>
+
+**1. `Bird` in an `Animal[]`**
+
+It prints `Woof`, `Meow`, `Tweet`. Each call runs the override of the object's own class, even though the array's type is `Animal`. That's dynamic dispatch.
 
 ```java run
 import static java.lang.IO.println;
 
 class Animal {
-    String kind = "animal";
     String speak() { return "..."; }
 }
 class Dog extends Animal {
-    String kind = "dog";
     @Override String speak() { return "Woof"; }
 }
 class Cat extends Animal {
@@ -892,8 +894,6 @@ public class Main {
         for (Animal a : animals) {
             println(a.speak());
         }
-        Animal a = new Dog();
-        println(a.speak() + " / " + a.kind);
     }
 }
 ```
@@ -903,12 +903,71 @@ public class Main {
 Woof
 Meow
 Tweet
-Woof / animal
 ```
 
-- Each `speak()` ran the object's own override: that's dynamic dispatch.
-- `a.speak()` is `Woof`, but `a.kind` is `animal`, because the field is picked by the declared type, `Animal`.
-- Overriding a `final` method doesn't compile: you get `species() in Dog cannot override species() in Animal`, followed by `overridden method is final`. Methods are chosen by the object's class at run time; fields are chosen by the declared type at compile time.
+**2. `a.speak()` and `a.kind` for `Animal a = new Dog();`**
+
+| Access | Prints | Chosen by |
+|---|---|---|
+| `a.speak()` | `Woof` | the **object's** class (`Dog`), at run time |
+| `a.kind` | `animal` | the **declared** type (`Animal`), at compile time |
+
+`Dog`'s `kind` field doesn't override `Animal`'s: it **hides** it. Both fields exist in the object.
+
+```java run
+import static java.lang.IO.println;
+
+class Animal {
+    String kind = "animal";
+    String speak() { return "..."; }
+}
+class Dog extends Animal {
+    String kind = "dog";
+    @Override String speak() { return "Woof"; }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Animal a = new Dog();
+        println(a.speak());
+        println(a.kind);
+    }
+}
+```
+
+**Output:**
+```
+Woof
+animal
+```
+
+**3. Overriding a `final` method**
+
+It doesn't compile. `final` locks the method against overriding. Delete the first `//` on the marked line to see the rejection:
+
+```java run
+import static java.lang.IO.println;
+
+class Animal {
+    final String species() { return "unknown"; }
+}
+class Dog extends Animal {
+    // String species() { return "dog"; }   // ✗ javac: species() in Dog cannot override species() in Animal
+}
+
+public class Main {
+    public static void main(String[] args) {
+        println(new Dog().species());
+    }
+}
+```
+
+**Output:**
+```
+unknown
+```
+
+**Why fields and methods differ.** Methods are chosen by the object's class at run time; fields are chosen by the declared type at compile time. So only methods are polymorphic.
 
 </details>
 

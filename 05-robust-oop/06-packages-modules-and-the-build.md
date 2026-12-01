@@ -681,11 +681,41 @@ One check per objective. Answer before you open anything.
 ```
 
 <details>
-<summary>The 🧪 box below: the directory for <code>com.shop.model</code>, <code>validate()</code>, and <code>com.shop.internal</code>.</summary>
+<summary>Answers to the 🧪 box at the end of this lesson (predict first, then open)</summary>
 
-- `package com.shop.model;` belongs in `…/com/shop/model/`. For the source file, that's a convention; for the class file, it's required, and `javac -d` puts it there ([§1](#1-packages-and-the-classpath)).
-- From `com.shop.web`, the `public` field of `Order` is accessible. The package-private `validate()` isn't: you get `validate() is not public in Order; cannot be accessed from outside package`.
-- A module that declares only `exports com.shop.api;` hides every `public` class in `com.shop.internal`: `package com.shop.internal is not visible` ([§3](#3-modules-module-infojava)). The one line that changes that is `exports com.shop.internal;`.
+**1. The directory for `package com.shop.model;`**
+
+Each dot becomes a directory level:
+
+```
+src/com/shop/model/Order.java        source: by convention
+out/com/shop/model/Order.class       class file: required, and javac -d puts it there
+```
+
+For the source file, the path is a convention. For the class file, it's required: the class loader finds `com.shop.model.Order` only at `com/shop/model/Order.class` ([§1](#1-packages-and-the-classpath)).
+
+**2. What `com.shop.web` can reach in `Order`**
+
+| Member of `com.shop.model.Order` | From `com.shop.web` |
+|---|---|
+| the `public` field | accessible |
+| the package-private `validate()` | **not** accessible |
+
+The call to `validate()` fails with:
+
+```
+validate() is not public in Order; cannot be accessed from outside package
+```
+
+**3. A module that exports only `com.shop.api`**
+
+No. Another module can't use any class in `com.shop.internal`, not even a `public` one. A module boundary sits on top of `public`, and an unexported package is invisible outside the module:
+
+```
+package com.shop.internal is not visible
+```
+
+The one line in `module-info.java` that changes the answer is `exports com.shop.internal;` ([§3](#3-modules-module-infojava)).
 
 </details>
 

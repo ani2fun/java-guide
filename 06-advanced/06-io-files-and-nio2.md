@@ -760,7 +760,65 @@ One check per objective. Answer before you open anything.
 ```
 
 <details>
-<summary>The 🧪 box below: <code>"a€b"</code>; a missing file; summing the numbers in a file.</summary>
+<summary>Answers to the 🧪 box at the end of this lesson (predict first, then open)</summary>
+
+**1. Bytes and characters in `"a€b"`**
+
+It's 3 characters but 5 bytes. In UTF-8, `a` and `b` take one byte each, and `€` takes three.
+
+```java run
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import static java.lang.IO.println;
+
+public class Main {
+    public static void main(String[] args) throws IOException {
+        Path euro = Path.of("euro.txt");
+        Files.writeString(euro, "a€b");
+        println("bytes: " + Files.readAllBytes(euro).length);
+        println("chars: " + Files.readString(euro).length());
+    }
+}
+```
+
+**Output:**
+```
+bytes: 5
+chars: 3
+```
+
+**2. Reading a missing file**
+
+It throws at `readString`, not at `Path.of`. `Path.of` only builds a name and never touches the disk ([§1](#1-nio2-path-and-files)). The exception is `NoSuchFileException`:
+
+```java run
+// expects-exception: nope.txt does not exist, so readString throws
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import static java.lang.IO.println;
+
+public class Main {
+    public static void main(String[] args) throws IOException {
+        Path p = Path.of("nope.txt");
+        println("built the path: " + p);
+        println(Files.readString(p));
+    }
+}
+```
+
+**Output** *(prints a line, then a thrown exception):*
+```
+built the path: nope.txt
+Exception in thread "main" java.nio.file.NoSuchFileException: nope.txt
+```
+
+**3. Summing the numbers in a file**
+
+`Files.lines` holds an open file, so it needs `try`-with-resources to close it. `List.stream()` reads a list that's already in memory, and holds nothing to close.
 
 ```java run
 import java.io.IOException;
@@ -773,11 +831,6 @@ import static java.lang.IO.println;
 
 public class Main {
     public static void main(String[] args) throws IOException {
-        Path euro = Path.of("euro.txt");
-        Files.writeString(euro, "a€b");
-        println("bytes: " + Files.readAllBytes(euro).length);
-        println("chars: " + Files.readString(euro).length());
-
         Path file = Path.of("nums.txt");
         Files.write(file, List.of("3", "1", "4", "1", "5"));
         int sum;
@@ -791,14 +844,8 @@ public class Main {
 
 **Output:**
 ```
-bytes: 5
-chars: 3
 sum: 14
 ```
-
-- `"a€b"` is 3 characters but 5 bytes: `a` and `b` take one byte each, and `€` takes three.
-- `Files.readString(Path.of("nope.txt"))` fails at `readString`, with `NoSuchFileException: nope.txt`, because `Path.of` only builds a name ([§1](#1-nio2-path-and-files)).
-- `Files.lines` holds an open file, so it needs `try`-with-resources. `List.stream()` reads a list that's already in memory, and holds nothing to close.
 
 </details>
 

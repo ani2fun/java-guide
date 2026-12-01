@@ -774,17 +774,52 @@ One check per objective. Answer before you open anything.
 ```
 
 <details>
-<summary>The 🧪 box below: the grade chain for 90, 70 and 69; the <a href="#3-the-switch-statement">§3</a> <code>switch</code> for <code>day = 2</code> with and without <code>break</code>; and the chain as a <code>switch</code> expression.</summary>
+<summary>Answers to the 🧪 box at the end of this lesson (predict first, then open)</summary>
 
-The chain prints `A` for 90, `C` for 70 and `F` for 69.
+**1. The grade chain**
 
-With every `break`, `day = 2` prints `Tue`. With every `break` removed, it falls through to the end: `Tue`, `Wed`, `other`.
+The chain checks from the top and stops at the first test that passes:
 
-A `case` needs a constant, not a range, so switch on the tens digit instead. `score / 10` is integer division, so 85 becomes `8`:
+| `score` | First test that passes | Prints |
+|---|---|---|
+| 90 | `score >= 90` | `A` |
+| 70 | `score >= 70` | `C` |
+| 69 | none, so the final `else` runs | `F` |
 
-`String grade = switch (score / 10) { case 10, 9 -> "A"; case 8 -> "B"; case 7 -> "C"; default -> "F"; };`
+**2. The `switch` with `day = 2`**
 
-It prints `A` for 100 and 90, `B` for 85, `C` for 70, and `F` for 69. The `default` is the fail grade, and it keeps the `switch` exhaustive. It also catches bad input: `-5` gives `F`.
+- **With** every `break`: it prints `Tue`, then the `break` leaves the `switch`.
+- **Without** the `break`s: it enters at `case 2` and **falls through** every case below it. It prints `Tue`, `Wed`, `other`.
+
+**3. The chain as a `switch` expression**
+
+A `case` needs a constant, not a range like `>= 90`. So switch on the tens digit instead: `score / 10` is integer division, which turns 85 into `8`.
+
+```java run
+import static java.lang.IO.println;
+
+public class Main {
+    public static void main(String[] args) {
+        int score = 85;
+        String grade = switch (score / 10) {
+            case 10, 9 -> "A";
+            case 8 -> "B";
+            case 7 -> "C";
+            default -> "F";
+        };
+        println(score + " -> " + grade);
+    }
+}
+```
+
+**Output:**
+```
+85 -> B
+```
+
+Change `score` and Run again. It gives `A` for 100 and 90, `C` for 70, and `F` for 69.
+
+The `default` is the fail grade. A `switch` expression must cover every value, and `default` does that. It also catches bad input: `-5` gives `F`.
 
 </details>
 

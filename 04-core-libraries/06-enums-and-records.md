@@ -534,7 +534,11 @@ One check per objective. Answer before you open anything.
 ```
 
 <details>
-<summary>The 🧪 box below: <code>isWeekend()</code>, printing and comparing <code>Money</code>, and <code>Rectangle</code>.</summary>
+<summary>Answers to the 🧪 box at the end of this lesson (predict first, then open)</summary>
+
+**1. `isWeekend()`**
+
+`Day.SAT.isWeekend()` is `true`, and `Day.MON.isWeekend()` is `false`. Comparing with `==` is safe here: each enum constant exists exactly once.
 
 ```java run
 import static java.lang.IO.println;
@@ -547,14 +551,10 @@ enum Day {
     }
 }
 
-record Money(int cents, String currency) {}
-
 public class Main {
     public static void main(String[] args) {
         println(Day.SAT.isWeekend());
         println(Day.MON.isWeekend());
-        println(new Money(100, "USD"));
-        println(new Money(100, "USD").equals(new Money(100, "USD")));
     }
 }
 ```
@@ -563,13 +563,61 @@ public class Main {
 ```
 true
 false
-Money[cents=100, currency=USD]
-true
 ```
 
-- `isWeekend()` compares with `==`, which is safe for enum constants.
-- Two `Money` values with equal components are `equals`, because the record generated that method.
-- `record Rectangle(double w, double h) implements Shape {}` doesn't compile against `sealed interface Shape permits Circle, Square {}`: you get `class is not allowed to extend sealed class`. The one change that fixes it is adding `Rectangle` to the `permits` clause.
+**2. Printing and comparing `Money`**
+
+- Printing shows the record's name and every component: `Money[cents=100, currency=USD]`.
+- Two `Money` values with equal components are `equals`: the record generated that method, and `hashCode` to match.
+
+```java run
+import static java.lang.IO.println;
+
+record Money(int cents, String currency) {}
+
+public class Main {
+    public static void main(String[] args) {
+        Money a = new Money(100, "USD");
+        Money b = new Money(100, "USD");
+        println(a);
+        println(a.equals(b));
+        println(a == b);
+    }
+}
+```
+
+**Output:**
+```
+Money[cents=100, currency=USD]
+true
+false
+```
+
+**3. `Rectangle` and the sealed `Shape`**
+
+It doesn't compile: `Shape` permits only `Circle` and `Square`. The one change that fixes it is to add `Rectangle` to the `permits` clause.
+
+Delete the first `//` on the marked line to see javac's rejection:
+
+```java run
+import static java.lang.IO.println;
+
+sealed interface Shape permits Circle, Square {}
+record Circle(double r) implements Shape {}
+record Square(double side) implements Shape {}
+// record Rectangle(double w, double h) implements Shape {}   // ✗ javac: class is not allowed to extend sealed class: Shape
+
+public class Main {
+    public static void main(String[] args) {
+        println(new Square(2));
+    }
+}
+```
+
+**Output:**
+```
+Square[side=2.0]
+```
 
 </details>
 

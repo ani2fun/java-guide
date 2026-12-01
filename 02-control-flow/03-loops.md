@@ -591,17 +591,88 @@ One check per objective. Answer before you open anything.
 ```
 
 <details>
-<summary>The 🧪 box below: the countdown, the two loops that start at 3, and the <a href="#1-while-test-before-each-pass">§1</a> loop as a <code>for</code>.</summary>
+<summary>Answers to the 🧪 box at the end of this lesson (predict first, then open)</summary>
 
-`for (int i = 10; i > 0; i -= 2)` prints five numbers: `10 8 6 4 2`. At `0`, the test `0 > 0` fails.
+**1. The countdown by 2**
 
-With the variable at `3` and the condition `< 3`, the `while` body runs **0** times, and the `do-while` body runs **1** time.
+It prints five numbers: `10 8 6 4 2`. After `2`, `i` becomes `0`, and the test `0 > 0` fails, so `0` never prints.
 
-The [§1](#1-while-test-before-each-pass) loop as a `for`:
+```java run
+import static java.lang.IO.print;
+import static java.lang.IO.println;
 
-`for (int i = 0; i < 5; i++) { System.out.print(i + " "); }`
+public class Main {
+    public static void main(String[] args) {
+        for (int i = 10; i > 0; i -= 2) print(i + " ");
+        println();
+    }
+}
+```
 
-It prints `0 1 2 3 4`, the same line.
+**Output:**
+```
+10 8 6 4 2
+```
+
+**2. Starting at 3 with the condition `< 3`**
+
+| Loop | Body runs | Why |
+|---|---|---|
+| `while` | **0** times | It tests *before* each pass, and `3 < 3` is already `false`. |
+| `do-while` | **1** time | It runs the body first and tests *after*. |
+
+```java run
+import static java.lang.IO.println;
+
+public class Main {
+    public static void main(String[] args) {
+        int runs = 0;
+        int i = 3;
+        while (i < 3) {
+            runs++;
+            i++;
+        }
+        println("while runs:    " + runs);
+
+        runs = 0;
+        i = 3;
+        do {
+            runs++;
+            i++;
+        } while (i < 3);
+        println("do-while runs: " + runs);
+    }
+}
+```
+
+**Output:**
+```
+while runs:    0
+do-while runs: 1
+```
+
+**3. The §1 `while` as a `for`**
+
+The three parts of the `while` (start, test, step) move into the `for` header:
+
+```java run
+import static java.lang.IO.print;
+import static java.lang.IO.println;
+
+public class Main {
+    public static void main(String[] args) {
+        for (int i = 0; i < 5; i++) {
+            print(i + " ");
+        }
+        println();
+    }
+}
+```
+
+**Output:**
+```
+0 1 2 3 4
+```
 
 </details>
 

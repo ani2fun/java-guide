@@ -546,11 +546,108 @@ Copy the array in the constructor and in the getter, for example with `Arrays.co
 </details>
 
 <details>
-<summary>The 🧪 box below: <code>withdraw(150)</code>, <code>acct.balance -= 10</code>, and an aliased mutable <code>Point</code>.</summary>
+<summary>Answers to the 🧪 box at the end of this lesson (predict first, then open)</summary>
 
-1. With a guard that prints `refused: ` and the amount, the run prints `refused: 150`, then `100`. The balance is untouched.
-2. It doesn't compile: `balance has private access in Account`, with the caret under the dot of `acct.balance`.
-3. A change made through one variable (say `p.x = 9`) would show up through the other, where nobody expected it. With `final` fields, no such change can be written.
+**1. `withdraw(150)` on an account holding 100**
+
+The guard refuses the withdrawal, so the balance is untouched. With a guard that prints `refused: ` and the amount, the run prints `refused: 150`, then `100`:
+
+```java run
+import static java.lang.IO.println;
+
+class Account {
+    private int balance;
+    Account(int initial) { balance = initial; }
+    int getBalance() { return balance; }
+
+    void withdraw(int amount) {
+        if (amount > balance) {
+            println("refused: " + amount);
+            return;
+        }
+        balance -= amount;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Account acct = new Account(100);
+        acct.withdraw(150);
+        println(acct.getBalance());
+    }
+}
+```
+
+**Output:**
+```
+refused: 150
+100
+```
+
+**2. `acct.balance -= 10;` from `main`**
+
+It doesn't compile. `balance` is `private`, and `main` is outside `Account`. Delete the first `//` on the marked line to see javac's rejection:
+
+```java run
+import static java.lang.IO.println;
+
+class Account {
+    private int balance;
+    Account(int initial) { balance = initial; }
+    int getBalance() { return balance; }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Account acct = new Account(100);
+        // acct.balance -= 10;   // ✗ javac: balance has private access in Account
+        println(acct.getBalance());
+    }
+}
+```
+
+**Output:**
+```
+100
+```
+
+**3. Two variables aliasing a mutable `Point`**
+
+A change made through one variable shows up through the other, where nobody expected it. With `final` fields, that change can't even be written:
+
+```java run
+import static java.lang.IO.println;
+
+class MutablePoint {
+    int x, y;
+    MutablePoint(int x, int y) { this.x = x; this.y = y; }
+}
+
+class Point {
+    final int x, y;
+    Point(int x, int y) { this.x = x; this.y = y; }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        MutablePoint p = new MutablePoint(1, 2);
+        MutablePoint q = p;   // q and p alias the same object
+        q.x = 9;
+        println("p.x = " + p.x);
+
+        Point safe = new Point(1, 2);
+        Point alias = safe;
+        // alias.x = 9;       // ✗ javac: cannot assign a value to final variable x
+        println("safe.x = " + safe.x);
+    }
+}
+```
+
+**Output:**
+```
+p.x = 9
+safe.x = 1
+```
 
 </details>
 

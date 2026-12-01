@@ -574,14 +574,14 @@ One check per objective. Answer before you open anything.
 ```
 
 <details>
-<summary>The 🧪 box below: <code>describe</code> as a <code>switch</code>, the <code>Json</code> switch, and <code>area(new Rect(2, 5))</code>.</summary>
+<summary>Answers to the 🧪 box at the end of this lesson (predict first, then open)</summary>
+
+**1. `describe` as a pattern `switch`**
+
+It prints the same three lines as the [§1](#1-pattern-matching-for-instanceof) `if` chain. Each `case` checks the type and binds the variable, just as `instanceof String s` did.
 
 ```java run
 import static java.lang.IO.println;
-
-sealed interface Shape permits Circle, Rect {}
-record Circle(double radius) implements Shape {}
-record Rect(double w, double h) implements Shape {}
 
 public class Main {
     static String describe(Object o) {
@@ -591,17 +591,11 @@ public class Main {
             default -> "unknown";
         };
     }
-    static double area(Shape s) {
-        return switch (s) {
-            case Circle(double r) -> Math.PI * r * r;
-            case Rect(double w, double h) -> w * h;
-        };
-    }
+
     public static void main(String[] args) {
         println(describe("hello"));
         println(describe(21));
         println(describe(3.14));
-        System.out.printf("%.2f%n", area(new Rect(2, 5)));
     }
 }
 ```
@@ -611,12 +605,71 @@ public class Main {
 string of length 5
 int doubled = 42
 unknown
-10.00
 ```
 
-- The `switch` version of `describe` prints the same three lines as the [§1](#1-pattern-matching-for-instanceof) `if` chain.
-- A `Json` switch that handles only `JNum` and `JStr` doesn't compile: you get `the switch expression does not cover all possible input values`. `JNull` is permitted, but unhandled.
-- `area(new Rect(2, 5))` is `10.00`. No `default` is needed, because `Shape` permits only `Circle` and `Rect`, and both have a case.
+**2. A `Json` switch that skips `JNull`**
+
+It doesn't compile. `Json` permits `JNull`, so the compiler knows the `switch` leaves a value unhandled:
+
+```java run
+import static java.lang.IO.println;
+
+sealed interface Json permits JNull, JNum, JStr {}
+record JNull() implements Json {}
+record JNum(double v) implements Json {}
+record JStr(String s) implements Json {}
+
+public class Main {
+    static String show(Json j) {
+        return switch (j) {
+            case JNum n -> "number " + n.v();
+            case JStr s -> "string " + s.s();
+        };
+    }
+
+    public static void main(String[] args) {
+        println(show(new JNum(1)));
+    }
+}
+```
+
+**Compiler error:**
+```
+Main.java:10: error: the switch expression does not cover all possible input values
+        return switch (j) {
+               ^
+1 error
+```
+
+Add `case JNull n -> "null";` and it compiles.
+
+**3. `area(new Rect(2, 5))`**
+
+It prints `10.00`. No `default` is needed: `Shape` permits only `Circle` and `Rect`, and both have a case, so the compiler knows the `switch` is complete.
+
+```java run
+sealed interface Shape permits Circle, Rect {}
+record Circle(double radius) implements Shape {}
+record Rect(double w, double h) implements Shape {}
+
+public class Main {
+    static double area(Shape s) {
+        return switch (s) {
+            case Circle(double r) -> Math.PI * r * r;
+            case Rect(double w, double h) -> w * h;
+        };
+    }
+
+    public static void main(String[] args) {
+        System.out.printf("%.2f%n", area(new Rect(2, 5)));
+    }
+}
+```
+
+**Output:**
+```
+10.00
+```
 
 </details>
 

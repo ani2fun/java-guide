@@ -589,11 +589,63 @@ One check per objective. Answer before you open anything.
 ```
 
 <details>
-<summary>The 🧪 box below: both lengths, the builders' <code>equals</code>, and where the closing <code>"""</code> goes.</summary>
+<summary>Answers to the 🧪 box at the end of this lesson (predict first, then open)</summary>
 
-- Both ways build `"0123456789"`, so both lengths are `10`. The two ways differ in cost, not result.
-- `new StringBuilder("x").equals(new StringBuilder("x"))` is `false`, because `StringBuilder` keeps `Object`'s identity `equals`.
-- Put the closing `"""` on its own line, in the same column as `{` and `}`. The common indentation is then the indentation of `{`, so `{` and `}` print at the left margin, and `"key"` keeps its 2 extra spaces:
+**1. Building `"0123456789"` two ways**
+
+Both ways build the same string, so both lengths are `10`. They differ in cost, not in result: each `+=` copies the whole string into a new one, while the `StringBuilder` appends into one growing buffer.
+
+```java run
+import static java.lang.IO.println;
+
+public class Main {
+    public static void main(String[] args) {
+        String out = "";
+        for (int i = 0; i < 10; i++) out += i;
+
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < 10; i++) sb.append(i);
+
+        println(out + " length " + out.length());
+        println(sb + " length " + sb.length());
+    }
+}
+```
+
+**Output:**
+```
+0123456789 length 10
+0123456789 length 10
+```
+
+**2. Two builders and `equals`**
+
+It's `false`. `StringBuilder` doesn't override `equals`, so it keeps `Object`'s identity check, and these are two separate objects. To compare contents, compare `sb1.toString()` with `sb2.toString()`.
+
+```java run
+import static java.lang.IO.println;
+
+public class Main {
+    public static void main(String[] args) {
+        StringBuilder a = new StringBuilder("x");
+        StringBuilder b = new StringBuilder("x");
+        println(a.equals(b));
+        println(a.toString().equals(b.toString()));
+    }
+}
+```
+
+**Output:**
+```
+false
+true
+```
+
+**3. Where the closing `"""` goes**
+
+Put the closing `"""` on its own line, in the same column as `{` and `}`.
+
+The compiler strips the indentation that all lines share, and the closing `"""` line counts too. So the common indentation is that of `{`: then `{` and `}` print at the left margin, and `"key"` keeps its 2 extra spaces.
 
 ```java run
 import static java.lang.IO.print;

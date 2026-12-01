@@ -525,13 +525,66 @@ One check per objective. Answer before you open anything.
 ```
 
 <details>
-<summary>The 🧪 box below: <code>p == q</code> for <code>100</code>, <code>r == s</code> and <code>r.equals(s)</code> for <code>200</code>, <code>"ab" + "c" == "abc"</code>, <code>z + "!"</code>, and <code>z.toUpperCase()</code>.</summary>
+<summary>Answers to the 🧪 box at the end of this lesson (predict first, then open)</summary>
 
-- `p == q` with `100`: `true`. Both boxed values come from the cache.
-- `r == s` with `200`: `false`, and `r.equals(s)`: `true`. `200` is outside the cache.
-- `x == y` for `"ab" + "c"` and `"abc"`: `true`. `"ab" + "c"` is a constant expression, so it's interned like a literal <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §3.10.5">[11]</abbr></a>. Built from a variable, as in [§4](#4-the-string-pool), it would be `false`.
-- `z + "!"` with `z` set to `null`: prints `null!`. String concatenation writes a `null` reference as the text `null`.
-- `z.toUpperCase()`: throws `NullPointerException: Cannot invoke "String.toUpperCase()" because "<local5>" is null`. The `5` counts the locals of a `main` that declares `p`, `q`, `r`, `s` and `z`, in that order.
+**1. Boxed `Integer`s and `==`**
+
+| Expression | Result | Why |
+|---|---|---|
+| `p == q` with `100` | `true` | `100` is inside the Integer cache (−128 to 127), so both variables hold the *same* cached object. |
+| `r == s` with `200` | `false` | `200` is outside the cache, so each boxing makes a new object. |
+| `r.equals(s)` | `true` | `.equals` compares the values. |
+
+```java run
+import static java.lang.IO.println;
+
+public class Main {
+    public static void main(String[] args) {
+        Integer p = 100, q = 100;
+        println("p == q      " + (p == q));
+        Integer r = 200, s = 200;
+        println("r == s      " + (r == s));
+        println("r.equals(s) " + r.equals(s));
+    }
+}
+```
+
+**Output:**
+```
+p == q      true
+r == s      false
+r.equals(s) true
+```
+
+**2. `"ab" + "c" == "abc"`**
+
+It's `true`. `"ab" + "c"` joins two literals, so it's a constant expression, and it's pooled like a literal <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §3.10.5">[11]</abbr></a>. Built from a variable, as in [§4](#4-the-string-pool), it would be `false`.
+
+**3. `null` in a concatenation, and `null` as a target**
+
+- `z + "!"` prints `null!`. String concatenation writes a `null` reference as the text `null`.
+- `z.toUpperCase()` throws a `NullPointerException`: there is no object to call the method on.
+
+```java run
+// expects-exception: z is null, so z.toUpperCase() throws
+import static java.lang.IO.println;
+
+public class Main {
+    public static void main(String[] args) {
+        String z = null;
+        println(z + "!");
+        println(z.toUpperCase());
+    }
+}
+```
+
+**Output** *(prints a line, then a thrown exception):*
+```
+null!
+Exception in thread "main" java.lang.NullPointerException: Cannot invoke "String.toUpperCase()" because "<local1>" is null
+```
+
+`<local1>` is `z`: slot `0` holds `args`, and `z` comes next.
 
 </details>
 

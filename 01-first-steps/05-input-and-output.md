@@ -592,13 +592,56 @@ Call `sc.nextLine()` once after `nextInt()` to consume that leftover line break.
 ```
 
 <details>
-<summary>The 🧪 box below: what do the three versions print?</summary>
+<summary>Answers to the 🧪 box at the end of this lesson (predict first, then open)</summary>
 
-With `"10 20"`, it prints `10 + 20 = 30`.
+**1. The source `"10 20"`**
 
-With `"ten 20"`, the first `nextInt()` throws `java.util.InputMismatchException`, and nothing prints.
+It prints `10 + 20 = 30`. Only the input changed, so the same two `nextInt()` calls read `10`, then `20`.
 
-For the average of `"7 5"`, divide by `2.0` so the division is floating-point: `System.out.printf("%.2f%n", (a + b) / 2.0);` prints `6.00`.
+**2. The source `"ten 20"`**
+
+The first `nextInt()` throws `java.util.InputMismatchException`, because `ten` isn't a whole number. Nothing prints, since the crash comes before the `printf`.
+
+```java run
+// expects-exception: "ten" is not a whole number, so nextInt() throws
+import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner("ten 20");
+        int a = sc.nextInt();
+        int b = sc.nextInt();
+        System.out.printf("%d + %d = %d%n", a, b, a + b);
+    }
+}
+```
+
+**Output** *(a thrown exception):*
+```
+Exception in thread "main" java.util.InputMismatchException
+```
+
+**3. The average to two decimals**
+
+`a` and `b` are `int`s, so `(a + b) / 2` would truncate. Divide by `2.0` to force floating-point division:
+
+```java run
+import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner("7 5");
+        int a = sc.nextInt();
+        int b = sc.nextInt();
+        System.out.printf("average = %.2f%n", (a + b) / 2.0);
+    }
+}
+```
+
+**Output:**
+```
+average = 6.00
+```
 
 </details>
 

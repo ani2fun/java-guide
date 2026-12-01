@@ -861,12 +861,15 @@ One check per objective. Answer before you open anything.
 ```
 
 <details>
-<summary>The 🧪 box below: two <code>Future</code>s; 5 threads on an <code>AtomicInteger</code>; 100,000 sleeping virtual threads.</summary>
+<summary>Answers to the 🧪 box at the end of this lesson (predict first, then open)</summary>
+
+**1. Two `Future`s from a pool**
+
+The two tasks return `aaa` and `4`. Each `get()` blocks until its task finishes, then hands back the task's result.
 
 ```java run
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.atomic.AtomicInteger;
 
 import static java.lang.IO.println;
 
@@ -876,6 +879,27 @@ public class Main {
             println(pool.submit(() -> "a".repeat(3)).get());
             println(pool.submit(() -> 2 + 2).get());
         }
+    }
+}
+```
+
+**Output:**
+```
+aaa
+4
+```
+
+**2. Five threads on an `AtomicInteger`**
+
+Yes, exactly `500000`, every run. `incrementAndGet()` is one atomic read-modify-write, so no two threads can read the same value, and no update is lost.
+
+```java run
+import java.util.concurrent.atomic.AtomicInteger;
+
+import static java.lang.IO.println;
+
+public class Main {
+    public static void main(String[] args) throws Exception {
         AtomicInteger counter = new AtomicInteger();
         Thread[] threads = new Thread[5];
         for (int i = 0; i < 5; i++) {
@@ -892,14 +916,16 @@ public class Main {
 
 **Output:**
 ```
-aaa
-4
 500000
 ```
 
-- The two tasks return `aaa` and `4`.
-- `incrementAndGet()` is one atomic read-modify-write, so no update is lost: the result is exactly `500000`.
-- In three runs on JDK 25, 100,000 virtual threads each sleeping 100 ms finished in 659–703 ms — not 100,000 × 100 ms. Each thread unmounts while it sleeps, so all the sleeps overlap on a few carriers. The remaining time goes into creating and scheduling 100,000 threads. 100,000 platform threads, by contrast, would each need an OS thread with its own large stack.
+**3. 100,000 sleeping virtual threads**
+
+In three runs on JDK 25, 100,000 virtual threads each sleeping 100 ms finished in 659–703 ms — not 100,000 × 100 ms.
+
+- A virtual thread **unmounts** from its carrier thread while it sleeps, so the carrier is free to run another virtual thread.
+- All the sleeps therefore overlap, on a few carriers. The remaining time goes into creating and scheduling 100,000 threads.
+- 100,000 platform threads, by contrast, would each need an OS thread with its own large stack.
 
 </details>
 

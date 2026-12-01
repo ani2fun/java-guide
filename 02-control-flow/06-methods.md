@@ -695,13 +695,95 @@ One check per objective. Answer before you open anything.
 ```
 
 <details>
-<summary>The 🧪 box below: <code>doubled(a)</code>, <code>addOne</code> from <code>0</code>, and the two <code>area</code> overloads.</summary>
+<summary>Answers to the 🧪 box at the end of this lesson (predict first, then open)</summary>
 
-`doubled(a)` then `a[0]` prints `2`. The method received a copy of the reference to the *same* array, and `in[i] *= 2` changed that array's contents. The returned array was ignored, and that didn't matter, because it's the same array.
+**1. `doubled(a)` and `a[0]`**
 
-With `x` at `0`, `addOne` prints `inside: 1`, then `outside: 0`. The method changed only its copy.
+Yes, `a[0]` changes: it prints `2`.
 
-`area(4)` gives `16` and `area(3, 5)` gives `15`. The compiler tells them apart by the number of parameters, because the signatures `area(int)` and `area(int, int)` differ.
+- The method receives a **copy of the reference**, and that copy points to the *same* array.
+- `in[i] *= 2` changes that array's contents, which the caller sees through `a`.
+- The returned array is ignored, and that doesn't matter: it's the same array.
+
+```java run
+import static java.lang.IO.println;
+
+public class Main {
+    static int[] doubled(int[] in) {
+        for (int i = 0; i < in.length; i++) {
+            in[i] *= 2;
+        }
+        return in;
+    }
+
+    public static void main(String[] args) {
+        int[] a = {1, 2, 3};
+        doubled(a);
+        println(a[0]);
+    }
+}
+```
+
+**Output:**
+```
+2
+```
+
+**2. `addOne` with `x` starting at `0`**
+
+It prints `inside: 1`, then `outside: 0`. The method changed only its own copy of the value.
+
+```java run
+import static java.lang.IO.println;
+
+public class Main {
+    static void addOne(int n) {
+        n = n + 1;
+        println("inside: " + n);
+    }
+
+    public static void main(String[] args) {
+        int x = 0;
+        addOne(x);
+        println("outside: " + x);
+    }
+}
+```
+
+**Output:**
+```
+inside: 1
+outside: 0
+```
+
+**3. The two `area` overloads**
+
+The compiler tells them apart by their parameter lists. `area(int)` and `area(int, int)` have different numbers of parameters, so each call matches exactly one of them.
+
+```java run
+import static java.lang.IO.println;
+
+public class Main {
+    static int area(int side) {
+        return side * side;
+    }
+
+    static int area(int w, int h) {
+        return w * h;
+    }
+
+    public static void main(String[] args) {
+        println("square 4:      " + area(4));
+        println("rectangle 3x5: " + area(3, 5));
+    }
+}
+```
+
+**Output:**
+```
+square 4:      16
+rectangle 3x5: 15
+```
 
 </details>
 

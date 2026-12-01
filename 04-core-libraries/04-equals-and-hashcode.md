@@ -497,12 +497,87 @@ One check per objective. Answer before you open anything.
 ```
 
 <details>
-<summary>The 🧪 box below: the four predictions.</summary>
+<summary>Answers to the 🧪 box at the end of this lesson (predict first, then open)</summary>
 
-- `new Point(1,2).equals(new Point(1,2))` with no overrides: `false` — the [§1](#1-default-equals-is-identity) proof.
-- With `equals` but no `hashCode`: `contains` is `false` and `size()` is `2` — the [§3](#3-the-hashcode-contract) proof.
-- With `hashCode` from `Objects.hash(x, y)`: `contains` is `true` and `size()` is `1` — the [§4](#4-generating-both-correctly) proof.
-- With `equals(Point)` instead of `equals(Object)`: the set still calls `equals(Object)`, which is the inherited identity check. Matching hash codes lead the set to the right bucket, but identity says "different", so `contains` is `false` — the [§2](#2-overriding-equals-for-value-equality) proof.
+**The four predictions at a glance**
+
+| `Point` has | `equals` on two `Point(1,2)` | `contains` | `size()` after a second equal point | Proof |
+|---|---|---|---|---|
+| no overrides | `false` | — | — | [§1](#1-default-equals-is-identity) |
+| `equals(Object)`, no `hashCode` | `true` | `false` | `2` | [§3](#3-the-hashcode-contract) |
+| `equals(Object)` and `hashCode` | `true` | `true` | `1` | [§4](#4-generating-both-correctly) |
+| `equals(Point)` and `hashCode` | `true` (the overload runs) | `false` | `2` | [§2](#2-overriding-equals-for-value-equality) |
+
+**1. No overrides.** `false`. The inherited `equals` is identity, and these are two objects.
+
+**2. `equals` but no `hashCode`.** The two equal points get different identity hash codes, so the set looks in the wrong bucket. `contains` is `false`, and the "duplicate" is stored: `size()` is `2`.
+
+**3. With `hashCode` from `Objects.hash(x, y)`.** Equal points now land in the same bucket, and `equals` confirms the match. `contains` is `true`, and `size()` stays `1`.
+
+Questions 2 and 3 side by side:
+
+```java run
+import java.util.HashSet;
+import java.util.Objects;
+import java.util.Set;
+
+import static java.lang.IO.println;
+
+class EqualsOnly {
+    int x, y;
+    EqualsOnly(int x, int y) { this.x = x; this.y = y; }
+
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof EqualsOnly)) return false;
+        EqualsOnly p = (EqualsOnly) o;
+        return x == p.x && y == p.y;
+    }
+}
+
+class Both {
+    int x, y;
+    Both(int x, int y) { this.x = x; this.y = y; }
+
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof Both)) return false;
+        Both p = (Both) o;
+        return x == p.x && y == p.y;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(x, y);
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Set<EqualsOnly> a = new HashSet<>();
+        a.add(new EqualsOnly(1, 2));
+        println("equals only:   contains " + a.contains(new EqualsOnly(1, 2)));
+        a.add(new EqualsOnly(1, 2));
+        println("equals only:   size " + a.size());
+
+        Set<Both> b = new HashSet<>();
+        b.add(new Both(1, 2));
+        println("with hashCode: contains " + b.contains(new Both(1, 2)));
+        b.add(new Both(1, 2));
+        println("with hashCode: size " + b.size());
+    }
+}
+```
+
+**Output:**
+```
+equals only:   contains false
+equals only:   size 2
+with hashCode: contains true
+with hashCode: size 1
+```
+
+**4. `equals(Point)` instead of `equals(Object)`.** That method **overloads** `equals`; it doesn't override it. A `HashSet` calls `equals(Object)`, which is still the inherited identity check. The matching hash codes lead the set to the right bucket, but identity then says "different", so `contains` is `false`. The [§2](#2-overriding-equals-for-value-equality) example runs exactly this case.
 
 </details>
 

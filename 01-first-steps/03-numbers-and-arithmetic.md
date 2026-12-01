@@ -746,11 +746,39 @@ A `double` stores binary fractions, and `0.1` and `0.2` have no exact binary for
 </details>
 
 <details>
-<summary>The 🧪 box below: what do the four lines print?</summary>
+<summary>Answers to the 🧪 box at the end of this lesson (predict first, then open)</summary>
 
-`5 / 2` prints `2`: both operands are `int`, so the division truncates. `5 / 2.0` prints `2.5`: `2.0` is a `double`, so `5` is promoted. `(double) 5 / 2` prints `2.5`: the cast makes `5` a `double` before the division.
+**What each line prints**
 
-`(double) (5 / 2)` prints `2.0`: the parentheses run `5 / 2` first, as integers, giving `2`, and only then cast the result.
+| Expression | Prints | Why |
+|---|---|---|
+| `5 / 2` | `2` | Both operands are `int`, so the division truncates. |
+| `5 / 2.0` | `2.5` | `2.0` is a `double`, so `5` is promoted before the division. |
+| `(double) 5 / 2` | `2.5` | The cast turns `5` into a `double` **before** the division. |
+| `(double) (5 / 2)` | `2.0` | The parentheses run `5 / 2` first, as integers, giving `2`. The cast comes too late. |
+
+**The rule.** Two questions decide the result: *when* does the division run, and *what types* are its operands at that moment? If both are `int` at that moment, the fraction is already gone.
+
+```java run
+import static java.lang.IO.println;
+
+public class Main {
+    public static void main(String[] args) {
+        println(5 / 2);
+        println(5 / 2.0);
+        println((double) 5 / 2);
+        println((double) (5 / 2));
+    }
+}
+```
+
+**Output:**
+```
+2
+2.5
+2.5
+2.0
+```
 
 </details>
 

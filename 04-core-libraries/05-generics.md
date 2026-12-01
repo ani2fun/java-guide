@@ -588,17 +588,13 @@ One check per objective. Answer before you open anything.
 ```
 
 <details>
-<summary>The 🧪 box below: <code>Pair</code>, <code>firstOrNull</code>, the two <code>getClass()</code> calls, and <code>instanceof Map&lt;String,Integer&gt;</code>.</summary>
+<summary>Answers to the 🧪 box at the end of this lesson (predict first, then open)</summary>
 
-- `new Pair<String, Integer>("x", 1).second() + 1` is `2`: `second()` returns an `Integer`, which unboxes for the `+`.
-- `static <T> T firstOrNull(List<T> xs)` compiles. Adding `xs.get(0).compareTo(...)` inside it does not: `cannot find symbol`, as in [§2](#2-generic-methods-and-bounded-types), until `T` gets a bound.
-- `new ArrayList<String>().getClass() == new ArrayList<Double>().getClass()` is `true`: erasure leaves one class.
-- `obj instanceof Map<String,Integer>` is rejected because the JVM keeps no type arguments, so it can't check `<String,Integer>` — and starting from an `Object`, the compiler can't prove it either.
+**1. `Pair<A, B>` and `second() + 1`**
+
+It evaluates to `2`. `second()` returns `B`, which is `Integer` here, and an `Integer` unboxes for the `+`.
 
 ```java run
-import java.util.ArrayList;
-import java.util.List;
-
 import static java.lang.IO.println;
 
 class Pair<A, B> {
@@ -610,24 +606,77 @@ class Pair<A, B> {
 }
 
 public class Main {
-    static <T> T firstOrNull(List<T> xs) {
-        return xs.isEmpty() ? null : xs.get(0);
-    }
-
     public static void main(String[] args) {
-        println(new Pair<String, Integer>("x", 1).second() + 1);
-        println(firstOrNull(List.of("a", "b")));
-        println(new ArrayList<String>().getClass() == new ArrayList<Double>().getClass());
+        Pair<String, Integer> p = new Pair<>("x", 1);
+        println(p.first());
+        println(p.second() + 1);
     }
 }
 ```
 
 **Output:**
 ```
+x
 2
-a
-true
 ```
+
+**2. `firstOrNull`, with and without `compareTo`**
+
+- `static <T> T firstOrNull(List<T> xs)` compiles: it only stores and returns `T` values.
+- Adding `xs.get(0).compareTo(...)` does **not** compile: `cannot find symbol`. An unbounded `T` could be any type, so the compiler knows only `Object`'s methods. The bound `<T extends Comparable<T>>` from [§2](#2-generic-methods-and-bounded-types) fixes it.
+
+Delete the first `//` on the marked line to see the rejection:
+
+```java run
+import java.util.List;
+
+import static java.lang.IO.println;
+
+public class Main {
+    static <T> T firstOrNull(List<T> xs) {
+        // int c = xs.get(0).compareTo(xs.get(0));   // ✗ javac: cannot find symbol
+        return xs.isEmpty() ? null : xs.get(0);
+    }
+
+    public static void main(String[] args) {
+        println(firstOrNull(List.of("a", "b")));
+        println(firstOrNull(List.of()));
+    }
+}
+```
+
+**Output:**
+```
+a
+null
+```
+
+**3. The two `getClass()` calls**
+
+It's `true`. Erasure removes the type arguments when the code compiles, so at run time both lists are plain `ArrayList`: one class.
+
+```java run
+import java.util.ArrayList;
+
+import static java.lang.IO.println;
+
+public class Main {
+    public static void main(String[] args) {
+        println(new ArrayList<String>().getClass() == new ArrayList<Double>().getClass());
+        println(new ArrayList<String>().getClass().getName());
+    }
+}
+```
+
+**Output:**
+```
+true
+java.util.ArrayList
+```
+
+**4. `obj instanceof Map<String,Integer>`**
+
+The JVM keeps no type arguments at run time, so it can't check `<String,Integer>` — and starting from a plain `Object`, the compiler can't prove it either. javac rejects it with `Object cannot be safely cast to Map<String,Integer>`. Test `obj instanceof Map<?, ?>` instead.
 
 </details>
 

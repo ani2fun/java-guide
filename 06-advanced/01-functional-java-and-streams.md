@@ -922,10 +922,13 @@ One check per objective. Answer before you open anything.
 ```
 
 <details>
-<summary>The 🧪 box below: the squares, the <code>peek</code> lines, and the <code>Optional</code>.</summary>
+<summary>Answers to the 🧪 box at the end of this lesson (predict first, then open)</summary>
+
+**1. Filter the evens, then square them**
+
+It prints `[4, 16]`. `filter` keeps `2` and `4`, and `map` squares each one.
 
 ```java run
-import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -933,10 +936,59 @@ import static java.lang.IO.println;
 
 public class Main {
     public static void main(String[] args) {
-        println(Stream.of(1, 2, 3, 4).filter(n -> n % 2 == 0).map(n -> n * n).collect(Collectors.toList()));
-        var first = Stream.of(10, 20, 30).peek(System.out::println).map(n -> n + 1).findFirst();
-        println(first.get());
-        var longWord = List.of("a", "bb", "ccc").stream().filter(s -> s.length() > 5).findFirst();
+        println(Stream.of(1, 2, 3, 4)
+                .filter(n -> n % 2 == 0)
+                .map(n -> n * n)
+                .collect(Collectors.toList()));
+    }
+}
+```
+
+**Output:**
+```
+[4, 16]
+```
+
+**2. The `peek` lines before `findFirst`**
+
+Only `10` is peeked. Streams are lazy and process one element at a time, all the way through the pipeline. `findFirst` stops after the first element, so `20` and `30` never enter it. `map` turns `10` into `11`.
+
+```java run
+import java.util.stream.Stream;
+
+import static java.lang.IO.println;
+
+public class Main {
+    public static void main(String[] args) {
+        var first = Stream.of(10, 20, 30)
+                .peek(System.out::println)
+                .map(n -> n + 1)
+                .findFirst();
+        println("result: " + first.get());
+    }
+}
+```
+
+**Output:**
+```
+10
+result: 11
+```
+
+**3. An empty `Optional`**
+
+No string is longer than 5, so the `Optional` is empty: `isPresent()` is `false`, and `orElse("none")` gives `none`.
+
+```java run
+import java.util.List;
+
+import static java.lang.IO.println;
+
+public class Main {
+    public static void main(String[] args) {
+        var longWord = List.of("a", "bb", "ccc").stream()
+                .filter(s -> s.length() > 5)
+                .findFirst();
         println(longWord.isPresent());
         println(longWord.orElse("none"));
     }
@@ -945,16 +997,11 @@ public class Main {
 
 **Output:**
 ```
-[4, 16]
-10
-11
 false
 none
 ```
 
-- The evens are `2` and `4`, and their squares are `[4, 16]`.
-- Only `10` is peeked, because `findFirst` stops after the first element, which `map` turns into `11`.
-- No string is longer than 5, so the `Optional` is empty, and `orElse` gives `none`. A method returning `null` would compile just the same, and fail only when some caller forgot the check. `Optional<String>` puts that check into the type.
+**Why `Optional` is safer than `null`.** A method returning `null` compiles just the same, and fails only when some caller forgets the check. `Optional<String>` puts "might be missing" into the type, so the caller has to decide what happens.
 
 </details>
 

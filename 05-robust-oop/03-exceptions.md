@@ -943,22 +943,17 @@ At least one check per objective. Answer before you open anything.
 ```
 
 <details>
-<summary>The 🧪 box below: the <code>{"1", "x", "3"}</code> total, <code>read()</code> without a <code>try</code>, and two resources.</summary>
+<summary>Answers to the 🧪 box at the end of this lesson (predict first, then open)</summary>
+
+**1. The total of `{"1", "x", "3"}`**
+
+It prints `total: 4`. The `catch` handles `"x"` and the loop moves on, so only `1 + 3` is added.
 
 ```java run
 import static java.lang.IO.println;
 
-class Resource implements AutoCloseable {
-    String name;
-    Resource(String name) { this.name = name; println("open " + name); }
-    @Override public void close() { println("close " + name); }
-}
-
 public class Main {
     public static void main(String[] args) {
-        try (Resource a = new Resource("A"); Resource b = new Resource("B")) {
-            println("use both");
-        }
         int total = 0;
         for (String s : new String[] { "1", "x", "3" }) {
             try {
@@ -974,18 +969,77 @@ public class Main {
 
 **Output:**
 ```
+skipped x
+total: 4
+```
+
+**2. Calling `read() throws IOException` without a `try`**
+
+It doesn't compile. `IOException` is **checked**, so the caller must catch it or declare it. Fix it with `throws IOException` on `main`, or wrap the call in a `try`.
+
+Delete the first `//` on the marked line to see the rejection:
+
+```java run
+import java.io.IOException;
+
+import static java.lang.IO.println;
+
+public class Main {
+    static void read() throws IOException {
+        println("reading");
+    }
+
+    public static void main(String[] args) {
+        // read();   // ✗ javac: unreported exception IOException; must be caught or declared to be thrown
+        try {
+            read();
+        } catch (IOException e) {
+            println("failed: " + e.getMessage());
+        }
+    }
+}
+```
+
+**Output:**
+```
+reading
+```
+
+**3. Two resources, `A` then `B`**
+
+They open in order, `A` then `B`, and close in **reverse** order, `B` then `A`. A resource opened later may depend on an earlier one (think of a reader built on a file), so it's closed while the earlier one still works.
+
+```java run
+import static java.lang.IO.println;
+
+class Resource implements AutoCloseable {
+    String name;
+    Resource(String name) { this.name = name; println("open " + name); }
+    @Override public void close() { println("close " + name); }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        try (Resource a = new Resource("A"); Resource b = new Resource("B")) {
+            println("use both");
+        }
+    }
+}
+```
+
+**Output:**
+```
 open A
 open B
 use both
 close B
 close A
-skipped x
-total: 4
 ```
 
-- `B` closes before `A`, because resources close in the reverse order of opening. A resource opened later may depend on an earlier one (think of a reader built on a file), so it gets closed while the earlier one still works.
-- `"x"` was skipped, so the total is `1 + 3 = 4`.
-- Calling `void read() throws IOException` from `main` without a `try` doesn't compile: you get `unreported exception IOException; must be caught or declared to be thrown`. Add `throws IOException` to `main`, or wrap the call.
+**4. `LogFile`: `stream closed` against `disk full`**
+
+- **Manual version:** `write` threw `disk full`, then `finally` called `close()`, which threw `stream closed`. An exception thrown in `finally` replaces the one already on its way out, so `disk full` was lost.
+- **`try`-with-resources version:** the body's exception stays the one you catch, so it reports `disk full`. The `close()` failure is attached to it as a **suppressed** exception, as the [§6](#6-try-with-resources) run shows.
 
 </details>
 

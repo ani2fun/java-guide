@@ -737,11 +737,66 @@ A `double` stores the nearest binary fraction, not the exact decimal. `0.1 + 0.2
 </details>
 
 <details>
-<summary>The 🧪 box below: what do its lines print, and what changes with <code>&amp;</code>?</summary>
+<summary>Answers to the 🧪 box at the end of this lesson (predict first, then open)</summary>
 
-`5 > 3` prints `true`. `5 > 3 && 2 > 4` prints `false`. `5 > 3 || 2 > 4` prints `true`. `!(5 > 3)` prints `false`.
+**1. The four warm-up lines**
 
-With `int n = 0;`, `n != 0 && 100 / n > 0` prints `false`: the left side is `false`, so `&&` never divides. With `&`, both sides run, and `100 / 0` throws `java.lang.ArithmeticException: / by zero`.
+| Expression | Prints | Why |
+|---|---|---|
+| `5 > 3` | `true` | A comparison yields a `boolean`. |
+| `5 > 3 && 2 > 4` | `false` | `&&` needs both sides `true`, and `2 > 4` is `false`. |
+| `5 > 3 \|\| 2 > 4` | `true` | `\|\|` needs only one side `true`. |
+| `!(5 > 3)` | `false` | `!` flips `true` to `false`. |
+
+**2. `n != 0 && 100 / n > 0` with `n = 0`**
+
+It prints `false`, and nothing crashes. The left side, `n != 0`, is `false`, so `&&` already knows the answer and **short-circuits**: it never evaluates `100 / n`.
+
+```java run
+import static java.lang.IO.println;
+
+public class Main {
+    public static void main(String[] args) {
+        println(5 > 3);
+        println(5 > 3 && 2 > 4);
+        println(5 > 3 || 2 > 4);
+        println(!(5 > 3));
+
+        int n = 0;
+        println(n != 0 && 100 / n > 0);
+    }
+}
+```
+
+**Output:**
+```
+true
+false
+true
+false
+false
+```
+
+**3. The same line with `&`**
+
+`&` never short-circuits: it evaluates both sides, whatever the left one gave. So `100 / 0` runs and throws:
+
+```java run
+// expects-exception: & evaluates both sides, so 100 / 0 runs
+import static java.lang.IO.println;
+
+public class Main {
+    public static void main(String[] args) {
+        int n = 0;
+        println(n != 0 & 100 / n > 0);
+    }
+}
+```
+
+**Output** *(a thrown exception):*
+```
+Exception in thread "main" java.lang.ArithmeticException: / by zero
+```
 
 </details>
 
