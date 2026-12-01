@@ -586,15 +586,15 @@ true
 One check per objective. Answer before you open anything.
 
 ```quiz
-{"prompt": "Counter a = new Counter(0); Counter b = new Counter(100); Step sa = a.new Step(), sb = b.new Step(), sa2 = a.new Step(); — next() returns ++count of its Counter. What do sa.next(), sb.next(), sa2.next() print, in order?", "options": ["1, 101, 1", "1, 101, 2", "1, 2, 3"], "answer": "1, 101, 2"}
+{"prompt": "next() returns ++count of its Counter. What do sa.next(), sb.next(), sa2.next() print, in order?", "input": "Counter a = new Counter(0);\nCounter b = new Counter(100);\nStep sa = a.new Step(), sb = b.new Step(), sa2 = a.new Step();", "lang": "java", "options": ["1, 101, 1", "1, 101, 2", "1, 2, 3"], "answer": "1, 101, 2"}
 ```
 
 ```quiz
-{"prompt": "interface TwoMethods { void a(); void b(); } — what happens with TwoMethods t = () -> System.out.println(\"?\");", "options": ["It implements a() only", "It implements both a() and b()", "It does not compile: TwoMethods is not a functional interface"], "answer": "It does not compile: TwoMethods is not a functional interface"}
+{"prompt": "What happens?", "input": "interface TwoMethods {\n    void a();\n    void b();\n}\n\nTwoMethods t = () -> System.out.println(\"?\");", "lang": "java", "options": ["It implements a() only", "It implements both a() and b()", "It does not compile: TwoMethods is not a functional interface"], "answer": "It does not compile: TwoMethods is not a functional interface"}
 ```
 
 ```quiz
-{"prompt": "String greeting = \"Hello\"; Greeter g = name -> greeting + \", \" + name; greeting = \"Bye\"; — what happens?", "options": ["It prints Hello, Ada", "It does not compile: greeting is not effectively final", "It prints Bye, Ada"], "answer": "It does not compile: greeting is not effectively final"}
+{"prompt": "What happens?", "input": "String greeting = \"Hello\";\nGreeter g = name -> greeting + \", \" + name;\ngreeting = \"Bye\";", "lang": "java", "options": ["It prints Hello, Ada", "It does not compile: greeting is not effectively final", "It prints Bye, Ada"], "answer": "It does not compile: greeting is not effectively final"}
 ```
 
 ```quiz

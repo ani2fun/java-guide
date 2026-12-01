@@ -924,7 +924,7 @@ The cost: a queue per stage adds hand-off latency, plus a capacity to tune. Too 
 One check per objective. Answer before you open anything.
 
 ```quiz
-{"prompt": "Two consumers wait with if (items.isEmpty()) wait(); and then take the first item. A producer adds one item and calls notifyAll(). What happens?", "options": ["One consumer takes the item; the other goes back to waiting", "One takes the item; the other calls removeFirst() on an empty queue and fails", "Neither wakes, because notifyAll() wakes only one"], "answer": "One takes the item; the other calls removeFirst() on an empty queue and fails"}
+{"prompt": "Two consumers run this. A producer adds one item and calls notifyAll(). What happens?", "input": "if (items.isEmpty()) {\n    wait();\n}\nitems.removeFirst();", "lang": "java", "options": ["One consumer takes the item; the other goes back to waiting", "One takes the item; the other calls removeFirst() on an empty queue and fails", "Neither wakes, because notifyAll() wakes only one"], "answer": "One takes the item; the other calls removeFirst() on an empty queue and fails"}
 ```
 
 ```quiz

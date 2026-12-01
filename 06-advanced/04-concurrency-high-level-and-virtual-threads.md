@@ -841,7 +841,7 @@ We ran this with `fetchUser` returning `"alice"` and `fetchScore` returning `42`
 One check per objective. Answer before you open anything.
 
 ```quiz
-{"prompt": "pool.submit(() -> System.out.println(\"hi\")) returns a Future. What does its get() return after the task runs?", "options": ["\"hi\"", "null", "It does not compile: a Runnable has no result"], "answer": "null"}
+{"prompt": "What does f.get() return after the task runs?", "input": "Future<?> f = pool.submit(() -> System.out.println(\"hi\"));", "lang": "java", "options": ["\"hi\"", "null", "It does not compile: a Runnable has no result"], "answer": "null"}
 ```
 
 ```quiz

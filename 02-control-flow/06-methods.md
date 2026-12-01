@@ -675,11 +675,11 @@ This model costs you the very confusion shown here ("I reassigned it and nothing
 One check per objective. Answer before you open anything.
 
 ```quiz
-{"prompt": "static void setUp() { int count = 3; } — then main calls setUp(); and prints count. What happens?", "options": ["It prints 3", "It prints 0", "It does not compile: cannot find symbol count"], "answer": "It does not compile: cannot find symbol count"}
+{"prompt": "What happens?", "input": "static void setUp() {\n    int count = 3;\n}\n\npublic static void main(String[] args) {\n    setUp();\n    System.out.println(count);\n}", "lang": "java", "options": ["It prints 3", "It prints 0", "It does not compile: cannot find symbol count"], "answer": "It does not compile: cannot find symbol count"}
 ```
 
 ```quiz
-{"prompt": "static void greet(String name) { … } — what does javac say about String s = greet(\"Ada\");?", "options": ["incompatible types: void cannot be converted to String", "missing return statement", "Nothing: s is null"], "answer": "incompatible types: void cannot be converted to String"}
+{"prompt": "What does javac say about the assignment?", "input": "static void greet(String name) { … }\n\nString s = greet(\"Ada\");", "lang": "java", "options": ["incompatible types: void cannot be converted to String", "missing return statement", "Nothing: s is null"], "answer": "incompatible types: void cannot be converted to String"}
 ```
 
 ```quiz
@@ -687,11 +687,11 @@ One check per objective. Answer before you open anything.
 ```
 
 ```quiz
-{"prompt": "static int sum(int... nums) adds its arguments. What does sum() print?", "options": ["0", "It does not compile", "It throws an exception"], "answer": "0"}
+{"prompt": "What does sum() print?", "input": "static int sum(int... nums) {\n    int total = 0;\n    for (int n : nums) total += n;\n    return total;\n}", "lang": "java", "options": ["0", "It does not compile", "It throws an exception"], "answer": "0"}
 ```
 
 ```quiz
-{"prompt": "static void swap(int a, int b) swaps a and b. int x = 1, y = 2; swap(x, y); System.out.println(x + \" \" + y); — what does it print?", "options": ["2 1", "1 2", "It does not compile"], "answer": "1 2"}
+{"prompt": "What does it print?", "input": "static void swap(int a, int b) {\n    int t = a;\n    a = b;\n    b = t;\n}\n\nint x = 1, y = 2;\nswap(x, y);\nSystem.out.println(x + \" \" + y);", "lang": "java", "options": ["2 1", "1 2", "It does not compile"], "answer": "1 2"}
 ```
 
 <details>

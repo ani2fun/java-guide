@@ -568,15 +568,15 @@ The cost of erasure is these gaps, plus the "unchecked" warnings you get when yo
 One check per objective. Answer before you open anything.
 
 ```quiz
-{"prompt": "class Box<T> { T get() … }; Box<String> b = new Box<>(\"hi\"); Integer n = b.get(); — what happens?", "options": ["It does not compile", "ClassCastException at run time", "n is null"], "answer": "It does not compile"}
+{"prompt": "What happens?", "input": "class Box<T> {\n    T get() { … }\n}\n\nBox<String> b = new Box<>(\"hi\");\nInteger n = b.get();", "lang": "java", "options": ["It does not compile", "ClassCastException at run time", "n is null"], "answer": "It does not compile"}
 ```
 
 ```quiz
-{"prompt": "var list = new ArrayList<>(); — what is the type of list?", "options": ["ArrayList<String>", "ArrayList<Object>", "It does not compile"], "answer": "ArrayList<Object>"}
+{"prompt": "What is the type of list?", "input": "var list = new ArrayList<>();", "lang": "java", "options": ["ArrayList<String>", "ArrayList<Object>", "It does not compile"], "answer": "ArrayList<Object>"}
 ```
 
 ```quiz
-{"prompt": "static <T> T max(T a, T b) { return a.compareTo(b) >= 0 ? a : b; } — what happens?", "options": ["It compiles and works for any T", "It compiles but throws for non-Comparable T", "cannot find symbol: method compareTo(T)"], "answer": "cannot find symbol: method compareTo(T)"}
+{"prompt": "What happens?", "input": "static <T> T max(T a, T b) {\n    return a.compareTo(b) >= 0 ? a : b;\n}", "lang": "java", "options": ["It compiles and works for any T", "It compiles but throws for non-Comparable T", "cannot find symbol: method compareTo(T)"], "answer": "cannot find symbol: method compareTo(T)"}
 ```
 
 ```quiz

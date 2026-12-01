@@ -712,7 +712,7 @@ Trust `==` on floating-point, and you get a comparison that's *false* for values
 One check per objective. Answer before you open anything.
 
 ```quiz
-{"prompt": "With int x = 5, what does System.out.println(!(x > 3 && x < 4)); print?", "options": ["false", "true", "It does not compile"], "answer": "true"}
+{"prompt": "What does it print?", "input": "int x = 5;\nSystem.out.println(!(x > 3 && x < 4));", "lang": "java", "options": ["false", "true", "It does not compile"], "answer": "true"}
 ```
 
 ```quiz
@@ -720,11 +720,11 @@ One check per objective. Answer before you open anything.
 ```
 
 ```quiz
-{"prompt": "int n = 0; boolean a = (n > 5) && (++n > 0); System.out.println(a + \" \" + n); — what does it print?", "options": ["false 1", "false 0", "true 1"], "answer": "false 0"}
+{"prompt": "What does it print?", "input": "int n = 0;\nboolean a = (n > 5) && (++n > 0);\nSystem.out.println(a + \" \" + n);", "lang": "java", "options": ["false 1", "false 0", "true 1"], "answer": "false 0"}
 ```
 
 ```quiz
-{"prompt": "int age = 20; System.out.println(\"adult: \" + age >= 18); — what happens?", "options": ["It prints adult: true", "It prints adult: 20", "It does not compile: + joins the text first, then >= compares a String with an int"], "answer": "It does not compile: + joins the text first, then >= compares a String with an int"}
+{"prompt": "What happens?", "input": "int age = 20;\nSystem.out.println(\"adult: \" + age >= 18);", "lang": "java", "options": ["It prints adult: true", "It prints adult: 20", "It does not compile: + joins the text first, then >= compares a String with an int"], "answer": "It does not compile: + joins the text first, then >= compares a String with an int"}
 ```
 
 <details>

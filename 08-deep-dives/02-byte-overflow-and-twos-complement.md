@@ -1054,7 +1054,7 @@ The habit that would have caught every one of these: for each counter and each c
 ```
 
 ```quiz
-{"prompt": "byte big = -126; Which expression gives 130?", "options": ["(int) big", "Math.abs(big)", "big & 0xFF", "big >>> 0"], "answer": "big & 0xFF"}
+{"prompt": "Which expression gives 130?", "input": "byte big = -126;", "lang": "java", "options": ["(int) big", "Math.abs(big)", "big & 0xFF", "big >>> 0"], "answer": "big & 0xFF"}
 ```
 
 ```quiz

@@ -635,19 +635,19 @@ swimming and walking
 One check per objective. Answer before you open anything.
 
 ```quiz
-{"prompt": "abstract class Shape { Shape(String name) { … } abstract double area(); } and class Triangle extends Shape { Triangle() { super(\"triangle\"); } } — with no area() in Triangle. What happens?", "options": ["It compiles; area() returns 0", "It does not compile: Triangle is not abstract and does not override area()", "It compiles, then throws when area() is called"], "answer": "It does not compile: Triangle is not abstract and does not override area()"}
+{"prompt": "Triangle has no area(). What happens?", "input": "abstract class Shape {\n    Shape(String name) { … }\n    abstract double area();\n}\n\nclass Triangle extends Shape {\n    Triangle() { super(\"triangle\"); }\n}", "lang": "java", "options": ["It compiles; area() returns 0", "It does not compile: Triangle is not abstract and does not override area()", "It compiles, then throws when area() is called"], "answer": "It does not compile: Triangle is not abstract and does not override area()"}
 ```
 
 ```quiz
-{"prompt": "interface Temperature { static double toFahrenheit(double c) { … } } and class Kettle implements Temperature. Which call compiles?", "options": ["Kettle.toFahrenheit(37)", "new Kettle().toFahrenheit(37)", "Temperature.toFahrenheit(37)"], "answer": "Temperature.toFahrenheit(37)"}
+{"prompt": "Which call compiles?", "input": "interface Temperature {\n    static double toFahrenheit(double c) { … }\n}\n\nclass Kettle implements Temperature { }", "lang": "java", "options": ["Kettle.toFahrenheit(37)", "new Kettle().toFahrenheit(37)", "Temperature.toFahrenheit(37)"], "answer": "Temperature.toFahrenheit(37)"}
 ```
 
 ```quiz
-{"prompt": "interface Drawable { void draw(); } — class Circle implements Drawable { void draw() { … } }. Does it compile?", "options": ["Yes", "No: the implementation narrows public access", "No: draw() must be marked default"], "answer": "No: the implementation narrows public access"}
+{"prompt": "Does it compile?", "input": "interface Drawable {\n    void draw();\n}\n\nclass Circle implements Drawable {\n    void draw() { … }\n}", "lang": "java", "options": ["Yes", "No: the implementation narrows public access", "No: draw() must be marked default"], "answer": "No: the implementation narrows public access"}
 ```
 
 ```quiz
-{"prompt": "Swimmer and Walker each have default String move(). class Duck implements Swimmer, Walker declares no move(). What does javac say?", "options": ["Duck inherits unrelated defaults for move()", "Nothing: Swimmer's move() wins, being listed first", "Nothing: Walker's move() wins, being listed last"], "answer": "Duck inherits unrelated defaults for move()"}
+{"prompt": "Duck declares no move(). What does javac say?", "input": "interface Swimmer { default String move() { … } }\ninterface Walker  { default String move() { … } }\n\nclass Duck implements Swimmer, Walker { }", "lang": "java", "options": ["Duck inherits unrelated defaults for move()", "Nothing: Swimmer's move() wins, being listed first", "Nothing: Walker's move() wins, being listed last"], "answer": "Duck inherits unrelated defaults for move()"}
 ```
 
 ```quiz

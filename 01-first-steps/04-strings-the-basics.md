@@ -554,7 +554,7 @@ One check per objective. Answer before you open anything.
 ```
 
 ```quiz
-{"prompt": "String s = \"hello\"; s.toUpperCase(); System.out.println(s); What does it print?", "options": ["HELLO", "Hello", "hello"], "answer": "hello"}
+{"prompt": "What does it print?", "input": "String s = \"hello\";\ns.toUpperCase();\nSystem.out.println(s);", "lang": "java", "options": ["HELLO", "Hello", "hello"], "answer": "hello"}
 ```
 
 <details>
@@ -567,7 +567,7 @@ Without the backslashes, the String ends at the second `"`. javac reads `hi` as 
 </details>
 
 ```quiz
-{"prompt": "What does System.out.println(\"px\" + 2 + 3); print?", "options": ["px5", "5px", "px23"], "answer": "px23"}
+{"prompt": "What does this line print?", "input": "System.out.println(\"px\" + 2 + 3);", "lang": "java", "options": ["px5", "5px", "px23"], "answer": "px23"}
 ```
 
 ```quiz

@@ -569,15 +569,15 @@ The cost is remembering that the closing delimiter's position controls the resul
 One check per objective. Answer before you open anything.
 
 ```quiz
-{"prompt": "A loop runs out += \"x\" for N passes, starting from out = \"\". About how many characters are copied in total?", "options": ["About N", "About N²/2", "About N log N"], "answer": "About N²/2"}
+{"prompt": "About how many characters are copied in total?", "input": "String out = \"\";\nfor (int i = 0; i < N; i++) {\n    out += \"x\";\n}", "lang": "java", "options": ["About N", "About N²/2", "About N log N"], "answer": "About N²/2"}
 ```
 
 ```quiz
-{"prompt": "StringBuilder a = new StringBuilder(\"x\"); StringBuilder b = new StringBuilder(\"x\"); — what does a.equals(b) print?", "options": ["true", "It does not compile", "false"], "answer": "false"}
+{"prompt": "What does it print?", "input": "StringBuilder a = new StringBuilder(\"x\");\nStringBuilder b = new StringBuilder(\"x\");\nSystem.out.println(a.equals(b));", "lang": "java", "options": ["true", "It does not compile", "false"], "answer": "false"}
 ```
 
 ```quiz
-{"prompt": "String a = \"he\"; String b = a + \"llo\"; — what do b == \"hello\" and b.intern() == \"hello\" print, in that order?", "options": ["false true", "true true", "false false"], "answer": "false true"}
+{"prompt": "What do the two lines print, in order?", "input": "String a = \"he\";\nString b = a + \"llo\";\nSystem.out.println(b == \"hello\");\nSystem.out.println(b.intern() == \"hello\");", "lang": "java", "options": ["false true", "true true", "false false"], "answer": "false true"}
 ```
 
 ```quiz

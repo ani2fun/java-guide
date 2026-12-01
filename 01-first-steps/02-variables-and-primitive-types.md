@@ -750,7 +750,7 @@ One check per objective. Answer before you open anything.
 ```
 
 ```quiz
-{"prompt": "What happens with these two lines inside main?  int total;  System.out.println(total);", "options": ["It prints 0", "It throws an exception at run time", "javac rejects it: variable total might not have been initialized"], "answer": "javac rejects it: variable total might not have been initialized"}
+{"prompt": "What happens with these two lines inside main?", "input": "int total;\nSystem.out.println(total);", "lang": "java", "options": ["It prints 0", "It throws an exception at run time", "javac rejects it: variable total might not have been initialized"], "answer": "javac rejects it: variable total might not have been initialized"}
 ```
 
 ```quiz

@@ -659,7 +659,7 @@ The `orders` logger had no level of its own (`null`), so it used its parent's le
 One check per objective. Answer before you open anything.
 
 ```quiz
-{"prompt": "A program's only statements are: assert log(\"checked\"); — where log prints its argument and returns true. What does java Main print, and what does java -ea Main print?", "options": ["checked, both times", "nothing with java Main; checked with java -ea Main", "checked with java Main; nothing with java -ea Main"], "answer": "nothing with java Main; checked with java -ea Main"}
+{"prompt": "This is the program's only statement; log prints its argument and returns true. What does java Main print, and what does java -ea Main print?", "input": "assert log(\"checked\");", "lang": "java", "options": ["checked, both times", "nothing with java Main; checked with java -ea Main", "checked with java Main; nothing with java -ea Main"], "answer": "nothing with java Main; checked with java -ea Main"}
 ```
 
 ```quiz

@@ -528,7 +528,7 @@ The `getOrDefault` form costs a little length. The payoff is that it works with 
 One check per objective. Answer before you open anything.
 
 ```quiz
-{"prompt": "A HashSet<String> gets add(\"x\"), add(\"y\"), add(\"x\"), add(\"z\"), add(\"y\"). What is its size?", "options": ["5", "3", "2"], "answer": "3"}
+{"prompt": "What is set.size()?", "input": "Set<String> set = new HashSet<>();\nset.add(\"x\");\nset.add(\"y\");\nset.add(\"x\");\nset.add(\"z\");\nset.add(\"y\");", "lang": "java", "options": ["5", "3", "2"], "answer": "3"}
 ```
 
 ```quiz
@@ -536,11 +536,11 @@ One check per objective. Answer before you open anything.
 ```
 
 ```quiz
-{"prompt": "Map<String, Integer> m = new HashMap<>(); m.put(\"k\", 1); — what does m.put(\"k\", 2) return?", "options": ["null", "2", "1"], "answer": "1"}
+{"prompt": "What does the last line return?", "input": "Map<String, Integer> m = new HashMap<>();\nm.put(\"k\", 1);\nm.put(\"k\", 2);", "lang": "java", "options": ["null", "2", "1"], "answer": "1"}
 ```
 
 ```quiz
-{"prompt": "Map<String, Integer> m = new HashMap<>(); — what does int n = m.get(\"a\"); do?", "options": ["n is 0", "It throws NullPointerException", "It does not compile"], "answer": "It throws NullPointerException"}
+{"prompt": "What does the second line do?", "input": "Map<String, Integer> m = new HashMap<>();\nint n = m.get(\"a\");", "lang": "java", "options": ["n is 0", "It throws NullPointerException", "It does not compile"], "answer": "It throws NullPointerException"}
 ```
 
 <details>

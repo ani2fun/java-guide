@@ -729,11 +729,11 @@ One check per objective. Answer before you open anything.
 ```
 
 ```quiz
-{"prompt": "int a = 100000; int b = 100000; long r = a * b; What does System.out.println(r) print?", "options": ["10000000000", "1410065408", "An ArithmeticException"], "answer": "1410065408"}
+{"prompt": "What does it print?", "input": "int a = 100000;\nint b = 100000;\nlong r = a * b;\nSystem.out.println(r);", "lang": "java", "options": ["10000000000", "1410065408", "An ArithmeticException"], "answer": "1410065408"}
 ```
 
 ```quiz
-{"prompt": "After int a = 5; int b = a++; what are a and b?", "options": ["a is 6, b is 6", "a is 5, b is 6", "a is 6, b is 5"], "answer": "a is 6, b is 5"}
+{"prompt": "After these two lines, what are a and b?", "input": "int a = 5;\nint b = a++;", "lang": "java", "options": ["a is 6, b is 6", "a is 5, b is 6", "a is 6, b is 5"], "answer": "a is 6, b is 5"}
 ```
 
 <details>

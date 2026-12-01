@@ -910,7 +910,7 @@ One check per objective. Answer before you open anything.
 ```
 
 ```quiz
-{"prompt": "List.of(1, 2, 3).stream().peek(n -> System.out.println(n)).count() — how many lines does peek print on JDK 25?", "options": ["3", "0, because count() can compute the size from the list without running the pipeline", "1"], "answer": "0, because count() can compute the size from the list without running the pipeline"}
+{"prompt": "How many lines does peek print on JDK 25?", "input": "List.of(1, 2, 3).stream()\n    .peek(n -> System.out.println(n))\n    .count();", "lang": "java", "options": ["3", "0, because count() can compute the size from the list without running the pipeline", "1"], "answer": "0, because count() can compute the size from the list without running the pipeline"}
 ```
 
 ```quiz
@@ -918,7 +918,7 @@ One check per objective. Answer before you open anything.
 ```
 
 ```quiz
-{"prompt": "int[] c = {0}; IntStream.range(0, 1_000_000).parallel().forEach(n -> c[0]++); — what is c[0] afterwards?", "options": ["Usually less than 1000000, and different each run", "Always 1000000", "It does not compile"], "answer": "Usually less than 1000000, and different each run"}
+{"prompt": "What is c[0] afterwards?", "input": "int[] c = {0};\nIntStream.range(0, 1_000_000).parallel().forEach(n -> c[0]++);", "lang": "java", "options": ["Usually less than 1000000, and different each run", "Always 1000000", "It does not compile"], "answer": "Usually less than 1000000, and different each run"}
 ```
 
 <details>

@@ -589,15 +589,15 @@ One check per objective. Answer before you open anything.
 ```
 
 ```quiz
-{"prompt": "A class declares the field Optional<String> email; and never assigns it. What does email.orElse(\"none\") do?", "options": ["Returns \"none\"", "Returns null", "Throws NullPointerException"], "answer": "Throws NullPointerException"}
+{"prompt": "A class declares this field and never assigns it. What does email.orElse(\"none\") do?", "input": "Optional<String> email;", "lang": "java", "options": ["Returns \"none\"", "Returns null", "Throws NullPointerException"], "answer": "Throws NullPointerException"}
 ```
 
 ```quiz
-{"prompt": "source is an ArrayList holding [Ada]. view = Collections.unmodifiableList(source); copy = List.copyOf(source); then source.add(\"Linus\"). What do view and copy print?", "options": ["view [Ada], copy [Ada]", "view [Ada, Linus], copy [Ada]", "view [Ada, Linus], copy [Ada, Linus]"], "answer": "view [Ada, Linus], copy [Ada]"}
+{"prompt": "What do view and copy print?", "input": "List<String> source = new ArrayList<>(List.of(\"Ada\"));\nList<String> view = Collections.unmodifiableList(source);\nList<String> copy = List.copyOf(source);\nsource.add(\"Linus\");", "lang": "java", "options": ["view [Ada], copy [Ada]", "view [Ada, Linus], copy [Ada]", "view [Ada, Linus], copy [Ada, Linus]"], "answer": "view [Ada, Linus], copy [Ada]"}
 ```
 
 ```quiz
-{"prompt": "var names = new ArrayList<>(); names.add(\"Ada\"); String first = names.get(0); — what happens?", "options": ["first is \"Ada\"", "javac rejects it: Object cannot be converted to String", "ClassCastException at run time"], "answer": "javac rejects it: Object cannot be converted to String"}
+{"prompt": "What happens?", "input": "var names = new ArrayList<>();\nnames.add(\"Ada\");\nString first = names.get(0);", "lang": "java", "options": ["first is \"Ada\"", "javac rejects it: Object cannot be converted to String", "ClassCastException at run time"], "answer": "javac rejects it: Object cannot be converted to String"}
 ```
 
 <details>

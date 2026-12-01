@@ -745,23 +745,23 @@ A wrong choice costs you speed, never correctness: all three give the same resul
 One check per objective. Answer before you open anything.
 
 ```quiz
-{"prompt": "List<String> xs = List.of(\"a\", \"b\"); xs.add(\"c\"); — what happens?", "options": ["xs becomes [a, b, c]", "UnsupportedOperationException", "It does not compile"], "answer": "UnsupportedOperationException"}
+{"prompt": "What happens?", "input": "List<String> xs = List.of(\"a\", \"b\");\nxs.add(\"c\");", "lang": "java", "options": ["xs becomes [a, b, c]", "UnsupportedOperationException", "It does not compile"], "answer": "UnsupportedOperationException"}
 ```
 
 ```quiz
-{"prompt": "List<Integer> xs = new ArrayList<>(List.of(5, 7, 9)); xs.remove(1); — what does System.out.println(xs) print?", "options": ["[7, 9]", "[5, 7, 9]", "[5, 9]"], "answer": "[5, 9]"}
+{"prompt": "What does it print?", "input": "List<Integer> xs = new ArrayList<>(List.of(5, 7, 9));\nxs.remove(1);\nSystem.out.println(xs);", "lang": "java", "options": ["[7, 9]", "[5, 7, 9]", "[5, 9]"], "answer": "[5, 9]"}
 ```
 
 ```quiz
-{"prompt": "A for-each over [1, 2, 3, 4] calls nums.remove(...) for each even number. What happens?", "options": ["It prints [1, 3]", "ConcurrentModificationException", "It does not compile"], "answer": "ConcurrentModificationException"}
+{"prompt": "What happens?", "input": "List<Integer> nums = new ArrayList<>(List.of(1, 2, 3, 4));\nfor (Integer n : nums) {\n    if (n % 2 == 0) nums.remove(n);\n}\nSystem.out.println(nums);", "lang": "java", "options": ["It prints [1, 3]", "ConcurrentModificationException", "It does not compile"], "answer": "ConcurrentModificationException"}
 ```
 
 ```quiz
-{"prompt": "List<String> words = new ArrayList<>(List.of(\"pear\", \"Apple\", \"fig\")); Collections.sort(words); — what is words?", "options": ["[Apple, fig, pear]", "[fig, pear, Apple]", "[pear, fig, Apple]"], "answer": "[Apple, fig, pear]"}
+{"prompt": "What is words?", "input": "List<String> words = new ArrayList<>(List.of(\"pear\", \"Apple\", \"fig\"));\nCollections.sort(words);", "lang": "java", "options": ["[Apple, fig, pear]", "[fig, pear, Apple]", "[pear, fig, Apple]"], "answer": "[Apple, fig, pear]"}
 ```
 
 ```quiz
-{"prompt": "Deque<Integer> d = new ArrayDeque<>(); d.push(1); d.push(2); d.offer(3); — what does d.poll() return?", "options": ["1", "2", "3"], "answer": "2"}
+{"prompt": "What does d.poll() return?", "input": "Deque<Integer> d = new ArrayDeque<>();\nd.push(1);\nd.push(2);\nd.offer(3);", "lang": "java", "options": ["1", "2", "3"], "answer": "2"}
 ```
 
 <details>

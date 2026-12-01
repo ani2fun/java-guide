@@ -579,7 +579,7 @@ The cost is that you have to think in happens-before edges, rather than "the var
 One check per objective. Answer before you open anything.
 
 ```quiz
-{"prompt": "Thread t = new Thread(() -> System.out.println(Thread.currentThread().getName()), \"w\"); t.run(); — what does it print?", "options": ["w", "main", "Nothing: the thread was never started"], "answer": "main"}
+{"prompt": "What does it print?", "input": "Thread t = new Thread(\n    () -> System.out.println(Thread.currentThread().getName()),\n    \"w\");\nt.run();", "lang": "java", "options": ["w", "main", "Nothing: the thread was never started"], "answer": "main"}
 ```
 
 ```quiz
@@ -591,7 +591,7 @@ One check per objective. Answer before you open anything.
 ```
 
 ```quiz
-{"prompt": "Each of the four threads does synchronized (new Object()) { counter++; } in its loop. Is the count correct?", "options": ["No: each lock is different, so no thread excludes another", "Yes: every increment is inside synchronized", "Yes, but it runs slower"], "answer": "No: each lock is different, so no thread excludes another"}
+{"prompt": "Each of the four threads runs this in its loop. Is the count correct?", "input": "synchronized (new Object()) {\n    counter++;\n}", "lang": "java", "options": ["No: each lock is different, so no thread excludes another", "Yes: every increment is inside synchronized", "Yes, but it runs slower"], "answer": "No: each lock is different, so no thread excludes another"}
 ```
 
 <details>

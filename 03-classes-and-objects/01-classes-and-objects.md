@@ -691,19 +691,19 @@ public class Main {
 </details>
 
 ```quiz
-{"prompt": "class Box { boolean open; String label; } — what does System.out.println(b.open + \" \" + b.label) print for Box b = new Box()?", "options": ["It does not compile: the fields are not initialized", "false null", "false "], "answer": "false null"}
+{"prompt": "What does it print?", "input": "class Box {\n    boolean open;\n    String label;\n}\n\nBox b = new Box();\nSystem.out.println(b.open + \" \" + b.label);", "lang": "java", "options": ["It does not compile: the fields are not initialized", "false null", "false "], "answer": "false null"}
 ```
 
 ```quiz
-{"prompt": "A class declares void Rectangle(int w, int h) { … } and no other constructor. What does new Rectangle(3, 4) do?", "options": ["It builds a 3 by 4 rectangle", "It builds a rectangle with both fields 0", "It does not compile: the constructor requires no arguments"], "answer": "It does not compile: the constructor requires no arguments"}
+{"prompt": "A class declares this and no other constructor. What does new Rectangle(3, 4) do?", "input": "class Rectangle {\n    void Rectangle(int w, int h) { … }\n}", "lang": "java", "options": ["It builds a 3 by 4 rectangle", "It builds a rectangle with both fields 0", "It does not compile: the constructor requires no arguments"], "answer": "It does not compile: the constructor requires no arguments"}
 ```
 
 ```quiz
-{"prompt": "A constructor Rectangle(int width, int height, String name) runs width = width; height = height; this.name = name;. For new Rectangle(3, 4, \"box\"), what are name and area()?", "options": ["box and 12", "null and 0", "box and 0"], "answer": "box and 0"}
+{"prompt": "For new Rectangle(3, 4, \"box\"), what are name and area()?", "input": "Rectangle(int width, int height, String name) {\n    width = width;\n    height = height;\n    this.name = name;\n}", "lang": "java", "options": ["box and 12", "null and 0", "box and 0"], "answer": "box and 0"}
 ```
 
 ```quiz
-{"prompt": "Counter x = new Counter(); Counter y = new Counter(); Counter z = x; x.increment(); z.increment(); y.increment(); — what do x.count, y.count and z.count print?", "options": ["2 1 2", "1 1 1", "2 1 1"], "answer": "2 1 2"}
+{"prompt": "What do x.count, y.count and z.count print?", "input": "Counter x = new Counter();\nCounter y = new Counter();\nCounter z = x;\nx.increment();\nz.increment();\ny.increment();", "lang": "java", "options": ["2 1 2", "1 1 1", "2 1 1"], "answer": "2 1 2"}
 ```
 
 ---

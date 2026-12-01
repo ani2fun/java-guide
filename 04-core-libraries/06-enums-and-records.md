@@ -514,23 +514,23 @@ The cost is listing the permitted types, and updating that list whenever you add
 One check per objective. Answer before you open anything.
 
 ```quiz
-{"prompt": "enum Day { MON, TUE, WED, THU, FRI, SAT, SUN } — what does Day.FRI.ordinal() return?", "options": ["5", "4", "It throws"], "answer": "4"}
+{"prompt": "What does Day.FRI.ordinal() return?", "input": "enum Day { MON, TUE, WED, THU, FRI, SAT, SUN }", "lang": "java", "options": ["5", "4", "It throws"], "answer": "4"}
 ```
 
 ```quiz
-{"prompt": "enum Planet { EARTH(9.81); … Planet(double g) { … } } — what does new Planet(3.71) do?", "options": ["Creates a second planet", "It does not compile", "IllegalArgumentException at run time"], "answer": "It does not compile"}
+{"prompt": "What does new Planet(3.71) do?", "input": "enum Planet {\n    EARTH(9.81);\n\n    Planet(double g) { … }\n}", "lang": "java", "options": ["Creates a second planet", "It does not compile", "IllegalArgumentException at run time"], "answer": "It does not compile"}
 ```
 
 ```quiz
-{"prompt": "record Money(int cents, String currency) {} — what does System.out.println(new Money(100, \"USD\")) print on JDK 25?", "options": ["Money@1b6d3586", "Money[cents=100, currency=USD]", "100 USD"], "answer": "Money[cents=100, currency=USD]"}
+{"prompt": "What does it print on JDK 25?", "input": "record Money(int cents, String currency) {}\n\nSystem.out.println(new Money(100, \"USD\"));", "lang": "java", "options": ["Money@1b6d3586", "Money[cents=100, currency=USD]", "100 USD"], "answer": "Money[cents=100, currency=USD]"}
 ```
 
 ```quiz
-{"prompt": "record Team(List<String> members) {} with no compact constructor. The caller keeps the list it passed in, and later adds to it. What does team.members() show?", "options": ["The added element too", "Only the original elements", "It throws UnsupportedOperationException"], "answer": "The added element too"}
+{"prompt": "Team has no compact constructor. What does team.members() show?", "input": "record Team(List<String> members) {}\n\nList<String> list = new ArrayList<>(List.of(\"Ada\"));\nTeam team = new Team(list);\nlist.add(\"Linus\");", "lang": "java", "options": ["The added element too", "Only the original elements", "It throws UnsupportedOperationException"], "answer": "The added element too"}
 ```
 
 ```quiz
-{"prompt": "sealed interface Shape permits Circle, Square {} — does record Rectangle(double w, double h) implements Shape {} compile?", "options": ["Yes, records are always allowed", "Yes, but only with non-sealed", "No, Rectangle is not in the permits clause"], "answer": "No, Rectangle is not in the permits clause"}
+{"prompt": "Does the record compile?", "input": "sealed interface Shape permits Circle, Square {}\n\nrecord Rectangle(double w, double h) implements Shape {}", "lang": "java", "options": ["Yes, records are always allowed", "Yes, but only with non-sealed", "No, Rectangle is not in the permits clause"], "answer": "No, Rectangle is not in the permits clause"}
 ```
 
 <details>

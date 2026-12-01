@@ -558,7 +558,7 @@ One check per objective. Answer before you open anything.
 ```
 
 ```quiz
-{"prompt": "What does this print?  System.out.print(\"x\"); System.out.println(\"y\"); System.out.print(\"z\");", "options": ["x, y and z on three lines", "xyz on one line", "xy on one line, then z on the next"], "answer": "xy on one line, then z on the next"}
+{"prompt": "What does this print?", "input": "System.out.print(\"x\");\nSystem.out.println(\"y\");\nSystem.out.print(\"z\");", "lang": "java", "options": ["x, y and z on three lines", "xyz on one line", "xy on one line, then z on the next"], "answer": "xy on one line, then z on the next"}
 ```
 
 <details>

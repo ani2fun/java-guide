@@ -582,7 +582,7 @@ The cost of premature GC tuning is wasted effort on a system that's usually fine
 One check per objective. Answer before you open anything.
 
 ```quiz
-{"prompt": "static boolean running = true; a worker loops while (running) count++; main sets running = false after 100 ms. With no volatile and no lock, what can happen?", "options": ["The worker always stops within 100 ms", "The worker may never stop: the JIT may read running once and reuse the value", "It does not compile"], "answer": "The worker may never stop: the JIT may read running once and reuse the value"}
+{"prompt": "There is no volatile and no lock. What can happen?", "input": "static boolean running = true;\n\n// worker thread\nwhile (running) count++;\n\n// main, 100 ms later\nrunning = false;", "lang": "java", "options": ["The worker always stops within 100 ms", "The worker may never stop: the JIT may read running once and reuse the value", "It does not compile"], "answer": "The worker may never stop: the JIT may read running once and reuse the value"}
 ```
 
 ```quiz

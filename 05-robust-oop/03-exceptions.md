@@ -907,11 +907,11 @@ Use your own `catch` to handle the error, and your own `finally` for cleanup unr
 At least one check per objective. Answer before you open anything.
 
 ```quiz
-{"prompt": "A loop parses {\"1\", \"x\", \"3\"} with Integer.parseInt inside try, adds each to total, and prints \"skipped \" + s in catch (NumberFormatException e). After the loop it prints \"total: \" + total. What is printed?", "options": ["skipped x, then total: 4", "total: 4 only", "a NumberFormatException stack trace"], "answer": "skipped x, then total: 4"}
+{"prompt": "What is printed?", "input": "int total = 0;\nfor (String s : new String[] {\"1\", \"x\", \"3\"}) {\n    try {\n        total += Integer.parseInt(s);\n    } catch (NumberFormatException e) {\n        System.out.println(\"skipped \" + s);\n    }\n}\nSystem.out.println(\"total: \" + total);", "lang": "java", "options": ["skipped x, then total: 4", "total: 4 only", "a NumberFormatException stack trace"], "answer": "skipped x, then total: 4"}
 ```
 
 ```quiz
-{"prompt": "static void read() throws IOException { } is called from main as read(); with no try and no throws on main. What happens?", "options": ["It compiles, and runs fine because read() never throws", "It compiles, then crashes at run time", "unreported exception IOException; must be caught or declared to be thrown"], "answer": "unreported exception IOException; must be caught or declared to be thrown"}
+{"prompt": "What happens?", "input": "static void read() throws IOException { }\n\npublic static void main(String[] args) {\n    read();\n}", "lang": "java", "options": ["It compiles, and runs fine because read() never throws", "It compiles, then crashes at run time", "unreported exception IOException; must be caught or declared to be thrown"], "answer": "unreported exception IOException; must be caught or declared to be thrown"}
 ```
 
 ```quiz
@@ -919,27 +919,27 @@ At least one check per objective. Answer before you open anything.
 ```
 
 ```quiz
-{"prompt": "try (Resource a = new Resource(\"A\"); Resource b = new Resource(\"B\")) { System.out.println(\"use both\"); } — each Resource prints on open and on close. In what order?", "options": ["open A, open B, use both, close A, close B", "open A, open B, use both, close B, close A", "open A, use both, close A, open B, close B"], "answer": "open A, open B, use both, close B, close A"}
+{"prompt": "Each Resource prints on open and on close. In what order?", "input": "try (Resource a = new Resource(\"A\");\n     Resource b = new Resource(\"B\")) {\n    System.out.println(\"use both\");\n}", "lang": "java", "options": ["open A, open B, use both, close A, close B", "open A, open B, use both, close B, close A", "open A, use both, close A, open B, close B"], "answer": "open A, open B, use both, close B, close A"}
 ```
 
 ```quiz
-{"prompt": "The try block throws IllegalStateException, and the finally block says return \"from finally\";. What does the caller see?", "options": ["The IllegalStateException", "Both: the value, then the exception", "The value \"from finally\"; the exception is lost"], "answer": "The value \"from finally\"; the exception is lost"}
+{"prompt": "What does the caller see?", "input": "static String f() {\n    try {\n        throw new IllegalStateException();\n    } finally {\n        return \"from finally\";\n    }\n}", "lang": "java", "options": ["The IllegalStateException", "Both: the value, then the exception", "The value \"from finally\"; the exception is lost"], "answer": "The value \"from finally\"; the exception is lost"}
 ```
 
 ```quiz
-{"prompt": "static int f() { int x = 1; try { return x; } finally { x = 2; } } — what does f() return?", "options": ["1", "2", "It doesn't compile"], "answer": "1"}
+{"prompt": "What does f() return?", "input": "static int f() {\n    int x = 1;\n    try {\n        return x;\n    } finally {\n        x = 2;\n    }\n}", "lang": "java", "options": ["1", "2", "It doesn't compile"], "answer": "1"}
 ```
 
 ```quiz
-{"prompt": "main registers a shutdown hook that prints \"hook\", then runs try { println(\"in try\"); System.exit(0); } finally { println(\"finally\"); }. What is printed?", "options": ["in try, finally, hook", "in try, hook", "in try only"], "answer": "in try, hook"}
+{"prompt": "main runs this. What is printed?", "input": "Runtime.getRuntime().addShutdownHook(new Thread(() -> println(\"hook\")));\ntry {\n    println(\"in try\");\n    System.exit(0);\n} finally {\n    println(\"finally\");\n}", "lang": "java", "options": ["in try, finally, hook", "in try, hook", "in try only"], "answer": "in try, hook"}
 ```
 
 ```quiz
-{"prompt": "try (Resource r = new Resource(\"file\")) { throw new RuntimeException(\"oops\"); } catch (RuntimeException e) { println(\"catch\"); } finally { println(\"finally\"); } — Resource prints on open and close. In what order?", "options": ["open, catch, close, finally", "open, close, catch, finally", "open, catch, finally, close"], "answer": "open, close, catch, finally"}
+{"prompt": "Resource prints on open and close. In what order?", "input": "try (Resource r = new Resource(\"file\")) {\n    throw new RuntimeException(\"oops\");\n} catch (RuntimeException e) {\n    println(\"catch\");\n} finally {\n    println(\"finally\");\n}", "lang": "java", "options": ["open, catch, close, finally", "open, close, catch, finally", "open, catch, finally, close"], "answer": "open, close, catch, finally"}
 ```
 
 ```quiz
-{"prompt": "The body throws \"disk full\", and a hand-written finally { log.close(); } throws \"stream closed\". What does the caller's catch receive?", "options": ["\"disk full\", with \"stream closed\" suppressed", "\"stream closed\"; \"disk full\" is lost", "Both, as two separate exceptions"], "answer": "\"stream closed\"; \"disk full\" is lost"}
+{"prompt": "What does the caller's catch receive?", "input": "try {\n    // the body throws \"disk full\"\n} finally {\n    log.close();  // throws \"stream closed\"\n}", "lang": "java", "options": ["\"disk full\", with \"stream closed\" suppressed", "\"stream closed\"; \"disk full\" is lost", "Both, as two separate exceptions"], "answer": "\"stream closed\"; \"disk full\" is lost"}
 ```
 
 <details>

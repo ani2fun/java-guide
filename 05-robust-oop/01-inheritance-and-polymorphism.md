@@ -846,19 +846,19 @@ To add behavior to text, write a class that *has* a `String` field (composition)
 One check per objective. Answer before you open anything.
 
 ```quiz
-{"prompt": "class Animal { Animal(String n) { } } and class Dog extends Animal { Dog() { } } — what happens?", "options": ["It compiles, and new Dog() skips Animal's constructor", "It does not compile: the implicit super() finds no Animal()", "It compiles, then fails at run time"], "answer": "It does not compile: the implicit super() finds no Animal()"}
+{"prompt": "What happens?", "input": "class Animal {\n    Animal(String n) { }\n}\n\nclass Dog extends Animal {\n    Dog() { }\n}", "lang": "java", "options": ["It compiles, and new Dog() skips Animal's constructor", "It does not compile: the implicit super() finds no Animal()", "It compiles, then fails at run time"], "answer": "It does not compile: the implicit super() finds no Animal()"}
 ```
 
 ```quiz
-{"prompt": "Dog overrides speak() to return \"Woof\" and redeclares the field kind = \"dog\"; Animal has kind = \"animal\". For Animal a = new Dog(); what do a.speak() and a.kind give?", "options": ["Woof and dog", "... and animal", "Woof and animal"], "answer": "Woof and animal"}
+{"prompt": "What do a.speak() and a.kind give?", "input": "class Animal {\n    String kind = \"animal\";\n    String speak() { return \"...\"; }\n}\n\nclass Dog extends Animal {\n    String kind = \"dog\";\n    @Override String speak() { return \"Woof\"; }\n}\n\nAnimal a = new Dog();", "lang": "java", "options": ["Woof and dog", "... and animal", "Woof and animal"], "answer": "Woof and animal"}
 ```
 
 ```quiz
-{"prompt": "Animal a = new Cat(); Dog d = (Dog) a; — Dog and Cat both extend Animal. What happens?", "options": ["It does not compile", "It compiles, then throws ClassCastException at run time", "It compiles, and d is null"], "answer": "It compiles, then throws ClassCastException at run time"}
+{"prompt": "Dog and Cat both extend Animal. What happens?", "input": "Animal a = new Cat();\nDog d = (Dog) a;", "lang": "java", "options": ["It does not compile", "It compiles, then throws ClassCastException at run time", "It compiles, and d is null"], "answer": "It compiles, then throws ClassCastException at run time"}
 ```
 
 ```quiz
-{"prompt": "A class declares @Override String toString() { … } with no access modifier. What does javac say?", "options": ["attempting to assign weaker access privileges; was public", "method does not override or implement a method from a supertype", "It compiles"], "answer": "attempting to assign weaker access privileges; was public"}
+{"prompt": "A class declares this method, with no access modifier. What does javac say?", "input": "@Override\nString toString() { … }", "lang": "java", "options": ["attempting to assign weaker access privileges; was public", "method does not override or implement a method from a supertype", "It compiles"], "answer": "attempting to assign weaker access privileges; was public"}
 ```
 
 ```quiz

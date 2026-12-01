@@ -505,23 +505,23 @@ Automatic memory management costs you control over the timing. The payoff is tha
 One check per objective. Answer before you open anything.
 
 ```quiz
-{"prompt": "int[] a = {1, 2, 3}; int[] b = a; b[0] = 99; — what does System.out.println(a[0]) print?", "options": ["1", "99", "It does not compile"], "answer": "99"}
+{"prompt": "What does it print?", "input": "int[] a = {1, 2, 3};\nint[] b = a;\nb[0] = 99;\nSystem.out.println(a[0]);", "lang": "java", "options": ["1", "99", "It does not compile"], "answer": "99"}
 ```
 
 ```quiz
-{"prompt": "Integer r = 200, s = 200; — what do r == s and r.equals(s) print, in that order, on JDK 25 with default settings?", "options": ["true true", "false false", "false true"], "answer": "false true"}
+{"prompt": "On JDK 25 with default settings, what do the two lines print, in order?", "input": "Integer r = 200, s = 200;\nSystem.out.println(r == s);\nSystem.out.println(r.equals(s));", "lang": "java", "options": ["true true", "false false", "false true"], "answer": "false true"}
 ```
 
 ```quiz
-{"prompt": "int[] a = {1, 2}; int[] b = {1, 2}; — what does a.equals(b) print?", "options": ["false", "true", "It does not compile"], "answer": "false"}
+{"prompt": "What does it print?", "input": "int[] a = {1, 2};\nint[] b = {1, 2};\nSystem.out.println(a.equals(b));", "lang": "java", "options": ["false", "true", "It does not compile"], "answer": "false"}
 ```
 
 ```quiz
-{"prompt": "Integer count = null; then int n = count; — what happens?", "options": ["n is 0", "It does not compile", "NullPointerException at int n = count;"], "answer": "NullPointerException at int n = count;"}
+{"prompt": "What happens?", "input": "Integer count = null;\nint n = count;", "lang": "java", "options": ["n is 0", "It does not compile", "NullPointerException at int n = count;"], "answer": "NullPointerException at int n = count;"}
 ```
 
 ```quiz
-{"prompt": "Counter a = new Counter(); a = new Counter(); — nothing else refers to the first Counter. What is true of it?", "options": ["It is unreachable, and the garbage collector may reclaim it", "It is deleted at once", "It stays alive until main ends"], "answer": "It is unreachable, and the garbage collector may reclaim it"}
+{"prompt": "Nothing else refers to the first Counter. What is true of it?", "input": "Counter a = new Counter();\na = new Counter();", "lang": "java", "options": ["It is unreachable, and the garbage collector may reclaim it", "It is deleted at once", "It stays alive until main ends"], "answer": "It is unreachable, and the garbage collector may reclaim it"}
 ```
 
 <details>

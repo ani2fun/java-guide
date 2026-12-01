@@ -549,15 +549,15 @@ Spread initializers across a class, and you pay with an order that's textual, no
 One check per objective. Answer before you open anything.
 
 ```quiz
-{"prompt": "With the §1 Widget class (static int count = 0; the constructor does count++), what does new Widget(); new Widget(); System.out.println(Widget.count); print?", "options": ["1", "0", "2"], "answer": "2"}
+{"prompt": "With the §1 Widget class (static int count = 0; the constructor does count++), what does this print?", "input": "new Widget();\nnew Widget();\nSystem.out.println(Widget.count);", "lang": "java", "options": ["1", "0", "2"], "answer": "2"}
 ```
 
 ```quiz
-{"prompt": "Inside Circle (instance field double radius; static final double PI), which of these compiles: static double areaOf(double r) { return PI * r * r; } and static double area() { return PI * radius * radius; }?", "options": ["areaOf compiles; area does not", "Both compile", "Neither compiles"], "answer": "areaOf compiles; area does not"}
+{"prompt": "Which of the two static methods compiles?", "input": "class Circle {\n    double radius;\n    static final double PI = Math.PI;\n\n    static double areaOf(double r) { return PI * r * r; }\n    static double area() { return PI * radius * radius; }\n}", "lang": "java", "options": ["areaOf compiles; area does not", "Both compile", "Neither compiles"], "answer": "areaOf compiles; area does not"}
 ```
 
 ```quiz
-{"prompt": "Config has static final int MAX = 100; and a static block that prints \"Config initialized\". main prints only Config.MAX. What appears?", "options": ["Config initialized, then 100", "100 only", "100, then Config initialized"], "answer": "100 only"}
+{"prompt": "main prints only Config.MAX. What appears?", "input": "class Config {\n    static final int MAX = 100;\n\n    static {\n        System.out.println(\"Config initialized\");\n    }\n}\n\n// in main:\nSystem.out.println(Config.MAX);", "lang": "java", "options": ["Config initialized, then 100", "100 only", "100, then Config initialized"], "answer": "100 only"}
 ```
 
 <details>

@@ -571,23 +571,23 @@ When you need the position, or want to modify elements in place, use the classic
 One check per objective. Answer before you open anything.
 
 ```quiz
-{"prompt": "int i = 1; while (i < 20) { i *= 3; } System.out.println(i); — what does it print?", "options": ["9", "27", "81"], "answer": "27"}
+{"prompt": "What does it print?", "input": "int i = 1;\nwhile (i < 20) {\n    i *= 3;\n}\nSystem.out.println(i);", "lang": "java", "options": ["9", "27", "81"], "answer": "27"}
 ```
 
 ```quiz
-{"prompt": "for (int i = 0; i < 3; i++) { } System.out.println(i); — what happens?", "options": ["It prints 3", "It prints 2", "It does not compile: cannot find symbol i"], "answer": "It does not compile: cannot find symbol i"}
+{"prompt": "What happens?", "input": "for (int i = 0; i < 3; i++) {\n}\nSystem.out.println(i);", "lang": "java", "options": ["It prints 3", "It prints 2", "It does not compile: cannot find symbol i"], "answer": "It does not compile: cannot find symbol i"}
 ```
 
 ```quiz
-{"prompt": "for (int i = 0; i < 3; i++); { System.out.println(\"hi\"); } — how many times does hi print?", "options": ["Once", "Three times", "Never"], "answer": "Once"}
+{"prompt": "How many times does hi print?", "input": "for (int i = 0; i < 3; i++); {\n    System.out.println(\"hi\");\n}", "lang": "java", "options": ["Once", "Three times", "Never"], "answer": "Once"}
 ```
 
 ```quiz
-{"prompt": "int[] nums = {1, 2, 3}; for (int n : nums) { n = 0; } — then the same array is summed. What is the sum?", "options": ["0", "6", "It does not compile"], "answer": "6"}
+{"prompt": "After this loop, the same array is summed. What is the sum?", "input": "int[] nums = {1, 2, 3};\nfor (int n : nums) {\n    n = 0;\n}", "lang": "java", "options": ["0", "6", "It does not compile"], "answer": "6"}
 ```
 
 ```quiz
-{"prompt": "for (double x = 0.0; x < 1.0; x += 0.1) passes++; — starting from passes = 0, what is passes afterwards?", "options": ["10", "11", "The loop never ends"], "answer": "11"}
+{"prompt": "What is passes afterwards?", "input": "int passes = 0;\nfor (double x = 0.0; x < 1.0; x += 0.1) {\n    passes++;\n}", "lang": "java", "options": ["10", "11", "The loop never ends"], "answer": "11"}
 ```
 
 <details>

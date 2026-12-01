@@ -567,7 +567,7 @@ Exception in thread "main" java.lang.NumberFormatException: For input string: "3
 One check per objective. Answer before you open anything.
 
 ```quiz
-{"prompt": "What does System.out.printf(\"%.2f%n\", 2.0 / 3); print?", "options": ["0.66", "0.67", "0.6666666666666666"], "answer": "0.67"}
+{"prompt": "What does this line print?", "input": "System.out.printf(\"%.2f%n\", 2.0 / 3);", "lang": "java", "options": ["0.66", "0.67", "0.6666666666666666"], "answer": "0.67"}
 ```
 
 ```quiz
@@ -584,7 +584,7 @@ Call `sc.nextLine()` once after `nextInt()` to consume that leftover line break.
 </details>
 
 ```quiz
-{"prompt": "String a = \"7\", b = \"5\"; Which line prints 12?", "options": ["System.out.println(a + b);", "System.out.println(Integer.parseInt(a) + Integer.parseInt(b));", "System.out.println(\"\" + a + b);"], "answer": "System.out.println(Integer.parseInt(a) + Integer.parseInt(b));"}
+{"prompt": "Given these two strings, which line prints 12?", "input": "String a = \"7\", b = \"5\";", "lang": "java", "options": ["System.out.println(a + b);", "System.out.println(Integer.parseInt(a) + Integer.parseInt(b));", "System.out.println(\"\" + a + b);"], "answer": "System.out.println(Integer.parseInt(a) + Integer.parseInt(b));"}
 ```
 
 ```quiz

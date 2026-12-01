@@ -558,7 +558,7 @@ Here, the behavior lives *outside* the data (in the `switch`) — the opposite o
 One check per objective. Answer before you open anything.
 
 ```quiz
-{"prompt": "Object o = \"hello\"; if (o instanceof String s || s.isEmpty()) { … } — does it compile?", "options": ["Yes", "No: cannot find symbol s, because s is unbound when the left side is false", "Yes, but it throws NullPointerException"], "answer": "No: cannot find symbol s, because s is unbound when the left side is false"}
+{"prompt": "Does it compile?", "input": "Object o = \"hello\";\nif (o instanceof String s || s.isEmpty()) {\n    …\n}", "lang": "java", "options": ["Yes", "No: cannot find symbol s, because s is unbound when the left side is false", "Yes, but it throws NullPointerException"], "answer": "No: cannot find symbol s, because s is unbound when the left side is false"}
 ```
 
 ```quiz
@@ -566,11 +566,11 @@ One check per objective. Answer before you open anything.
 ```
 
 ```quiz
-{"prompt": "sealed interface Json permits JNull, JNum, JStr {} — a switch expression handles only JNum and JStr, with no default. What happens?", "options": ["It compiles; JNull falls through", "It compiles; JNull throws at run time", "the switch expression does not cover all possible input values"], "answer": "the switch expression does not cover all possible input values"}
+{"prompt": "The switch has no JNull case and no default. What happens?", "input": "sealed interface Json permits JNull, JNum, JStr {}\n\nString kind = switch (json) {\n    case JNum n -> \"number\";\n    case JStr s -> \"string\";\n};", "lang": "java", "options": ["It compiles; JNull falls through", "It compiles; JNull throws at run time", "the switch expression does not cover all possible input values"], "answer": "the switch expression does not cover all possible input values"}
 ```
 
 ```quiz
-{"prompt": "record Point(int x, int y) {} and record Line(Point start, Point end) {}. With the §4 describe, what does describe(new Line(new Point(2, 0), new Point(2, 9))) print?", "options": ["line from (2, 0) to (2, 9)", "vertical line at x = 2", "not a line"], "answer": "vertical line at x = 2"}
+{"prompt": "With the §4 describe, what does this print?", "input": "record Point(int x, int y) {}\nrecord Line(Point start, Point end) {}\n\ndescribe(new Line(new Point(2, 0), new Point(2, 9)));", "lang": "java", "options": ["line from (2, 0) to (2, 9)", "vertical line at x = 2", "not a line"], "answer": "vertical line at x = 2"}
 ```
 
 <details>

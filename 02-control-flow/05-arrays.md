@@ -600,23 +600,23 @@ Force a growable problem onto an array, and you pay for allocate-and-copy over a
 One check per objective. Answer before you open anything.
 
 ```quiz
-{"prompt": "double[] d = new double[2]; System.out.println(d[1]); — what does it print?", "options": ["0", "null", "0.0"], "answer": "0.0"}
+{"prompt": "What does it print?", "input": "double[] d = new double[2];\nSystem.out.println(d[1]);", "lang": "java", "options": ["0", "null", "0.0"], "answer": "0.0"}
 ```
 
 ```quiz
-{"prompt": "int[] a = {10, 20, 30}; System.out.println(a[a.length]); — what happens?", "options": ["It prints 30", "It throws ArrayIndexOutOfBoundsException: Index 3 out of bounds for length 3", "It does not compile"], "answer": "It throws ArrayIndexOutOfBoundsException: Index 3 out of bounds for length 3"}
+{"prompt": "What happens?", "input": "int[] a = {10, 20, 30};\nSystem.out.println(a[a.length]);", "lang": "java", "options": ["It prints 30", "It throws ArrayIndexOutOfBoundsException: Index 3 out of bounds for length 3", "It does not compile"], "answer": "It throws ArrayIndexOutOfBoundsException: Index 3 out of bounds for length 3"}
 ```
 
 ```quiz
-{"prompt": "Which loop header prints int[] v = {1, 2, 3, 4} from last to first, all four values?", "options": ["for (int i = v.length; i >= 0; i--)", "for (int i = v.length - 1; i > 0; i--)", "for (int i = v.length - 1; i >= 0; i--)"], "answer": "for (int i = v.length - 1; i >= 0; i--)"}
+{"prompt": "Which loop header prints v from last to first, all four values?", "input": "int[] v = {1, 2, 3, 4};", "lang": "java", "options": ["for (int i = v.length; i >= 0; i--)", "for (int i = v.length - 1; i > 0; i--)", "for (int i = v.length - 1; i >= 0; i--)"], "answer": "for (int i = v.length - 1; i >= 0; i--)"}
 ```
 
 ```quiz
-{"prompt": "int[][] m = { {1, 2}, {3, 4, 5} }; System.out.println(m[1].length); — what does it print?", "options": ["2", "3", "5"], "answer": "3"}
+{"prompt": "What does it print?", "input": "int[][] m = { {1, 2}, {3, 4, 5} };\nSystem.out.println(m[1].length);", "lang": "java", "options": ["2", "3", "5"], "answer": "3"}
 ```
 
 ```quiz
-{"prompt": "int[] a = {1, 2, 3}; int[] b = {1, 2, 3}; System.out.println(a == b); — what does it print?", "options": ["true", "false", "It does not compile"], "answer": "false"}
+{"prompt": "What does it print?", "input": "int[] a = {1, 2, 3};\nint[] b = {1, 2, 3};\nSystem.out.println(a == b);", "lang": "java", "options": ["true", "false", "It does not compile"], "answer": "false"}
 ```
 
 <details>

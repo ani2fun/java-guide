@@ -481,15 +481,15 @@ The cost is boilerplate that has to stay consistent. The payoff is correctness i
 One check per objective. Answer before you open anything.
 
 ```quiz
-{"prompt": "class Point has fields x, y and no equals override. What do new Point(1, 2) == new Point(1, 2) and new Point(1, 2).equals(new Point(1, 2)) print?", "options": ["false true", "false false", "true true"], "answer": "false false"}
+{"prompt": "Point has no equals override. What do the two lines print?", "input": "class Point {\n    final int x, y;\n    Point(int x, int y) { this.x = x; this.y = y; }\n}\n\nSystem.out.println(new Point(1, 2) == new Point(1, 2));\nSystem.out.println(new Point(1, 2).equals(new Point(1, 2)));", "lang": "java", "options": ["false true", "false false", "true true"], "answer": "false false"}
 ```
 
 ```quiz
-{"prompt": "Point declares public boolean equals(Point p) with no @Override, and a correct hashCode. set.add(new Point(1, 2)); — what does set.contains(new Point(1, 2)) print for a HashSet?", "options": ["false", "true", "It does not compile"], "answer": "false"}
+{"prompt": "Point has a correct hashCode, and this equals with no @Override. What does it print?", "input": "class Point {\n    // fields, constructor, a correct hashCode()\n    public boolean equals(Point p) { … }\n}\n\nSet<Point> set = new HashSet<>();\nset.add(new Point(1, 2));\nSystem.out.println(set.contains(new Point(1, 2)));", "lang": "java", "options": ["false", "true", "It does not compile"], "answer": "false"}
 ```
 
 ```quiz
-{"prompt": "Point overrides equals(Object) but not hashCode. After set.add(new Point(1, 2)) twice on a HashSet, what is set.size()?", "options": ["1", "It throws", "2"], "answer": "2"}
+{"prompt": "Point overrides equals(Object) but not hashCode. What is set.size()?", "input": "Set<Point> set = new HashSet<>();\nset.add(new Point(1, 2));\nset.add(new Point(1, 2));", "lang": "java", "options": ["1", "It throws", "2"], "answer": "2"}
 ```
 
 ```quiz

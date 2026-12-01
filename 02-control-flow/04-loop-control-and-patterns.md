@@ -637,23 +637,23 @@ Never seed a max or min with a "convenient" `0` that happens to be a valid value
 One check per objective. Answer before you open anything.
 
 ```quiz
-{"prompt": "for (int i = 1; i <= 4; i++) { switch (i) { case 2: System.out.println(\"found 2\"); break; default: System.out.println(\"checked \" + i); } } — how many lines does it print?", "options": ["2", "4", "1"], "answer": "4"}
+{"prompt": "How many lines does it print?", "input": "for (int i = 1; i <= 4; i++) {\n    switch (i) {\n        case 2:\n            System.out.println(\"found 2\");\n            break;\n        default:\n            System.out.println(\"checked \" + i);\n    }\n}", "lang": "java", "options": ["2", "4", "1"], "answer": "4"}
 ```
 
 ```quiz
-{"prompt": "rows: for (int i = 1; i <= 3; i++) { for (int j = 1; j <= 3; j++) { if (j > i) continue rows; print the pair } } — how many pairs print?", "options": ["3", "9", "6"], "answer": "6"}
+{"prompt": "How many pairs print?", "input": "rows:\nfor (int i = 1; i <= 3; i++) {\n    for (int j = 1; j <= 3; j++) {\n        if (j > i) continue rows;\n        System.out.println(i + \",\" + j);\n    }\n}", "lang": "java", "options": ["3", "9", "6"], "answer": "6"}
 ```
 
 ```quiz
-{"prompt": "int i = 0; while (i < 5) { if (i == 2) continue; System.out.println(i); i++; } — what happens?", "options": ["It prints 0, 1, 3 and 4", "It prints 0 and 1, then never ends", "It does not compile"], "answer": "It prints 0 and 1, then never ends"}
+{"prompt": "What happens?", "input": "int i = 0;\nwhile (i < 5) {\n    if (i == 2) continue;\n    System.out.println(i);\n    i++;\n}", "lang": "java", "options": ["It prints 0, 1, 3 and 4", "It prints 0 and 1, then never ends", "It does not compile"], "answer": "It prints 0 and 1, then never ends"}
 ```
 
 ```quiz
-{"prompt": "int[] v = {7, 3, 9}; int min = 0; for (int x : v) { if (x < min) min = x; } System.out.println(min); — what does it print?", "options": ["0", "3", "9"], "answer": "0"}
+{"prompt": "What does it print?", "input": "int[] v = {7, 3, 9};\nint min = 0;\nfor (int x : v) {\n    if (x < min) min = x;\n}\nSystem.out.println(min);", "lang": "java", "options": ["0", "3", "9"], "answer": "0"}
 ```
 
 ```quiz
-{"prompt": "int sum = 15, count = 2; System.out.println(sum / count); — what does it print?", "options": ["7.5", "8", "7"], "answer": "7"}
+{"prompt": "What does it print?", "input": "int sum = 15, count = 2;\nSystem.out.println(sum / count);", "lang": "java", "options": ["7.5", "8", "7"], "answer": "7"}
 ```
 
 <details>

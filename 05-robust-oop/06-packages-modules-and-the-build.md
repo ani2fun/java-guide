@@ -661,7 +661,7 @@ or the Gradle equivalent, `implementation("com.google.guava:guava:33.0.0-jre")` 
 One check per objective. Answer before you open anything.
 
 ```quiz
-{"prompt": "src/anywhere/Text.java begins with package com.example.util;. After javac -d out src/anywhere/Text.java, where is Text.class?", "options": ["out/anywhere/Text.class", "out/com/example/util/Text.class", "out/Text.class"], "answer": "out/com/example/util/Text.class"}
+{"prompt": "src/anywhere/Text.java begins like this. After javac -d out src/anywhere/Text.java, where is Text.class?", "input": "// src/anywhere/Text.java\npackage com.example.util;", "lang": "java", "options": ["out/anywhere/Text.class", "out/com/example/util/Text.class", "out/Text.class"], "answer": "out/com/example/util/Text.class"}
 ```
 
 ```quiz

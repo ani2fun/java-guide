@@ -754,11 +754,11 @@ Main.java:6: error: bad operand types for binary operator '>='
 One check per objective. Answer before you open anything.
 
 ```quiz
-{"prompt": "The chain tests score >= 70 first (print C), then else if score >= 90 (print A), then else (print F). What does score = 85 print?", "options": ["A", "F", "C"], "answer": "C"}
+{"prompt": "What does it print?", "input": "int score = 85;\nif (score >= 70) {\n    System.out.println(\"C\");\n} else if (score >= 90) {\n    System.out.println(\"A\");\n} else {\n    System.out.println(\"F\");\n}", "lang": "java", "options": ["A", "F", "C"], "answer": "C"}
 ```
 
 ```quiz
-{"prompt": "int temp = 25; if (temp < 10); { System.out.println(\"cold\"); } — what does it print?", "options": ["Nothing", "cold", "It does not compile"], "answer": "cold"}
+{"prompt": "What does it print?", "input": "int temp = 25;\nif (temp < 10); {\n    System.out.println(\"cold\");\n}", "lang": "java", "options": ["Nothing", "cold", "It does not compile"], "answer": "cold"}
 ```
 
 ```quiz
@@ -770,7 +770,7 @@ One check per objective. Answer before you open anything.
 ```
 
 ```quiz
-{"prompt": "boolean whole = true; System.out.println(whole ? 1 : 2.5); — what does it print?", "options": ["1", "1.0", "2.5"], "answer": "1.0"}
+{"prompt": "What does it print?", "input": "boolean whole = true;\nSystem.out.println(whole ? 1 : 2.5);", "lang": "java", "options": ["1", "1.0", "2.5"], "answer": "1.0"}
 ```
 
 <details>
