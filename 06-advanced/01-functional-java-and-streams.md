@@ -147,7 +147,7 @@ Exception in thread "main" java.lang.UnsupportedOperationException
 **The idea.**
 *The mechanics.* `stream()` produces a stream object. Each intermediate operation wraps it in another stream that records the operation, but doesn't do anything yet. Only the terminal `collect` drives elements through the whole chain. The pipeline expresses the *what*, and the library owns the *how* (the iteration).
 
-**In practice.** A stream is single-use, and it isn't a collection. The API says a stream "should be operated on (invoking an intermediate or terminal stream operation) only once" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.stream.Stream">[2]</abbr></a>. Use it a second time, and it throws:
+*Concrete bite.* A stream is single-use, and it isn't a collection. The API says a stream "should be operated on (invoking an intermediate or terminal stream operation) only once" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.stream.Stream">[2]</abbr></a>. Use it a second time, and it throws:
 
 ```java run
 import java.util.List;
@@ -256,7 +256,7 @@ concat:  [a, b, c]
 **The idea.**
 *The mechanics.* `flatMap(List::stream)` turned each inner list into a stream, and poured all those streams into one. The empty list contributed zero elements, so it simply vanished. `Stream.of(…)` makes a stream from the values you list, and `concat` ran one stream after the other.
 
-**In practice.** The `map` line is the trap: it printed `[[1, 2], [3], []]`, still three lists. Asking `map` to flatten does nothing, because `map` never changes the number of elements.
+*Concrete bite.* The `map` line is the trap: it printed `[[1, 2], [3], []]`, still three lists. Asking `map` to flatten does nothing, because `map` never changes the number of elements.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
@@ -311,7 +311,7 @@ even=[2, 4]
 **The idea.**
 *The mechanics.* `reduce(identity, accumulator)` applies the accumulator over and over, starting from the identity. The API requires that "the `identity` value must be an identity for the accumulator function" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.stream.Stream.reduce(Object, BinaryOperator)">[2]</abbr></a>: `0` for a sum, `""` for concatenation. A `Collector`, meanwhile, is a recipe for gathering elements into a container. `groupingBy`, `toList`, `joining`, `counting` and `partitioningBy` cover most needs <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.stream.Collectors">[3]</abbr></a>.
 
-**In practice.** Seed a sum with `1` — the identity for *multiplication* — and every result is off by one:
+*Concrete bite.* Seed a sum with `1` — the identity for *multiplication* — and every result is off by one:
 
 ```java run
 import java.util.List;
@@ -539,7 +539,7 @@ found: 2
 
 Stateless steps such as `filter` and `map` remember nothing between elements. A short-circuiting terminal (`findFirst`, `anyMatch`) or intermediate operation (`limit`) stops early.
 
-**In practice.** The `peek` output is the proof: only `1` and `2` were processed. This is also why a stream can have an infinite source. `Stream.iterate(1, n -> n * 2)` generates 1, 2, 4, 8, … forever, yet a short-circuiting step still lets it finish:
+*Concrete bite.* The `peek` output is the proof: only `1` and `2` were processed. This is also why a stream can have an infinite source. `Stream.iterate(1, n -> n * 2)` generates 1, 2, 4, 8, … forever, yet a short-circuiting step still lets it finish:
 
 ```java run
 import java.util.stream.Stream;
@@ -675,7 +675,7 @@ none
 
 None of them ever exposes a raw `null`.
 
-**In practice.** Calling `get()` on an empty `Optional` defeats the whole purpose, and throws:
+*Concrete bite.* Calling `get()` on an empty `Optional` defeats the whole purpose, and throws:
 
 ```java run
 import java.util.Optional;
@@ -774,7 +774,7 @@ public class Main {
 **The idea.**
 *The mechanics.* A parallel stream splits the source into chunks, processes them on a pool of threads, and then combines the partial results. That's correct as long as the operations are stateless and the combination is associative <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/package-summary.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.stream package summary, &quot;Associativity&quot;">[1]</abbr></a>. `sum`, `map`, `filter` and `collect` all qualify.
 
-**In practice.** Touch shared mutable state, and the threads corrupt it. This is called a **data race**, and it produces no error — only wrong answers.
+*Concrete bite.* Touch shared mutable state, and the threads corrupt it. This is called a **data race**, and it produces no error — only wrong answers.
 
 First, a word on why the example below counts in an `int[]`. A lambda may use a local variable only if it's effectively final <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.27.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §15.27.2">[7]</abbr></a>, so the obvious `total += n` doesn't compile:
 

@@ -90,7 +90,7 @@ The numbers themselves vary from run to run, which is why we compare them instea
 - Inside one expression such as `a + b + c`, Java may skip the in-between Strings and build the result in one step. Since JDK 9, javac hands that step to a library method chosen at run time <a href="https://openjdk.org/jeps/280" target="_blank" rel="noopener noreferrer"><abbr title="JEP 280: Indify String Concatenation">[3]</abbr></a>.
 - A *loop* is different. Each pass runs the expression again, and each new String copies every character built so far.
 
-**In practice.** Append one character `N` times with `out += "x"`. Pass `k` copies `k` characters, so the total is `1 + 2 + … + N`, about N²/2 copies. That's **quadratic**.
+*Concrete bite.* Append one character `N` times with `out += "x"`. Pass `k` copies `k` characters, so the total is `1 + 2 + … + N`, about N²/2 copies. That's **quadratic**.
 
 The result is correct, so nothing warns you. Only the time grows. Doubling `N` should roughly quadruple the `+=` time. Your times will differ from these:
 
@@ -217,7 +217,7 @@ true
 
 When the room runs out, the builder "is automatically made larger" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/StringBuilder.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.lang.StringBuilder">[4]</abbr></a>. OpenJDK grows it to twice its size plus 2 (16, 34, 70, 142 in a run), so the copies stay rare, and N appends cost O(N) in total. (Since JDK 9, that array holds bytes, not `char`s, to save memory on Latin-1 text <a href="https://openjdk.org/jeps/254" target="_blank" rel="noopener noreferrer"><abbr title="JEP 254: Compact Strings">[5]</abbr></a>. The API is the same.)
 
-**In practice.** `StringBuilder` does **not** override `equals` <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/StringBuilder.html#compareTo(java.lang.StringBuilder)" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, StringBuilder.compareTo, API Note">[6]</abbr></a>. It inherits `Object`'s `equals`, which is identity, the same trap as arrays in [References, Equality & the Object Model](/synapse/programming-languages/java/classes-and-objects/references-equality-and-the-object-model):
+*Concrete bite.* `StringBuilder` does **not** override `equals` <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/StringBuilder.html#compareTo(java.lang.StringBuilder)" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, StringBuilder.compareTo, API Note">[6]</abbr></a>. It inherits `Object`'s `equals`, which is identity, the same trap as arrays in [References, Equality & the Object Model](/synapse/programming-languages/java/classes-and-objects/references-equality-and-the-object-model):
 
 ```java run
 import static java.lang.IO.println;
@@ -294,7 +294,7 @@ Written as two literals, `"he" + "llo"` is a constant expression, so it's pooled
 **The idea.**
 *The mechanics.* The class `String` keeps a private pool, "initially empty" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html#intern()" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, String.intern()">[9]</abbr></a>. `intern()` looks for an equal string there. If it finds one, it returns that one. Otherwise, it adds this string and returns it. Literals are interned "as if by execution of the method `String.intern`" <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §3.10.5">[8]</abbr></a>.
 
-**In practice.** `b == c` coming out `false` is the identity trap again. Only pooled strings share identity, and a variable-built string isn't pooled. `intern()` *can* make `==` work, but if you need it to compare strings, that's a sign you should use `.equals`.
+*Concrete bite.* `b == c` coming out `false` is the identity trap again. Only pooled strings share identity, and a variable-built string isn't pooled. `intern()` *can* make `==` work, but if you need it to compare strings, that's a sign you should use `.equals`.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
@@ -346,7 +346,7 @@ ababab
 **The idea.**
 *The mechanics.* The argument to `split` isn't plain text. It's a **regular expression**, a small pattern language in which some characters have special meanings <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/regex/Pattern.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.regex.Pattern">[18]</abbr></a>. Letters and `,` match themselves. `.` means "any character", and `|` means "or".
 
-**In practice.** Split a version number on `.`, and every character is a separator:
+*Concrete bite.* Split a version number on `.`, and every character is a separator:
 
 ```java run
 import java.util.Arrays;
@@ -456,7 +456,7 @@ Main.java:5: error: illegal text block open delimiter sequence, missing line ter
                       ^
 ```
 
-**In practice.** The compiler strips the *common minimum* indentation, and the closing `"""` counts when it sits on its own line. Move it to the far left, and nothing gets stripped:
+*Concrete bite.* The compiler strips the *common minimum* indentation, and the closing `"""` counts when it sits on its own line. Move it to the far left, and nothing gets stripped:
 
 ```java run
 import static java.lang.IO.print;

@@ -106,7 +106,7 @@ The empty `<>` after `ArrayList` is the **diamond** form <a href="https://docs.o
 **The idea.**
 *The mechanics.* `ArrayList` keeps its elements in an array. When the array fills, it allocates a bigger one and copies the elements over. The API leaves the growth policy unspecified "beyond the fact that adding an element has constant amortized time cost" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ArrayList.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.ArrayList">[2]</abbr></a>. Underneath, `get` and `set` are direct array indexing.
 
-**In practice.** Not every `List` grows. `List.of(...)` builds an **unmodifiable** list, and any `add`, `remove` or `set` throws <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.List, Unmodifiable Lists">[1]</abbr></a>:
+*Concrete bite.* Not every `List` grows. `List.of(...)` builds an **unmodifiable** list, and any `add`, `remove` or `set` throws <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.List, Unmodifiable Lists">[1]</abbr></a>:
 
 ```java run
 import java.util.List;
@@ -206,7 +206,7 @@ Exception in thread "main" java.lang.NullPointerException: Cannot invoke "java.l
 **The idea.**
 *The mechanics.* Boxing is automatic, and so is its failure. A `List` method may take either an index (`int`) or an element (`Object`), and `List` declares both versions: `remove(int index)` and `remove(Object o)` <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.List">[1]</abbr></a>. The compiler first looks for a method that fits *without* boxing <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §15.12.2">[6]</abbr></a>. With an `int` argument, `remove(int)` fits, so it wins.
 
-**In practice.** `remove(1)` on a `List<Integer>` removes the element at **index** 1, not the value `1`:
+*Concrete bite.* `remove(1)` on a `List<Integer>` removes the element at **index** 1, not the value `1`:
 
 ```java run viz=array:nums
 import java.util.List;
@@ -300,7 +300,7 @@ The variable type (`List`) is the contract, and the `new` type is the implementa
 **The idea.**
 *The mechanics.* The compiler checks a call on a `List` variable against `List`'s declared methods only. So any object whose class implements `List` will do. At run time, the actual implementation's methods run. [Inheritance & Polymorphism](/synapse/programming-languages/java/robust-oop/inheritance-and-polymorphism) calls this dynamic dispatch. Your code depends on the interface, not the class.
 
-**In practice.** The payoff is swap-ability. Change `new ArrayList<>()` to `new LinkedList<>()`, and nothing else breaks, because every caller spoke to `List`. Declare the variable as `ArrayList` instead, and the choice is welded in. Callers can now use `ArrayList`-only methods, and swapping becomes a refactor.
+*Concrete bite.* The payoff is swap-ability. Change `new ArrayList<>()` to `new LinkedList<>()`, and nothing else breaks, because every caller spoke to `List`. Declare the variable as `ArrayList` instead, and the choice is welded in. Callers can now use `ArrayList`-only methods, and swapping becomes a refactor.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
@@ -345,7 +345,7 @@ public class Main {
 
 Suppose something *other* than the iterator adds or removes an element. The counts then differ, and `next()` throws `ConcurrentModificationException`. This is called **fail-fast**, because it catches the bug instead of silently skipping or repeating elements <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ArrayList.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.ArrayList">[2]</abbr></a>.
 
-**In practice.** Remove from the list inside a for-each, and it throws:
+*Concrete bite.* Remove from the list inside a for-each, and it throws:
 
 ```java run viz=array:nums
 import java.util.List;
@@ -493,7 +493,7 @@ public class Main {
 
 `Integer` and `String` implement it. A class you write doesn't, until you say so.
 
-**In practice.** Sort a list of your own objects, and there's no order to use:
+*Concrete bite.* Sort a list of your own objects, and there's no order to use:
 
 ```java run
 import java.util.ArrayList;
@@ -638,7 +638,7 @@ a
 **The idea.**
 *The mechanics.* Each end has two families of methods <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Deque.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Deque">[15]</abbr></a>. One family throws an exception when the deque is empty: `pop`, `removeFirst`, `getFirst`. The other returns `null`: `poll`, `peek`. `ArrayDeque` also rejects `null` elements, so a `null` from `poll` always means "empty" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ArrayDeque.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.ArrayDeque">[16]</abbr></a>.
 
-**In practice.** On an empty deque, `poll` and `peek` do no harm, but `pop` throws:
+*Concrete bite.* On an empty deque, `poll` and `peek` do no harm, but `pop` throws:
 
 ```java run
 import java.util.ArrayDeque;

@@ -86,7 +86,7 @@ HELLO
 **The idea.**
 *The mechanics.* The compiler checks every use of a `Box<String>` as if `T` were `String`. The guarantee is static: any code that makes a `Box<String>` hold or return something other than a `String` simply doesn't compile.
 
-**In practice.** You feel that guarantee as a compile error the moment you misuse the box:
+*Concrete bite.* You feel that guarantee as a compile error the moment you misuse the box:
 
 ```java run
 import static java.lang.IO.println;
@@ -187,7 +187,7 @@ Notice that nobody wrote `<Integer>` at the call site. The compiler **inferred**
 **The idea.**
 *The mechanics.* A bound is a compile-time promise about what `T` can do. `T extends Comparable<T>` tells the compiler that every `T` has `compareTo`, so the call type-checks. In return, callers may pass only `Comparable` types.
 
-**In practice.** Drop the bound, and the method can't use anything type-specific:
+*Concrete bite.* Drop the bound, and the method can't use anything type-specific:
 
 ```java run
 public class Main {
@@ -372,7 +372,7 @@ Main.java:7: error: incompatible types: int cannot be converted to CAP#1
 
 `CAP#1` is javac's name for "the unknown type behind `?`". For all the compiler knows, the list might be a `List<Double>`, so no `Integer` is allowed in.
 
-**In practice.** Declare the parameter as the invariant `List<Number>`, and the same call is rejected:
+*Concrete bite.* Declare the parameter as the invariant `List<Number>`, and the same call is rejected:
 
 ```java run
 import java.util.List;
@@ -453,7 +453,7 @@ $ javap -c Main
 
 In the bytecode, `Box.get` returns `Object`, and a `checkcast` to `String` follows the call. That cast can't fail here, because the compiler already proved the types. A raw type, as in [§1](#1-generic-classes-type-parameters), skips that proof — and the inserted cast is exactly what threw.
 
-**In practice.** Because the type argument is gone at run time, the JVM has no way to check it. So `instanceof` accepts `List<String>` only when the compiler can prove the `<String>` part in advance <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.20.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §15.20.2">[9]</abbr></a>. Starting from an `Object`, it can't:
+*Concrete bite.* Because the type argument is gone at run time, the JVM has no way to check it. So `instanceof` accepts `List<String>` only when the compiler can prove the `<String>` part in advance <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.20.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §15.20.2">[9]</abbr></a>. Starting from an `Object`, it can't:
 
 ```java run
 import java.util.List;

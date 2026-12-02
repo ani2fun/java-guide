@@ -93,7 +93,7 @@ done
 **The idea.**
 *The mechanics.* When code in a `try` throws, the JVM abandons the rest of the `try` block. It looks for a `catch` whose type matches the exception (here, `NumberFormatException`). If one matches, its body runs, and execution continues after the whole `try`/`catch`. The thrown object (`e`) carries the details: a message and a stack trace.
 
-**In practice.** The win here is targeted recovery. You guard only the operations that can fail, and the handler decides what "recover" means (skip, retry, use a default). Catch too broadly (`catch (Exception e)`), and you may swallow bugs you need to see. Catch the *specific* type, and unexpected exceptions still propagate.
+*Concrete bite.* The win here is targeted recovery. You guard only the operations that can fail, and the handler decides what "recover" means (skip, retry, use a default). Catch too broadly (`catch (Exception e)`), and you may swallow bugs you need to see. Catch the *specific* type, and unexpected exceptions still propagate.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
@@ -160,7 +160,7 @@ Exception in thread "main" java.lang.ArithmeticException: / by zero
 **The idea.**
 *The mechanics.* The compiler keeps track of *checked* exceptions: any code that can throw one must either `catch` it or declare it with `throws` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §11.2">[2]</abbr></a>. `RuntimeException`s and `Error`s are exempt. They could happen almost anywhere, so requiring declarations for them would be unbearable.
 
-**In practice.** Call something that throws a *checked* exception without handling it, and the compiler refuses:
+*Concrete bite.* Call something that throws a *checked* exception without handling it, and the compiler refuses:
 
 ```java run
 import java.io.IOException;
@@ -233,7 +233,7 @@ skipped 2: ArrayIndexOutOfBoundsException
 **The idea.**
 *The mechanics.* In a multi-catch, `e` has the closest common supertype of the listed types, so you can call only the methods they share. `e` is also implicitly `final`, which means the handler can't assign to it <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §14.20">[4]</abbr></a>.
 
-**In practice.** The alternatives may not be related by subclassing <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §14.20">[4]</abbr></a>. `NumberFormatException` extends `IllegalArgumentException`, so listing both is redundant — and javac tells you so:
+*Concrete bite.* The alternatives may not be related by subclassing <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §14.20">[4]</abbr></a>. `NumberFormatException` extends `IllegalArgumentException`, so listing both is redundant — and javac tells you so:
 
 ```java run
 import static java.lang.IO.println;
@@ -391,7 +391,7 @@ Exception in thread "main" java.lang.IllegalArgumentException: negative age: -5
 
 Read it from the top down. The first `at` line is where the exception was thrown: `checkAge`, line 6. Each line below it is a caller that was waiting: `register` at line 11, then `main` at line 15. When you're debugging, the first line under the message is the one to open first.
 
-**In practice.** A custom exception beats a generic one (`throw new Exception("...")`). Callers can `catch (InsufficientFundsException e)` specifically, and tell it apart from other failures. The type itself documents the condition, and the message (`super(msg)`) and any extra fields travel with it to the handler.
+*Concrete bite.* A custom exception beats a generic one (`throw new Exception("...")`). Callers can `catch (InsufficientFundsException e)` specifically, and tell it apart from other failures. The type itself documents the condition, and the message (`super(msg)`) and any extra fields travel with it to the handler.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
@@ -556,7 +556,7 @@ hook: cleaning up
 
 `main` registered the hook first; the JVM kept it aside without running it. `System.exit` began the shutdown, the JVM ran the hook, and then the program ended. `finally` still didn't get its chance, but the hook did. Hooks also run when the program ends normally or on Ctrl+C. They don't run on a hard kill or a crash, and nothing can.
 
-**In practice.** The surprise is that `finally ran` comes before `from try`, because people expect a `return` to leave immediately. It doesn't. `finally` always gets its turn first — and that's the whole point. You can release the lock or close the file, even if you bailed out early.
+*Concrete bite.* The surprise is that `finally ran` comes before `from try`, because people expect a `return` to leave immediately. It doesn't. `finally` always gets its turn first — and that's the whole point. You can release the lock or close the file, even if you bailed out early.
 
 *Watch out: a `return` inside `finally`.* If `finally` itself ends abruptly, through a `return` or a `throw`, that outcome replaces the `try`'s, and the original exception is discarded <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §14.20.2">[5]</abbr></a>:
 
@@ -698,7 +698,7 @@ suppressed: close of file failed
 
 **Analysis.** The resource was closed before the `catch` ran. The body's `body failed` is the exception that arrived, so the real cause isn't lost. The `close()` failure rode along with it, and `getSuppressed()` <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Throwable.html" target="_blank" rel="noopener noreferrer"><abbr title="java.lang.Throwable, Java SE 25 API (getSuppressed)">[12]</abbr></a> returned it.
 
-**In practice.** The alternative — a manual `finally { r.close(); }` — is where leaks hide. Forget it, get the ordering wrong, or let `close()` itself throw and mask the real error, and a file handle or connection leaks.
+*Concrete bite.* The alternative — a manual `finally { r.close(); }` — is where leaks hide. Forget it, get the ordering wrong, or let `close()` itself throw and mask the real error, and a file handle or connection leaks.
 
 The masking is the subtle one, so let's watch it happen. This fake log file simulates a real-world failure: writing fails because the disk is full, and then closing fails too, because the stream is now in a bad state. The same work is done twice, once closed by hand and once with `try`-with-resources:
 

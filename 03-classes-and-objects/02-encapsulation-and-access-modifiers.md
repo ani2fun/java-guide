@@ -82,7 +82,7 @@ public class Main {
 **The idea.**
 *The mechanics.* The **compiler** enforces `private`. A `private` member can be used only inside the class that declares it <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.6.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §6.6.1">[1]</abbr></a>. The compiler rejects any use from elsewhere before the program ever runs.
 
-**In practice.** Reach for the field directly, and it won't compile:
+*Concrete bite.* Reach for the field directly, and it won't compile:
 
 ```java run
 import static java.lang.IO.println;
@@ -163,7 +163,7 @@ The method enforced the invariant "deposits must be positive". The class can gua
 **The idea.**
 *The mechanics.* A mutating method is a gate. It validates before changing state, so the invariants hold after every call. With a `private` field, the class's own methods are the only paths to it. Guard every one of them, and no path leads to an invalid value.
 
-**In practice.** A `public` field has no gate — it accepts anything:
+*Concrete bite.* A `public` field has no gate — it accepts anything:
 
 ```java run
 import static java.lang.IO.println;
@@ -277,7 +277,7 @@ Main.java:6: error: balance has private access in Account
 **The idea.**
 *The mechanics.* For each access, the compiler checks the member's modifier against where the access sits: the same class, the same package, or a subclass. `protected` adds subclass access, which only matters once classes inherit from each other.
 
-**In practice.** The check works per class, **not per object**. A method of `Account` may read the `private` field of *another* `Account`:
+*Concrete bite.* The check works per class, **not per object**. A method of `Account` may read the `private` field of *another* `Account`:
 
 ```java run
 import static java.lang.IO.println;
@@ -381,7 +381,7 @@ Main.java:8: error: variable y might not have been initialized
 1 error
 ```
 
-**In practice.** Add a method that tries to change a `final` field, and it won't compile:
+*Concrete bite.* Add a method that tries to change a `final` field, and it won't compile:
 
 ```java run
 class Point {

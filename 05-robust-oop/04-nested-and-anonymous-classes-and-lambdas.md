@@ -143,7 +143,7 @@ public class Main {
 
 `sa` and `sa2` share `a`'s `count`, so the second step on `a` gives `2`. Meanwhile, `sb` works on `b`'s `count`, starting from `100`. A `static` nested class carries no such link. It's still a member of `Outer`, so it can use `Outer`'s `private` members. `private static` members need no `Outer` object at all; `private` instance members it can reach only through an `Outer` object it's been given.
 
-**In practice.** An inner object can't exist without its outer object. `new Outer.Inner()` in `main` names no enclosing instance, so javac refuses:
+*Concrete bite.* An inner object can't exist without its outer object. `new Outer.Inner()` in `main` names no enclosing instance, so javac refuses:
 
 ```java run
 import static java.lang.IO.println;
@@ -225,7 +225,7 @@ Main.class
 
 `Main$1` is the anonymous class. It can read the enclosing method's local variables, as long as they're effectively final ([§3](#3-lambdas) defines the term). That makes it a self-contained bundle of behavior.
 
-**In practice.** The problem is the ceremony: four lines (`new Greeter() { @Override public String greet... }`) to express one line of logic. For an interface with a *single* method, almost all of that is noise — and that noise is exactly what a lambda removes.
+*Concrete bite.* The problem is the ceremony: four lines (`new Greeter() { @Override public String greet... }`) to express one line of logic. For an interface with a *single* method, almost all of that is noise — and that noise is exactly what a lambda removes.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
@@ -305,7 +305,7 @@ With two parameters, you need parentheses. An expression body returns its value 
 
 A lambda isn't an anonymous class, though. No `Main$2.class` shows up for one. Inside a lambda, `this` and every other name mean exactly what they mean in the surrounding code <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.27.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §15.27.2">[6]</abbr></a>. Inside an anonymous class, by contrast, `this` is the anonymous object.
 
-**In practice.** "Exactly one abstract method" is a hard requirement. A lambda can't target an interface with two:
+*Concrete bite.* "Exactly one abstract method" is a hard requirement. A lambda can't target an interface with two:
 
 ```java run
 import static java.lang.IO.println;
@@ -535,7 +535,7 @@ true
 
 `String::equalsIgnoreCase` with two arguments shows the third form clearly: `same.apply("java", "JAVA")` runs `"java".equalsIgnoreCase("JAVA")`.
 
-**In practice.** Method references read as pure *intent*: `sort(String::compareToIgnoreCase)` says "sort by case-insensitive comparison," with no boilerplate parameters. But there's a boundary: a method reference works only when the lambda is *exactly* one call with matching arguments. Any extra logic (a transform, a condition) needs a full lambda.
+*Concrete bite.* Method references read as pure *intent*: `sort(String::compareToIgnoreCase)` says "sort by case-insensitive comparison," with no boilerplate parameters. But there's a boundary: a method reference works only when the lambda is *exactly* one call with matching arguments. Any extra logic (a transform, a condition) needs a full lambda.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 

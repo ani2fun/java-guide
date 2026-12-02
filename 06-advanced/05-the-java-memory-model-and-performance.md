@@ -122,7 +122,7 @@ In effect, the worker's loop becomes `if (running) while (true) count++;`. That'
 **The idea.**
 *The mechanics.* A `volatile` write happens-before every later read of that field <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.4.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §17.4.5">[3]</abbr></a>. So a reader that comes after the write is guaranteed to see it, along with everything written before it. The JIT may not keep the field in a register, or reorder other memory operations across it, in any way that would break that guarantee.
 
-**In practice.** `volatile` gives you visibility, but **not** atomicity. A `volatile` counter's `++` still races:
+*Concrete bite.* `volatile` gives you visibility, but **not** atomicity. A `volatile` counter's `++` still races:
 
 ```java run
 import static java.lang.IO.println;
@@ -231,7 +231,7 @@ reader sees data=42 label=answer
 
 This output is guaranteed, not lucky: the flag's edge carries the earlier writes along with it. That's the "safe publication" idiom that [§3](#3-safe-publication-reordering-final-and-double-checked-locking) develops.
 
-**In practice.** This relation is the *only* guarantee you get. Two threads with no edge between them can see each other's writes in any order, or not at all. "It seemed to work" means nothing; correctness needs an actual happens-before edge. That's why every access to shared state needs `synchronized`, `volatile`, or a `java.util.concurrent` tool.
+*Concrete bite.* This relation is the *only* guarantee you get. Two threads with no edge between them can see each other's writes in any order, or not at all. "It seemed to work" means nothing; correctness needs an actual happens-before edge. That's why every access to shared state needs `synchronized`, `volatile`, or a `java.util.concurrent` tool.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
@@ -367,7 +367,7 @@ all four got loaded
 **The idea.**
 *The mechanics.* Unless something forbids it, the JIT and the processor may make the reference write visible before the field writes. `final` fields add a guarantee at constructor exit; `volatile` adds a write→read edge; a monitor adds unlock→lock; and class initialization adds its own lock. All of them are [§2](#2-happens-before-in-depth)'s rules, aimed at one moment: the instant an object becomes reachable by another thread.
 
-**In practice.** The signature of this bug is its rarity. Unsafe publication can run clean for months on one JVM and processor, then produce impossible-looking `NullPointerException`s on another, with a different memory model or different JIT decisions. Testing on your machine can't catch it; only reasoning about edges can.
+*Concrete bite.* The signature of this bug is its rarity. Unsafe publication can run clean for months on one JVM and processor, then produce impossible-looking `NullPointerException`s on another, with a different memory model or different JIT decisions. Testing on your machine can't catch it; only reasoning about edges can.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
@@ -430,7 +430,7 @@ This is why Java *warms up*: the same code runs faster once the JIT has compiled
 **The idea.**
 *The mechanics.* While interpreting, the JVM counts calls and records how branches behave. It then compiles hot methods, applying inlining, loop optimizations and speculative optimizations based on that profile. If one of its assumptions later turns out to be wrong, it *deoptimizes*: it falls back to the interpreter, and later recompiles.
 
-**In practice.** This makes naive timing lie. The first calls to a method run interpreted and slow; later calls run optimized and fast. So timing a method once measures interpretation, not steady-state performance. That's why you warm up (run the code many times) before measuring, and why a real benchmark uses a harness such as JMH <a href="https://github.com/openjdk/jmh" target="_blank" rel="noopener noreferrer"><abbr title="OpenJDK Code Tools: JMH, the Java Microbenchmark Harness">[11]</abbr></a>.
+*Concrete bite.* This makes naive timing lie. The first calls to a method run interpreted and slow; later calls run optimized and fast. So timing a method once measures interpretation, not steady-state performance. That's why you warm up (run the code many times) before measuring, and why a real benchmark uses a harness such as JMH <a href="https://github.com/openjdk/jmh" target="_blank" rel="noopener noreferrer"><abbr title="OpenJDK Code Tools: JMH, the Java Microbenchmark Harness">[11]</abbr></a>.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
@@ -504,7 +504,7 @@ $ java -Xlog:gc -XX:ActiveProcessorCount=1 Main
 **The idea.**
 *The mechanics.* The heap is split into generations. New objects go into the young generation, which fills up and gets collected quickly; objects that survive are promoted to the old generation. Since most objects die young, young collections touch little live data, and they're fast. `-Xmx` and `-Xms` size the heap, and flags such as `-XX:+UseZGC` select a different collector, tuned for low pause times.
 
-**In practice.** Automatic GC doesn't mean "no memory bugs." A **memory leak** in Java is unintended *reachability*. Objects you forgot to remove from a `static` collection or cache stay reachable, so the GC can't reclaim them, and the heap grows until you hit `OutOfMemoryError`. This program needs a small heap, `-Xmx64m`, to fail quickly, so it's a terminal run:
+*Concrete bite.* Automatic GC doesn't mean "no memory bugs." A **memory leak** in Java is unintended *reachability*. Objects you forgot to remove from a `static` collection or cache stay reachable, so the GC can't reclaim them, and the heap grows until you hit `OutOfMemoryError`. This program needs a small heap, `-Xmx64m`, to fail quickly, so it's a terminal run:
 
 ```java
 // requires: the JVM flag -Xmx64m, so the leak fills a small heap in a moment

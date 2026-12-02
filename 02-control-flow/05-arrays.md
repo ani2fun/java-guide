@@ -149,7 +149,7 @@ null
 
 A `String[]` slot starts as **`null`**: "no object yet". [References, Equality & the Object Model](/synapse/programming-languages/java/classes-and-objects/references-equality-and-the-object-model) covers `null` in full.
 
-**In practice.** The size is fixed at creation: `.length` is a property of the array, not a target you can change. (You'll feel that limit firsthand in [§5](#5-arrays-are-not-growable-lists).) For now, the point is that every slot exists from the start. An unassigned `int` slot is `0`, not "empty" or "undefined".
+*Concrete bite.* The size is fixed at creation: `.length` is a property of the array, not a target you can change. (You'll feel that limit firsthand in [§5](#5-arrays-are-not-growable-lists).) For now, the point is that every slot exists from the start. An unassigned `int` slot is `0`, not "empty" or "undefined".
 
 *Watch out: a literal assigned later.* The `{…}` shorthand works only in a declaration <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-10.html#jls-10.6" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §10.6">[1]</abbr></a>. Declare first and assign the braces later, and javac can't parse it:
 
@@ -262,7 +262,7 @@ public class Main {
 **The idea.**
 *The mechanics.* Every array access is checked at run time <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-10.html#jls-10.4" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §10.4">[6]</abbr></a>. An index below `0`, or at `length` or above, gets refused with an exception. Java never lets you read or write past the ends of an array.
 
-**In practice.** Index past the end (or below `0`), and it throws. That happens at run time, because nobody knows the index until then:
+*Concrete bite.* Index past the end (or below `0`), and it throws. That happens at run time, because nobody knows the index until then:
 
 ```java run
 import static java.lang.IO.println;
@@ -330,7 +330,7 @@ public class Main {
 **The idea.**
 *The mechanics.* The classic `for` reads `nums[i]` on each pass, using the index it controls. The enhanced `for` walks `0..length-1` for you and hands over each value <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.14.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §14.14.2">[7]</abbr></a>: a copy, as [Loops](/synapse/programming-languages/java/control-flow/loops) showed. Same traversal, different access.
 
-**In practice.** The choice matters beyond style, because only the indexed `for` can write back. [§1](#1-creating-arrays)'s `Arrays.toString` run showed it: `for (int n : nums) n = 0;` left `[5, 10, 15]`, while the indexed loop gave `[0, 0, 0]`.
+*Concrete bite.* The choice matters beyond style, because only the indexed `for` can write back. [§1](#1-creating-arrays)'s `Arrays.toString` run showed it: `for (int n : nums) n = 0;` left `[5, 10, 15]`, while the indexed loop gave `[0, 0, 0]`.
 
 Walking backwards needs the index too. Start at the last index, `length - 1`, and stop after `0`: `for (int i = a.length - 1; i >= 0; i--)`. Start at `a.length`, and it throws at once. Stop at `i > 0`, and you skip the first element.
 
@@ -406,7 +406,7 @@ public class Main {
 **The idea.**
 *The mechanics.* A 2D array is a one-dimensional array whose elements are other arrays. Nothing forces those inner arrays to share a length. A **jagged** array, where rows differ in size, is perfectly legal.
 
-**In practice.** So the bounds of one row tell you nothing about another, and if you assume a rectangle, it throws:
+*Concrete bite.* So the bounds of one row tell you nothing about another, and if you assume a rectangle, it throws:
 
 ```java run viz=grid:jagged
 import static java.lang.IO.println;

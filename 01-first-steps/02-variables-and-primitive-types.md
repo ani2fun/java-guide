@@ -95,7 +95,7 @@ name -> value: "labels a box holding"
 **The idea.**
 *The mechanics.* A declaration does two things at once. It tells the compiler the variable's **type**, so the compiler can check every later use. And it reserves a **box** that holds the value directly. The type is decided right here, in the source, before the program runs.
 
-**In practice.** Leave out the type, and the compiler has no idea what `age` is. There's no box, and no permission to make one:
+*Concrete bite.* Leave out the type, and the compiler has no idea what `age` is. There's no box, and no permission to make one:
 
 ```java run
 public class Main {
@@ -227,7 +227,7 @@ public class Main {
 **The idea.**
 *The mechanics.* The type lives with the variable, not with whatever value you assign to it. On every assignment, the compiler checks the new value's type against the variable's declared type, and rejects any mismatch before the program runs.
 
-**In practice.** Try to put text into an `int`, and the compiler refuses. This is the classic Java type error:
+*Concrete bite.* Try to put text into an `int`, and the compiler refuses. This is the classic Java type error:
 
 ```java run
 import static java.lang.IO.println;
@@ -391,7 +391,7 @@ public class Main {
 **The idea.**
 *The mechanics.* Each primitive reserves a fixed number of bits, so it can represent only a fixed range of values. A `byte` has 8 bits, an `int` has 32, and a `long` has 64. The type isn't just a label; it decides how many bits the box has.
 
-**In practice.** Because the size is fixed, a value outside a type's range won't fit — and the compiler tells you so:
+*Concrete bite.* Because the size is fixed, a value outside a type's range won't fit — and the compiler tells you so:
 
 ```java run
 import static java.lang.IO.println;
@@ -545,7 +545,7 @@ The type is invisible in the output, but very real to the compiler. A lower-case
 **The idea.**
 *The mechanics.* The compiler gives every literal a type based on how it's written, before considering where it goes. A bare integer literal is always an `int`, even when the variable next to it is a `long`.
 
-**In practice.** That's why a number too big for an `int` is an error, even when you "meant" a `long`:
+*Concrete bite.* That's why a number too big for an `int` is an error, even when you "meant" a `long`:
 
 ```java run
 import static java.lang.IO.println;
@@ -646,7 +646,7 @@ Ada
 **The idea.**
 *The mechanics.* `var` is resolved at **compile time**. The compiler looks at the initializer, works out its type, and writes that type into the variable as if you'd typed it yourself. The compiled bytecode is identical to the spelled-out version: no `var` is left at run time.
 
-**In practice.** So `var` isn't dynamic typing. The inferred type is just as fixed as a written one. Try to reassign across types, and it fails exactly as a spelled-out `int` would:
+*Concrete bite.* So `var` isn't dynamic typing. The inferred type is just as fixed as a written one. Try to reassign across types, and it fails exactly as a spelled-out `int` would:
 
 ```java run
 import static java.lang.IO.println;

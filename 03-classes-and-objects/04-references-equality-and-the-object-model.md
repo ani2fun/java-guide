@@ -120,7 +120,7 @@ The diagram is the model. These local variables sit on the stack. The primitives
 **The idea.**
 *The mechanics.* A variable stores a fixed-size slot of bits. For a primitive, those bits are the value. For a reference type (arrays, `String`, every class), they are the *address* of a heap object. `=` copies the slot (the value, or the address), never the heap object itself.
 
-**In practice.** The two output lines show the contrast. Copy a primitive, and the copies are independent (`5 99`). Copy a reference, and both names share one object (`99 99`). The same fact explains [pass-by-value of references](/synapse/programming-languages/java/control-flow/methods): a method gets a copy of the *reference*, so it can change the shared object.
+*Concrete bite.* The two output lines show the contrast. Copy a primitive, and the copies are independent (`5 99`). Copy a reference, and both names share one object (`99 99`). The same fact explains [pass-by-value of references](/synapse/programming-languages/java/control-flow/methods): a method gets a copy of the *reference*, so it can change the shared object.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
@@ -171,7 +171,7 @@ Same operator, two meanings, and the operands decide which: references or primit
 
 `==` between types that can never be the same object doesn't compile: `Integer == String` gives `incomparable types: Integer and String`.
 
-**In practice.** The trap is `a == b` coming out `false` for two identical-looking arrays. On references, `==` can't see contents, only identity.
+*Concrete bite.* The trap is `a == b` coming out `false` for two identical-looking arrays. On references, `==` can't see contents, only identity.
 
 *Watch out: `.equals` on arrays.* The usual advice is "compare contents with `.equals`". For arrays, that advice fails:
 
@@ -254,7 +254,7 @@ The `Integer` `==` flipped from `true` to `false` between `127` and `128`.
 
 Mix an `Integer` with an `int`, and `==` unboxes the `Integer` and compares numbers <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.21.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §15.21.1">[10]</abbr></a>: `Integer c = 128; int e = 128; c == e` is `true`.
 
-**In practice.** A test that passes with `127` and fails with `128` is the telltale sign of code that used `==` for object equality. The cache hides the bug in small-number tests and lets it loose in production.
+*Concrete bite.* A test that passes with `127` and fails with `128` is the telltale sign of code that used `==` for object equality. The cache hides the bug in small-number tests and lets it loose in production.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
@@ -297,7 +297,7 @@ true
 **The idea.**
 *The mechanics.* Literals, and more generally the values of compile-time **constant expressions**, are interned into a shared pool, so equal ones are the same object <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §3.10.5">[11]</abbr></a>. A string built at run time is a fresh object: `new String(…)`, user input, or `+` with a variable.
 
-**In practice.** A string computed from a variable misses the pool, even when its characters match a literal:
+*Concrete bite.* A string computed from a variable misses the pool, even when its characters match a literal:
 
 ```java run
 import static java.lang.IO.println;
@@ -360,7 +360,7 @@ Since Java 14, the message names what was null and what you tried to do <a href=
 **The idea.**
 *The mechanics.* `null` is the absence of an object: a reference holding no address. Reading or printing the *reference* is fine. **Dereferencing** it (`.method()`, `.field`) needs an object that isn't there, and that's the `NullPointerException`.
 
-**In practice.** The `null` line works, and the `s.length()` line throws. The boundary is *use*. Fields of a reference type start as `null`, and so do the slots of a new object array and many "not found" results. So any object you didn't definitely set could be `null`, and the first method call on it crashes.
+*Concrete bite.* The `null` line works, and the `s.length()` line throws. The boundary is *use*. Fields of a reference type start as `null`, and so do the slots of a new object array and many "not found" results. So any object you didn't definitely set could be `null`, and the first method call on it crashes.
 
 *Watch out: an NPE with no dot in sight.* Unboxing is a hidden method call. Store a `null` `Integer` into an `int`, and the JVM must call `intValue()` on nothing <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.8" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §5.1.8">[8]</abbr></a>:
 
@@ -453,7 +453,7 @@ stack.keep -> heap.first
 **The idea.**
 *The mechanics.* Reachability is about references, not about variables going quiet. As long as one live reference leads to an object, the object stays. When none does, the garbage collector *may* reclaim it. The specification sets no moment for that, and a small program may end before any collection runs <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.5.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Virtual Machine Specification, Java SE 25, §2.5.3">[3]</abbr></a>.
 
-**In practice.** The reverse is the real-world bug. An object stays alive as long as *anything* refers to it, such as a forgotten entry in a long-lived `static` list. That object is never collected, however useless it has become. It's a memory leak, in a language with a garbage collector.
+*Concrete bite.* The reverse is the real-world bug. An object stays alive as long as *anything* refers to it, such as a forgotten entry in a long-lived `static` list. That object is never collected, however useless it has become. It's a memory leak, in a language with a garbage collector.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 

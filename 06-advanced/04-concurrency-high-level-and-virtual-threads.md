@@ -173,7 +173,7 @@ Main.java:6: error: unreported exception InterruptedException; must be caught or
 **The idea.**
 *The mechanics.* An `ExecutorService` holds a queue, plus a set of worker threads that loop, pulling tasks off it. `submit` enqueues a task and returns a `Future`. A worker runs the task and stores the result in the `Future`, and `get()` blocks to retrieve it. This separates thread *creation* (expensive) from task *submission* (cheap).
 
-**In practice.** A task's exception doesn't get lost. The `Future` captures it, and `get()` re-throws it, wrapped in an `ExecutionException`:
+*Concrete bite.* A task's exception doesn't get lost. The `Future` captures it, and `get()` re-throws it, wrapped in an `ExecutionException`:
 
 ```java run
 import java.util.concurrent.*;
@@ -292,7 +292,7 @@ public class Main {
 **The idea.**
 *The mechanics.* An `AtomicInteger` holds a value that it updates using the processor's atomic instructions, so each operation is all-or-nothing. Each one also has the memory effects of a `volatile` read or write <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.concurrent.atomic.AtomicInteger">[4]</abbr></a>, so it's both atomic *and* visible, without a lock.
 
-**In practice.** Atomicity applies per *operation*. `get()` is atomic, and `set()` is atomic, but the pair `counter.set(counter.get() + 1)` isn't. Another thread can change the value between the `get` and the `set`:
+*Concrete bite.* Atomicity applies per *operation*. `get()` is atomic, and `set()` is atomic, but the pair `counter.set(counter.get() + 1)` isn't. Another thread can change the value between the `get` and the `set`:
 
 ```java run
 // ⚠️ ANTI-PATTERN — get() and set() are each atomic, but the pair is not.  Do not copy it.
@@ -521,7 +521,7 @@ The `thenApply` stage never ran. A failed stage completes the future *exceptiona
 **The idea.**
 *The mechanics.* A `CompletableFuture` represents a value that will be ready later, plus a graph of continuations. `thenApply`, `thenCompose` and `thenCombine` register callbacks that fire on completion. So instead of blocking thread by thread, you build a dependency graph that the executor drives. Failures travel through the same graph as values do: every stage completes either *normally* or *exceptionally*.
 
-**In practice.** Here's the classic type error: `thenApply` where you meant `thenCompose`. When the function you apply itself returns a `CompletableFuture`, `thenApply` wraps it again, giving you a future *of a future*:
+*Concrete bite.* Here's the classic type error: `thenApply` where you meant `thenCompose`. When the function you apply itself returns a `CompletableFuture`, `thenApply` wraps it again, giving you a future *of a future*:
 
 ```java run
 import java.util.concurrent.CompletableFuture;
@@ -736,7 +736,7 @@ Pinning hasn't gone away entirely. A virtual thread is still pinned when it bloc
 **The idea.**
 *The mechanics.* A virtual thread occupies a carrier OS thread only while it's executing. The moment it blocks (on I/O, `sleep`, or a lock), the JVM *unmounts* it and frees the carrier for another virtual thread. Blocking parks a cheap object rather than an expensive OS thread, so the thread count is limited by memory, not by the OS. A native frame on the stack prevents the unmount; on JDK 21, so did a held monitor.
 
-**In practice.** Virtual threads speed up **I/O-bound** and blocking workloads, where each thread spends most of its time waiting. They don't speed up **CPU-bound** ones: a million threads doing pure computation still share the same few cores. Pinning is the second bite. If your code runs on JDK 21, a library that blocks inside `synchronized` can silently turn your million-thread design back into a handful of pinned carriers.
+*Concrete bite.* Virtual threads speed up **I/O-bound** and blocking workloads, where each thread spends most of its time waiting. They don't speed up **CPU-bound** ones: a million threads doing pure computation still share the same few cores. Pinning is the second bite. If your code runs on JDK 21, a library that blocks inside `synchronized` can silently turn your million-thread design back into a handful of pinned carriers.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 

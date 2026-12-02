@@ -86,7 +86,7 @@ Remember the two kinds of quote from [Variables and primitive types](/synapse/pr
 **The idea.**
 *The mechanics.* A String variable is a **reference type**. `name` holds a reference to a String object stored elsewhere; it doesn't hold the characters directly, the way an `int` holds its number. For now, it's enough to know that a String is an object you send method calls to.
 
-**In practice.** Positions run from `0` to `length − 1`, so reaching past the end is a run-time error <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.lang.String">[1]</abbr></a>:
+*Concrete bite.* Positions run from `0` to `length − 1`, so reaching past the end is a run-time error <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.lang.String">[1]</abbr></a>:
 
 ```java run
 import static java.lang.IO.println;
@@ -201,7 +201,7 @@ hello
 **The idea.**
 *The mechanics.* Every String operation that "transforms" text returns a brand-new String object. The original keeps the same characters for its whole life. No String method changes a String in place.
 
-**In practice.** That means calling one of these methods and ignoring the result does nothing at all:
+*Concrete bite.* That means calling one of these methods and ignoring the result does nothing at all:
 
 ```java run
 import static java.lang.IO.println;
@@ -303,7 +303,7 @@ World
 **The idea.**
 *The mechanics.* Each method reads the String and returns a result: a new String, an `int` position, or a `boolean`. The original never changes (immutability again). `indexOf` returns the position, or `-1` when it can't find the text.
 
-**In practice.** That `-1` is a value, not an error, and it bites if you assume the search succeeded:
+*Concrete bite.* That `-1` is a value, not an error, and it bites if you assume the search succeeded:
 
 ```java run
 import static java.lang.IO.println;
@@ -363,7 +363,7 @@ sum: 12
 **The idea.**
 *The mechanics.* Each `+` looks only at its immediate left and right. If either side is a String, it concatenates, converting the other side to text. Only when both sides are numbers does it add.
 
-**In practice.** The `"sum: 12"` above is the bite: a "sum" that never added. Parenthesise the arithmetic to fix it:
+*Concrete bite.* The `"sum: 12"` above is the bite: a "sum" that never added. Parenthesise the arithmetic to fix it:
 
 ```java run
 import static java.lang.IO.println;
@@ -455,7 +455,7 @@ The culprit is the **String pool**. Java stores identical string *literals*, lik
 **The idea.**
 *The mechanics.* A String variable holds a reference. `==` compares the two references (same object?), while `.equals` compares the characters. The pool reuses literal strings, so `==` is *coincidentally* true for literals. That's the most dangerous kind of "it works."
 
-**In practice.** The coincidence collapses the moment a string comes from anywhere but a literal: a `new String`, typed input, a computation.
+*Concrete bite.* The coincidence collapses the moment a string comes from anywhere but a literal: a `new String`, typed input, a computation.
 
 ```java run
 import static java.lang.IO.println;

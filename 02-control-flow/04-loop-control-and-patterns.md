@@ -114,7 +114,7 @@ Two outer passes times three inner passes make six pairs. The `println` after th
 **The idea.**
 *The mechanics.* `break` exits the **innermost** statement that encloses it and that it can leave: a loop, or a `switch` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.15" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §14.15">[1]</abbr></a>. It doesn't exit the method, and in nested loops it doesn't exit the outer loop.
 
-**In practice.** Put a `break` in an inner loop, and the outer loop keeps right on going:
+*Concrete bite.* Put a `break` in an inner loop, and the outer loop keeps right on going:
 
 ```java run
 import static java.lang.IO.println;
@@ -231,7 +231,7 @@ flowchart TD
 - In a `for`, that update (`i++`) still runs, so the loop always advances.
 - In a `while`, the increment is part of the body, so a `continue` placed *before* it skips it.
 
-**In practice.** "The rest of the body is skipped" is the whole story. The lines after `continue` run only on passes that don't `continue`:
+*Concrete bite.* "The rest of the body is skipped" is the whole story. The lines after `continue` run only on passes that don't `continue`:
 
 ```java run
 import static java.lang.IO.println;
@@ -409,7 +409,7 @@ For `i = 1`, the pair `1,2` fails the test, so `continue rows` abandoned the inn
 **The idea.**
 *The mechanics.* A label names a statement. `break label` exits *that* statement, and `continue label` starts that loop's next pass. The label must sit on an **enclosing** loop. You can't break to a label that isn't above you in the nesting.
 
-**In practice.** Refer to a label that doesn't enclose the `break`, and it won't compile:
+*Concrete bite.* Refer to a label that doesn't enclose the `break`, and it won't compile:
 
 ```java run
 public class Main {
@@ -533,7 +533,7 @@ true
 **The idea.**
 *The mechanics.* An accumulator's **initial value** must be the right answer for an empty sequence. `0` adds nothing to a sum, and the smallest possible `int` loses to any real value in a `max`. The loop then folds each element into that running result.
 
-**In practice.** Initialize a `max` to `0`, and any all-negative data defeats it:
+*Concrete bite.* Initialize a `max` to `0`, and any all-negative data defeats it:
 
 ```java run viz=array:temps
 import static java.lang.IO.println;

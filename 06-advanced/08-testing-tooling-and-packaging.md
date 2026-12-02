@@ -93,7 +93,7 @@ An assertion that the JVM ignores by default is worthless as a test. That's the 
 **The idea.**
 *The mechanics.* `assert cond : msg` throws `AssertionError` if `cond` is false — but only when assertions are enabled. When they're disabled, the JLS says the statement "has no effect whatsoever" <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.10" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §14.10">[1]</abbr></a>. Assertions were designed for internal sanity checks during development, not as a testing mechanism.
 
-**In practice.** The first run is the trap: `java Main` printed `passed` for code that's wrong.
+*Concrete bite.* The first run is the trap: `java Main` printed `passed` for code that's wrong.
 
 *Watch out: an assertion with a side effect.* "No effect whatsoever" includes the condition itself: it isn't even evaluated. So if you put work inside an `assert`, that work vanishes along with the assertion:
 
@@ -204,7 +204,7 @@ Both passed: `Tests run: 2, Failures: 0`. Unlike `assert`, these checks *always*
 **The idea.**
 *The mechanics.* JUnit finds every method marked `@Test`. Test classes and methods don't need to be `public`, but they must not be `private` <a href="https://docs.junit.org/5.10.2/user-guide/index.html" target="_blank" rel="noopener noreferrer"><abbr title="JUnit 5.10.2 User Guide, §2.3 Test Classes and Methods">[4]</abbr></a>. JUnit creates a fresh instance of the test class before each test method, so one test's fields can't leak into the next <a href="https://docs.junit.org/5.10.2/user-guide/index.html" target="_blank" rel="noopener noreferrer"><abbr title="JUnit 5.10.2 User Guide, §2.11 Test Instance Lifecycle">[4]</abbr></a>. A failed assertion throws, and JUnit records that test as failed.
 
-**In practice: a failing test.** Change the expected value to `4` — a wrong expectation — and run again. The report names the test, the line, and both values, and Maven then fails the build (output trimmed at `…`):
+*Concrete bite: a failing test.* Change the expected value to `4` — a wrong expectation — and run again. The report names the test, the line, and both values, and Maven then fails the build (output trimmed at `…`):
 
 ```
 $ mvn test
@@ -327,7 +327,7 @@ With this file, `gradle test` ran both tests, and they passed. Leave out `useJUn
 **The idea.**
 *The mechanics.* A build tool models the project as a descriptor (`pom.xml` or `build.gradle.kts`) plus a fixed sequence of steps. It resolves the dependency graph from repositories such as Maven Central, caches the artifacts locally, compiles, runs the tests, and packages — the same way on every machine.
 
-**In practice.** Transitive resolution is the real value here: declaring one dependency pulled in seven more. When two paths bring in different versions of the same library, Maven picks the "nearest definition", meaning the version closest to your project in the tree <a href="https://maven.apache.org/guides/introduction/introduction-to-dependency-mechanism.html" target="_blank" rel="noopener noreferrer"><abbr title="Apache Maven, Introduction to the Dependency Mechanism">[7]</abbr></a>. Doing all this by hand — tracking which JAR needs which other JAR — is the "JAR hell" that build tools were invented to end.
+*Concrete bite.* Transitive resolution is the real value here: declaring one dependency pulled in seven more. When two paths bring in different versions of the same library, Maven picks the "nearest definition", meaning the version closest to your project in the tree <a href="https://maven.apache.org/guides/introduction/introduction-to-dependency-mechanism.html" target="_blank" rel="noopener noreferrer"><abbr title="Apache Maven, Introduction to the Dependency Mechanism">[7]</abbr></a>. Doing all this by hand — tracking which JAR needs which other JAR — is the "JAR hell" that build tools were invented to end.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
@@ -384,7 +384,7 @@ Naming the class on the command line, with the JAR on the classpath, still works
 **The idea.**
 *The mechanics.* With `-jar`, "the specified JAR file is the source of all user classes, and other class path settings are ignored" <a href="https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html" target="_blank" rel="noopener noreferrer"><abbr title="The java command, JDK 25 documentation (-jar)">[2]</abbr></a>. A JAR contains only *your* classes, so any library your code uses has to come from somewhere else.
 
-**In practice.** Here, `com.example.App` calls `Shout.loud` from a library, `acme.jar`. The app was compiled against the library, but the executable JAR holds only `App` (output trimmed at `…`):
+*Concrete bite.* Here, `com.example.App` calls `Shout.loud` from a library, `acme.jar`. The app was compiled against the library, but the executable JAR holds only `App` (output trimmed at `…`):
 
 ```
 $ java -jar app.jar
@@ -600,7 +600,7 @@ The `orders` logger had no level of its own (`null`), so it used its parent's le
 **The idea.**
 *The mechanics.* A debugger pauses the JVM at a breakpoint, and lets you inspect variables and step through execution. Logging records state over time. A failing test pins down the exact behavior. Each one turns "it's broken somewhere" into concrete, observable facts.
 
-**In practice.** The anti-pattern is changing code at random, hoping the symptom disappears. That often hides the bug instead of fixing it, or breaks something else. Reproduce first, understand the cause, *then* fix — a fix you can't explain isn't really a fix.
+*Concrete bite.* The anti-pattern is changing code at random, hoping the symptom disappears. That often hides the bug instead of fixing it, or breaks something else. Reproduce first, understand the cause, *then* fix — a fix you can't explain isn't really a fix.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 

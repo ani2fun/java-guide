@@ -100,7 +100,7 @@ A `Day` variable can hold *only* one of these seven, or `null`. There's no eight
 
 Since each constant is the only instance of its kind, `==` is safe for enums. In fact, the JLS explicitly permits it "in place of the `equals` method" <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §8.9.1">[5]</abbr></a>.
 
-**In practice.** Because the set is closed, the compiler can check a `switch` *expression* over an enum for exhaustiveness. Cover some constants but not all, with no `default`, and it won't compile:
+*Concrete bite.* Because the set is closed, the compiler can check a `switch` *expression* over an enum for exhaustiveness. Cover some constants but not all, with no `default`, and it won't compile:
 
 ```java run
 import static java.lang.IO.println;
@@ -221,7 +221,7 @@ Main.java:10: error: enum classes may not be instantiated
                    ^
 ```
 
-**In practice.** This pattern replaces the fragile "parallel arrays" or `switch`-on-a-code style. Without it, you'd write something like a `double gravityFor(int planetCode)` with a `switch` that you have to keep in sync by hand. With it, the data lives *on* the constant. Adding a planet means adding one line, and nothing can fall out of step.
+*Concrete bite.* This pattern replaces the fragile "parallel arrays" or `switch`-on-a-code style. Without it, you'd write something like a `double gravityFor(int planetCode)` with a `switch` that you have to keep in sync by hand. With it, the data lives *on* the constant. Adding a planet means adding one line, and nothing can fall out of step.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
@@ -309,7 +309,7 @@ Exception in thread "main" java.lang.IllegalArgumentException: low 5 > high 2
 
 The compact constructor rejected `(5, 2)`, so an invalid `Range` can never exist. Meanwhile, `length()` is just an ordinary method added to the record.
 
-**In practice.** The immutability is real. Record components are `final` and come with no setters, so you can't change one after construction:
+*Concrete bite.* The immutability is real. Record components are `final` and come with no setters, so you can't change one after construction:
 
 ```java run
 import static java.lang.IO.println;
@@ -448,7 +448,7 @@ classDiagram
 
 An interface can't be `final`, so a permitted interface must be `sealed` or `non-sealed`. A plain class that forgets to choose gets rejected: `class Square implements Shape {}` gives `error: sealed, non-sealed or final modifiers expected`.
 
-**In practice.** A type that isn't in the `permits` clause can't join the family:
+*Concrete bite.* A type that isn't in the `permits` clause can't join the family:
 
 ```java run
 sealed interface Shape permits Circle {}

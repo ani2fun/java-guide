@@ -91,7 +91,7 @@ public class Main {
 **The idea.**
 *The mechanics.* `%` returns the remainder, and in Java, its sign follows the **left** operand — the **dividend** (the number being divided) — not the right one <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §15.17.3">[1]</abbr></a>.
 
-**In practice.** That means it isn't the mathematical "modulo," which is never negative for a positive divisor:
+*Concrete bite.* That means it isn't the mathematical "modulo," which is never negative for a positive divisor:
 
 ```java run
 import static java.lang.IO.println;
@@ -234,7 +234,7 @@ public class Main {
 **The idea.**
 *The mechanics.* When both operands are integer types, `/` computes the integer quotient. The result has that same integer type, so a fractional part simply can't exist.
 
-**In practice.** Here's the classic "average" bug: a `double` result that's produced one step too late. (The first line declares two `int` variables in one statement, separated by a comma.)
+*Concrete bite.* Here's the classic "average" bug: a `double` result that's produced one step too late. (The first line declares two `int` variables in one statement, separated by a comma.)
 
 ```java run
 import static java.lang.IO.println;
@@ -300,7 +300,7 @@ public class Main {
 **The idea.**
 *The mechanics.* A cast `(double) x` produces a value of the target type for that one spot, and automatic promotion does the same thing when types mix. Precedence matters here: a cast binds tightly, to the operand right after it. So `(double) total / count` casts `total`, *then* divides.
 
-**In practice.** Cast the *result* instead of an operand, and the bug survives:
+*Concrete bite.* Cast the *result* instead of an operand, and the bug survives:
 
 ```java run
 import static java.lang.IO.println;
@@ -454,7 +454,7 @@ public class Main {
 **The idea.**
 *The mechanics.* `int + int` is always an `int`, and the result keeps only the low 32 bits. When the true answer needs a 33rd bit, that bit gets discarded — and because of how signed integers are encoded, discarding it flips the sign. The type never widens itself to fit.
 
-**In practice.** Overflow hides in ordinary code, such as the product of two modest numbers:
+*Concrete bite.* Overflow hides in ordinary code, such as the product of two modest numbers:
 
 ```java run
 import static java.lang.IO.println;
@@ -553,7 +553,7 @@ public class Main {
 **The idea.**
 *The mechanics.* `double` trades exactness for range and speed. Each value is the nearest member of a fixed set of binary fractions, and each operation rounds its result to that set.
 
-**In practice.** Unlike integer division, floating-point division by zero doesn't throw. Instead, it gives a special value: **Infinity**, or **NaN** ("not a number") for `0.0 / 0` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §15.17.2">[4]</abbr></a>. And the program just carries on with it:
+*Concrete bite.* Unlike integer division, floating-point division by zero doesn't throw. Instead, it gives a special value: **Infinity**, or **NaN** ("not a number") for `0.0 / 0` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §15.17.2">[4]</abbr></a>. And the program just carries on with it:
 
 ```java run
 import static java.lang.IO.println;
@@ -643,7 +643,7 @@ public class Main {
 **The idea.**
 *The mechanics.* Precedence is fixed grammar that the compiler applies before anything runs. `Math.pow` and `Math.sqrt` are library methods that take and return `double`.
 
-**In practice.** Assuming that `Math.pow` produces an integer bites you the moment you store its result in an `int`:
+*Concrete bite.* Assuming that `Math.pow` produces an integer bites you the moment you store its result in an `int`:
 
 ```java run
 import static java.lang.IO.println;

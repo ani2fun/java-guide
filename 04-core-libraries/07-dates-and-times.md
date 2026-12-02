@@ -120,7 +120,7 @@ Today is 2026-09-30
 **The idea.**
 *The mechanics.* Before it builds anything, `LocalDate.of` checks its arguments against the calendar. The month must be 1 to 12, and the day must actually exist in that month of that year <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDate.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.LocalDate.of">[2]</abbr></a>.
 
-**In practice.** 2023 wasn't a leap year, so it had no 29 February. This program compiles fine, then stops at run time:
+*Concrete bite.* 2023 wasn't a leap year, so it had no 29 February. This program compiles fine, then stops at run time:
 
 ```java run
 import java.time.LocalDate;
@@ -218,7 +218,7 @@ public class Main {
 **The idea.**
 *The mechanics.* `plusMonths` works in three steps. It adds to the month, checks whether the day exists in the new month, and if it doesn't, moves the day back to that month's last day <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDate.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.LocalDate.plusMonths">[2]</abbr></a>. A missing day never makes it throw, and never spills over into the following month. `plusYears` does the same thing for 29 February.
 
-**In practice: a billing date that drifts.** Say a customer signs up on 31 January and is billed monthly. If you step the date forward one month at a time, you lose the 31st for good. If you count each bill from the sign-up date, you keep it:
+*Concrete bite: a billing date that drifts.* Say a customer signs up on 31 January and is billed monthly. If you step the date forward one month at a time, you lose the 31st for good. If you count each bill from the sign-up date, you keep it:
 
 ```java run
 import java.time.LocalDate;
@@ -394,7 +394,7 @@ PT-8H
 **The idea.**
 *The mechanics.* `Duration.between` measures in seconds, so both ends need a time of day <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Duration.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.Duration.between">[4]</abbr></a>. A `LocalDate` simply has no seconds to measure.
 
-**In practice.** Ask for the `Duration` between two dates, and the program compiles fine, then fails at run time:
+*Concrete bite.* Ask for the `Duration` between two dates, and the program compiles fine, then fails at run time:
 
 ```java run
 import java.time.Duration;
@@ -533,7 +533,7 @@ isEqual: true
 
 That's the [equals contract](/synapse/programming-languages/java/core-libraries/equals-and-hashcode) at work. `equals` answers "same value?", and a New York reading and a Tokyo reading are different values. To ask "same moment?", use `isEqual`, or compare the two `toInstant()` results.
 
-**In practice: a zone name must be exact.** `ZoneId.of` looks the name up, and even a near miss fails at run time <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/ZoneId.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.ZoneId.of">[6]</abbr></a>:
+*Concrete bite: a zone name must be exact.* `ZoneId.of` looks the name up, and even a near miss fails at run time <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/ZoneId.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.ZoneId.of">[6]</abbr></a>:
 
 ```java run
 import java.time.ZoneId;
@@ -647,7 +647,7 @@ later:   2024-11-03T01:30-05:00[America/New_York]
 - `plusDays`, `plusMonths` and `plusYears` work on the **local** time-line. They change the calendar, keep the clock reading, and then look up the offset again.
 - `plusHours`, `plusMinutes` and `plusSeconds` work on the **instant** time-line. They add exact elapsed time.
 
-**In practice.** Picture an alarm set for 09:00 on 9 March. "Tomorrow" and "24 hours later" give different answers, because 10 March is only 23 hours long:
+*Concrete bite.* Picture an alarm set for 09:00 on 9 March. "Tomorrow" and "24 hours later" give different answers, because 10 March is only 23 hours long:
 
 ```java run
 import java.time.Duration;
@@ -744,7 +744,7 @@ Tuesday, 5 March 2024, 2:07 PM
 **The idea.**
 *The mechanics.* The formatter reads each letter as a field, without checking whether the combination makes sense. It has no way of knowing you meant the month when you wrote the minute.
 
-**In practice: three wrong letters, no error.** Every line below compiles and runs, yet two of them print a wrong date without any warning:
+*Concrete bite: three wrong letters, no error.* Every line below compiles and runs, yet two of them print a wrong date without any warning:
 
 ```java run
 import java.time.LocalDate;

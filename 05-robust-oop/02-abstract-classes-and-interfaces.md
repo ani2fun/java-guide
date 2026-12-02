@@ -136,7 +136,7 @@ square with area 9.00
 **The idea.**
 *The mechanics.* An abstract method has no implementation. So an object of the abstract class would have a "hole" in it: a method with nothing to run. That's why the compiler forbids creating one <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.1.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §8.1.1.1">[1]</abbr></a>. It also requires every concrete subclass to override all of the abstract methods it inherits.
 
-**In practice.** Try to instantiate the abstract class directly, and it won't compile:
+*Concrete bite.* Try to instantiate the abstract class directly, and it won't compile:
 
 ```java run
 abstract class Shape { abstract double area(); }
@@ -228,7 +228,7 @@ drawing a circle
 **The idea.**
 *The mechanics.* An interface defines a type and a method contract. It has no instance fields and no constructor: there's nothing to instantiate, only something to implement. Any field you declare in an interface is implicitly `public static final` — in other words, a constant <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §9.3">[4]</abbr></a>. A class that declares `implements` promises to provide every abstract method, and the compiler checks that promise.
 
-**In practice.** Leave a contracted method unimplemented, and the class won't compile:
+*Concrete bite.* Leave a contracted method unimplemented, and the class won't compile:
 
 ```java run
 interface Drawable { void draw(); }
@@ -325,7 +325,7 @@ Hello, Ada
 **The idea.**
 *The mechanics.* A `default` method's implementation lives in the interface, and implementers inherit it unless they override it <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.4" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §9.4">[3]</abbr></a>. It can call the interface's abstract methods (like `name()`), which dispatch to the implementing class. So the default's behavior adapts to each implementer.
 
-**In practice.** Defaults are what let interfaces evolve. Before JDK 8, adding a method to a widely implemented interface broke every implementer's compile, because each one suddenly lacked the new method. A `default` method adds the capability along with a fallback, so old implementers keep compiling. The cost shows up only when a class inherits *two* defaults with the same signature. [§5](#5-one-class-many-interfaces) shows that clash, and how to fix it.
+*Concrete bite.* Defaults are what let interfaces evolve. Before JDK 8, adding a method to a widely implemented interface broke every implementer's compile, because each one suddenly lacked the new method. A `default` method adds the capability along with a fallback, so old implementers keep compiling. The cost shows up only when a class inherits *two* defaults with the same signature. [§5](#5-one-class-many-interfaces) shows that clash, and how to fix it.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
@@ -392,7 +392,7 @@ public class Main {
 **The idea.**
 *The mechanics.* A class doesn't inherit `private` or `static` methods from its interfaces <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §8.4.8">[5]</abbr></a>. The `private` helper is invisible outside the interface. The `static` method stays attached to the interface, and you can reach it only through the interface's name.
 
-**In practice.** Call the `static` method through an implementing class, and javac can't find it:
+*Concrete bite.* Call the `static` method through an implementing class, and javac can't find it:
 
 ```java run
 import static java.lang.IO.println;
@@ -511,7 +511,7 @@ classDiagram
 **The idea.**
 *The mechanics.* Interfaces carry no instance fields, so combining several of them raises no questions about *state* — such as which constructor sets which field. That's one reason Java allows many interfaces but only one superclass <a href="https://docs.oracle.com/javase/tutorial/java/IandI/multipleinheritance.html" target="_blank" rel="noopener noreferrer"><abbr title="The Java Tutorials, Multiple Inheritance of State, Implementation, and Type">[12]</abbr></a>. `default` methods do bring in one form of multiple inheritance of *implementation* <a href="https://docs.oracle.com/javase/tutorial/java/IandI/multipleinheritance.html" target="_blank" rel="noopener noreferrer"><abbr title="The Java Tutorials, Multiple Inheritance of State, Implementation, and Type">[12]</abbr></a>. When two of them collide, the compiler makes you choose.
 
-**In practice.** Try to extend two classes, and you get a syntax error — a class has one superclass, and that's a hard rule:
+*Concrete bite.* Try to extend two classes, and you get a syntax error — a class has one superclass, and that's a hard rule:
 
 ```java run
 class A {}

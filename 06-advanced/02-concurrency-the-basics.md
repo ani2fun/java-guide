@@ -121,7 +121,7 @@ main thread: main
 **The idea.**
 *The mechanics.* `start()` asks the JVM to schedule a new thread that runs the `Runnable`'s `run()`. The scheduler decides when each thread runs, and interleaves them however it likes. So *the order between threads isn't guaranteed* unless you coordinate them — for example, with `join`.
 
-**In practice.** `start()` and `run()` are different methods. `t.run()` is just an ordinary method call on the *current* thread: no new thread, no concurrency.
+*Concrete bite.* `start()` and `run()` are different methods. `t.run()` is just an ordinary method call on the *current* thread: no new thread, no concurrency.
 
 ```java run
 import static java.lang.IO.println;
@@ -354,7 +354,7 @@ sequenceDiagram
 **The idea.**
 *The mechanics.* `counter++` is a read-modify-write. With no coordination, the steps of different threads interleave in any order. One thread's write gets overwritten by another thread that read the old value: a **lost update**. The same lack of coordination also allows a **stale read**, where a thread doesn't see another thread's recent write at all ([§5](#5-the-java-memory-model-and-happens-before)).
 
-**In practice.** Those varying, sub-400,000 outputs are the race made visible. It's the [parallel-stream data race](/synapse/programming-languages/java/advanced/functional-java-and-streams) from the last lesson, now in raw threads. It's also why "it passed in testing" means little for concurrent code. A race might show up once in a thousand runs, then constantly under production load.
+*Concrete bite.* Those varying, sub-400,000 outputs are the race made visible. It's the [parallel-stream data race](/synapse/programming-languages/java/advanced/functional-java-and-streams) from the last lesson, now in raw threads. It's also why "it passed in testing" means little for concurrent code. A race might show up once in a thousand runs, then constantly under production load.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
@@ -435,7 +435,7 @@ public class Main {
 400000
 ```
 
-**In practice: a lock per thread.** `synchronized` excludes only threads that lock the *same* monitor. Give each thread its own lock object, and each thread only ever excludes itself:
+*Concrete bite: a lock per thread.* `synchronized` excludes only threads that lock the *same* monitor. Give each thread its own lock object, and each thread only ever excludes itself:
 
 ```java run
 // ⚠️ ANTI-PATTERN — each thread locks its own object, so nothing is excluded.  Do not copy it.
@@ -523,7 +523,7 @@ That's why each `increment()` sees the running total: the lock both serializes t
 
 No edge, no guarantee.
 
-**In practice.** This is why every program in this lesson reads `counter` only after `join()`: edge 4 makes all four threads' writes visible to `main`.
+*Concrete bite.* This is why every program in this lesson reads `counter` only after `join()`: edge 4 makes all four threads' writes visible to `main`.
 
 It's also why a shared flag without `volatile` or a lock can loop forever:
 

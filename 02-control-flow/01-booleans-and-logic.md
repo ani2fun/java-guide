@@ -82,7 +82,7 @@ false
 **The idea.**
 *The mechanics.* `boolean` is a separate type with no link to the integers. C and Python treat zero as false and any other number as true. Java has no conversion from a number to a `boolean` at all.
 
-**In practice.** So assigning a number to a `boolean` doesn't mean "0 is false, 1 is true". It doesn't compile:
+*Concrete bite.* So assigning a number to a `boolean` doesn't mean "0 is false, 1 is true". It doesn't compile:
 
 ```java run
 import static java.lang.IO.println;
@@ -199,7 +199,7 @@ true
 - A comparison produces a `boolean`.
 - An assignment produces the value it assigned <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.26" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §15.26">[4]</abbr></a>.
 
-**In practice.** C accepts `if (x = 5)`, at most with a warning, and treats the `5` as true. It's a classic silent bug. Java catches the slip at compile time, because this assignment's result is an `int`, not a `boolean`:
+*Concrete bite.* C accepts `if (x = 5)`, at most with a warning, and treats the `5` as true. It's a classic silent bug. Java catches the slip at compile time, because this assignment's result is an `int`, not a `boolean`:
 
 ```java run
 import static java.lang.IO.println;
@@ -342,7 +342,7 @@ false
 **The idea.**
 *The mechanics.* Each operator combines `boolean`s into a `boolean`. `!` binds tightest, then `&&`, then `||`. So `!` applies only to the term it touches, not to a whole expression.
 
-**In practice.** The precedence of `!` is where intuition lets you down. "Not (a and b)" is **not** the same as "not-a and not-b":
+*Concrete bite.* The precedence of `!` is where intuition lets you down. "Not (a and b)" is **not** the same as "not-a and not-b":
 
 ```java run
 import static java.lang.IO.println;
@@ -434,7 +434,7 @@ false
 **The idea.**
 *The mechanics.* `&&` computes its left operand, and only when that's `true` does it compute the right. `||` is the mirror image: it computes the right only when the left is `false`. The single-character cousins `&` and `|` do **not** short-circuit: they always evaluate both sides <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.23" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §15.23">[6]</abbr></a>.
 
-**In practice.** Swap `&&` for `&` and the guard is gone. Both sides run, and `10 / 0` throws:
+*Concrete bite.* Swap `&&` for `&` and the guard is gone. Both sides run, and `10 / 0` throws:
 
 ```java run
 import static java.lang.IO.println;
@@ -552,7 +552,7 @@ The full order, tightest first, for the operators you know so far <a href="https
 **The idea.**
 *The mechanics.* Precedence is fixed grammar. The comparisons bind tighter than `&&` and `||`, so `a < b && c < d` already means `(a < b) && (c < d)`. `!` sits on the top level, and `+` binds tighter than any comparison.
 
-**In practice.** Two everyday lines run straight into those last two rules. Both look fine, and neither compiles:
+*Concrete bite.* Two everyday lines run straight into those last two rules. Both look fine, and neither compiles:
 
 ```java run
 import static java.lang.IO.println;

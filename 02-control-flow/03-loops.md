@@ -110,7 +110,7 @@ before the loop
 
 There's no error message. The program just keeps running, and `after the loop` never prints. In a terminal, you stop a runaway program with Ctrl+C.
 
-**In practice.** The boundary is where loops go wrong. Change `<` to `<=`, and the loop runs one extra time:
+*Concrete bite.* The boundary is where loops go wrong. Change `<` to `<=`, and the loop runs one extra time:
 
 ```java run
 import static java.lang.IO.print;
@@ -182,7 +182,7 @@ Notice the `;` after `while (m < 5)`. A `do-while` ends with one, and javac repo
 **The idea.**
 *The mechanics.* The only difference is the order of test and body. `while` is test-then-body (zero or more passes), and `do-while` is body-then-test (one or more passes).
 
-**In practice.** A variable declared *inside* the `do` body ends at the body's closing brace. The condition sits after that brace, so it can't see the variable:
+*Concrete bite.* A variable declared *inside* the `do` body ends at the body's closing brace. The condition sits after that brace, so it can't see the variable:
 
 ```java run
 import static java.lang.IO.println;
@@ -288,7 +288,7 @@ After the third pass, `i` is `3` and `j` is `2`, so `i < j` fails. Each part is 
 **The idea.**
 *The mechanics.* The `init` runs once. Then comes `test`, `body`, `update`, `test`, … until `test` is false. The loop variable declared in `init` lives **only inside the loop**: its scope is the `for` and its body, and nothing after <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §6.3">[5]</abbr></a>.
 
-**In practice.** Use the loop variable after the loop, and the compiler can't find it:
+*Concrete bite.* Use the loop variable after the loop, and the compiler can't find it:
 
 ```java run
 import static java.lang.IO.println;
@@ -491,7 +491,7 @@ a-b-c-
 **The idea.**
 *The mechanics.* Each pass copies the next element into the loop variable <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.14.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §14.14.2">[4]</abbr></a>. That variable is a **copy** of the element, not the slot it came from. So assigning to it changes the copy, never the array.
 
-**In practice.** Try to modify elements through the loop variable, and nothing happens:
+*Concrete bite.* Try to modify elements through the loop variable, and nothing happens:
 
 ```java run
 import static java.lang.IO.println;

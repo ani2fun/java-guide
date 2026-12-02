@@ -109,7 +109,7 @@ Write the question out: `if (count != 0)`.
 **The idea.**
 *The mechanics.* `if (cond) { … }` guards a **block**: everything inside the braces. Without braces, `if (cond) stmt;` guards only the *single statement* right after it. The next statement isn't part of the `if` at all, however it's indented.
 
-**In practice.** That single-statement rule, combined with misleading indentation, is a classic trap:
+*Concrete bite.* That single-statement rule, combined with misleading indentation, is a classic trap:
 
 ```java run
 import static java.lang.IO.println;
@@ -260,7 +260,7 @@ This chain leaves out the braces so each branch fits on one line. Every branch i
 **The idea.**
 *The mechanics.* Java evaluates the chain top to bottom and runs the block of the first true condition. Once one matches, the whole chain is done. So Java reaches a later condition only when every earlier one was false. In other words, order encodes priority.
 
-**In practice.** Put a broad condition before a narrow one, and the narrow one becomes unreachable:
+*Concrete bite.* Put a broad condition before a narrow one, and the narrow one becomes unreachable:
 
 ```java run
 import static java.lang.IO.println;
@@ -357,7 +357,7 @@ Wed
 **The idea.**
 *The mechanics.* A `switch` statement *jumps* to the matching `case` label and then runs **straight down** until it hits a `break` (or the end) <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §14.11.3">[5]</abbr></a>. The `break` isn't decoration. Without it, execution "falls through" into the next case's code and ignores that case's label.
 
-**In practice.** Drop the `break`s, and one match runs several cases:
+*Concrete bite.* Drop the `break`s, and one match runs several cases:
 
 ```java run
 import static java.lang.IO.println;
@@ -567,7 +567,7 @@ Main.java:9: error: switch rule completes without providing a value
 **The idea.**
 *The mechanics.* An arrow `case X -> value` runs only its right-hand side and produces a value for the whole `switch`. Because the result is *used* (assigned, returned, printed), the compiler insists that the `switch` is **exhaustive**. Every possible input must be covered, or it won't compile <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.28.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §15.28.1">[6]</abbr></a>.
 
-**In practice.** Leave a gap with no `default`, and the compiler refuses:
+*Concrete bite.* Leave a gap with no `default`, and the compiler refuses:
 
 ```java run
 import static java.lang.IO.println;
@@ -653,7 +653,7 @@ The condition chose `1`, and `1` became `1.0`, because the whole expression has 
 **The idea.**
 *The mechanics.* `?:` is an **expression**, so it has a value. `if` is a **statement**, so it doesn't. That's why you can assign or print a ternary directly, but not an `if`.
 
-**In practice.** Try to use `if` where a value is required, and it fails to compile, because a statement has no value to assign:
+*Concrete bite.* Try to use `if` where a value is required, and it fails to compile, because a statement has no value to assign:
 
 ```java run
 import static java.lang.IO.println;

@@ -104,7 +104,7 @@ c -> cls
 **The idea.**
 *The mechanics.* A `static` field has exactly one copy, however many objects exist, even zero <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.1.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §8.3.1.1">[1]</abbr></a>. It lives with the class. An instance field is created with each object, on that object. `Widget.count` names the class's copy, and `a.id` names that object's copy.
 
-**In practice.** Because the static field is shared, a change through *any* path shows up for *everyone*. `count` reached `3` because three different constructors all incremented the same variable. That's both the feature (a class-wide tally) and the hazard (shared mutable state that any instance can change).
+*Concrete bite.* Because the static field is shared, a change through *any* path shows up for *everyone*. `count` reached `3` because three different constructors all incremented the same variable. That's both the feature (a class-wide tally) and the hazard (shared mutable state that any instance can change).
 
 *Watch out: a `static` field read through an object.* Java lets you write `a.count`, and it looks like `a`'s own field. It isn't:
 
@@ -179,7 +179,7 @@ id 2 of 2
 **The idea.**
 *The mechanics.* An instance method receives a hidden `this`, and an unqualified field name resolves against it. A `static` method has no `this` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.3.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §8.4.3.2">[2]</abbr></a>. A bare *instance* field name has nothing to resolve against, so the compiler rejects it.
 
-**In practice.** Reading an instance field from a static method is a compile error:
+*Concrete bite.* Reading an instance field from a static method is a compile error:
 
 ```java run
 import static java.lang.IO.println;
@@ -252,7 +252,7 @@ public class Main {
 **The idea.**
 *The mechanics.* `static` gives one copy, and `final` forbids reassignment after its single initialization. Some of these fields are special. Take a `static final` field of a primitive type or `String`, set to a compile-time constant such as `100`. That's a **constant variable** <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.12.4" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §4.12.4">[3]</abbr></a>. javac copies its value into every place that reads it <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-13.html#jls-13.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §13.1">[4]</abbr></a>. [§4](#4-static-initialization-blocks) shows a consequence.
 
-**In practice.** Try to reassign a `static final`, and javac rejects it, just as it does an instance `final`:
+*Concrete bite.* Try to reassign a `static final`, and javac rejects it, just as it does an instance `final`:
 
 ```java run
 class Config {
@@ -333,7 +333,7 @@ At that point, the `static` block ran once and filled `SQUARES` (`0, 1, 4, 9, 16
 
 Initialization runs the `static` field initializers and `static` blocks in source order, exactly **once** per class <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §12.4.2">[7]</abbr></a>. Object construction happens per object, while class initialization happens once per class. The class that holds `main` is initialized before `main` starts <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.1.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §12.1.3">[8]</abbr></a>, so a `static` block in `Main` prints before `main`'s first line.
 
-**In practice.** The single `static block ran` line proves the "once". `main` touched `Lookup` twice (`SQUARES[3]` and `SQUARES[4]`), yet the block ran only one time.
+*Concrete bite.* The single `static block ran` line proves the "once". `main` touched `Lookup` twice (`SQUARES[3]` and `SQUARES[4]`), yet the block ran only one time.
 
 The last rule in the list has a visible edge. Reading a constant variable doesn't initialize its class, because javac already copied the value into the reader:
 
