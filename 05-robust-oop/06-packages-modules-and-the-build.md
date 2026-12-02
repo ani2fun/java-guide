@@ -101,7 +101,7 @@ HELLO!
 **The idea.**
 *The mechanics.* A package is a namespace. The classpath is the list of root locations where the JVM looks for `.class` files. So `java com.example.Main` means "find `com/example/Main.class` under one of the classpath roots." The JLS leaves this file-system mapping up to the host system <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §7.2">[1]</abbr></a>, and the JDK tools use directories.
 
-*Concrete bite.* The directory rule applies to the *class files*, not the sources. Even if `javac` compiled both files from a single `src/anywhere/` folder, `-d out` would still write `out/com/example/util/Text.class`. Move that class file out of its package directory, and the JVM can't find it when `Main` first needs it:
+**In practice.** The directory rule applies to the *class files*, not the sources. Even if `javac` compiled both files from a single `src/anywhere/` folder, `-d out` would still write `out/com/example/util/Text.class`. Move that class file out of its package directory, and the JVM can't find it when `Main` first needs it:
 
 ```
 $ mv out/com/example/util/Text.class out/
@@ -161,7 +161,7 @@ src2/com/example/Main.java:6: error: whisper(String) is not public in Text; cann
 **The idea.**
 *The mechanics.* The compiler checks each access against both the member's modifier *and* the package of the code doing the accessing <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.6.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §6.6.1">[3]</abbr></a>. Package-private grants access only to code in the same package. Crossing a package boundary requires `public` (or `protected`, for subclasses).
 
-*Concrete bite.* This is real encapsulation, not just a convention. A package can expose a `public` API while keeping helper classes and methods package-private, and no outside code can reach them, because the compiler enforces it. That's how libraries hide their internals from the code that uses them.
+**In practice.** This is real encapsulation, not just a convention. A package can expose a `public` API while keeping helper classes and methods package-private, and no outside code can reach them, because the compiler enforces it. That's how libraries hide their internals from the code that uses them.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
@@ -228,7 +228,7 @@ The diagram shows the boundary: a module that requires this one can reach the ex
 **The idea.**
 *The mechanics.* A module is a named set of packages, plus a `module-info` that declares `exports` (its API to other modules) and `requires` (its dependencies). The module system enforces both, at compile time *and* at run time.
 
-*Concrete bite.* Here's the diagram as javac sees it. A second module, `com.example.client`, declares `requires com.example.app;` and imports `com.example.util.Text`:
+**In practice.** Here's the diagram as javac sees it. A second module, `com.example.client`, declares `requires com.example.app;` and imports `com.example.util.Text`:
 
 ```
 $ javac -d out --module-source-path src $(find src -name '*.java')
@@ -365,7 +365,7 @@ Exception in thread "main" java.lang.reflect.InaccessibleObjectException: Unable
 
 A package can be exported, opened, both, or neither. Writing `opens com.lib.model to some.module;` limits the opening to a single module.
 
-*Concrete bite.* On the classpath, the same `Peek` prints `value = hidden` without any `opens` at all. That's because classpath code lives in the unnamed module, which opens everything ([§6](#6-the-unnamed-module-and-automatic-modules)). So code that worked fine on the classpath can fail the day it moves to the module path — and frameworks hit exactly this problem.
+**In practice.** On the classpath, the same `Peek` prints `value = hidden` without any `opens` at all. That's because classpath code lives in the unnamed module, which opens everything ([§6](#6-the-unnamed-module-and-automatic-modules)). So code that worked fine on the classpath can fail the day it moves to the module path — and frameworks hit exactly this problem.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
@@ -453,7 +453,7 @@ $ java --module-path out-noeng -m greet.app/com.greet.app.Main
 **The idea.**
 *The mechanics.* `provides` registers an implementation in the module's descriptor, and `uses` tells the module system that this module will look one up. At run time, `ServiceLoader` searches the resolved modules for providers of that interface. The consumer depends only on the interface itself.
 
-*Concrete bite.* Forget the `uses` in `greet.app`, and it still compiles. The lookup fails at run time instead:
+**In practice.** Forget the `uses` in `greet.app`, and it still compiles. The lookup fails at run time instead:
 
 ```
 Exception in thread "main" java.util.ServiceConfigurationError: com.greet.api.Greeter: module greet.app does not declare `uses`
@@ -529,7 +529,7 @@ com.example.auto
 **The idea.**
 *The mechanics.* Automatic modules are the bridge for migration. By putting a library's JAR on the module path, a modular application can depend on that library even before it's been modularized.
 
-*Concrete bite.* An automatic name taken from a file name is fragile: rename the JAR, and every `requires` breaks. That's why libraries set `Automatic-Module-Name` in their manifest before they add a real `module-info`.
+**In practice.** An automatic name taken from a file name is fragile: rename the JAR, and every `requires` breaks. That's why libraries set `Automatic-Module-Name` in their manifest before they add a real `module-info`.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
@@ -598,7 +598,7 @@ Note that `jlink` needs modules: a classpath-only application has no module grap
 **The idea.**
 *The mechanics.* **Maven** and **Gradle** are build tools. Working from a project descriptor, they download your declared dependencies (from repositories such as Maven Central), compile, test, and package everything into a JAR. They turn the manual `javac`/`jar` dance into a single command (`mvn package`, `gradle build`), and they define the project's coordinates, dependencies, and lifecycle.
 
-*Concrete bite.* The descriptor is the project's source of truth. A Maven `pom.xml` dependency —
+**In practice.** The descriptor is the project's source of truth. A Maven `pom.xml` dependency —
 ```
 <dependency>
   <groupId>com.google.guava</groupId>

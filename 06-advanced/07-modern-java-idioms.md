@@ -130,7 +130,7 @@ The data lives in the records, while the behavior lives in the `switch`, outside
 **The idea.**
 *The mechanics.* `sealed` gives the compiler the full list of subtypes. A `switch` whose cases cover every permitted subtype is **exhaustive** <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §14.11.1.1">[3]</abbr></a>, and a `switch` *expression* that isn't exhaustive is a compile-time error <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.28.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §15.28.1">[4]</abbr></a>.
 
-*Concrete bite.* The payoff is that the compiler becomes your checklist. Add a fourth permitted shape, `Pentagon`, and leave `area` alone:
+**In practice.** The payoff is that the compiler becomes your checklist. Add a fourth permitted shape, `Pentagon`, and leave `area` alone:
 
 ```java run
 import static java.lang.IO.println;
@@ -271,7 +271,7 @@ There's no `if (x != null)`, and no `NullPointerException`: the chain handles ab
 **The idea.**
 *The mechanics.* `Optional` makes "might be absent" part of the *type*. An `Optional<String>` isn't a `String`, so the compiler makes you unwrap it before use. `map` transforms the value only if one is present, and `orElse`/`orElseGet` supply defaults. The unsafe unwrap — `get()` on an empty `Optional` — throws `NoSuchElementException` (as [Functional Java & the Streams API](/synapse/programming-languages/java/advanced/functional-java-and-streams) shows).
 
-*Concrete bite.* `Optional` is meant as a return type. Its API says it's "primarily intended for use as a method return type where there is a clear need to represent 'no result'" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Optional">[7]</abbr></a>. The same note adds that a variable of type `Optional` "should never itself be `null`".
+**In practice.** `Optional` is meant as a return type. Its API says it's "primarily intended for use as a method return type where there is a clear need to represent 'no result'" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Optional">[7]</abbr></a>. The same note adds that a variable of type `Optional` "should never itself be `null`".
 
 *Watch out: an `Optional` field left `null`.* A field of type `Optional` starts out as `null`, just like any other reference field:
 
@@ -385,7 +385,7 @@ Point[x=3, y=4]
 **The idea.**
 *The mechanics.* An immutable object's state is fixed at construction, and "changes" allocate a new object. Since nothing can change it behind your back, aliases are harmless. A record's fields are `private final` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §8.10.3">[1]</abbr></a>, and `final` fields are what make an object safe to hand between threads <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §17.5">[13]</abbr></a> ([The Java Memory Model & Performance](/synapse/programming-languages/java/advanced/the-java-memory-model-and-performance)). `var` is compile-time inference: the variable has a concrete type, which you simply didn't spell out <a href="https://openjdk.org/jeps/286" target="_blank" rel="noopener noreferrer"><abbr title="JEP 286: Local-Variable Type Inference (JDK 10)">[11]</abbr></a>.
 
-*Concrete bite: `final` is shallow.* A record's `final` field fixes the *reference*, not the object it points to. So a record holding a caller's `ArrayList` changes whenever the caller changes the list. [Enums & Records](/synapse/programming-languages/java/core-libraries/enums-and-records) shows this, along with the fix: `List.copyOf` in a compact constructor.
+**In practice: `final` is shallow.** A record's `final` field fixes the *reference*, not the object it points to. So a record holding a caller's `ArrayList` changes whenever the caller changes the list. [Enums & Records](/synapse/programming-languages/java/core-libraries/enums-and-records) shows this, along with the fix: `List.copyOf` in a compact constructor.
 
 *Watch out: an unmodifiable view is not a copy.* `Collections.unmodifiableList` looks like the same fix, but it returns a **view**, and reads "read through" to the original list <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collections.html#unmodifiableList(java.util.List)" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Collections.unmodifiableList">[8]</abbr></a>. `List.copyOf`, by contrast, returns an unmodifiable list that "will not reflect" later changes <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html#copyOf(java.util.Collection)" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.List.copyOf">[9]</abbr></a>:
 
@@ -528,7 +528,7 @@ The compiler checks that both switches are exhaustive, and `null` is nowhere in 
 - make operations declarative (patterns, streams);
 - make absence a type (`Optional`).
 
-*Concrete bite.* This is data-oriented Java: declarative, like the [stream pipelines](/synapse/programming-languages/java/advanced/functional-java-and-streams) from earlier in this chapter, with the compiler enforcing exhaustiveness and types throughout. The trade-off is knowing when to use it. This style shines for data processing, and for modeling closed domains. Classic OOP, with encapsulated mutable objects and polymorphic behavior, is still the better fit for stateful, open-ended designs.
+**In practice.** This is data-oriented Java: declarative, like the [stream pipelines](/synapse/programming-languages/java/advanced/functional-java-and-streams) from earlier in this chapter, with the compiler enforcing exhaustiveness and types throughout. The trade-off is knowing when to use it. This style shines for data processing, and for modeling closed domains. Classic OOP, with encapsulated mutable objects and polymorphic behavior, is still the better fit for stateful, open-ended designs.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 

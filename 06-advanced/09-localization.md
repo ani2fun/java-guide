@@ -212,7 +212,7 @@ These rules come from the **CLDR**, the Unicode Consortium's shared locale data,
 **The idea.**
 *The mechanics.* The "spaces" in the French line aren't the ordinary space character. CLDR uses a **no-break space** there, so that a line break can't split `1 234` in two. France groups digits with U+202F, the *narrow* no-break space.
 
-*Concrete bite: a string that looks equal, but isn't.* Compare the French output with the same text typed on a keyboard:
+**In practice: a string that looks equal, but isn't.** Compare the French output with the same text typed on a keyboard:
 
 ```java run
 import java.text.NumberFormat;
@@ -399,7 +399,7 @@ SHORT: 3/5/24 | 05.03.24 | 05/03/2024
 **The idea.**
 *The mechanics.* A localized style is a pattern that the locale's data chooses for you. The `FULL` and `LONG` date-time styles "typically require a time-zone" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/format/DateTimeFormatter.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.format.DateTimeFormatter.ofLocalizedDateTime">[4]</abbr></a>, and a `LocalDateTime` has no zone to print.
 
-*Concrete bite.* `MEDIUM` works fine with a `LocalDateTime`, but `FULL` stops the program (and `LONG` fails the same way):
+**In practice.** `MEDIUM` works fine with a `LocalDateTime`, but `FULL` stops the program (and `LONG` fails the same way):
 
 ```java run
 import java.time.LocalDateTime;
@@ -539,7 +539,7 @@ de-DE: Hello, Goodbye   (bundle )
 **The idea.**
 *The mechanics.* `getBundle` builds a list of candidate names from the requested locale: `Messages_de_DE`, then `Messages_de`. If none of them exists, it doesn't go to the base bundle just yet. Instead, it builds a second list from the **default locale**, and searches again. Only after that does it take the base bundle <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ResourceBundle.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, ResourceBundle.getBundle, the lookup algorithm">[5]</abbr></a>.
 
-*Concrete bite: the server's locale leaks into the reply.* Here, a German user asks a server whose default locale is French:
+**In practice: the server's locale leaks into the reply.** Here, a German user asks a server whose default locale is French:
 
 ```java run
 import java.util.ListResourceBundle;
@@ -696,7 +696,7 @@ Ada hat 1.234 neue Nachrichten
 **The idea.**
 *The mechanics.* In a pattern, the single quote `'` starts and ends a **quoted** section, whose text is copied as-is. To print a single apostrophe, you write two: `''` <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/text/MessageFormat.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.text.MessageFormat, Patterns and Their Interpretation">[8]</abbr></a>.
 
-*Concrete bite: the apostrophe trap.* English is full of apostrophes, and each one opens a quote:
+**In practice: the apostrophe trap.** English is full of apostrophes, and each one opens a quote:
 
 ```java run
 import java.text.MessageFormat;

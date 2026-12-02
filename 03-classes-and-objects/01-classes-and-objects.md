@@ -105,7 +105,7 @@ The fields carry no access modifier, so any class in the same package can reach 
 **The idea.**
 *The mechanics.* An instance method has an implicit **receiver**: the object before the dot. Its unqualified field names (`width`, `height`) refer to *that object's* fields. A `static` method (like `main`) has no receiver. It belongs to the class, not to any object.
 
-*Concrete bite.* So you can't call an instance method without an object — there's no implicit receiver to supply the fields:
+**In practice.** So you can't call an instance method without an object — there's no implicit receiver to supply the fields:
 
 ```java run
 import static java.lang.IO.println;
@@ -278,7 +278,7 @@ A constructor has no return type, not even `void`. Its job is to initialize, and
 
 If you write **no** constructor, javac adds a **default constructor**: no parameters, and none of your code <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.9" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §8.8.9">[7]</abbr></a>. That's why `new Rectangle()` worked in [§1](#1-a-class-bundles-fields-and-methods). The moment you declare *any* constructor, javac stops adding it.
 
-*Concrete bite.* So once you add a constructor that takes arguments, you can no longer call `new Rectangle()`:
+**In practice.** So once you add a constructor that takes arguments, you can no longer call `new Rectangle()`:
 
 ```java run
 import static java.lang.IO.println;
@@ -486,7 +486,7 @@ public class Main {
 **The idea.**
 *The mechanics.* `this` is an implicit reference to the receiver object. When a local variable or parameter shares a field's name, the nearer (local) name wins whenever you write the name on its own. `this.name` selects the field.
 
-*Concrete bite.* Forget the `this.`, and the assignment does nothing useful. It assigns the parameter to itself and leaves the field at its default:
+**In practice.** Forget the `this.`, and the assignment does nothing useful. It assigns the parameter to itself and leaves the field at its default:
 
 ```java run
 import static java.lang.IO.println;
@@ -576,7 +576,7 @@ b -> cls: "instance of"
 **The idea.**
 *The mechanics.* `new` allocates a fresh object with its own fields. An object variable holds a **reference** to one such object. Assigning one object variable to another (`c = a`) copies the *reference*, not the object, so both names point at the **same** object.
 
-*Concrete bite.* That's **aliasing**: two variables, one object. A change through either one shows up through both:
+**In practice.** That's **aliasing**: two variables, one object. A change through either one shows up through both:
 
 ```java run
 import static java.lang.IO.println;

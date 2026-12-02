@@ -134,7 +134,7 @@ absolute?  false
 **The idea.**
 *The mechanics.* A `Path` is a value that describes a location; it never touches the disk. The `Files` methods are where the I/O actually happens. Each one performs the open-operate-close cycle, and translates operating-system errors into Java exceptions.
 
-*Concrete bite.* Since a `Path` is only a name, operating on one that doesn't exist fails at the `Files` call, not at `Path.of`:
+**In practice.** Since a `Path` is only a name, operating on one that doesn't exist fails at the `Files` call, not at `Path.of`:
 
 ```java run
 import java.nio.file.*;
@@ -200,7 +200,7 @@ banana
 **The idea.**
 *The mechanics.* `readAllLines` reads the *entire* file into memory as a `List<String>`. It splits on line terminators, and decodes bytes into characters through the charset. It's eager: convenient for small and medium files, with everything in memory at once.
 
-*Concrete bite.* "Everything in memory" is exactly the limit. `readAllLines` on a multi-gigabyte log loads the whole thing, and can exhaust the heap. The API says as much about `readString`: "It is not intended for reading very large files" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.nio.file.Files.readString(Path)">[1]</abbr></a>. For large or unbounded files, process them line by line *without* holding them all at once, as the next section shows.
+**In practice.** "Everything in memory" is exactly the limit. `readAllLines` on a multi-gigabyte log loads the whole thing, and can exhaust the heap. The API says as much about `readString`: "It is not intended for reading very large files" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.nio.file.Files.readString(Path)">[1]</abbr></a>. For large or unbounded files, process them line by line *without* holding them all at once, as the next section shows.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
@@ -254,7 +254,7 @@ Crucially, the stream sits in a `try`-with-resources. It's backed by an *open fi
 **The idea.**
 *The mechanics.* `Files.lines` opens the file and exposes its lines as a lazy `Stream<String>`, reading on demand as the pipeline pulls. It holds an operating-system file handle, so it has to be closed. The API is explicit about this: "This method must be used within a try-with-resources statement or similar control structure to ensure that the stream's open file is closed promptly" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.nio.file.Files.lines(Path)">[1]</abbr></a>. The unrelated `java.io` byte streams (`FileInputStream` and friends) are a separate, lower-level world for binary data.
 
-*Concrete bite.* The name clash causes real confusion. An `InputStream` is *not* a `Stream`: it has no `map` or `filter`, and the two aren't interchangeable. Forgetting `try`-with-resources on `Files.lines` leaks the file handle, whereas a `list.stream()` holds no resource at all. Same word, two meanings, two lifecycles.
+**In practice.** The name clash causes real confusion. An `InputStream` is *not* a `Stream`: it has no `map` or `filter`, and the two aren't interchangeable. Forgetting `try`-with-resources on `Files.lines` leaks the file handle, whereas a `list.stream()` holds no resource at all. Same word, two meanings, two lifecycles.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
@@ -301,7 +301,7 @@ Text is an *interpretation* of bytes, and the charset decides which bytes. The `
 **The idea.**
 *The mechanics.* Encoding turns characters into bytes, and decoding turns bytes back into characters. Both directions need the *same* charset. Decode with a different one, and the bytes get read as different characters.
 
-*Concrete bite.* Write in one charset and read in another, and the text gets mangled — or rejected:
+**In practice.** Write in one charset and read in another, and the text gets mangled — or rejected:
 
 ```java run
 import java.io.IOException;
@@ -450,7 +450,7 @@ A `BufferedReader` works the same way over any `Reader`: a file, the console, or
 **The idea.**
 *The mechanics.* Each `read` or `write` on an unbuffered file stream can be a **system call** — a request to the operating system, which is slow. A buffer turns many small requests into a few large ones.
 
-*Concrete bite.* Count the bytes of a 2 MB file one `read()` at a time, first without a buffer and then with one:
+**In practice.** Count the bytes of a 2 MB file one `read()` at a time, first without a buffer and then with one:
 
 ```java run
 import java.io.BufferedInputStream;

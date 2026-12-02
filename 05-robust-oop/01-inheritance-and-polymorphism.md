@@ -142,7 +142,7 @@ public class Main {
 
 `Dog()` never mentions `Animal`, yet `Animal`'s constructor ran first, because the inserted `super();` called it.
 
-*Concrete bite.* That inserted call only works if the superclass has a no-argument constructor. `Animal` below has only `Animal(String name)`, so the implicit `super();` has nothing to call:
+**In practice.** That inserted call only works if the superclass has a no-argument constructor. `Animal` below has only `Animal(String name)`, so the implicit `super();` has nothing to call:
 
 ```java run
 import static java.lang.IO.println;
@@ -372,7 +372,7 @@ Woof
 **The idea.**
 *The mechanics.* An override must have the same **signature** as the inherited method: the same name and the same parameter types <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §8.4.2">[4]</abbr></a>. The `@Override` annotation asks the compiler to verify that for you. If the method doesn't actually override anything, that's an error <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.6.4.4" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §9.6.4.4">[5]</abbr></a> — which catches typos and signature mismatches.
 
-*Concrete bite.* Misspell the method name (or get the parameters wrong), and you've written a *new* method, not an override. `@Override` turns that silent mistake into a compile error:
+**In practice.** Misspell the method name (or get the parameters wrong), and you've written a *new* method, not an override. `@Override` turns that silent mistake into a compile error:
 
 ```java run
 class Animal { String speak() { return "..."; } }
@@ -516,7 +516,7 @@ Main.java:16: error: cannot find symbol
 
 The compiler looked for `fetch()` in `Animal`, the declared type, and didn't find it. [§4](#4-reference-casting-instanceof-and-classcastexception) shows you how to reach it.
 
-*Concrete bite.* The dynamic rule applies to **methods**, not **fields**. A field access is resolved by the *declared* type, at compile time:
+**In practice.** The dynamic rule applies to **methods**, not **fields**. A field access is resolved by the *declared* type, at compile time:
 
 ```java run
 import static java.lang.IO.println;
@@ -647,7 +647,7 @@ Meow, and no fetch
 **The idea.**
 *The mechanics.* A downcast gets checked twice. First, the compiler rejects any cast between two types that no object could belong to at once. Then the JVM checks the object's class at the moment of the cast. If the object isn't a `Dog` (or a subclass of `Dog`), the cast throws a `ClassCastException` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.16" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §15.16">[11]</abbr></a>.
 
-*Concrete bite.* This cast compiles, because an `Animal` *could* be a `Dog`. But this particular one is a `Cat`:
+**In practice.** This cast compiles, because an `Animal` *could* be a `Dog`. But this particular one is a `Cat`:
 
 ```java run
 import static java.lang.IO.println;
@@ -751,7 +751,7 @@ Overriding `toString`/`equals`/`hashCode` is how your types get readable printin
 **The idea.**
 *The mechanics.* `Object` is the root of every class hierarchy, so its methods are always there to override. A `final` method, on the other hand, can't be overridden or hidden: the compiler rejects any attempt <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.3.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §8.4.3.3">[16]</abbr></a>. Its behavior is fixed for the whole hierarchy.
 
-*Concrete bite.* Try to override a `final` method, and it won't compile:
+**In practice.** Try to override a `final` method, and it won't compile:
 
 ```java run
 class Animal { final String species() { return "unknown"; } }

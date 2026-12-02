@@ -147,7 +147,7 @@ put 5   buffer=[4, 5]
 - `wait()` releases the lock and moves the thread into the wait set, in a single step.
 - `notifyAll()` moves everyone in the wait set back toward the lock. They re-acquire it one at a time, and — thanks to the `while` loop — re-check the condition before going on.
 
-*Concrete bite.* There are two classic mistakes. First, calling `wait()` without holding the monitor fails immediately:
+**In practice.** There are two classic mistakes. First, calling `wait()` without holding the monitor fails immediately:
 
 ```java run
 public class Main {
@@ -373,7 +373,7 @@ Break *any one* of them, and you prevent deadlock. The two practical breaks are 
 
 A parked thread releases nothing, so the cycle is permanent. The JVM can *detect* the cycle after the fact (that's what `jstack` does), but it won't break it.
 
-*Concrete bite.* The window for this bug depends on timing. Remove the two `pause()` calls, and the program *usually* completes, because one thread grabs both locks before the other even starts. Without the pauses, all 30 runs on JDK 25 completed, even though the bug was still there. With them, 10 out of 10 hung.
+**In practice.** The window for this bug depends on timing. Remove the two `pause()` calls, and the program *usually* completes, because one thread grabs both locks before the other even starts. Without the pauses, all 30 runs on JDK 25 completed, even though the bug was still there. With them, 10 out of 10 hung.
 
 That's what makes deadlock the cruelest concurrency bug: it passes tests for months, then freezes production the day the load reshuffles the timing.
 
@@ -454,7 +454,7 @@ The `try`/`finally` shape isn't optional style. `synchronized` releases its moni
 **The idea.**
 *The mechanics.* **Reentrant** means the thread holding the lock may acquire it again, just as with nested `synchronized` blocks on one object. `tryLock(timeout)` parks the thread with a deadline, and returns `false` when the deadline expires. `newCondition()` gives you `await`/`signal`/`signalAll` — [§1](#1-waiting-for-a-condition-wait-notify-and-guarded-blocks)'s wait set as a named object. A lock can have several conditions, such as one for "not full" and one for "not empty", so you wake only the threads whose condition changed.
 
-*Concrete bite: `unlock()` outside `finally`.* An exception between `lock()` and `unlock()` skips the unlock, and the lock then outlives the thread that took it:
+**In practice: `unlock()` outside `finally`.** An exception between `lock()` and `unlock()` skips the unlock, and the lock then outlives the thread that took it:
 
 ```java run
 // ⚠️ ANTI-PATTERN — unlock() is not in a finally, so an exception skips it.  Do not copy it.
@@ -723,7 +723,7 @@ the same barrier served 2 rounds
 - A semaphore's condition is `permits > 0`, which `release()` restores.
 - A barrier's condition is "all N have arrived", after which it resets.
 
-*Concrete bite.* Choose by lifecycle, not by surface similarity. Both traps below are documented in the API, and both run without any error:
+**In practice.** Choose by lifecycle, not by surface similarity. Both traps below are documented in the API, and both run without any error:
 
 - A latch is "a one-shot phenomenon -- the count cannot be reset" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/CountDownLatch.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.concurrent.CountDownLatch">[10]</abbr></a>. Once it hits zero, `await()` returns immediately, forever. Reuse it for round two, and round two doesn't wait at all.
 - A semaphore has no owner: "There is no requirement that a thread that releases a permit must have acquired that permit" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Semaphore.html#release()" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.concurrent.Semaphore.release()">[11]</abbr></a>. Release on a path that never acquired, and you've just minted an extra permit.
@@ -874,7 +874,7 @@ The diagram is the shape to remember: the queue is the *only* shared state, and 
 - `LinkedBlockingQueue` is optionally bounded. Its source uses separate locks for the head and the tail, so a producer and a consumer don't contend with each other.
 - `SynchronousQueue` has no capacity at all: "each insert operation must wait for a corresponding remove operation by another thread". It's a direct hand-off.
 
-*Concrete bite.* The tempting shortcut is a plain `ArrayDeque` guarded by `synchronized`. But then *empty* and *full* become your problem again. `poll()` returns `null`, and you're back to busy-polling in a sleep loop, or to hand-written `wait`/`notify`. The blocking in `BlockingQueue` isn't a convenience feature — it *is* the coordination.
+**In practice.** The tempting shortcut is a plain `ArrayDeque` guarded by `synchronized`. But then *empty* and *full* become your problem again. `poll()` returns `null`, and you're back to busy-polling in a sleep loop, or to hand-written `wait`/`notify`. The blocking in `BlockingQueue` isn't a convenience feature — it *is* the coordination.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
