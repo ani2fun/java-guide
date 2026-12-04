@@ -557,8 +557,10 @@ One check per objective. Answer before you open anything.
 {"prompt": "What does it print?", "input": "String s = \"hello\";\ns.toUpperCase();\nSystem.out.println(s);", "lang": "java", "options": ["HELLO", "Hello", "hello"], "answer": "hello"}
 ```
 
+How do you print the text `She said "hi"`, and why does `"She said "hi""` not compile?
+
 <details>
-<summary>How do you print the text <code>She said "hi"</code>, and why does <code>"She said "hi""</code> not compile?</summary>
+<summary>Show the answer</summary>
 
 Escape each inner quote: `System.out.println("She said \"hi\"");`. The backslash makes `\"` one quote character inside the String <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.7" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 3.10.7">[2]</abbr></a>.
 

@@ -806,29 +806,37 @@ Every measurement you take of Java code includes the phases from Chapter 4: inte
 {"prompt": "CI compiles with JDK 25 and the server runs Java 21. What happens?", "options": ["It runs, but slower", "Start-up fails with UnsupportedClassVersionError", "The JIT translates the bytecode down to Java 21", "Only the Java 25 features fail, when they run"], "answer": "Start-up fails with UnsupportedClassVersionError"}
 ```
 
+Is Java compiled or interpreted?
+
 <details>
-<summary>Is Java compiled or interpreted?</summary>
+<summary>Show the answer</summary>
 
 Both, and it's compiled twice. `javac` compiles source to bytecode before the run. During the run, the interpreter executes cold bytecode with the JVM's prebuilt handlers, and the JIT compiles hot methods into new machine code, which the CPU then runs directly.
 
 </details>
 
+What does the JIT know that `javac` doesn't?
+
 <details>
-<summary>What does the JIT know that <code>javac</code> doesn't?</summary>
+<summary>Show the answer</summary>
 
 What actually happens at run time: which branches are taken, which concrete types appear behind an interface or a virtual call, which loops are hot, and which small methods are worth inlining. It optimizes for exactly that, and deoptimizes when one of its bets turns out wrong. `javac` sees only the source.
 
 </details>
 
+Why is a Java service slow for the first minute after a deploy?
+
 <details>
-<summary>Why is a Java service slow for the first minute after a deploy?</summary>
+<summary>Show the answer</summary>
 
 The JVM starts cold. It loads classes on first use and interprets bytecode, and only later has the JIT compiled the hot paths. Until then, requests run slower, so p99 latency is high. Warm-up traffic, gradual rollout and Leyden's ahead-of-time cache all attack this.
 
 </details>
 
+`main` is called only once. How did it end up in the JIT log?
+
 <details>
-<summary><code>main</code> is called only once. How did it end up in the JIT log?</summary>
+<summary>Show the answer</summary>
 
 Its loop got hot, not the method. The JVM counts loop backedges as well as calls, and a loop that jumps back a million times is hot even though its method ran once. On-stack replacement (the `%` lines) switched the loop to compiled code while `main` was still inside it.
 
@@ -863,6 +871,140 @@ Its loop got hot, not the method. The JVM counts loop backedges as well as calls
 Then run them, and explain each answer with the kitchen: which dish has a prepared station, and when did the cook first visit the storeroom?
 
 </div>
+
+<details>
+<summary>Answers to the 🧪 box above (predict first, then open)</summary>
+
+**1. `refundsPerDay` is `{0, 0, 0, 0}`**
+
+The bracketed line never prints. No day has a refund, so no line ever uses `RefundHandler`, and the JVM never loads or initializes it. The cook never needed that ingredient, so they never went to the storeroom:
+
+```java run
+import static java.lang.IO.println;
+
+class RefundHandler {
+    static {
+        println("  [RefundHandler is loaded and initialized now]");
+    }
+
+    static String refund(int orderId) {
+        return "  refunded order " + orderId;
+    }
+}
+
+// ── Driver ──────────────────────────────────────────────
+class Main {
+    public static void main(String[] args) {
+        println("service started");
+        int[] refundsPerDay = {0, 0, 0, 0};
+        for (int day = 1; day <= refundsPerDay.length; day++) {
+            println("day " + day);
+            if (refundsPerDay[day - 1] > 0) {
+                println(RefundHandler.refund(100 + day));
+            }
+        }
+        println("service stopped");
+    }
+}
+```
+
+**Output:**
+```
+service started
+day 1
+day 2
+day 3
+day 4
+service stopped
+```
+
+**2. `refundsPerDay` is `{1, 0, 0, 1}`**
+
+The bracketed line appears once, on day 1, just before the first refund. Day 4's refund reuses the class, which is already initialized:
+
+```java run
+import static java.lang.IO.println;
+
+class RefundHandler {
+    static {
+        println("  [RefundHandler is loaded and initialized now]");
+    }
+
+    static String refund(int orderId) {
+        return "  refunded order " + orderId;
+    }
+}
+
+// ── Driver ──────────────────────────────────────────────
+class Main {
+    public static void main(String[] args) {
+        println("service started");
+        int[] refundsPerDay = {1, 0, 0, 1};
+        for (int day = 1; day <= refundsPerDay.length; day++) {
+            println("day " + day);
+            if (refundsPerDay[day - 1] > 0) {
+                println(RefundHandler.refund(100 + day));
+            }
+        }
+        println("service stopped");
+    }
+}
+```
+
+**Output:**
+```
+service started
+day 1
+  [RefundHandler is loaded and initialized now]
+  refunded order 101
+day 2
+day 3
+day 4
+  refunded order 104
+service stopped
+```
+
+**3. The warm-up experiment with `work(100)`**
+
+The gap mostly disappears: every round takes about 1 µs. Eight rounds of 100 steps is far too little work for the JIT to count `work` as hot, so it never compiles it, and every round runs in the interpreter. A dish ordered eight times never gets a prepared station. On JDK 25, `java -XX:+PrintCompilation Main` lists no compilation of `Main::work` at all:
+
+```java run
+import static java.lang.IO.println;
+
+class Main {
+    static long work(int n) {
+        long sum = 0;
+        for (int i = 0; i < n; i++) {
+            sum += (i ^ (i >>> 3)) % 7;
+        }
+        return sum;
+    }
+
+    // ── Driver ──────────────────────────────────────────────
+    public static void main(String[] args) {
+        for (int round = 1; round <= 8; round++) {
+            long start = System.nanoTime();
+            long result = work(100);
+            long micros = (System.nanoTime() - start) / 1_000;
+            println("round " + round + ": " + micros + " µs (result " + result + ")");
+        }
+    }
+}
+```
+
+**Output** *(illustrative — timings vary per machine and per run; this is one real run on JDK 25):*
+```
+round 1: 1 µs (result 301)
+round 2: 1 µs (result 301)
+round 3: 1 µs (result 301)
+round 4: 1 µs (result 301)
+round 5: 1 µs (result 301)
+round 6: 1 µs (result 301)
+round 7: 1 µs (result 301)
+round 8: 1 µs (result 301)
+```
+
+</details>
 
 ## Your Turn
 

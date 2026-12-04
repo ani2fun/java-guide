@@ -1069,22 +1069,28 @@ The habit that would have caught every one of these: for each counter and each c
 {"prompt": "What does Math.floorMod(-17, 10) return?", "options": ["-7", "3", "7", "-3"], "answer": "3"}
 ```
 
+Why can a byte hold −128, but not +128?
+
 <details>
-<summary>Why can a byte hold −128, but not +128?</summary>
+<summary>Show the answer</summary>
 
 8 switches make 256 patterns. Half of them, the 128 with switch 7 on, are the negatives −1 to −128. The other 128, with switch 7 off, have to cover zero *and* the positives, so the positives only reach 127. In two's complement, zero has just one pattern, so the extra pattern goes to the negative side.
 
 </details>
 
+Why does `InputStream.read()` return an `int` and not a `byte`?
+
 <details>
-<summary>Why does <code>InputStream.read()</code> return an <code>int</code> and not a <code>byte</code>?</summary>
+<summary>Show the answer</summary>
 
 Because it needs 257 different answers: the 256 possible bytes, plus one more for "the stream is empty". A `byte` only has 256 patterns, so there would be no pattern left over to mean "the end". An `int` returns each byte as 0 to 255 and uses −1, which no byte value can be, for the end.
 
 </details>
 
+Both `(h & 0x7FFFFFFF) % n` and `Math.floorMod(h, n)` are safe. Why must a system pick one and keep it?
+
 <details>
-<summary>Both <code>(h &amp; 0x7FFFFFFF) % n</code> and <code>Math.floorMod(h, n)</code> are safe. Why must a system pick one and keep it?</summary>
+<summary>Show the answer</summary>
 
 For a negative hash they pick different servers unless `n` is a power of two: `"user:42"` goes to server 5 with the mask and server 7 with `floorMod`. If the service that writes a key and the service that reads it use different formulas, the reader looks in the wrong place. Changing the formula later can move every key with a negative hash, so it has to be planned as a data migration.
 
@@ -1125,6 +1131,43 @@ For a negative hash they pick different servers unless `n` is a power of two: `"
 Then explain each answer with the light switches: which switches are on, and is switch 7 the anchor or a balloon?
 
 </div>
+
+<details>
+<summary>Answers to the 🧪 box above (predict first, then open)</summary>
+
+**1. The four lines**
+
+Two lines come out negative, and two stay positive.
+
+| Line | Prints | Switches, and what switch 7 is |
+|---|---|---|
+| `(byte) 255` | `-1` | All 8 switches on: `1111 1111`. In a byte, switch 7 is the anchor, so −128 + 127 = −1. |
+| `(byte) 128` | `-128` | Only switch 7 on: `1000 0000`. The anchor alone, with no balloons, is −128. |
+| `(byte) -1 & 0xFF` | `255` | The cast happens first, so the byte is `1111 1111`, which is −1. The `&` widens it to an `int`, where the 24 copied ones are masked off. The old switch 7 is now a +128 balloon: 128 + 127 = 255. |
+| `Integer.toHexString((byte) 15)` | `f` | `0000 1111`: switch 7 is off, so 15 widens to the `int` 15 with zeros above it. In hex, that's `f`. |
+
+```java run
+import static java.lang.IO.println;
+
+public class Main {
+    public static void main(String[] args) {
+        println((byte) 255);
+        println((byte) 128);
+        println((byte) -1 & 0xFF);
+        println(Integer.toHexString((byte) 15));
+    }
+}
+```
+
+**Output:**
+```
+-1
+-128
+255
+f
+```
+
+</details>
 
 ## Your Turn
 

@@ -678,8 +678,10 @@ One check per objective. Answer before you open anything.
 {"prompt": "With the JDK's default logging configuration, a logger with no level of its own gets log.info(\"a\"), log.fine(\"b\") and log.warning(\"c\"). Which messages are published?", "options": ["a and c", "a, b and c", "only c"], "answer": "a and c"}
 ```
 
+Write a `pom.xml` `<dependency>` for a library `com.acme:widgets:2.1.0` that your main code uses. What does `mvn package` do with it, and why does `java -jar` on the result fail?
+
 <details>
-<summary>Write a <code>pom.xml</code> <code>&lt;dependency&gt;</code> for a library <code>com.acme:widgets:2.1.0</code> that your main code uses. What does <code>mvn package</code> do with it, and why does <code>java -jar</code> on the result fail?</summary>
+<summary>Show the answer</summary>
 
 ```xml
 <dependency>
@@ -726,9 +728,56 @@ That JAR has no `Main-Class` unless you configure one, so `java -jar` says `no m
 2. Predict whether a JUnit test `assertEquals(4, calc.add(2, 3))` passes, and what the failure message would show.
 3. Write a `pom.xml` `<dependency>` for a library `com.acme:widgets:2.1.0`. Explain what `mvn package` does with it, and why you need a fat JAR to run the result with `java -jar`.
 
-[Section 1](#1-testing-with-assertions), [Section 2](#2-junit)'s failing test and the ✅ `<details>` answer each one in turn.
-
 </div>
+
+<details>
+<summary>Answers to the 🧪 box above (predict first, then open)</summary>
+
+**1. A false `assert` with and without `-ea`**
+
+A plain `java Main` prints nothing for the assertion: assertions are off, so the JVM skips the statement entirely, condition included. `java -ea Main` throws an `AssertionError` with the message. Here the assertion is followed by one `println`, so you can see that the program carries on:
+
+```java run
+import static java.lang.IO.println;
+
+public class Main {
+    public static void main(String[] args) {
+        assert 1 + 1 == 3 : "1 + 1 is not 3";
+        println("no assertion fired");
+    }
+}
+```
+
+**Output** *(a plain `java Main`, which is how the Run button starts it):*
+```
+no assertion fired
+```
+
+The same program, started with assertions enabled:
+
+```
+$ java -ea Main
+Exception in thread "main" java.lang.AssertionError: 1 + 1 is not 3
+	at Main.main(Main.java:5)
+```
+
+**2. `assertEquals(4, calc.add(2, 3))`**
+
+The test fails, because `add(2, 3)` is `5`. The report reads `expected: <4> but was: <5>`: the first argument is the expected value, and the second is what the code returned. JUnit can't run in the sandbox, so the real `mvn test` run in [Section 2](#2-junit) is the proof. It shows this exact line, and then `BUILD FAILURE`.
+
+**3. A dependency on `com.acme:widgets:2.1.0`**
+
+```xml
+<dependency>
+  <groupId>com.acme</groupId>
+  <artifactId>widgets</artifactId>
+  <version>2.1.0</version>
+</dependency>
+```
+
+With no `<scope>`, the scope is `compile`. `mvn package` downloads `widgets` and its own dependencies, compiles your code against them, runs the tests, and builds a JAR that holds only *your* classes. `java -jar` ignores `-cp`, so at the first use of a `widgets` class the run fails with `NoClassDefFoundError`. A fat JAR copies the library's classes into your JAR, so `java -jar` finds them.
+
+</details>
 
 ## Your Turn
 

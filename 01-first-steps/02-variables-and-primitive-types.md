@@ -761,8 +761,10 @@ One check per objective. Answer before you open anything.
 {"prompt": "Which of these compiles?", "options": ["byte b = 200;", "int n = 100; byte b = n;", "byte b = 100;"], "answer": "byte b = 100;"}
 ```
 
+After `var d = 5;`, why does `d = 5.5;` fail? And why can't a method's parameter be declared with `var`?
+
 <details>
-<summary>After <code>var d = 5;</code>, why does <code>d = 5.5;</code> fail? And why can't a method's parameter be declared with <code>var</code>?</summary>
+<summary>Show the answer</summary>
 
 `var d = 5;` gives `d` the type `int`, from the `int` literal `5`. `5.5` is a `double`, so javac says `incompatible types: possible lossy conversion from double to int`. `var` fixed the type just as firmly as writing `int` would have.
 

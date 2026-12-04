@@ -560,8 +560,10 @@ One check per objective. Answer before you open anything.
 {"prompt": "main prints only Config.MAX. What appears?", "input": "class Config {\n    static final int MAX = 100;\n\n    static {\n        System.out.println(\"Config initialized\");\n    }\n}\n\n// in main:\nSystem.out.println(Config.MAX);", "lang": "java", "options": ["Config initialized, then 100", "100 only", "100, then Config initialized"], "answer": "100 only"}
 ```
 
+A class has, in this order: a static block printing `S`, an instance block printing `I`, and a constructor printing `C`. `main` calls `new` on it twice. What prints? And would `static block ran` print if `main` never mentioned `Lookup`?
+
 <details>
-<summary>A class has, in this order: a static block printing <code>S</code>, an instance block printing <code>I</code>, and a constructor printing <code>C</code>. <code>main</code> calls <code>new</code> on it twice. What prints? And would <code>static block ran</code> print if <code>main</code> never mentioned <code>Lookup</code>?</summary>
+<summary>Show the answer</summary>
 
 `S`, `I`, `C`, then `I`, `C`. The class initializes once, on the first `new`. Each object then runs its instance block, then its constructor body. The [Section 5](#5-instance-initializers-and-the-order-of-construction) proof shows the same order with field initializers added.
 
@@ -597,6 +599,100 @@ No. `Lookup` is initialized only when it's first used. A class that `main` never
 3. Predict whether `static block ran` would print if `main` *never* mentioned `Lookup` at all, and explain why.
 
 </div>
+
+<details>
+<summary>Answers to the 🧪 box above (predict first, then open)</summary>
+
+**1. Two widgets, then `Widget.count`**
+
+It prints `2`. `count` is `static`, so both constructors increment the same single copy:
+
+```java run
+import static java.lang.IO.println;
+
+class Widget {
+    static int count = 0;
+    int id;
+
+    Widget() {
+        count++;
+        id = count;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        new Widget();
+        new Widget();
+        println(Widget.count);
+    }
+}
+```
+
+**Output:**
+```
+2
+```
+
+**2. `static double areaOf(double r)` and `static double area()`**
+
+`areaOf` compiles, and `area` doesn't. `areaOf` uses only its parameter and the shared `PI`. `area` reads `radius`, which belongs to an object, and a `static` method has no object. Delete the first `//` on the marked line to see javac's rejection:
+
+```java run
+import static java.lang.IO.println;
+
+class Circle {
+    static final double PI = 3.14159;
+    double radius;
+
+    static double areaOf(double r) { return PI * r * r; }
+    // static double area() { return PI * radius * radius; }   // ✗ javac: non-static variable radius cannot be referenced from a static context
+}
+
+public class Main {
+    public static void main(String[] args) {
+        println(Circle.areaOf(2.0));
+    }
+}
+```
+
+**Output:**
+```
+12.56636
+```
+
+**3. `main` never mentions `Lookup`**
+
+No, it doesn't print. A class is initialized when it's first used, not when the program starts. If nothing uses `Lookup`, its `static` block never runs:
+
+```java run
+import static java.lang.IO.println;
+
+class Lookup {
+    static final int[] SQUARES = new int[5];
+    static {
+        for (int i = 0; i < SQUARES.length; i++) {
+            SQUARES[i] = i * i;
+        }
+        println("static block ran");
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        println("main start");
+        println("main end");
+    }
+}
+```
+
+**Output:**
+```
+main start
+main end
+```
+
+</details>
 
 ## Your Turn
 

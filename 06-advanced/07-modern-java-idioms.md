@@ -600,8 +600,10 @@ One check per objective. Answer before you open anything.
 {"prompt": "What happens?", "input": "var names = new ArrayList<>();\nnames.add(\"Ada\");\nString first = names.get(0);", "lang": "java", "options": ["first is \"Ada\"", "javac rejects it: Object cannot be converted to String", "ClassCastException at run time"], "answer": "javac rejects it: Object cannot be converted to String"}
 ```
 
+In [Section 4](#4-composing-it-all), how many payments are cards? Count them with a stream and `instanceof`. Then make `amountOf` unnecessary.
+
 <details>
-<summary>In <a href="#4-composing-it-all">Section 4</a>, how many payments are cards? Count them with a stream and <code>instanceof</code>. Then make <code>amountOf</code> unnecessary.</summary>
+<summary>Show the answer</summary>
 
 Two. Now declare `double amount();` in `Payment`. Each record already has a public accessor `amount()` with that exact name and return type <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.10.3">[1]</abbr></a>, so it implements the interface method with no extra code. `Payment::amount` can then replace `amountOf`:
 
@@ -664,9 +666,130 @@ total: 350.0
 2. Predict what [Section 2](#2-optional-over-null) prints if `config` held `"port" -> "abc"` and you parsed it with `.map(Integer::parseInt)`. Would `orElse(80)` save you?
 3. Extend [Section 4](#4-composing-it-all) to print the *count* of `Card` payments, using a stream `filter` with `p instanceof Card`, and predict the result.
 
-[Section 1](#1-data-oriented-design-records--sealed--patterns)'s bite, [Section 2](#2-optional-over-null)'s edge and the ✅ `<details>` answer each one in turn.
-
 </div>
+
+<details>
+<summary>Answers to the 🧪 box above (predict first, then open)</summary>
+
+**1. A `Pentagon` with no case in `area`**
+
+javac rejects `area`: the switch expression no longer covers every `Shape`. The interface is `sealed`, so javac knows the full list of cases and sees that `Pentagon` is missing:
+
+```java run
+sealed interface Shape permits Circle, Rectangle, Triangle, Pentagon {}
+record Circle(double radius) implements Shape {}
+record Rectangle(double width, double height) implements Shape {}
+record Triangle(double base, double height) implements Shape {}
+record Pentagon(double side) implements Shape {}
+
+public class Main {
+    static double area(Shape s) {
+        return switch (s) {
+            case Circle(double r) -> Math.PI * r * r;
+            case Rectangle(double w, double h) -> w * h;
+            case Triangle(double b, double h) -> 0.5 * b * h;
+        };
+    }
+
+    public static void main(String[] args) {
+        System.out.printf("%.2f%n", area(new Pentagon(1)));
+    }
+}
+```
+
+**Compiler error:**
+```
+Main.java:9: error: the switch expression does not cover all possible input values
+        return switch (s) {
+               ^
+1 error
+```
+
+Add the case, and the program compiles. A regular pentagon's area is `0.25 × √(5(5 + 2√5)) × side²`:
+
+```java run
+sealed interface Shape permits Circle, Rectangle, Triangle, Pentagon {}
+record Circle(double radius) implements Shape {}
+record Rectangle(double width, double height) implements Shape {}
+record Triangle(double base, double height) implements Shape {}
+record Pentagon(double side) implements Shape {}
+
+public class Main {
+    static double area(Shape s) {
+        return switch (s) {
+            case Circle(double r) -> Math.PI * r * r;
+            case Rectangle(double w, double h) -> w * h;
+            case Triangle(double b, double h) -> 0.5 * b * h;
+            case Pentagon(double a) -> 0.25 * Math.sqrt(5 * (5 + 2 * Math.sqrt(5))) * a * a;
+        };
+    }
+
+    public static void main(String[] args) {
+        System.out.printf("%.2f%n", area(new Pentagon(1)));
+    }
+}
+```
+
+**Output:**
+```
+1.72
+```
+
+**2. `"port" -> "abc"` with `.map(Integer::parseInt)`**
+
+The program crashes with a `NumberFormatException`, and `orElse(80)` doesn't save you. The value `"abc"` is present, so `map` calls `Integer.parseInt("abc")`, which throws. `orElse` only handles an *empty* `Optional`, and it never runs:
+
+```java run
+import java.util.Map;
+import java.util.Optional;
+
+import static java.lang.IO.println;
+
+public class Main {
+    public static void main(String[] args) {
+        Map<String, String> config = Map.of("port", "abc");
+        println("parsing...");
+        int port = Optional.ofNullable(config.get("port")).map(Integer::parseInt).orElse(80);
+        println(port);
+    }
+}
+```
+
+**Output** *(prints `parsing...`, then a thrown exception):*
+```
+parsing...
+Exception in thread "main" java.lang.NumberFormatException: For input string: "abc"
+```
+
+**3. The count of `Card` payments**
+
+It prints `2`. Of the three payments, `Card(200, "1234")` and `Card(50, "9999")` pass the `instanceof Card` filter, and `Cash(100)` doesn't:
+
+```java run
+import java.util.List;
+
+import static java.lang.IO.println;
+
+public class Main {
+    sealed interface Payment permits Cash, Card {}
+    record Cash(double amount) implements Payment {}
+    record Card(double amount, String last4) implements Payment {}
+
+    public static void main(String[] args) {
+        List<Payment> payments = List.of(
+            new Cash(100), new Card(200, "1234"), new Card(50, "9999"));
+        long cards = payments.stream().filter(p -> p instanceof Card).count();
+        println("cards: " + cards);
+    }
+}
+```
+
+**Output:**
+```
+cards: 2
+```
+
+</details>
 
 ## Your Turn
 

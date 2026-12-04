@@ -884,36 +884,46 @@ Two ways to find the source:
 {"prompt": "Production logs fill with java.lang.NullPointerException lines that have no message and no frames. What is the most likely reason?", "options": ["The logger is misconfigured", "C2 compiled the throwing code and HotSpot now throws a preallocated exception without a trace", "The exception was thrown with throw new NullPointerException()", "The JVM ran out of memory"], "answer": "C2 compiled the throwing code and HotSpot now throws a preallocated exception without a trace"}
 ```
 
+What does IntelliJ actually do when you press Run?
+
 <details>
-<summary>What does IntelliJ actually do when you press Run?</summary>
+<summary>Show the answer</summary>
 
 It compiles the changed `.java` files with `javac` ("Before launch: Build"), then starts `java` with the JDK, VM options, classpath, main class, program arguments and working directory saved in the run configuration. Debug adds `-agentlib:jdwp=…` and connects to the JVM over JDWP.
 
 </details>
 
+Why doesn't the first, successful `printReport("math", …)` call appear in the `Grades` trace?
+
 <details>
-<summary>Why doesn't the first, successful <code>printReport("math", …)</code> call appear in the <code>Grades</code> trace?</summary>
+<summary>Show the answer</summary>
 
 It had already returned. A stack trace records only the frames still on the stack at the moment of the throw, not the program's history.
 
 </details>
 
+Why does `javac -g` change a `NullPointerException` message from `"<local1>"` to `"name"`?
+
 <details>
-<summary>Why does <code>javac -g</code> change a <code>NullPointerException</code> message from <code>"&lt;local1&gt;"</code> to <code>"name"</code>?</summary>
+<summary>Show the answer</summary>
 
 `-g` stores local variable names in the `.class` file, as `gcc -g` does for `gdb`. Without them, the JVM knows only the variable's slot number.
 
 </details>
 
+How would you debug a production error you can't reproduce?
+
 <details>
-<summary>How would you debug a production error you can't reproduce?</summary>
+<summary>Show the answer</summary>
 
 Start from the evidence you have: find the first frame in your own code and the last `Caused by`, and look for the earliest occurrence in the logs, which still has a full trace. Then make the failure reproducible, often by capturing the input that caused it and replaying it in a test, before reaching for a debugger. Never attach a debugger to a production JVM.
 
 </details>
 
+Why can't you usefully predict or debug the random-index `Playlist`, and what's the general fix?
+
 <details>
-<summary>Why can't you usefully predict or debug the random-index <code>Playlist</code>, and what's the general fix?</summary>
+<summary>Show the answer</summary>
 
 Its output depends on chance: each call crashes half the time, and the target output appears in only about 1 run in 20. Replace the uncontrollable input with one you control, so the program behaves the same way every time.
 
@@ -946,6 +956,87 @@ Its output depends on chance: each call crashes half the time, and the target ou
 Then run them, and walk each trace like a parcel: which frame packed the wrong item?
 
 </div>
+
+<details>
+<summary>Answers to the 🧪 box above (predict first, then open)</summary>
+
+**1. The last call becomes `Playlist.playNext(songs, 5)`**
+
+The first two calls still play songs 4 and 5. The third makes `nextIndex = 6`, so the exception line reads `Index 6 out of bounds for length 5`. No line moved, so the frames keep the same line numbers: `songAt` at 11, `playNext` at 6 and `main` at 21. The wrong item was packed twice. `main` passed `5`, which is already past the end, and `playNext` then added 1 to it on line 5. `songAt` only delivered the parcel:
+
+```java run
+import static java.lang.IO.println;
+
+class Playlist {
+    static void playNext(String[] songs, int currentIndex) {
+        int nextIndex = currentIndex + 1;
+        String nextSong = songAt(songs, nextIndex);
+        println("now playing: " + nextSong);
+    }
+
+    static String songAt(String[] songs, int index) {
+        return songs[index];
+    }
+}
+
+// ── Driver ──────────────────────────────────────────────
+class Main {
+    public static void main(String[] args) {
+        String[] songs = {"song 1", "song 2", "song 3", "song 4", "song 5"};
+        Playlist.playNext(songs, 2);
+        Playlist.playNext(songs, 3);
+        Playlist.playNext(songs, 5);
+    }
+}
+```
+
+**Output** *(prints two lines, then a thrown exception):*
+```
+now playing: song 4
+now playing: song 5
+Exception in thread "main" java.lang.ArrayIndexOutOfBoundsException: Index 6 out of bounds for length 5
+	at Playlist.songAt(Main.java:11)
+	at Playlist.playNext(Main.java:6)
+	at Main.main(Main.java:21)
+```
+
+**2. The fixed `printLast`, given an empty array**
+
+The fix is `prices.length - 1`, and it prints `last price: 300` for the three prices. For an empty array, `lastIndex` becomes `-1`, so the trace reads `Index -1 out of bounds for length 0`, with the same three frames as before. `printLast` packed the wrong item again: the last index of an array with no elements doesn't exist, so `printLast` must check for an empty array first:
+
+```java run
+import static java.lang.IO.println;
+
+class Shop {
+    static void printLast(int[] prices) {
+        int lastIndex = prices.length - 1;
+        println("last price: " + priceAt(prices, lastIndex));
+    }
+
+    static int priceAt(int[] prices, int index) {
+        return prices[index];
+    }
+}
+
+// ── Driver ──────────────────────────────────────────────
+class Main {
+    public static void main(String[] args) {
+        Shop.printLast(new int[] {120, 45, 300});
+        Shop.printLast(new int[] {});
+    }
+}
+```
+
+**Output** *(prints one line, then a thrown exception):*
+```
+last price: 300
+Exception in thread "main" java.lang.ArrayIndexOutOfBoundsException: Index -1 out of bounds for length 0
+	at Shop.priceAt(Main.java:10)
+	at Shop.printLast(Main.java:6)
+	at Main.main(Main.java:18)
+```
+
+</details>
 
 ## Your Turn
 

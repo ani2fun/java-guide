@@ -561,8 +561,10 @@ One check per objective. Answer before you open anything.
 {"prompt": "What does this print?", "input": "System.out.print(\"x\");\nSystem.out.println(\"y\");\nSystem.out.print(\"z\");", "lang": "java", "options": ["x, y and z on three lines", "xyz on one line", "xy on one line, then z on the next"], "answer": "xy on one line, then z on the next"}
 ```
 
+What does `System.out.println("// not a comment");` print, and why? Then: why does wrapping `/* old note */` in another `/* ... */` break the build?
+
 <details>
-<summary>What does <code>System.out.println("// not a comment");</code> print, and why? Then: why does wrapping <code>/* old note */</code> in another <code>/* ... */</code> break the build?</summary>
+<summary>Show the answer</summary>
 
 It prints `// not a comment`. Inside the double quotes, `//` is just two characters of text, because comments don't occur inside string literals <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.7" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 3.7">[3]</abbr></a>.
 
@@ -593,6 +595,51 @@ A block comment ends at the first `*/`. The inner `old note */` closes the outer
 If you can explain why the broken version compiles but won't start, you've got the most important idea in this chapter. **Java checks your program at compile time and again at run time, and the two stages fail in different ways.**
 
 </div>
+
+<details>
+<summary>Answers to the 🧪 box above (predict first, then open)</summary>
+
+**1. Does the `greet` version compile, and does it run?**
+
+It compiles, but it doesn't run. `javac` only checks that the class is valid Java, and a method named `greet` is valid. The launcher then looks for a method named `main`, finds none, and stops before any of your code runs:
+
+```java run
+import static java.lang.IO.println;
+
+public class Main {
+    public static void greet(String[] args) {
+        println("never printed");
+    }
+}
+```
+
+**Output** *(a launch error — the JVM finds no `main`, so nothing runs):*
+```
+Error: Main method not found in class Main, please define the main method as:
+   public static void main(String[] args)
+or a JavaFX application class must extend javafx.application.Application
+```
+
+**2. The output after renaming `greet` to `main`**
+
+It prints `never printed`. The text was written for the broken version, but the method now has the name the JVM looks for, so its body finally runs:
+
+```java run
+import static java.lang.IO.println;
+
+public class Main {
+    public static void main(String[] args) {
+        println("never printed");
+    }
+}
+```
+
+**Output:**
+```
+never printed
+```
+
+</details>
 
 ## Your Turn
 

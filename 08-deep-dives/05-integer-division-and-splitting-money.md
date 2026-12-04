@@ -744,29 +744,37 @@ Before shipping a split like the ones above, ask what happens at the edges:
 {"prompt": "Which rounding gives -3 for -2.5?", "options": ["Math.round", "RoundingMode.HALF_UP", "RoundingMode.HALF_EVEN", "RoundingMode.HALF_DOWN"], "answer": "RoundingMode.HALF_UP"}
 ```
 
+Why can the remainder `total % n` never equal `n`, for a non-negative total?
+
 <details>
-<summary>Why can the remainder <code>total % n</code> never equal <code>n</code>, for a non-negative total?</summary>
+<summary>Show the answer</summary>
 
 The remainder is what's left after as many full rounds as possible. If `n` cents were left, there'd be enough for one more round: `base` would go up by 1 and the remainder would drop to 0. So the remainder is always between 0 and `n - 1`, and nobody ever needs more than one extra cent.
 
 </details>
 
+The payroll divided total minutes by 60 before multiplying by the rate. Why did that lose money, and what's the fix?
+
 <details>
-<summary>The payroll divided total minutes by 60 before multiplying by the rate. Why did that lose money, and what's the fix?</summary>
+<summary>Show the answer</summary>
 
 `1487 / 60` truncates to 24 whole hours, so the leftover 47 minutes were thrown away before the multiply. Multiply first, `totalMinutes * rateCents / 60`, so the fraction survives until the last step; to round instead of truncate, add half the divisor before dividing.
 
 </details>
 
+Why does the bill split re-add the shares into `sum` instead of just printing `total`?
+
 <details>
-<summary>Why does the bill split re-add the shares into <code>sum</code> instead of just printing <code>total</code>?</summary>
+<summary>Show the answer</summary>
 
 So the output proves the split. If the shares were wrong, `sum` would differ from `total` and the check line would say `!= total`, which is exactly how the first payment-plan attempt reported its own bug.
 
 </details>
 
+Why does `divideHalfEven` compare `r` with `b - r` instead of `2 * r` with `b`?
+
 <details>
-<summary>Why does <code>divideHalfEven</code> compare <code>r</code> with <code>b - r</code> instead of <code>2 * r</code> with <code>b</code>?</summary>
+<summary>Show the answer</summary>
 
 The two tests mean the same thing, but `2 * r` can overflow when `r` is more than half of `Long.MAX_VALUE`. `b - r` is always between 1 and `b`, so it never leaves the range of a `long`.
 
@@ -791,6 +799,166 @@ The two tests mean the same thing, but `2 * r` can overflow when `r` is more tha
 Then change the bill split so the **last** people pay the extra cents, using the cinema-row rule, and predict the restaurant's three shares again.
 
 </div>
+
+<details>
+<summary>Answers to the 🧪 box above (predict first, then open)</summary>
+
+**1. `BillSplit.split(10_001, 0, 4)`**
+
+Person 1 pays $25.01, and persons 2 to 4 pay $25.00. The check line says `$100.01 = total`. A 0% tip is `(0 + 50) / 100 = 0` cents, so the total stays 10,001 cents. That gives `base = 10_001 / 4 = 2500` and `extra = 10_001 % 4 = 1`, so only person 1 pays the extra cent. The driver below runs only the new call:
+
+```java run
+import static java.lang.IO.println;
+
+class BillSplit {
+    static String dollars(long cents) {
+        return String.format("$%d.%02d", cents / 100, cents % 100);
+    }
+
+    static void split(long billCents, long tipPercent, long people) {
+        long tip = Math.addExact(Math.multiplyExact(billCents, tipPercent), 100 / 2) / 100;
+        long total = Math.addExact(billCents, tip);
+
+        long base = total / people;
+        long extra = total % people;
+
+        println("tip " + dollars(tip) + ", total " + dollars(total) + ", " + people + " people");
+        long sum = 0;
+        for (long person = 1; person <= people; person++) {
+            long share = base;
+            if (person <= extra) {
+                share = share + 1;
+            }
+            sum = Math.addExact(sum, share);
+            println("  person " + person + ": " + dollars(share));
+        }
+        println("  check: " + dollars(sum) + (sum == total ? " = total" : " != total"));
+    }
+}
+
+// ── Driver ──────────────────────────────────────────────
+class Main {
+    public static void main(String[] args) {
+        BillSplit.split(10_001, 0, 4);
+    }
+}
+```
+
+**Output:**
+```
+tip $0.00, total $100.01, 4 people
+  person 1: $25.01
+  person 2: $25.00
+  person 3: $25.00
+  person 4: $25.00
+  check: $100.01 = total
+```
+
+**2. `Installments.plan(1_000, 0, 3)`**
+
+Month 3 pays the extra cent. The total is 1,000 cents, so `base = 333` and `extra = 1`. The first extra month is `months - extra + 1 = 3 - 1 + 1 = 3`, the last seat in the row:
+
+```java run
+import static java.lang.IO.println;
+
+class Installments {
+    static String dollars(long cents) {
+        return String.format("$%d.%02d", cents / 100, cents % 100);
+    }
+
+    static void plan(long priceCents, long feePercent, long months) {
+        if (months < 1) {
+            println("months must be at least 1");
+            return;
+        }
+        long fee = Math.addExact(Math.multiplyExact(priceCents, feePercent), 100 / 2) / 100;
+        long total = Math.addExact(priceCents, fee);
+
+        long base = total / months;
+        long extra = total % months;
+
+        long firstExtraMonth = months - extra + 1;
+        long sum = 0;
+        for (long month = 1; month <= months; month++) {
+            long share = base;
+            if (month >= firstExtraMonth) {
+                share = share + 1;
+            }
+            sum = Math.addExact(sum, share);
+            println("month " + month + ": " + dollars(share));
+        }
+        println("check: " + dollars(sum) + (sum == total ? " = total" : " != total"));
+    }
+}
+
+// ── Driver ──────────────────────────────────────────────
+class Main {
+    public static void main(String[] args) {
+        Installments.plan(1_000, 0, 3);
+    }
+}
+```
+
+**Output:**
+```
+month 1: $3.33
+month 2: $3.33
+month 3: $3.34
+check: $10.00 = total
+```
+
+**3. The last people pay the extra cents**
+
+The restaurant's shares become $38.33, $38.33 and $38.34. The `if` changes from `person <= extra` to the cinema-row test, `person >= people - extra + 1`. With `people = 3` and `extra = 1`, only person 3 passes it. The total is still exact, because only *who* pays the cent moved:
+
+```java run
+import static java.lang.IO.println;
+
+class BillSplit {
+    static String dollars(long cents) {
+        return String.format("$%d.%02d", cents / 100, cents % 100);
+    }
+
+    static void split(long billCents, long tipPercent, long people) {
+        long tip = Math.addExact(Math.multiplyExact(billCents, tipPercent), 100 / 2) / 100;
+        long total = Math.addExact(billCents, tip);
+
+        long base = total / people;
+        long extra = total % people;
+
+        long firstExtraPerson = people - extra + 1;                       // the last `extra` people
+        println("tip " + dollars(tip) + ", total " + dollars(total) + ", " + people + " people");
+        long sum = 0;
+        for (long person = 1; person <= people; person++) {
+            long share = base;
+            if (person >= firstExtraPerson) {
+                share = share + 1;
+            }
+            sum = Math.addExact(sum, share);
+            println("  person " + person + ": " + dollars(share));
+        }
+        println("  check: " + dollars(sum) + (sum == total ? " = total" : " != total"));
+    }
+}
+
+// ── Driver ──────────────────────────────────────────────
+class Main {
+    public static void main(String[] args) {
+        BillSplit.split(10_000, 15, 3);
+    }
+}
+```
+
+**Output:**
+```
+tip $15.00, total $115.00, 3 people
+  person 1: $38.33
+  person 2: $38.33
+  person 3: $38.34
+  check: $115.00 = total
+```
+
+</details>
 
 ## Your Turn
 

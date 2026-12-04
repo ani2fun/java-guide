@@ -536,8 +536,10 @@ One check per objective. Answer before you open anything.
 {"prompt": "A helper method is called only by other methods of its own class. Which access level fits it?", "options": ["public", "private", "protected"], "answer": "private"}
 ```
 
+A class has one field, `private final int[] values`, set from the constructor's argument, and a getter that returns it. Is the class immutable? What would you change?
+
 <details>
-<summary>A class has one field, <code>private final int[] values</code>, set from the constructor's argument, and a getter that returns it. Is the class immutable? What would you change?</summary>
+<summary>Show the answer</summary>
 
 No. `final` stops `values` from pointing at a different array, but the array's contents can still change. The caller kept its own reference to the array it passed in, and every caller of the getter receives the same array.
 

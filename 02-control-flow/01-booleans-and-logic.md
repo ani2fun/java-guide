@@ -727,8 +727,10 @@ One check per objective. Answer before you open anything.
 {"prompt": "What happens?", "input": "int age = 20;\nSystem.out.println(\"adult: \" + age >= 18);", "lang": "java", "options": ["It prints adult: true", "It prints adult: 20", "It does not compile: + joins the text first, then >= compares a String with an int"], "answer": "It does not compile: + joins the text first, then >= compares a String with an int"}
 ```
 
+Why is `0.1 + 0.2 == 0.3` false? Write a test that answers true for those two values.
+
 <details>
-<summary>Why is <code>0.1 + 0.2 == 0.3</code> false? Write a test that answers true for those two values.</summary>
+<summary>Show the answer</summary>
 
 A `double` stores the nearest binary fraction, not the exact decimal. `0.1 + 0.2` lands on `0.30000000000000004`, and `==` compares exactly. Ask whether the difference is tiny, instead:
 

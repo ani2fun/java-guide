@@ -893,15 +893,19 @@ In a real system you'd also want subtraction, allocation (the bill-splitting tri
 {"prompt": "With RoundingMode.HALF_EVEN, what do 2.5 and 3.5 round to?", "options": ["3 and 4", "2 and 4", "2 and 3"], "answer": "2 and 4"}
 ```
 
+Why is `0.1 + 0.2` slightly *more* than 0.3, and not slightly less?
+
 <details>
-<summary>Why is <code>0.1 + 0.2</code> slightly <em>more</em> than 0.3, and not slightly less?</summary>
+<summary>Show the answer</summary>
 
 Both `0.1` and `0.2` are stored rounded **up**, so their perfect sum is already a hair above 0.3. That perfect sum then lands exactly halfway between two doubles, and IEEE 754 breaks ties toward the neighbour whose last bit is 0. That's the neighbour above, so the result rounds up once more, to the double just after `0.3`.
 
 </details>
 
+A teammate writes `new BigDecimal(price)` where `price` is a `double` read from a form. What's wrong, and what are two fixes?
+
 <details>
-<summary>A teammate writes <code>new BigDecimal(price)</code> where <code>price</code> is a <code>double</code> read from a form. What's wrong, and what are two fixes?</summary>
+<summary>Show the answer</summary>
 
 The `double` already holds a rounded binary value, and the constructor copies every digit of it, crumbs included. Fix 1: read the form field as a `String` and call `new BigDecimal(text)`. Fix 2: if you only have the `double`, use `BigDecimal.valueOf(price)`, which goes through `Double.toString` and gives the short decimal (`0.1`, not 55 digits). The first fix is better, because the value never passes through a `double` at all.
 
@@ -929,6 +933,46 @@ The `double` already holds a rounded binary value, and the constructor copies ev
 Then explain each answer using the pizza slicer: which numbers are made of halves, and which ones had to be rounded?
 
 </div>
+
+<details>
+<summary>Answers to the 🧪 box above (predict first, then open)</summary>
+
+**1. The four lines**
+
+Only the second line surprises: `0.1 * 3` is not `0.3`.
+
+| Line | Prints | Why, with the pizza slicer |
+|---|---|---|
+| `0.5 + 0.25` | `0.75` | A half plus a quarter. Both are slices the slicer can cut exactly, so the sum is exact too. |
+| `0.1 * 3` | `0.30000000000000004` | One-tenth is not made of halves, so the `double` holds a slightly-too-big tenth. Three of them, rounded again, land one step above the closest `double` to 0.3. |
+| `new BigDecimal("0.1").multiply(new BigDecimal("3"))` | `0.3` | `BigDecimal` counts tenths in base 10 and never uses the slicer, so nothing is rounded. |
+| `new BigDecimal("0.5").setScale(0, RoundingMode.HALF_EVEN)` | `0` | 0.5 is exactly halfway between 0 and 1. `HALF_EVEN` picks the even neighbour, which is 0. |
+
+```java run
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+
+import static java.lang.IO.println;
+
+public class Main {
+    public static void main(String[] args) {
+        println(0.5 + 0.25);
+        println(0.1 * 3);
+        println(new BigDecimal("0.1").multiply(new BigDecimal("3")));
+        println(new BigDecimal("0.5").setScale(0, RoundingMode.HALF_EVEN));
+    }
+}
+```
+
+**Output:**
+```
+0.75
+0.30000000000000004
+0.3
+0
+```
+
+</details>
 
 ## Your Turn
 

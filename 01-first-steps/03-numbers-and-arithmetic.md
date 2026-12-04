@@ -736,8 +736,10 @@ One check per objective. Answer before you open anything.
 {"prompt": "After these two lines, what are a and b?", "input": "int a = 5;\nint b = a++;", "lang": "java", "options": ["a is 6, b is 6", "a is 5, b is 6", "a is 6, b is 5"], "answer": "a is 6, b is 5"}
 ```
 
+Why does `System.out.println(0.1 + 0.2);` print `0.30000000000000004`? And what does `7.0 / 0` print?
+
 <details>
-<summary>Why does <code>System.out.println(0.1 + 0.2);</code> print <code>0.30000000000000004</code>? And what does <code>7.0 / 0</code> print?</summary>
+<summary>Show the answer</summary>
 
 A `double` stores binary fractions, and `0.1` and `0.2` have no exact binary form <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/math/BigDecimal.html#%3Cinit%3E(double)" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.math.BigDecimal, the BigDecimal(double) constructor">[9]</abbr></a>. Each one is stored as the nearest value, and the sum of those two nearest values is a hair above `0.3`.
 

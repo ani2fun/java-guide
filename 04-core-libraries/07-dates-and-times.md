@@ -905,8 +905,10 @@ One check per objective. Answer before you open anything.
 {"prompt": "What does LocalDateTime.of(2024, 3, 5, 14, 7) print with the pattern \"dd/mm/yyyy\"?", "options": ["05/03/2024", "05/07/2024", "05/14/2024"], "answer": "05/07/2024"}
 ```
 
+After `LocalDate d = LocalDate.of(2024, 3, 15); d.plusDays(1);`, what does `System.out.println(d)` print, and why?
+
 <details>
-<summary>After <code>LocalDate d = LocalDate.of(2024, 3, 15); d.plusDays(1);</code>, what does <code>System.out.println(d)</code> print, and why?</summary>
+<summary>Show the answer</summary>
 
 It prints `2024-03-15`. A `LocalDate` is immutable <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDate.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.LocalDate">[2]</abbr></a>:
 
@@ -939,9 +941,46 @@ To keep the new date, write `d = d.plusDays(1);`.
 
 🧪 **Predict, then check.** Take the [Section 5](#5-daylight-saving-time-gaps-and-overlaps) alarm program, and change the start to 09:00 on **2 November** 2024 — the day before the clocks fall back. Before you run it, predict all three lines: `plusDays(1)`, `plusHours(24)`, and the elapsed `Duration`.
 
+</div>
+
+<details>
+<summary>Answers to the 🧪 box above (predict first, then open)</summary>
+
+**1. The alarm on the day before the clocks fall back**
+
+`plusDays(1)` gives 09:00, `plusHours(24)` gives 08:00, and the elapsed time is `PT25H`. 3 November is 25 hours long, because 01:00 to 02:00 happens twice. `plusDays` keeps the clock reading at 09:00, so 25 real hours pass. `plusHours(24)` adds exactly 24 real hours, which ends one hour before 09:00:
+
+```java run
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+
+import static java.lang.IO.println;
+
+public class Main {
+    public static void main(String[] args) {
+        ZonedDateTime alarm = ZonedDateTime.of(
+                LocalDateTime.of(2024, 11, 2, 9, 0), ZoneId.of("America/New_York"));
+        ZonedDateTime nextDay = alarm.plusDays(1);
+        ZonedDateTime plus24h = alarm.plusHours(24);
+        println("plusDays(1):   " + nextDay);
+        println("plusHours(24): " + plus24h);
+        println("elapsed:       " + Duration.between(alarm, nextDay));
+    }
+}
+```
+
+**Output:**
+```
+plusDays(1):   2024-11-03T09:00-05:00[America/New_York]
+plusHours(24): 2024-11-03T08:00-05:00[America/New_York]
+elapsed:       PT25H
+```
+
 If you predicted 09:00, 08:00 and `PT25H`, you've got the lesson's hardest idea. **A day on the calendar and 24 hours on a stopwatch are different amounts, and `java.time` makes you say which one you mean.**
 
-</div>
+</details>
 
 ## Your Turn
 

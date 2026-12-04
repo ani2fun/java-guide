@@ -875,8 +875,10 @@ One check per objective. Answer before you open anything.
 {"prompt": "What does new MessageFormat(\"It's {0}\", Locale.US).format(new Object[] {\"late\"}) return?", "options": ["It's late", "Its {0}", "It's {0}"], "answer": "Its {0}"}
 ```
 
+Why does `NumberFormat.getInstance(Locale.FRANCE).parse("1,234")` return `1.234`, and how do you get one thousand two hundred and thirty-four?
+
 <details>
-<summary>Why does <code>NumberFormat.getInstance(Locale.FRANCE).parse("1,234")</code> return <code>1.234</code>, and how do you get one thousand two hundred and thirty-four?</summary>
+<summary>Show the answer</summary>
 
 In French, the comma is the **decimal** separator, so `1,234` reads as one point two three four <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/text/NumberFormat.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.text.NumberFormat">[2]</abbr></a>. The US grouping comma means nothing to a French parser.
 
@@ -908,9 +910,63 @@ The text itself is ambiguous; only its locale says what it means. So parse it wi
 
 🧪 **Predict, then check.** Take the [Section 4](#4-resource-bundles-translated-text) program with three bundles, and change `Locale.setDefault(Locale.US)` to `Locale.setDefault(Locale.CANADA_FRENCH)`. Before you run it, predict the `de-DE` line: which greeting, which farewell, and which bundle?
 
+</div>
+
+<details>
+<summary>Answers to the 🧪 box above (predict first, then open)</summary>
+
+**1. The `de-DE` line with a Canadian French default**
+
+It prints `de-DE: Allo, Au revoir   (bundle fr_CA)`. There's no German bundle, so `getBundle` searches again with the default locale, `fr_CA`, before it tries the base bundle. It finds `Messages_fr_CA` for `greeting`, and its parent `Messages_fr` for `farewell`. The other two lines don't change, because their own language has a bundle:
+
+```java run
+import java.util.List;
+import java.util.ListResourceBundle;
+import java.util.Locale;
+import java.util.ResourceBundle;
+
+import static java.lang.IO.println;
+
+public class Main {
+    public static class Messages extends ListResourceBundle {          // the base bundle
+        protected Object[][] getContents() {
+            return new Object[][] { {"greeting", "Hello"}, {"farewell", "Goodbye"} };
+        }
+    }
+
+    public static class Messages_fr extends ListResourceBundle {       // French
+        protected Object[][] getContents() {
+            return new Object[][] { {"greeting", "Bonjour"}, {"farewell", "Au revoir"} };
+        }
+    }
+
+    public static class Messages_fr_CA extends ListResourceBundle {    // Canadian French
+        protected Object[][] getContents() {
+            return new Object[][] { {"greeting", "Allo"} };
+        }
+    }
+
+    public static void main(String[] args) {
+        Locale.setDefault(Locale.CANADA_FRENCH);
+        for (String tag : List.of("fr-CA", "fr-FR", "de-DE")) {
+            ResourceBundle words = ResourceBundle.getBundle("Main$Messages", Locale.forLanguageTag(tag));
+            println(tag + ": " + words.getString("greeting") + ", "
+                    + words.getString("farewell") + "   (bundle " + words.getLocale() + ")");
+        }
+    }
+}
+```
+
+**Output:**
+```
+fr-CA: Allo, Au revoir   (bundle fr_CA)
+fr-FR: Bonjour, Au revoir   (bundle fr)
+de-DE: Allo, Au revoir   (bundle fr_CA)
+```
+
 If you predicted `Allo, Au revoir (bundle fr_CA)`, you've got the lesson's hardest idea. **A missing language falls back to the machine's language before the base bundle, so the reply depends on where the program runs.**
 
-</div>
+</details>
 
 ## Your Turn
 

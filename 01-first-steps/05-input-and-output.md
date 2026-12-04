@@ -574,8 +574,10 @@ One check per objective. Answer before you open anything.
 {"prompt": "A Scanner reads the text \"Ada Lovelace\". What does its first call to next() return?", "options": ["Ada", "Ada Lovelace", "Lovelace"], "answer": "Ada"}
 ```
 
+A Scanner reads `"36\nAda\n"`. Why does `nextLine()` after `nextInt()` return an empty String, and how do you get `Ada`?
+
 <details>
-<summary>A Scanner reads <code>"36\nAda\n"</code>. Why does <code>nextLine()</code> after <code>nextInt()</code> return an empty String, and how do you get <code>Ada</code>?</summary>
+<summary>Show the answer</summary>
 
 `nextInt()` consumes the token `36` and stops before the line break. `nextLine()` returns the rest of the current line <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Scanner.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Scanner">[2]</abbr></a>, and the rest of the `36` line is empty.
 
