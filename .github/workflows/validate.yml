@@ -26,6 +26,20 @@ jobs:
         working-directory: synapse
         run: ./dev-tools/validate-book ../book
 
+  # Every java fence is proved, not just rendered: it compiles on JDK 25 (the sandbox's version),
+  # runs, and prints exactly what the page's Output or Compiler error block says (AGENTS.md C5).
+  prove:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: prove.py
+        run: JAVA25_HOME="$JAVA_HOME" python3 _tooling/prove.py
+
   # The /c4 viewer is ONE merged workspace built in the spine repository, so a diagram changed
   # HERE still has to rebuild it there. Skipped when the token is absent — the spine also rebuilds
   # nightly, which bounds the staleness to a day rather than forever.
