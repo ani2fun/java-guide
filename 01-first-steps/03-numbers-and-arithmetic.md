@@ -89,7 +89,7 @@ public class Main {
 **Analysis.** `7 + 2 = 9`, `7 - 2 = 5`, and `7 * 2 = 14`. `7 % 2 = 1`, because `7` is `3 * 2 + 1`, leaving a remainder of `1`. `%` is how you test divisibility (a remainder of `0` when dividing by `2` means "even"). It's also how you fold a value into a range.
 
 **The idea.**
-*The mechanics.* `%` returns the remainder, and in Java, its sign follows the **left** operand — the **dividend** (the number being divided) — not the right one <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §15.17.3">[1]</abbr></a>.
+*The mechanics.* `%` returns the remainder, and in Java, its sign follows the **left** operand — the **dividend** (the number being divided) — not the right one <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.17.3">[1]</abbr></a>.
 
 *Concrete bite.* That means it isn't the mathematical "modulo," which is never negative for a positive divisor:
 
@@ -131,7 +131,7 @@ public class Main {
 -3
 ```
 
-The last line is a sneak preview of [§2](#2-integer-division-truncates): `-7 / 2` is `-3`, not `-4`.
+The last line is a sneak preview of [Section 2](#2-integer-division-truncates): `-7 / 2` is `-3`, not `-4`.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
@@ -175,7 +175,7 @@ public class Main {
 40
 ```
 
-*Watch out: using `a++` as a value.* On a line of its own, `a++` simply adds 1. Inside a larger expression, though, it also hands back a value — and that value is the **old** one <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.14.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §15.14.2">[3]</abbr></a>. Written in front, `++a` adds 1 first, and hands back the **new** value:
+*Watch out: using `a++` as a value.* On a line of its own, `a++` simply adds 1. Inside a larger expression, though, it also hands back a value — and that value is the **old** one <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.14.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.14.2">[3]</abbr></a>. Written in front, `++a` adds 1 first, and hands back the **new** value:
 
 ```java run
 import static java.lang.IO.println;
@@ -229,7 +229,7 @@ public class Main {
 0
 ```
 
-**Analysis.** `7 / 2` is `3` (not `3.5`), `1 / 2` is `0`, and `9 / 10` is `0`. The fraction isn't rounded; it's **truncated** — dropped toward zero, so `-7 / 2` is `-3` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §15.17.2">[4]</abbr></a>. Both operands are `int`, so the result is an `int`, and an `int` has nowhere to keep a fractional part.
+**Analysis.** `7 / 2` is `3` (not `3.5`), `1 / 2` is `0`, and `9 / 10` is `0`. The fraction isn't rounded; it's **truncated** — dropped toward zero, so `-7 / 2` is `-3` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.17.2">[4]</abbr></a>. Both operands are `int`, so the result is an `int`, and an `int` has nowhere to keep a fractional part.
 
 **The idea.**
 *The mechanics.* When both operands are integer types, `/` computes the integer quotient. The result has that same integer type, so a fractional part simply can't exist.
@@ -261,7 +261,7 @@ public class Main {
 
 The cost of forgetting is a silent wrong answer, rather than an error. `3.0` looks perfectly reasonable, which is exactly what makes this Java's most common arithmetic bug. The fix is the next section's job.
 
-Dividing an integer by zero is different, because it isn't silent. `7 / 0` and `7 % 0` throw an `ArithmeticException` (`/ by zero`) at run time <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §15.17.2">[4]</abbr></a>, as [What Java is](/synapse/programming-languages/java/first-steps/what-java-is-and-running-code) showed.
+Dividing an integer by zero is different, because it isn't silent. `7 / 0` and `7 % 0` throw an `ArithmeticException` (`/ by zero`) at run time <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.17.2">[4]</abbr></a>, as [What Java is](/synapse/programming-languages/java/first-steps/what-java-is-and-running-code) showed.
 
 </div>
 
@@ -269,7 +269,7 @@ Dividing an integer by zero is different, because it isn't silent. `7 / 0` and `
 
 ## 3. Mixing numeric types, and casting
 
-When operands have different numeric types, Java **promotes** the narrower one to the wider type before computing, so `int / double` becomes `double / double` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.6" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §5.6">[5]</abbr></a>. To force a type yourself, use a **cast**: write the type in parentheses, such as `(double)`, in front of a value.
+When operands have different numeric types, Java **promotes** the narrower one to the wider type before computing, so `int / double` becomes `double / double` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.6" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 5.6">[5]</abbr></a>. To force a type yourself, use a **cast**: write the type in parentheses, such as `(double)`, in front of a value.
 
 ```java run
 import static java.lang.IO.println;
@@ -327,7 +327,7 @@ The parentheses force `7 / 2` to happen first (integer division → `3`), and on
 
 ### Small types are promoted to `int`
 
-Promotion has a second rule: arithmetic never runs on `byte`, `short` or `char`. Each operand is promoted to at least `int` first <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.6" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §5.6">[5]</abbr></a>. So `byte + byte` is an `int`, which doesn't fit back into a `byte`:
+Promotion has a second rule: arithmetic never runs on `byte`, `short` or `char`. Each operand is promoted to at least `int` first <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.6" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 5.6">[5]</abbr></a>. So `byte + byte` is an `int`, which doesn't fit back into a `byte`:
 
 ```java run
 import static java.lang.IO.println;
@@ -375,7 +375,7 @@ B
 
 ### A cast to a smaller type can change the value
 
-A narrowing cast between whole-number types keeps only the bits that fit <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §5.1.3">[6]</abbr></a>, so a value outside the target range comes out as a different number. A `double` that's too big for an `int`, meanwhile, stops at the `int` limit:
+A narrowing cast between whole-number types keeps only the bits that fit <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 5.1.3">[6]</abbr></a>, so a value outside the target range comes out as a different number. A `double` that's too big for an `int`, meanwhile, stops at the `int` limit:
 
 ```java run
 import static java.lang.IO.println;
@@ -400,7 +400,7 @@ public class Main {
 
 `(int) -3.9` is `-3`: toward zero, not down. `(byte) 200` is `-56` — a different number entirely, with no warning. `3.0e10` is 3 × 10¹⁰ written in **scientific notation**; cast to an `int`, it stops at `2147483647`.
 
-*Watch out: `+=` hides a cast.* `b = b + 1;` on a `byte` doesn't compile, for the reason above. But `b += 1;` does, because a compound assignment casts its result back to the variable's type <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.26.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §15.26.2">[7]</abbr></a>. And that hidden cast wraps, just like any other:
+*Watch out: `+=` hides a cast.* `b = b + 1;` on a `byte` doesn't compile, for the reason above. But `b += 1;` does, because a compound assignment casts its result back to the variable's type <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.26.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.26.2">[7]</abbr></a>. And that hidden cast wraps, just like any other:
 
 ```java run
 import static java.lang.IO.println;
@@ -429,7 +429,7 @@ public class Main {
 
 ## 4. Silent integer overflow
 
-An `int` is 32 bits, with a range of −2147483648 to 2147483647. When arithmetic produces a result outside that range, Java does **not** grow the type to fit. Instead, it silently **wraps around** to the opposite end. There's no error at all: the integer operators don't signal overflow in any way <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.2.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §4.2.2">[8]</abbr></a>.
+An `int` is 32 bits, with a range of −2147483648 to 2147483647. When arithmetic produces a result outside that range, Java does **not** grow the type to fit. Instead, it silently **wraps around** to the opposite end. There's no error at all: the integer operators don't signal overflow in any way <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.2.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 4.2.2">[8]</abbr></a>.
 
 ```java run
 import static java.lang.IO.println;
@@ -475,7 +475,7 @@ public class Main {
 
 `100000 * 100000` is ten billion, far beyond an `int`, so it wraps to a meaningless `1410065408`. Nothing looked dangerous, yet the type quietly betrayed the arithmetic.
 
-*Watch out: a `long` box, too late.* Storing the product in a `long` doesn't help. The multiplication still runs as `int * int`, wraps, and only then widens — just like `average` in [§2](#2-integer-division-truncates). Make one operand a `long` *before* the multiplication:
+*Watch out: a `long` box, too late.* Storing the product in a `long` doesn't help. The multiplication still runs as `int * int`, wraps, and only then widens — just like `average` in [Section 2](#2-integer-division-truncates). Make one operand a `long` *before* the multiplication:
 
 ```java run
 import static java.lang.IO.println;
@@ -553,7 +553,7 @@ public class Main {
 **The idea.**
 *The mechanics.* `double` trades exactness for range and speed. Each value is the nearest member of a fixed set of binary fractions, and each operation rounds its result to that set.
 
-*Concrete bite.* Unlike integer division, floating-point division by zero doesn't throw. Instead, it gives a special value: **Infinity**, or **NaN** ("not a number") for `0.0 / 0` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §15.17.2">[4]</abbr></a>. And the program just carries on with it:
+*Concrete bite.* Unlike integer division, floating-point division by zero doesn't throw. Instead, it gives a special value: **Infinity**, or **NaN** ("not a number") for `0.0 / 0` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.17.2">[4]</abbr></a>. And the program just carries on with it:
 
 ```java run
 import static java.lang.IO.println;
@@ -786,14 +786,14 @@ public class Main {
 
 ## 📚 Sources
 
-1. *The Java Language Specification, Java SE 25*, §15.17.3 "Remainder Operator `%`" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.3</a>
+1. *The Java Language Specification, Java SE 25*, Section 15.17.3 "Remainder Operator `%`" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.3</a>
 2. Java SE 25 API, `java.lang.Math` (`floorMod`, `addExact`, `multiplyExact`, `pow`) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Math.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Math.html</a>
-3. *The Java Language Specification, Java SE 25*, §15.14.2 "Postfix Increment Operator `++`" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.14.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.14.2</a>
-4. *The Java Language Specification, Java SE 25*, §15.17.2 "Division Operator `/`" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.2</a>
-5. *The Java Language Specification, Java SE 25*, §5.6 "Numeric Contexts" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.6" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.6</a>
-6. *The Java Language Specification, Java SE 25*, §5.1.3 "Narrowing Primitive Conversion" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.3</a>
-7. *The Java Language Specification, Java SE 25*, §15.26.2 "Compound Assignment Operators" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.26.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.26.2</a>
-8. *The Java Language Specification, Java SE 25*, §4.2.2 "Integer Operations" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.2.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.2.2</a>
+3. *The Java Language Specification, Java SE 25*, Section 15.14.2 "Postfix Increment Operator `++`" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.14.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.14.2</a>
+4. *The Java Language Specification, Java SE 25*, Section 15.17.2 "Division Operator `/`" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.2</a>
+5. *The Java Language Specification, Java SE 25*, Section 5.6 "Numeric Contexts" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.6" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.6</a>
+6. *The Java Language Specification, Java SE 25*, Section 5.1.3 "Narrowing Primitive Conversion" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.3</a>
+7. *The Java Language Specification, Java SE 25*, Section 15.26.2 "Compound Assignment Operators" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.26.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.26.2</a>
+8. *The Java Language Specification, Java SE 25*, Section 4.2.2 "Integer Operations" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.2.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.2.2</a>
 9. Java SE 25 API, `java.math.BigDecimal`, constructor `BigDecimal(double)` ("0.1 cannot be represented exactly as a `double`") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/math/BigDecimal.html#%3Cinit%3E(double)" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/math/BigDecimal.html#%3Cinit%3E(double)</a>
 10. Java SE 25 API, `java.math.BigDecimal` — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/math/BigDecimal.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/math/BigDecimal.html</a>
 

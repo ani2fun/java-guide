@@ -55,7 +55,7 @@ This is the deep pass of [Strings, the Basics](/synapse/programming-languages/ja
 
 ## 1. Immutability and the cost of `+`
 
-A `String` never changes, so `s = s + "b"` does **not** extend `s`. It builds a new String and points `s` at it <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.18.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §15.18.1">[1]</abbr></a>.
+A `String` never changes, so `s = s + "b"` does **not** extend `s`. It builds a new String and points `s` at it <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.18.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.18.1">[1]</abbr></a>.
 
 You can see the new object with `System.identityHashCode`. It returns a number for an object, and the same object always gives the same number <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/System.html#identityHashCode(java.lang.Object)" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, Object.hashCode and System.identityHashCode">[2]</abbr></a>. So two different numbers mean two different objects:
 
@@ -85,7 +85,7 @@ false
 The numbers themselves vary from run to run, which is why we compare them instead of printing them. (The reverse doesn't hold. Distinct numbers for distinct objects are promised only "as far as is reasonably practical" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/System.html#identityHashCode(java.lang.Object)" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, Object.hashCode and System.identityHashCode">[2]</abbr></a>, so equal numbers prove nothing.)
 
 **The idea.**
-*The mechanics.* The JLS says the result of `+` on strings is a **newly created** String, unless the whole expression is a constant <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.18.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §15.18.1">[1]</abbr></a>.
+*The mechanics.* The JLS says the result of `+` on strings is a **newly created** String, unless the whole expression is a constant <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.18.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.18.1">[1]</abbr></a>.
 
 - Inside one expression such as `a + b + c`, Java may skip the in-between Strings and build the result in one step. Since JDK 9, javac hands that step to a library method chosen at run time <a href="https://openjdk.org/jeps/280" target="_blank" rel="noopener noreferrer"><abbr title="JEP 280: Indify String Concatenation">[3]</abbr></a>.
 - A *loop* is different. Each pass runs the expression again, and each new String copies every character built so far.
@@ -259,7 +259,7 @@ You may run into `StringBuffer` in older code. It has the same methods, but they
 
 ## 3. The pool and `intern()`
 
-Recall from [References, Equality & the Object Model](/synapse/programming-languages/java/classes-and-objects/references-equality-and-the-object-model): string literals and constant expressions are **interned**, so equal ones are the same object <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §3.10.5">[8]</abbr></a>. A string computed at run time is a fresh object. `intern()` takes a runtime string and hands back the shared instance from the pool.
+Recall from [References, Equality & the Object Model](/synapse/programming-languages/java/classes-and-objects/references-equality-and-the-object-model): string literals and constant expressions are **interned**, so equal ones are the same object <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 3.10.5">[8]</abbr></a>. A string computed at run time is a fresh object. `intern()` takes a runtime string and hands back the shared instance from the pool.
 
 ```java run
 import static java.lang.IO.println;
@@ -292,7 +292,7 @@ true
 Written as two literals, `"he" + "llo"` is a constant expression, so it's pooled. The variable `a` is what makes `b` a runtime string.
 
 **The idea.**
-*The mechanics.* The class `String` keeps a private pool, "initially empty" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html#intern()" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, String.intern()">[9]</abbr></a>. `intern()` looks for an equal string there. If it finds one, it returns that one. Otherwise, it adds this string and returns it. Literals are interned "as if by execution of the method `String.intern`" <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §3.10.5">[8]</abbr></a>.
+*The mechanics.* The class `String` keeps a private pool, "initially empty" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html#intern()" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, String.intern()">[9]</abbr></a>. `intern()` looks for an equal string there. If it finds one, it returns that one. Otherwise, it adds this string and returns it. Literals are interned "as if by execution of the method `String.intern`" <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 3.10.5">[8]</abbr></a>.
 
 *Concrete bite.* `b == c` coming out `false` is the identity trap again. Only pooled strings share identity, and a variable-built string isn't pooled. `intern()` *can* make `==` work, but if you need it to compare strings, that's a sign you should use `.equals`.
 
@@ -430,13 +430,13 @@ Score: 95
 Text blocks spare you the old pain of `"line1\n" + "line2\n"` for multi-line text such as SQL, JSON and HTML.
 
 **The idea.**
-*The mechanics.* A text block is an ordinary `String` with friendlier syntax <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.6" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §3.10.6">[14]</abbr></a>. The compiler processes its content in three steps:
+*The mechanics.* A text block is an ordinary `String` with friendlier syntax <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.6" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 3.10.6">[14]</abbr></a>. The compiler processes its content in three steps:
 
 1. It turns every line ending into `\n`.
 2. It removes **incidental white space**: the common leading indentation, and the trailing spaces on every line.
 3. It interprets escape sequences such as `\n` and `\t`.
 
-The opening `"""` must end its line <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.6" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §3.10.6">[14]</abbr></a>. A one-line text block doesn't compile:
+The opening `"""` must end its line <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.6" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 3.10.6">[14]</abbr></a>. A one-line text block doesn't compile:
 
 ```java run
 import static java.lang.IO.println;
@@ -483,7 +483,7 @@ public class Main {
 [end]
 ```
 
-The closing `"""` sat at column 0, so the common indentation was zero, and every line kept its 12 leading spaces. Two escapes give finer control <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.7" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §3.10.7">[15]</abbr></a>:
+The closing `"""` sat at column 0, so the common indentation was zero, and every line kept its 12 leading spaces. Two escapes give finer control <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.7" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 3.10.7">[15]</abbr></a>:
 
 ```java run
 import static java.lang.IO.print;
@@ -675,21 +675,21 @@ public class Main {
 
 ## 📚 Sources
 
-1. *The Java Language Specification, Java SE 25*, §15.18.1 "String Concatenation Operator `+`" ("The String object is newly created … unless the expression is a constant expression") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.18.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.18.1</a>
+1. *The Java Language Specification, Java SE 25*, Section 15.18.1 "String Concatenation Operator `+`" ("The String object is newly created … unless the expression is a constant expression") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.18.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.18.1</a>
 2. `java.lang.System.identityHashCode(Object)` and `java.lang.Object.hashCode()`, Java SE 25 API — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/System.html#identityHashCode(java.lang.Object)" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/System.html#identityHashCode(java.lang.Object)</a>
 3. JEP 280: Indify String Concatenation (JDK 9) — <a href="https://openjdk.org/jeps/280" target="_blank" rel="noopener noreferrer">https://openjdk.org/jeps/280</a>
 4. `java.lang.StringBuilder`, Java SE 25 API (capacity 16; "automatically made larger"; "no guarantee of synchronization") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/StringBuilder.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/StringBuilder.html</a>
 5. JEP 254: Compact Strings (JDK 9) — <a href="https://openjdk.org/jeps/254" target="_blank" rel="noopener noreferrer">https://openjdk.org/jeps/254</a>
 6. `java.lang.StringBuilder.compareTo(StringBuilder)`, Java SE 25 API (since 11; "does not override equals") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/StringBuilder.html#compareTo(java.lang.StringBuilder)" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/StringBuilder.html#compareTo(java.lang.StringBuilder)</a>
 7. `java.lang.String.contentEquals(CharSequence)`, Java SE 25 API — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html#contentEquals(java.lang.CharSequence)" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html#contentEquals(java.lang.CharSequence)</a>
-8. *The Java Language Specification, Java SE 25*, §3.10.5 "String Literals" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.5" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.5</a>
+8. *The Java Language Specification, Java SE 25*, Section 3.10.5 "String Literals" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.5" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.5</a>
 9. `java.lang.String.intern()`, Java SE 25 API — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html#intern()" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html#intern()</a>
 10. `java.lang.String.split(String)`, Java SE 25 API ("Trailing empty strings are therefore not included") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html#split(java.lang.String)" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html#split(java.lang.String)</a>
 11. `java.lang.String.join` (since 1.8) and `String.repeat` (since 11), Java SE 25 API — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html#join(java.lang.CharSequence,java.lang.CharSequence...)" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html#join(java.lang.CharSequence,java.lang.CharSequence...)</a>
 12. `java.lang.String.formatted(Object...)`, Java SE 25 API (since 15) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html#formatted(java.lang.Object...)" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html#formatted(java.lang.Object...)</a>
 13. JEP 378: Text Blocks (JDK 15) — <a href="https://openjdk.org/jeps/378" target="_blank" rel="noopener noreferrer">https://openjdk.org/jeps/378</a>
-14. *The Java Language Specification, Java SE 25*, §3.10.6 "Text Blocks" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.6" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.6</a>
-15. *The Java Language Specification, Java SE 25*, §3.10.7 "Escape Sequences" (`\s`; line continuation) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.7" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.7</a>
+14. *The Java Language Specification, Java SE 25*, Section 3.10.6 "Text Blocks" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.6" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.6</a>
+15. *The Java Language Specification, Java SE 25*, Section 3.10.7 "Escape Sequences" (`\s`; line continuation) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.7" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.7</a>
 16. `java.lang.StringBuffer`, Java SE 25 API ("The methods are synchronized where necessary") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/StringBuffer.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/StringBuffer.html</a>
 17. `java.io.PrintStream.println(Object)`, Java SE 25 API ("calls at first String.valueOf(x)") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/PrintStream.html#println(java.lang.Object)" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/PrintStream.html#println(java.lang.Object)</a>
 18. `java.util.regex.Pattern`, Java SE 25 API (`.` is "Any character"; `X|Y` is "Either X or Y") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/regex/Pattern.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/regex/Pattern.html</a>

@@ -56,7 +56,7 @@ This lesson takes a deeper pass at [happens-before](/synapse/programming-languag
 
 ## 1. `volatile`: visibility, not atomicity
 
-A field may be declared `volatile`, "in which case the Java Memory Model ensures that all threads see a consistent value for the variable" <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.1.4" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §8.3.1.4">[1]</abbr></a>. A write to it is *visible* to every later read by other threads, which fixes the "a thread never sees the flag change" bug. Here, a worker spins until `main` flips a `volatile` flag — and then it stops.
+A field may be declared `volatile`, "in which case the Java Memory Model ensures that all threads see a consistent value for the variable" <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.1.4" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.3.1.4">[1]</abbr></a>. A write to it is *visible* to every later read by other threads, which fixes the "a thread never sees the flag change" bug. Here, a worker spins until `main` flips a `volatile` flag — and then it stops.
 
 ```java run
 import static java.lang.IO.println;
@@ -115,12 +115,12 @@ public class Main {
  running = false; we killed the process. Neither println was ever reached.)
 ```
 
-The JLS describes this exact bug, for a loop on a non-`volatile` field. The compiler "is free to read the field this.done" just once, "and reuse the cached value in each execution of the loop" <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §17.3">[2]</abbr></a>.
+The JLS describes this exact bug, for a loop on a non-`volatile` field. The compiler "is free to read the field this.done" just once, "and reuse the cached value in each execution of the loop" <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 17.3">[2]</abbr></a>.
 
 In effect, the worker's loop becomes `if (running) while (true) count++;`. That's a perfectly legal transformation of code that never said another thread would touch the field. The write from `main` does happen — the worker just never looks again.
 
 **The idea.**
-*The mechanics.* A `volatile` write happens-before every later read of that field <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.4.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §17.4.5">[3]</abbr></a>. So a reader that comes after the write is guaranteed to see it, along with everything written before it. The JIT may not keep the field in a register, or reorder other memory operations across it, in any way that would break that guarantee.
+*The mechanics.* A `volatile` write happens-before every later read of that field <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.4.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 17.4.5">[3]</abbr></a>. So a reader that comes after the write is guaranteed to see it, along with everything written before it. The JIT may not keep the field in a register, or reorder other memory operations across it, in any way that would break that guarantee.
 
 *Concrete bite.* `volatile` gives you visibility, but **not** atomicity. A `volatile` counter's `++` still races:
 
@@ -160,7 +160,7 @@ The cost of confusing the two is the bug above: a `volatile` counter that still 
 
 ## 2. happens-before, in depth
 
-**Happens-before** is the JMM's guarantee: if action A happens-before action B, then A's writes are visible to B. Without such an edge, there's *no* guarantee at all, and B may see an older value. A handful of rules establish these edges <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.4.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §17.4.5">[3]</abbr></a>:
+**Happens-before** is the JMM's guarantee: if action A happens-before action B, then A's writes are visible to B. Without such an edge, there's *no* guarantee at all, and B may see an older value. A handful of rules establish these edges <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.4.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 17.4.5">[3]</abbr></a>:
 
 ```mermaid
 ---
@@ -188,13 +188,13 @@ flowchart LR
 
 - **Program order:** "If x and y are actions of the same thread and x comes before y in program order, then hb(x, y)."
 - **Monitor lock:** an unlock happens-before every later lock of the same monitor. That's why [`synchronized`](/synapse/programming-languages/java/advanced/concurrency-the-basics) publishes writes.
-- **`volatile`:** a write happens-before every later read of that field ([§1](#1-volatile-visibility-not-atomicity)).
+- **`volatile`:** a write happens-before every later read of that field ([Section 1](#1-volatile-visibility-not-atomicity)).
 - **Start and join:** `Thread.start()` happens-before the started thread's actions, and a thread's actions happen-before another thread returns from `join()` on it.
 
 Think of each one as a bridge, across which writes are guaranteed to be visible.
 
 **The idea.**
-*The mechanics.* Happens-before is *transitive*: "If hb(x, y) and hb(y, z), then hb(x, z)" <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.4.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §17.4.5">[3]</abbr></a>. So a writer can set several plain fields and then write a single `volatile` flag — and a reader that sees the flag also sees those fields:
+*The mechanics.* Happens-before is *transitive*: "If hb(x, y) and hb(y, z), then hb(x, z)" <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.4.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 17.4.5">[3]</abbr></a>. So a writer can set several plain fields and then write a single `volatile` flag — and a reader that sees the flag also sees those fields:
 
 1. Program order: `data = 42` happens-before `ready = true` in the writer.
 2. `volatile`: the write `ready = true` happens-before the reader's read that sees `true`.
@@ -229,7 +229,7 @@ public class Main {
 reader sees data=42 label=answer
 ```
 
-This output is guaranteed, not lucky: the flag's edge carries the earlier writes along with it. That's the "safe publication" idiom that [§3](#3-safe-publication-reordering-final-and-double-checked-locking) develops.
+This output is guaranteed, not lucky: the flag's edge carries the earlier writes along with it. That's the "safe publication" idiom that [Section 3](#3-safe-publication-reordering-final-and-double-checked-locking) develops.
 
 *Concrete bite.* This relation is the *only* guarantee you get. Two threads with no edge between them can see each other's writes in any order, or not at all. "It seemed to work" means nothing; correctness needs an actual happens-before edge. That's why every access to shared state needs `synchronized`, `volatile`, or a `java.util.concurrent` tool.
 
@@ -245,7 +245,7 @@ The cost is a more formal mental model. The payoff is the only sound way to know
 
 ## 3. Safe publication: reordering, `final`, and double-checked locking
 
-[§2](#2-happens-before-in-depth)'s rules have a surprising consequence: **a constructor is not a fence.** Picture one thread building an object and handing it to another thread through a plain field:
+[Section 2](#2-happens-before-in-depth)'s rules have a surprising consequence: **a constructor is not a fence.** Picture one thread building an object and handing it to another thread through a plain field:
 
 ```text
 // Thread A                          // Thread B
@@ -264,11 +264,11 @@ This one is described rather than demonstrated. The reordering is allowed, but i
 
 Publishing an object so that its fields travel along with the reference is called **safe publication**. There are three tools for it, plus a fourth that the class loader gives you:
 
-1. **`final` fields.** The JLS guarantees them. A thread that sees the reference only after the object "has been completely initialized is guaranteed to see the correctly initialized values for that object's final fields" <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §17.5">[4]</abbr></a>. The object counts as initialized "when its constructor finishes", so the constructor must not let `this` escape to another thread before it ends.
-2. **A `volatile` reference.** The `volatile` write of the reference happens-before the `volatile` read. By [§2](#2-happens-before-in-depth)'s transitivity, it carries every earlier write along with it, the fields included.
+1. **`final` fields.** The JLS guarantees them. A thread that sees the reference only after the object "has been completely initialized is guaranteed to see the correctly initialized values for that object's final fields" <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 17.5">[4]</abbr></a>. The object counts as initialized "when its constructor finishes", so the constructor must not let `this` escape to another thread before it ends.
+2. **A `volatile` reference.** The `volatile` write of the reference happens-before the `volatile` read. By [Section 2](#2-happens-before-in-depth)'s transitivity, it carries every earlier write along with it, the fields included.
 3. **A lock.** Publish and consume under the same monitor, and the unlock→lock edge carries the writes.
 
-This is the deepest reason [records](/synapse/programming-languages/java/core-libraries/enums-and-records) are safe to hand between threads. A record's component fields are "private, final, and non-static" <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §8.10.3">[5]</abbr></a>. The guarantee also covers objects reached through those `final` fields, as they were when the constructor finished <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §17.5">[4]</abbr></a>. It doesn't cover changes made *after* construction, though: a record holding a mutable `ArrayList` is only shallowly immutable.
+This is the deepest reason [records](/synapse/programming-languages/java/core-libraries/enums-and-records) are safe to hand between threads. A record's component fields are "private, final, and non-static" <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.10.3">[5]</abbr></a>. The guarantee also covers objects reached through those `final` fields, as they were when the constructor finished <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 17.5">[4]</abbr></a>. It doesn't cover changes made *after* construction, though: a record holding a mutable `ArrayList` is only shallowly immutable.
 
 The classic place where these tools collide is the **lazily initialized singleton**. The infamous *double-checked locking* pattern (check, lock, check again, construct) is broken when written with a plain field, because the unlocked first check can observe the half-built object. With `volatile`, the pattern is correct — and here it is, running:
 
@@ -323,7 +323,7 @@ Thread-1 got loaded
 
 **Analysis.** Four threads raced into `getInstance()`, and exactly one of them constructed the `Config` — the lock plus the *second* check guarantee that. The `volatile` write published it, so the other threads' *unlocked* fast-path reads still saw a fully built object. Remove `volatile`, and the fast path becomes the unsafe publication described above: rare, timing-dependent, and catastrophic.
 
-**The holder idiom** gets the same laziness and safety from the class loader, with no `volatile` and no lock. A class is initialized "immediately before" its first use, such as the first read of one of its `static` fields <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §12.4.1">[6]</abbr></a>. The JVM synchronizes that initialization, so exactly one thread runs it <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §12.4.2">[7]</abbr></a>:
+**The holder idiom** gets the same laziness and safety from the class loader, with no `volatile` and no lock. A class is initialized "immediately before" its first use, such as the first read of one of its `static` fields <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 12.4.1">[6]</abbr></a>. The JVM synchronizes that initialization, so exactly one thread runs it <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 12.4.2">[7]</abbr></a>:
 
 ```java run
 import static java.lang.IO.println;
@@ -365,7 +365,7 @@ all four got loaded
 `Holder` wasn't initialized when `Main` started, so nothing was constructed yet. The first `getInstance()` triggered the initialization — exactly once, no matter how many threads raced there.
 
 **The idea.**
-*The mechanics.* Unless something forbids it, the JIT and the processor may make the reference write visible before the field writes. `final` fields add a guarantee at constructor exit; `volatile` adds a write→read edge; a monitor adds unlock→lock; and class initialization adds its own lock. All of them are [§2](#2-happens-before-in-depth)'s rules, aimed at one moment: the instant an object becomes reachable by another thread.
+*The mechanics.* Unless something forbids it, the JIT and the processor may make the reference write visible before the field writes. `final` fields add a guarantee at constructor exit; `volatile` adds a write→read edge; a monitor adds unlock→lock; and class initialization adds its own lock. All of them are [Section 2](#2-happens-before-in-depth)'s rules, aimed at one moment: the instant an object becomes reachable by another thread.
 
 *Concrete bite.* The signature of this bug is its rarity. Unsafe publication can run clean for months on one JVM and processor, then produce impossible-looking `NullPointerException`s on another, with a different memory model or different JIT decisions. Testing on your machine can't catch it; only reasoning about edges can.
 
@@ -444,7 +444,7 @@ The cost is that performance is dynamic, and hard to predict from the source alo
 
 ## 5. Garbage collection and tuning
 
-Java manages memory automatically. A **garbage collector** reclaims objects that are no longer **reachable**, so you never `free` memory yourself. "A reachable object is any object that can be accessed in any potential continuing computation from any live thread" <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.6.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §12.6.1">[13]</abbr></a>. The [object-model lesson](/synapse/programming-languages/java/classes-and-objects/references-equality-and-the-object-model) shows when an object becomes unreachable.
+Java manages memory automatically. A **garbage collector** reclaims objects that are no longer **reachable**, so you never `free` memory yourself. "A reachable object is any object that can be accessed in any potential continuing computation from any live thread" <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.6.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 12.6.1">[13]</abbr></a>. The [object-model lesson](/synapse/programming-languages/java/classes-and-objects/references-equality-and-the-object-model) shows when an object becomes unreachable.
 
 Modern collectors are **generational**. They rely on "the weak generational hypothesis, which states that most objects survive for only a short period of time" <a href="https://docs.oracle.com/en/java/javase/25/gctuning/garbage-collector-implementation1.html" target="_blank" rel="noopener noreferrer"><abbr title="HotSpot Virtual Machine Garbage Collection Tuning Guide, Release 25, &quot;Garbage Collector Implementation&quot;">[12]</abbr></a>. So the GC scans a small "young" region often, and cheaply. This program allocates 2000 MB worth of short-lived 1 MB arrays:
 
@@ -533,7 +533,7 @@ public class Main {
 OutOfMemoryError: Java heap space, after caching about 58 MB
 ```
 
-Compare it with the [§5](#5-garbage-collection-and-tuning) garbage program: that one allocated 2000 MB and never ran out, because nothing held onto its arrays. This one kept every array in `cache`, and ran out after about 58 MB of a 64 MB heap. The GC frees what's *unreachable*, and a live reference defeats it.
+Compare it with the [Section 5](#5-garbage-collection-and-tuning) garbage program: that one allocated 2000 MB and never ran out, because nothing held onto its arrays. This one kept every array in `cache`, and ran out after about 58 MB of a 64 MB heap. The GC frees what's *unreachable*, and a live reference defeats it.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
@@ -550,7 +550,7 @@ The cost of premature GC tuning is wasted effort on a system that's usually fine
 | Principle | Consequence |
 |---|---|
 | `volatile` guarantees visibility, not atomicity | A `volatile` flag is seen across threads; a `volatile` counter's `++` still races |
-| Without an edge, the JIT may read a field once and reuse it | A loop on a plain flag can spin forever (JLS §17.3) |
+| Without an edge, the JIT may read a field once and reuse it | A loop on a plain flag can spin forever (JLS Section 17.3) |
 | happens-before edges (program order, lock, volatile, start/join) decide visibility | No edge → no guarantee; the relation is transitive, so one `volatile` flag publishes earlier plain writes |
 | A constructor is not a fence — plain-field publication can expose a half-built object | Publish via `final` fields, a `volatile` reference, a lock, or class initialization |
 | Double-checked locking is broken without `volatile` | The unlocked fast path needs the volatile edge; the holder idiom is simpler still |
@@ -606,7 +606,7 @@ One check per objective. Answer before you open anything.
 
 **1. A `volatile` counter**
 
-No. `volatile` makes each read and write visible, but `counter++` is still three steps: read, add, write. Two threads can still read the same value and lose an update. The [§1](#1-volatile-visibility-not-atomicity) runs printed `135052`, `145718` and `139859`, not `400000`.
+No. `volatile` makes each read and write visible, but `counter++` is still three steps: read, add, write. Two threads can still read the same value and lose an update. The [Section 1](#1-volatile-visibility-not-atomicity) runs printed `135052`, `145718` and `139859`, not `400000`.
 
 **2. Plain fields, then a `volatile` `ready = true`**
 
@@ -616,7 +616,7 @@ Three happens-before edges chain together:
 2. **The `volatile` rule:** the write `ready = true` happens-before the read that sees `true`.
 3. **Program order** in the reader: that read comes before the reader's field reads.
 
-Happens-before is transitive, so the plain writes happen-before the reader's field reads. The [§2](#2-happens-before-in-depth) example shows it.
+Happens-before is transitive, so the plain writes happen-before the reader's field reads. The [Section 2](#2-happens-before-in-depth) example shows it.
 
 **3. Records and safe publication**
 
@@ -639,19 +639,19 @@ A benchmark that doesn't warm up measures the interpreter and C1 — not the C2 
 
 ## 📚 Sources
 
-1. *The Java Language Specification, Java SE 25*, §8.3.1.4 "`volatile` Fields" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.1.4" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.1.4</a>
-2. *The Java Language Specification, Java SE 25*, §17.3 "Sleep and Yield" (the `this.done` loop the compiler may read once) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.3</a>
-3. *The Java Language Specification, Java SE 25*, §17.4.5 "Happens-before Order" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.4.5" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.4.5</a>
-4. *The Java Language Specification, Java SE 25*, §17.5 "`final` Field Semantics" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.5" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.5</a>
-5. *The Java Language Specification, Java SE 25*, §8.10.3 "Record Members" ("A component field is private, final, and non-static") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.3</a>
-6. *The Java Language Specification, Java SE 25*, §12.4.1 "When Initialization Occurs" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.1</a>
-7. *The Java Language Specification, Java SE 25*, §12.4.2 "Detailed Initialization Procedure" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.2</a>
+1. *The Java Language Specification, Java SE 25*, Section 8.3.1.4 "`volatile` Fields" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.1.4" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.1.4</a>
+2. *The Java Language Specification, Java SE 25*, Section 17.3 "Sleep and Yield" (the `this.done` loop the compiler may read once) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.3</a>
+3. *The Java Language Specification, Java SE 25*, Section 17.4.5 "Happens-before Order" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.4.5" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.4.5</a>
+4. *The Java Language Specification, Java SE 25*, Section 17.5 "`final` Field Semantics" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.5" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.5</a>
+5. *The Java Language Specification, Java SE 25*, Section 8.10.3 "Record Members" ("A component field is private, final, and non-static") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.3</a>
+6. *The Java Language Specification, Java SE 25*, Section 12.4.1 "When Initialization Occurs" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.1</a>
+7. *The Java Language Specification, Java SE 25*, Section 12.4.2 "Detailed Initialization Procedure" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.2</a>
 8. *HotSpot Virtual Machine Garbage Collection Tuning Guide*, Release 25, "Ergonomics" (G1 on server-class machines, Serial otherwise; "Tiered compiler, using both C1 and C2") — <a href="https://docs.oracle.com/en/java/javase/25/gctuning/ergonomics1.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/gctuning/ergonomics1.html</a>
 9. The `java` command, JDK 25 documentation (`-XX:+PrintCompilation`, `-Xlog`) — <a href="https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html</a>
 10. OpenJDK 25 source, `src/hotspot/share/compiler/compilerDefinitions.hpp` (`enum CompLevel`) — <a href="https://github.com/openjdk/jdk25u/blob/master/src/hotspot/share/compiler/compilerDefinitions.hpp" target="_blank" rel="noopener noreferrer">https://github.com/openjdk/jdk25u/blob/master/src/hotspot/share/compiler/compilerDefinitions.hpp</a>
 11. OpenJDK Code Tools, JMH (Java Microbenchmark Harness) — <a href="https://github.com/openjdk/jmh" target="_blank" rel="noopener noreferrer">https://github.com/openjdk/jmh</a>
 12. *HotSpot Virtual Machine Garbage Collection Tuning Guide*, Release 25, "Garbage Collector Implementation" (the weak generational hypothesis) — <a href="https://docs.oracle.com/en/java/javase/25/gctuning/garbage-collector-implementation1.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/gctuning/garbage-collector-implementation1.html</a>
-13. *The Java Language Specification, Java SE 25*, §12.6.1 "Implementing Finalization" (the definition of a reachable object) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.6.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.6.1</a>
+13. *The Java Language Specification, Java SE 25*, Section 12.6.1 "Implementing Finalization" (the definition of a reachable object) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.6.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.6.1</a>
 
 ---
 
@@ -661,7 +661,7 @@ A benchmark that doesn't warm up measures the interpreter and C1 — not the C2 
 
 1. Predict whether making a shared `int counter` `volatile` is enough for four threads to increment it to exactly the right total, and explain why.
 2. Explain, in terms of happens-before, why writing several plain fields and then setting a `volatile` `ready = true` lets a reader that sees `ready == true` also see those fields.
-3. Predict which of [§3](#3-safe-publication-reordering-final-and-double-checked-locking)'s publication tools a `record` uses, and why that makes records safe to hand between threads with no synchronization at all.
+3. Predict which of [Section 3](#3-safe-publication-reordering-final-and-double-checked-locking)'s publication tools a `record` uses, and why that makes records safe to hand between threads with no synchronization at all.
 4. Predict what `-XX:+PrintCompilation` shows for a method called 10 times versus 10 million times, and why a benchmark must warm up.
 
 </div>

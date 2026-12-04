@@ -564,7 +564,7 @@ The cost is that `walk` visits everything below the root, which could be million
 
 - `ObjectOutputStream.writeObject` writes an object, and "Objects referenced by this object are written transitively" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/ObjectOutputStream.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.io.ObjectOutputStream.writeObject(Object)">[11]</abbr></a>.
 - `ObjectInputStream.readObject` reads one back, as an `Object` that you then cast.
-- A field marked `transient` is "not part of the persistent state of an object" <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.1.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §8.3.1.3">[6]</abbr></a>: it isn't written, and comes back with its default value.
+- A field marked `transient` is "not part of the persistent state of an object" <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.1.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.3.1.3">[6]</abbr></a>: it isn't written, and comes back with its default value.
 - `serialVersionUID` is a version number for the class's serialized form. If you change the class in an incompatible way, bump it.
 
 This program serializes into a byte array in memory, so it doesn't need a file:
@@ -677,7 +677,7 @@ canonical constructor ran for x=3
 read back: Point[x=3, y=4]
 ```
 
-The constructor ran twice: once for `new Point(3, 4)`, and once during `readObject`. An ordinary class, by contrast, is rebuilt *without* its own constructor: "the no-arg constructor for the first non-serializable supertype is run" <a href="https://docs.oracle.com/en/java/javase/25/docs/specs/serialization/input.html" target="_blank" rel="noopener noreferrer"><abbr title="Java Object Serialization Specification, Java SE 25, §3.1">[10]</abbr></a>. Its own checks never run, so carefully crafted bytes can bypass them.
+The constructor ran twice: once for `new Point(3, 4)`, and once during `readObject`. An ordinary class, by contrast, is rebuilt *without* its own constructor: "the no-arg constructor for the first non-serializable supertype is run" <a href="https://docs.oracle.com/en/java/javase/25/docs/specs/serialization/input.html" target="_blank" rel="noopener noreferrer"><abbr title="Java Object Serialization Specification, Java SE 25, Section 3.1">[10]</abbr></a>. Its own checks never run, so carefully crafted bytes can bypass them.
 
 <div style="border-left:4px solid #da5233;background:rgba(218,82,51,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
@@ -791,7 +791,7 @@ chars: 3
 
 **2. Reading a missing file**
 
-It throws at `readString`, not at `Path.of`. `Path.of` only builds a name and never touches the disk ([§1](#1-nio2-path-and-files)). The exception is `NoSuchFileException`:
+It throws at `readString`, not at `Path.of`. `Path.of` only builds a name and never touches the disk ([Section 1](#1-nio2-path-and-files)). The exception is `NoSuchFileException`:
 
 ```java run
 // expects-exception: nope.txt does not exist, so readString throws
@@ -858,11 +858,11 @@ sum: 14
 3. JEP 400: UTF-8 by Default (JDK 18) — <a href="https://openjdk.org/jeps/400" target="_blank" rel="noopener noreferrer">https://openjdk.org/jeps/400</a>
 4. `java.io` package summary, Java SE 25 API — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/package-summary.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/package-summary.html</a>
 5. `java.io.Serializable`, Java SE 25 API — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/Serializable.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/Serializable.html</a>
-6. *The Java Language Specification, Java SE 25*, §8.3.1.3 "`transient` Fields" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.1.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.1.3</a>
+6. *The Java Language Specification, Java SE 25*, Section 8.3.1.3 "`transient` Fields" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.1.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.1.3</a>
 7. `java.io.ObjectInputStream`, Java SE 25 API (the deserialization warning; records rebuilt through the canonical constructor) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/ObjectInputStream.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/ObjectInputStream.html</a>
 8. `java.io.ObjectInputFilter`, Java SE 25 API — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/ObjectInputFilter.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/ObjectInputFilter.html</a>
 9. `java.nio.file.DirectoryStream`, Java SE 25 API ("The elements returned by the iterator are in no specific order") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/DirectoryStream.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/DirectoryStream.html</a>
-10. *Java Object Serialization Specification*, Java SE 25, §3.1 "The ObjectInputStream Class" — <a href="https://docs.oracle.com/en/java/javase/25/docs/specs/serialization/input.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/specs/serialization/input.html</a>
+10. *Java Object Serialization Specification*, Java SE 25, Section 3.1 "The ObjectInputStream Class" — <a href="https://docs.oracle.com/en/java/javase/25/docs/specs/serialization/input.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/specs/serialization/input.html</a>
 11. `java.io.ObjectOutputStream`, Java SE 25 API — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/ObjectOutputStream.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/ObjectOutputStream.html</a>
 
 ---
@@ -873,7 +873,7 @@ sum: 14
 
 1. Predict the byte count and character count that `Files.writeString`, followed by `readAllBytes`/`readString`, report for the string `"a€b"` (the euro sign `€` is 3 bytes in UTF-8).
 2. Predict whether `Files.readString(Path.of("nope.txt"))` throws at `Path.of` or at `readString`, and which exception it throws.
-3. Rewrite the [§3](#3-the-stream-name-clash) example to *sum* the numbers in the file with a stream, and work out why the `Files.lines` stream needs a `try`-with-resources where a `List.stream()` wouldn't.
+3. Rewrite the [Section 3](#3-the-stream-name-clash) example to *sum* the numbers in the file with a stream, and work out why the `Files.lines` stream needs a `try`-with-resources where a `List.stream()` wouldn't.
 
 </div>
 

@@ -262,7 +262,7 @@ concat:  [a, b, c]
 
 💡 **Earned rule.** Sort inside a pipeline with `sorted(Comparator.comparing(key))`. Flatten nested data with `flatMap`, not `map`. Join two streams with `Stream.concat`.
 
-The cost: `sorted` must see every element before it passes on the first one, as [§4](#4-lazy-evaluation) shows. The payoff is that ordering and flattening become steps in the pipeline, instead of loops wrapped around it.
+The cost: `sorted` must see every element before it passes on the first one, as [Section 4](#4-lazy-evaluation) shows. The payoff is that ordering and flattening become steps in the pipeline, instead of loops wrapped around it.
 
 </div>
 
@@ -419,7 +419,7 @@ OptionalDouble.empty
 0.0
 ```
 
-The `sum()` of no elements is `0`, but an average of no elements has no value at all. That's why `average()` returns an `OptionalDouble`, the primitive cousin of the `Optional` you'll meet in [§5](#5-optional).
+The `sum()` of no elements is `0`, but an average of no elements has no value at all. That's why `average()` returns an `OptionalDouble`, the primitive cousin of the `Optional` you'll meet in [Section 5](#5-optional).
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
@@ -776,7 +776,7 @@ public class Main {
 
 *Concrete bite.* Touch shared mutable state, and the threads corrupt it. This is called a **data race**, and it produces no error — only wrong answers.
 
-First, a word on why the example below counts in an `int[]`. A lambda may use a local variable only if it's effectively final <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.27.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §15.27.2">[7]</abbr></a>, so the obvious `total += n` doesn't compile:
+First, a word on why the example below counts in an `int[]`. A lambda may use a local variable only if it's effectively final <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.27.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.27.2">[7]</abbr></a>, so the obvious `total += n` doesn't compile:
 
 ```java run
 import java.util.List;
@@ -1015,7 +1015,7 @@ none
 4. `java.util.Comparator.comparing(Function)`, Java SE 25 API — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Comparator.html#comparing(java.util.function.Function)" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Comparator.html#comparing(java.util.function.Function)</a>
 5. `java.util.stream.IntStream`, Java SE 25 API (`sum()`, `average()` returning `OptionalDouble`) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/IntStream.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/IntStream.html</a>
 6. `java.util.Optional`, Java SE 25 API (the API note on return types; `orElseGet`) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html</a>
-7. *The Java Language Specification, Java SE 25*, §15.27.2 "Lambda Body" (a local variable used but not declared in a lambda body must be final or effectively final) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.27.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.27.2</a>
+7. *The Java Language Specification, Java SE 25*, Section 15.27.2 "Lambda Body" (a local variable used but not declared in a lambda body must be final or effectively final) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.27.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.27.2</a>
 8. JEP 485: Stream Gatherers (JDK 24) — <a href="https://openjdk.org/jeps/485" target="_blank" rel="noopener noreferrer">https://openjdk.org/jeps/485</a>
 9. `java.util.stream.Gatherer`, Java SE 25 API ("An intermediate operation that transforms a stream of input elements into a stream of output elements"; `ofSequential`; `Downstream.push`) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherer.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherer.html</a>
 10. `java.util.stream.Gatherers`, Java SE 25 API ("such as windowing functions, folding functions"; since 24) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherers.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherers.html</a>

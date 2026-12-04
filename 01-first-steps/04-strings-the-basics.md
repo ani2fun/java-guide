@@ -114,7 +114,7 @@ Exception in thread "main" java.lang.StringIndexOutOfBoundsException: Index 3 ou
 
 ### Characters that need a backslash
 
-A double quote ends a String. So how do you put one *inside* a String? You write a **backslash** in front of it: `\"`. A backslash plus the character after it form an **escape sequence**, which stands for a single character <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.7" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §3.10.7">[2]</abbr></a>:
+A double quote ends a String. So how do you put one *inside* a String? You write a **backslash** in front of it: `\"`. A backslash plus the character after it form an **escape sequence**, which stands for a single character <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.7" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 3.10.7">[2]</abbr></a>:
 
 - `\"` is a double quote, and `\'` a single quote (needed inside a `char` literal).
 - `\n` is a line break, and `\t` a tab.
@@ -332,7 +332,7 @@ public class Main {
 
 ## 4. Concatenation with `+`
 
-Put `+` between two strings and it joins them. That's **concatenation**. Put `+` between a string and a number, and it turns the number into text, then joins <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.18.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §15.18.1">[3]</abbr></a>. It's the quickest way to build output, but it hides a precedence surprise.
+Put `+` between two strings and it joins them. That's **concatenation**. Put `+` between a string and a number, and it turns the number into text, then joins <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.18.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.18.1">[3]</abbr></a>. It's the quickest way to build output, but it hides a precedence surprise.
 
 ```java run
 import static java.lang.IO.println;
@@ -409,7 +409,7 @@ Java
 
 💡 **Earned rule.** When you mix text and arithmetic with `+`, wrap the arithmetic in parentheses: `"sum: " + (1 + 2)`. This ordering trap is the price of `+` having two meanings.
 
-There's a second cost. Every `+` that executes while the program runs creates a new String <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.18.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §15.18.1">[3]</abbr></a>. So building long text with `+` inside a loop copies the text again on every step: O(N²) work for N pieces. `StringBuilder`, covered in [Strings in depth](/synapse/programming-languages/java/core-libraries/strings-in-depth), is the linear-time fix.
+There's a second cost. Every `+` that executes while the program runs creates a new String <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.18.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.18.1">[3]</abbr></a>. So building long text with `+` inside a loop copies the text again on every step: O(N²) work for N pieces. `StringBuilder`, covered in [Strings in depth](/synapse/programming-languages/java/core-libraries/strings-in-depth), is the linear-time fix.
 
 </div>
 
@@ -450,7 +450,7 @@ false
 
 **Analysis.** `.equals` is `true` for both comparisons: `a`, `b` and `c` all spell `"hello"`. But `==` disagrees: `a == b` is `true`, while `a == c` is `false`.
 
-The culprit is the **String pool**. Java stores identical string *literals*, like the `"hello"` written for `a` and `b`, once and shares them <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §3.10.5">[4]</abbr></a>. So `a` and `b` are the *same* object, and `==` happens to be true. `new String("hello")` builds a *separate* object on purpose, so `a == c` is false even though the characters match.
+The culprit is the **String pool**. Java stores identical string *literals*, like the `"hello"` written for `a` and `b`, once and shares them <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 3.10.5">[4]</abbr></a>. So `a` and `b` are the *same* object, and `==` happens to be true. `new String("hello")` builds a *separate* object on purpose, so `a == c` is false even though the characters match.
 
 **The idea.**
 *The mechanics.* A String variable holds a reference. `==` compares the two references (same object?), while `.equals` compares the characters. The pool reuses literal strings, so `==` is *coincidentally* true for literals. That's the most dangerous kind of "it works."
@@ -477,7 +477,7 @@ true
 
 The text is `"yes"` both ways. `==` compared object identities, found two different objects, and said `false`. `.equals` compared characters and said `true`.
 
-*Watch out: text joined while the program runs.* The same thing happens with no `new` in sight. Strings built by concatenation at run time are new objects, never taken from the pool <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §3.10.5">[4]</abbr></a>:
+*Watch out: text joined while the program runs.* The same thing happens with no `new` in sight. Strings built by concatenation at run time are new objects, never taken from the pool <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 3.10.5">[4]</abbr></a>:
 
 ```java run
 import static java.lang.IO.println;
@@ -560,7 +560,7 @@ One check per objective. Answer before you open anything.
 <details>
 <summary>How do you print the text <code>She said "hi"</code>, and why does <code>"She said "hi""</code> not compile?</summary>
 
-Escape each inner quote: `System.out.println("She said \"hi\"");`. The backslash makes `\"` one quote character inside the String <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.7" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §3.10.7">[2]</abbr></a>.
+Escape each inner quote: `System.out.println("She said \"hi\"");`. The backslash makes `\"` one quote character inside the String <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.7" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 3.10.7">[2]</abbr></a>.
 
 Without the backslashes, the String ends at the second `"`. javac reads `hi` as code and reports `')' or ',' expected`.
 
@@ -586,7 +586,7 @@ Without the backslashes, the String ends at the second `"`. javac reads `hi` as 
 | `x == z` | `false` | `new` always builds a separate object. |
 | `x.equals(z)` | `true` | Same characters. |
 
-**Why `"ja" + "va"` lands in the pool.** It joins two literals, so it's a **constant expression**. The compiler joins it before the program runs, and constant strings are pooled just like literals <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §3.10.5">[4]</abbr></a>.
+**Why `"ja" + "va"` lands in the pool.** It joins two literals, so it's a **constant expression**. The compiler joins it before the program runs, and constant strings are pooled just like literals <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 3.10.5">[4]</abbr></a>.
 
 **The rule.** `==` compares identity (the same object?). `.equals` compares characters.
 
@@ -621,9 +621,9 @@ x.equals(z) true
 ## 📚 Sources
 
 1. Java SE 25 API, `java.lang.String` (immutability; `charAt`, `substring`, `indexOf`, `strip` (since 11), `trim`) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html</a>
-2. *The Java Language Specification, Java SE 25*, §3.10.7 "Escape Sequences" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.7" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.7</a>
-3. *The Java Language Specification, Java SE 25*, §15.18.1 "String Concatenation Operator `+`" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.18.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.18.1</a>
-4. *The Java Language Specification, Java SE 25*, §3.10.5 "String Literals" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.5" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.5</a>
+2. *The Java Language Specification, Java SE 25*, Section 3.10.7 "Escape Sequences" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.7" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.7</a>
+3. *The Java Language Specification, Java SE 25*, Section 15.18.1 "String Concatenation Operator `+`" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.18.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.18.1</a>
+4. *The Java Language Specification, Java SE 25*, Section 3.10.5 "String Literals" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.5" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.5</a>
 
 ---
 

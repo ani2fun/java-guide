@@ -91,7 +91,7 @@ Exception in thread "main" java.lang.AssertionError: add(2,2) should be 5
 An assertion that the JVM ignores by default is worthless as a test. That's the motivation for a testing framework whose checks *always* run.
 
 **The idea.**
-*The mechanics.* `assert cond : msg` throws `AssertionError` if `cond` is false — but only when assertions are enabled. When they're disabled, the JLS says the statement "has no effect whatsoever" <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.10" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §14.10">[1]</abbr></a>. Assertions were designed for internal sanity checks during development, not as a testing mechanism.
+*The mechanics.* `assert cond : msg` throws `AssertionError` if `cond` is false — but only when assertions are enabled. When they're disabled, the JLS says the statement "has no effect whatsoever" <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.10" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.10">[1]</abbr></a>. Assertions were designed for internal sanity checks during development, not as a testing mechanism.
 
 *Concrete bite.* The first run is the trap: `java Main` printed `passed` for code that's wrong.
 
@@ -202,7 +202,7 @@ $ mvn test
 Both passed: `Tests run: 2, Failures: 0`. Unlike `assert`, these checks *always* run.
 
 **The idea.**
-*The mechanics.* JUnit finds every method marked `@Test`. Test classes and methods don't need to be `public`, but they must not be `private` <a href="https://docs.junit.org/5.10.2/user-guide/index.html" target="_blank" rel="noopener noreferrer"><abbr title="JUnit 5.10.2 User Guide, §2.3 Test Classes and Methods">[4]</abbr></a>. JUnit creates a fresh instance of the test class before each test method, so one test's fields can't leak into the next <a href="https://docs.junit.org/5.10.2/user-guide/index.html" target="_blank" rel="noopener noreferrer"><abbr title="JUnit 5.10.2 User Guide, §2.11 Test Instance Lifecycle">[4]</abbr></a>. A failed assertion throws, and JUnit records that test as failed.
+*The mechanics.* JUnit finds every method marked `@Test`. Test classes and methods don't need to be `public`, but they must not be `private` <a href="https://docs.junit.org/5.10.2/user-guide/index.html" target="_blank" rel="noopener noreferrer"><abbr title="JUnit 5.10.2 User Guide, Section 2.3 Test Classes and Methods">[4]</abbr></a>. JUnit creates a fresh instance of the test class before each test method, so one test's fields can't leak into the next <a href="https://docs.junit.org/5.10.2/user-guide/index.html" target="_blank" rel="noopener noreferrer"><abbr title="JUnit 5.10.2 User Guide, Section 2.11 Test Instance Lifecycle">[4]</abbr></a>. A failed assertion throws, and JUnit records that test as failed.
 
 *Concrete bite: a failing test.* Change the expected value to `4` — a wrong expectation — and run again. The report names the test, the line, and both values, and Maven then fails the build (output trimmed at `…`):
 
@@ -369,7 +369,7 @@ Main-Class: Greeting
 
 This is a plain, **non-modular** JAR, because it has no `module-info.class`. A JAR that does have one is a **modular JAR**. [Packages, Modules & the Build](/synapse/programming-languages/java/robust-oop/packages-modules-and-the-build) builds both kinds, and also shows how a plain JAR on the module path becomes an automatic module, and how `jlink` makes a runtime image.
 
-*Watch out: a JAR with no `Main-Class`.* Build the JAR without `--main-class`, and `java -jar` has no class to start. The same goes for the JAR that `mvn package` built in [§3](#3-build-tools-and-dependencies):
+*Watch out: a JAR with no `Main-Class`.* Build the JAR without `--main-class`, and `java -jar` has no class to start. The same goes for the JAR that `mvn package` built in [Section 3](#3-build-tools-and-dependencies):
 
 ```
 $ jar --create --file plain.jar Greeting.class
@@ -699,10 +699,10 @@ That JAR has no `Main-Class` unless you configure one, so `java -jar` says `no m
 
 ## 📚 Sources
 
-1. *The Java Language Specification, Java SE 25*, §14.10 "The `assert` Statement" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.10" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.10</a>
+1. *The Java Language Specification, Java SE 25*, Section 14.10 "The `assert` Statement" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.10" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.10</a>
 2. The `java` command, JDK 25 documentation (`-enableassertions`; `-jar`) — <a href="https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html</a>
 3. The `jar` command, JDK 25 documentation — <a href="https://docs.oracle.com/en/java/javase/25/docs/specs/man/jar.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/specs/man/jar.html</a>
-4. JUnit 5.10.2 User Guide (§2.1 annotations, §2.3 test classes and methods, §2.11 test instance lifecycle) — <a href="https://docs.junit.org/5.10.2/user-guide/index.html" target="_blank" rel="noopener noreferrer">https://docs.junit.org/5.10.2/user-guide/index.html</a>
+4. JUnit 5.10.2 User Guide (Section 2.1 annotations, Section 2.3 test classes and methods, Section 2.11 test instance lifecycle) — <a href="https://docs.junit.org/5.10.2/user-guide/index.html" target="_blank" rel="noopener noreferrer">https://docs.junit.org/5.10.2/user-guide/index.html</a>
 5. JUnit User Guide, current (6.1.3; "JUnit requires Java 17 (or higher) at runtime") — <a href="https://docs.junit.org/current/user-guide/" target="_blank" rel="noopener noreferrer">https://docs.junit.org/current/user-guide/</a>
 6. Apache Maven, *Introduction to the Build Lifecycle* — <a href="https://maven.apache.org/guides/introduction/introduction-to-the-lifecycle.html" target="_blank" rel="noopener noreferrer">https://maven.apache.org/guides/introduction/introduction-to-the-lifecycle.html</a>
 7. Apache Maven, *Introduction to the Dependency Mechanism* (transitive dependencies, "nearest definition", scopes) — <a href="https://maven.apache.org/guides/introduction/introduction-to-dependency-mechanism.html" target="_blank" rel="noopener noreferrer">https://maven.apache.org/guides/introduction/introduction-to-dependency-mechanism.html</a>
@@ -726,7 +726,7 @@ That JAR has no `Main-Class` unless you configure one, so `java -jar` says `no m
 2. Predict whether a JUnit test `assertEquals(4, calc.add(2, 3))` passes, and what the failure message would show.
 3. Write a `pom.xml` `<dependency>` for a library `com.acme:widgets:2.1.0`. Explain what `mvn package` does with it, and why you need a fat JAR to run the result with `java -jar`.
 
-[§1](#1-testing-with-assertions), [§2](#2-junit)'s failing test and the ✅ `<details>` answer each one in turn.
+[Section 1](#1-testing-with-assertions), [Section 2](#2-junit)'s failing test and the ✅ `<details>` answer each one in turn.
 
 </div>
 

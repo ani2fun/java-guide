@@ -13,7 +13,7 @@ Java is a **compiled** language, and that one fact shapes everything you're abou
 - If the file passes, the compiler translates it into **bytecode** — a set of instructions for an imaginary computer called the **Java Virtual Machine** (the **JVM**).
 - The JVM is a real program on your machine. It reads the bytecode and carries it out.
 
-So running Java always takes two steps: **compile, then run**. The payoff is portability. Bytecode targets the *virtual* machine, not your laptop, so the same compiled program runs unchanged on Windows, macOS or Linux <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-1.html#jvms-1.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Virtual Machine Specification, Java SE 25, §1.2">[4]</abbr></a>.
+So running Java always takes two steps: **compile, then run**. The payoff is portability. Bytecode targets the *virtual* machine, not your laptop, so the same compiled program runs unchanged on Windows, macOS or Linux <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-1.html#jvms-1.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Virtual Machine Specification, Java SE 25, Section 1.2">[4]</abbr></a>.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
@@ -61,7 +61,7 @@ You don't need anything installed. Every block with a ▶ Run button compiles an
 
 A **program** is a list of **instructions**, also called **statements**, carried out in order. In Java, every statement has to live inside a **method**, which is a named block of statements. And every method lives inside a **class**, which is a named container.
 
-That's more scaffolding than some languages ask for, and [§3](#3-reading-public-static-void-mainstring-args) explains every word of it. For now, here's a small complete Java program. Go ahead and run it.
+That's more scaffolding than some languages ask for, and [Section 3](#3-reading-public-static-void-mainstring-args) explains every word of it. For now, here's a small complete Java program. Go ahead and run it.
 
 ```java run
 import static java.lang.IO.println;
@@ -86,7 +86,7 @@ Hello, world!
 
 The text between the double quotes is shown exactly as written; the quotes themselves aren't printed. The `;` ends the statement, the way a period ends a sentence.
 
-The `import static java.lang.IO.println;` line above the class is what makes the name `println` available. Take it as "print a line" for now; [§4](#4-println--how-a-program-talks-back) explains where it comes from.
+The `import static java.lang.IO.println;` line above the class is what makes the name `println` available. Take it as "print a line" for now; [Section 4](#4-println--how-a-program-talks-back) explains where it comes from.
 
 **The idea.**
 *The mechanics.* Running this happens in two phases, not one. First, the **compiler** (`javac`) reads the entire file and translates it to bytecode. Only if that succeeds does the **JVM** start executing `main`, one statement at a time, from top to bottom. The compiler's job is to check everything *before* anything runs.
@@ -209,7 +209,7 @@ then run by the JVM.
 **Analysis.** Behind the Run button, two things happened in order. First, `javac` checked both statements and translated them into bytecode. Then the JVM executed them from top to bottom: first line, then second. In a terminal, you'd type `javac Main.java` and then `java Main` to get the same two lines.
 
 **The idea.**
-*The mechanics.* `java` doesn't run your *source*; it runs the *bytecode* the compiler produced. The JVM knows nothing about the Java language, only about the class-file format <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-1.html#jvms-1.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Virtual Machine Specification, Java SE 25, §1.2">[4]</abbr></a>. By the time the launcher loads a class, the `.java` text no longer matters.
+*The mechanics.* `java` doesn't run your *source*; it runs the *bytecode* the compiler produced. The JVM knows nothing about the Java language, only about the class-file format <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-1.html#jvms-1.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Virtual Machine Specification, Java SE 25, Section 1.2">[4]</abbr></a>. By the time the launcher loads a class, the `.java` text no longer matters.
 
 *Concrete bite.* Ask the JVM to run a class that was never compiled, and it has nothing to load:
 
@@ -231,7 +231,7 @@ The cost of two steps is the ceremony of compiling before running. The payoff is
 
 </div>
 
-**You can't name the file just anything.** `javac` requires a `public` class to sit in a file with the same name, plus `.java` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.6" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §7.6">[2]</abbr></a>. So `public class Main` belongs in `Main.java`. Put `public class Hello` in a file named `Main.java` on your own machine, and `javac` refuses:
+**You can't name the file just anything.** `javac` requires a `public` class to sit in a file with the same name, plus `.java` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.6" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 7.6">[2]</abbr></a>. So `public class Main` belongs in `Main.java`. Put `public class Hello` in a file named `Main.java` on your own machine, and `javac` refuses:
 
 ```
 $ javac Main.java
@@ -266,7 +266,7 @@ That line is the one piece of ceremony that nearly every Java program repeats, a
 - `main` — the **name** the JVM looks for, spelled exactly `main`. Java is **case-sensitive**, so `Main` (the class) and `main` (the method) are different names. The class is the container; the method is the starting point.
 - `String[] args` — a **parameter**: a slot for **command-line arguments**, the extra words typed after `java Main`. They arrive as a list of text values. You rarely need them at first, but the JVM always passes them. *([Arrays](/synapse/programming-languages/java/control-flow/arrays).)*
 
-Read as a whole, the line describes a public, class-level method named `main` that returns nothing and takes a list of text arguments. The JVM is built to find a method named `main` and call it <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.1.4" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §12.1.4">[1]</abbr></a>. This full form is the one every version of Java accepts. Two details are yours to choose: the parameter's name (`args` is just a convention), and whether to write `String... args` instead of `String[] args`.
+Read as a whole, the line describes a public, class-level method named `main` that returns nothing and takes a list of text arguments. The JVM is built to find a method named `main` and call it <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.1.4" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 12.1.4">[1]</abbr></a>. This full form is the one every version of Java accepts. Two details are yours to choose: the parameter's name (`args` is just a convention), and whether to write `String... args` instead of `String[] args`.
 
 ```java run
 import static java.lang.IO.println;
@@ -309,7 +309,7 @@ or a JavaFX application class must extend javafx.application.Application
 
 It compiled, because the method is valid Java. But it never ran `greet`, because the JVM only ever calls `main`. The error even reminds you of the shape it wants.
 
-Until JDK 25, the contract was strict: `main` had to be `public`, `static`, return `void` and take a `String[]`. JDK 25 relaxed it <a href="https://openjdk.org/jeps/512" target="_blank" rel="noopener noreferrer"><abbr title="JEP 512: Compact Source Files and Instance Main Methods (JDK 25; first previewed in JDK 21 as JEP 445)">[7]</abbr></a>. Now `main` must still be named `main` and return `void`, but `public` and `static` are optional, and so is the parameter. Only `private` is ruled out <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.1.4" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §12.1.4 (&quot;The form of a candidate main method expanded significantly in Java SE 25&quot;)">[1]</abbr></a>. Here's what the JDK 25 launcher does with each variation. Every one of them compiles:
+Until JDK 25, the contract was strict: `main` had to be `public`, `static`, return `void` and take a `String[]`. JDK 25 relaxed it <a href="https://openjdk.org/jeps/512" target="_blank" rel="noopener noreferrer"><abbr title="JEP 512: Compact Source Files and Instance Main Methods (JDK 25; first previewed in JDK 21 as JEP 445)">[7]</abbr></a>. Now `main` must still be named `main` and return `void`, but `public` and `static` are optional, and so is the parameter. Only `private` is ruled out <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.1.4" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 12.1.4 (&quot;The form of a candidate main method expanded significantly in Java SE 25&quot;)">[1]</abbr></a>. Here's what the JDK 25 launcher does with each variation. Every one of them compiles:
 
 | You wrote | What happens on JDK 25 |
 |---|---|
@@ -432,7 +432,7 @@ The `a`, `b` and `c` all landed on one line (`abc`), because only the `println` 
 
 ## 5. Comments — notes for humans
 
-Not every line in a file is meant for the computer. A **comment** is a note for the people reading the code, and the compiler skips it entirely. Java has two forms of comment <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.7" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §3.7">[3]</abbr></a>:
+Not every line in a file is meant for the computer. A **comment** is a note for the people reading the code, and the compiler skips it entirely. Java has two forms of comment <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.7" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 3.7">[3]</abbr></a>:
 
 - `//` ignores the rest of *that line*.
 - `/* ... */` ignores everything between the markers, across as many lines as you like.
@@ -470,7 +470,7 @@ Putting `//` before a line to disable it is called **commenting out**.
 
 *Concrete bite.* The missing line is the proof: the output is just `code runs`. The commented-out `println` was legal code, but it sat behind `//`, so the compiler never saw it as a statement, and it produced nothing.
 
-*Watch out: a block comment inside a block comment.* Comments don't nest <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.7" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §3.7">[3]</abbr></a>. A `/* ... */` comment ends at the **first** `*/`, wherever that happens to be. Wrap a line that already carries a block comment, and the outer comment ends too early:
+*Watch out: a block comment inside a block comment.* Comments don't nest <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.7" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 3.7">[3]</abbr></a>. A `/* ... */` comment ends at the **first** `*/`, wherever that happens to be. Wrap a line that already carries a block comment, and the outer comment ends too early:
 
 ```java run
 import static java.lang.IO.println;
@@ -564,7 +564,7 @@ One check per objective. Answer before you open anything.
 <details>
 <summary>What does <code>System.out.println("// not a comment");</code> print, and why? Then: why does wrapping <code>/* old note */</code> in another <code>/* ... */</code> break the build?</summary>
 
-It prints `// not a comment`. Inside the double quotes, `//` is just two characters of text, because comments don't occur inside string literals <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.7" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §3.7">[3]</abbr></a>.
+It prints `// not a comment`. Inside the double quotes, `//` is just two characters of text, because comments don't occur inside string literals <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.7" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 3.7">[3]</abbr></a>.
 
 A block comment ends at the first `*/`. The inner `old note */` closes the outer comment, so the outer `*/` is left over as code, which javac rejects.
 
@@ -574,10 +574,10 @@ A block comment ends at the first `*/`. The inner `old note */` closes the outer
 
 ## 📚 Sources
 
-1. *The Java Language Specification, Java SE 25*, §12.1.4 "Invoke a `main` Method" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.1.4" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.1.4</a>
-2. *The Java Language Specification, Java SE 25*, §7.6 "Top Level Class and Interface Declarations" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.6" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.6</a>
-3. *The Java Language Specification, Java SE 25*, §3.7 "Comments" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.7" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.7</a>
-4. *The Java Virtual Machine Specification, Java SE 25*, §1.2 "The Java Virtual Machine" — <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-1.html#jvms-1.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-1.html#jvms-1.2</a>
+1. *The Java Language Specification, Java SE 25*, Section 12.1.4 "Invoke a `main` Method" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.1.4" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.1.4</a>
+2. *The Java Language Specification, Java SE 25*, Section 7.6 "Top Level Class and Interface Declarations" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.6" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.6</a>
+3. *The Java Language Specification, Java SE 25*, Section 3.7 "Comments" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.7" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.7</a>
+4. *The Java Virtual Machine Specification, Java SE 25*, Section 1.2 "The Java Virtual Machine" — <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-1.html#jvms-1.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-1.html#jvms-1.2</a>
 5. The `java` command, JDK 25 documentation — <a href="https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html</a>
 6. JEP 330: Launch Single-File Source-Code Programs (JDK 11) — <a href="https://openjdk.org/jeps/330" target="_blank" rel="noopener noreferrer">https://openjdk.org/jeps/330</a>
 7. JEP 512: Compact Source Files and Instance Main Methods (JDK 25) — <a href="https://openjdk.org/jeps/512" target="_blank" rel="noopener noreferrer">https://openjdk.org/jeps/512</a>
@@ -588,7 +588,7 @@ A block comment ends at the first `*/`. The inner `old note */` closes the outer
 
 <div style="border-left:4px solid #6d28d9;background:rgba(109,40,217,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-🧪 **Predict, then check.** Look again at the [§3](#3-reading-public-static-void-mainstring-args) program whose method is named `greet` instead of `main`. Before re-running it, answer two questions: does it **compile**? And does it **run**? Then fix it by renaming `greet` to `main`, and predict the output before you click Run. 
+🧪 **Predict, then check.** Look again at the [Section 3](#3-reading-public-static-void-mainstring-args) program whose method is named `greet` instead of `main`. Before re-running it, answer two questions: does it **compile**? And does it **run**? Then fix it by renaming `greet` to `main`, and predict the output before you click Run. 
 
 If you can explain why the broken version compiles but won't start, you've got the most important idea in this chapter. **Java checks your program at compile time and again at run time, and the two stages fail in different ways.**
 

@@ -101,7 +101,7 @@ public class Main {
 - `set(1, 100)` replaced it.
 - Printing the list shows `[90, 100, 95]`. A `List` has a readable `toString`, unlike a bare array.
 
-The empty `<>` after `ArrayList` is the **diamond** form <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.9" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §15.9">[19]</abbr></a>, and the compiler fills in `Integer` from the variable's type.
+The empty `<>` after `ArrayList` is the **diamond** form <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.9" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.9">[19]</abbr></a>, and the compiler fills in `Integer` from the variable's type.
 
 **The idea.**
 *The mechanics.* `ArrayList` keeps its elements in an array. When the array fills, it allocates a bigger one and copies the elements over. The API leaves the growth policy unspecified "beyond the fact that adding an element has constant amortized time cost" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ArrayList.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.ArrayList">[2]</abbr></a>. Underneath, `get` and `set` are direct array indexing.
@@ -142,7 +142,7 @@ A `List` costs you the boxing of primitives (next section) and a little overhead
 
 ## 2. `Integer`, not `int`: wrappers in collections
 
-A collection holds **objects**, never primitives. The type inside `<…>` must be a reference type <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.5.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §4.5.1">[3]</abbr></a>, so `List<int>` doesn't compile:
+A collection holds **objects**, never primitives. The type inside `<…>` must be a reference type <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.5.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 4.5.1">[3]</abbr></a>, so `List<int>` doesn't compile:
 
 ```java run
 import java.util.List;
@@ -166,8 +166,8 @@ Main.java:6: error: unexpected type
 
 The fix is the **wrapper class** from [References, Equality & the Object Model](/synapse/programming-languages/java/classes-and-objects/references-equality-and-the-object-model): `List<Integer>`. Java converts in both directions for you:
 
-- **boxing** wraps an `int` into an `Integer` when you `add` it <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.7" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §5.1.7">[4]</abbr></a>;
-- **unboxing** unwraps an `Integer` into an `int` when you assign it to an `int` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.8" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §5.1.8">[5]</abbr></a>.
+- **boxing** wraps an `int` into an `Integer` when you `add` it <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.7" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 5.1.7">[4]</abbr></a>;
+- **unboxing** unwraps an `Integer` into an `int` when you assign it to an `int` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.8" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 5.1.8">[5]</abbr></a>.
 
 A list of `Integer` can also hold `null`, which no `int` can. Unbox that `null`, and it throws:
 
@@ -201,10 +201,10 @@ public class Main {
 Exception in thread "main" java.lang.NullPointerException: Cannot invoke "java.lang.Integer.intValue()" because the return value of "java.util.Iterator.next()" is null
 ```
 
-**Analysis.** `add(7)` boxed and `get(0)` unboxed, so `first + 1` is `8`. The list printed `null` without complaint. The crash came in the loop, because `for (int n : nums)` unboxes each element into `int n`, and the second element was `null`. The message names `Iterator.next()`, your first glimpse of the machinery in [§4](#4-iteration-the-iterator-and-the-modification-trap).
+**Analysis.** `add(7)` boxed and `get(0)` unboxed, so `first + 1` is `8`. The list printed `null` without complaint. The crash came in the loop, because `for (int n : nums)` unboxes each element into `int n`, and the second element was `null`. The message names `Iterator.next()`, your first glimpse of the machinery in [Section 4](#4-iteration-the-iterator-and-the-modification-trap).
 
 **The idea.**
-*The mechanics.* Boxing is automatic, and so is its failure. A `List` method may take either an index (`int`) or an element (`Object`), and `List` declares both versions: `remove(int index)` and `remove(Object o)` <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.List">[1]</abbr></a>. The compiler first looks for a method that fits *without* boxing <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §15.12.2">[6]</abbr></a>. With an `int` argument, `remove(int)` fits, so it wins.
+*The mechanics.* Boxing is automatic, and so is its failure. A `List` method may take either an index (`int`) or an element (`Object`), and `List` declares both versions: `remove(int index)` and `remove(Object o)` <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.List">[1]</abbr></a>. The compiler first looks for a method that fits *without* boxing <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.12.2">[6]</abbr></a>. With an `int` argument, `remove(int)` fits, so it wins.
 
 *Concrete bite.* `remove(1)` on a `List<Integer>` removes the element at **index** 1, not the value `1`:
 
@@ -314,7 +314,7 @@ The cost is giving up implementation-specific methods, which you rarely need. Th
 
 ## 4. Iteration, the `Iterator`, and the modification trap
 
-An **`Iterator`** walks every collection. It's an object with `hasNext()` and `next()` <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Iterator.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Iterator">[8]</abbr></a>. The enhanced `for` over a collection is shorthand for a loop over its iterator <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.14.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §14.14.2">[9]</abbr></a>. That iterator enforces a rule: you may not structurally modify a collection while a for-each is walking it.
+An **`Iterator`** walks every collection. It's an object with `hasNext()` and `next()` <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Iterator.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Iterator">[8]</abbr></a>. The enhanced `for` over a collection is shorthand for a loop over its iterator <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.14.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.14.2">[9]</abbr></a>. That iterator enforces a rule: you may not structurally modify a collection while a for-each is walking it.
 
 ```java run viz=array:nums
 import java.util.List;
@@ -885,13 +885,13 @@ false
 
 1. `java.util.List`, Java SE 25 API ("Unmodifiable Lists"; `remove(int)` and `remove(Object)`) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html</a>
 2. `java.util.ArrayList`, Java SE 25 API (growth policy; "fail-fast … on a best-effort basis") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ArrayList.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ArrayList.html</a>
-3. *The Java Language Specification, Java SE 25*, §4.5.1 "Type Arguments of Parameterized Types" ("Type arguments may be either reference types or wildcards") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.5.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.5.1</a>
-4. *The Java Language Specification, Java SE 25*, §5.1.7 "Boxing Conversion" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.7" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.7</a>
-5. *The Java Language Specification, Java SE 25*, §5.1.8 "Unboxing Conversion" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.8" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.8</a>
-6. *The Java Language Specification, Java SE 25*, §15.12.2 "Compile-Time Step 2: Determine Method Signature" (the first phase permits no boxing) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2</a>
+3. *The Java Language Specification, Java SE 25*, Section 4.5.1 "Type Arguments of Parameterized Types" ("Type arguments may be either reference types or wildcards") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.5.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.5.1</a>
+4. *The Java Language Specification, Java SE 25*, Section 5.1.7 "Boxing Conversion" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.7" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.7</a>
+5. *The Java Language Specification, Java SE 25*, Section 5.1.8 "Unboxing Conversion" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.8" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.8</a>
+6. *The Java Language Specification, Java SE 25*, Section 15.12.2 "Compile-Time Step 2: Determine Method Signature" (the first phase permits no boxing) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2</a>
 7. `java.util.Collection`, Java SE 25 API ("The root interface in the collection hierarchy") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html</a>
 8. `java.util.Iterator`, Java SE 25 API — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Iterator.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Iterator.html</a>
-9. *The Java Language Specification, Java SE 25*, §14.14.2 "The enhanced `for` statement" (translation to an `Iterator` loop) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.14.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.14.2</a>
+9. *The Java Language Specification, Java SE 25*, Section 14.14.2 "The enhanced `for` statement" (translation to an `Iterator` loop) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.14.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.14.2</a>
 10. `java.lang.Comparable`, Java SE 25 API (natural ordering; `compareTo` returns "a negative integer, zero, or a positive integer") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Comparable.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Comparable.html</a>
 11. `java.util.Comparator.reverseOrder()` and `java.lang.String.CASE_INSENSITIVE_ORDER`, Java SE 25 API — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Comparator.html#reverseOrder()" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Comparator.html#reverseOrder()</a>
 12. `java.util.Arrays.sort(int[])`, Java SE 25 API — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Arrays.html#sort(int%5B%5D)" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Arrays.html#sort(int%5B%5D)</a>
@@ -901,7 +901,7 @@ false
 16. `java.util.ArrayDeque`, Java SE 25 API ("Null elements are prohibited"; faster than `Stack` and `LinkedList`) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ArrayDeque.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ArrayDeque.html</a>
 17. `java.util.Stack`, Java SE 25 API — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Stack.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Stack.html</a>
 18. `java.util.LinkedList`, Java SE 25 API ("Doubly-linked list"; index operations traverse) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/LinkedList.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/LinkedList.html</a>
-19. *The Java Language Specification, Java SE 25*, §15.9 "Class Instance Creation Expressions" (the diamond form `<>`) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.9" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.9</a>
+19. *The Java Language Specification, Java SE 25*, Section 15.9 "Class Instance Creation Expressions" (the diamond form `<>`) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.9" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.9</a>
 
 ---
 

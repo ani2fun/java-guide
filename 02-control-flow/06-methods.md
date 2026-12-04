@@ -123,7 +123,7 @@ Main.java:9: error: method square in class Main cannot be applied to given types
 **The idea.**
 *The mechanics.* A call pauses the caller and binds each argument to the matching parameter. It runs the body until a `return`, then resumes the caller with the returned value dropped in place of the call.
 
-*Concrete bite.* A method that declares a non-`void` return type must return a value on every path, or it won't compile <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.7" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §8.4.7">[1]</abbr></a>. The compiler proves that you always return:
+*Concrete bite.* A method that declares a non-`void` return type must return a value on every path, or it won't compile <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.7" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.4.7">[1]</abbr></a>. The compiler proves that you always return:
 
 ```java run
 import static java.lang.IO.println;
@@ -192,7 +192,7 @@ Hello, Ada
 **Analysis.** `greet("Ada")` skipped the early-exit branch and printed the greeting. `greet("")` found an empty name, printed `(no name)`, and `return;` ended the method right there, so the greeting line never ran. A `void` method returns nothing, so `return;` carries no value. It just stops.
 
 **The idea.**
-*The mechanics.* `void` means "no result", so calling a `void` method is a statement, not an expression. There's nothing to assign <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.17" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §14.17">[2]</abbr></a>. A `return;` in any method ends it immediately, while `return value;` ends it *and* supplies the result.
+*The mechanics.* `void` means "no result", so calling a `void` method is a statement, not an expression. There's nothing to assign <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.17" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.17">[2]</abbr></a>. A `return;` in any method ends it immediately, while `return value;` ends it *and* supplies the result.
 
 *Concrete bite.* Because a `void` call has no value, using it as one fails to compile:
 
@@ -232,7 +232,7 @@ The catch with early returns is that too many scattered ones can hide a method's
 
 ## 3. Scope: where parameters and local variables live
 
-A parameter, and any variable declared inside a method body, is a **local variable**. It exists only while that call runs, and only inside the block that declares it <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §6.3">[3]</abbr></a>. When the method returns, its locals are gone, and no other method can see them:
+A parameter, and any variable declared inside a method body, is a **local variable**. It exists only while that call runs, and only inside the block that declares it <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 6.3">[3]</abbr></a>. When the method returns, its locals are gone, and no other method can see them:
 
 ```java run
 import static java.lang.IO.println;
@@ -263,7 +263,7 @@ Main.java:10: error: cannot find symbol
 
 It's the same rule you met in [Loops](/synapse/programming-languages/java/control-flow/loops): a variable lives from its declaration to the end of the block that holds it. A method body is just one more block.
 
-*Watch out: reusing a name inside its own scope.* Inside that range, the name is taken. Declaring it again in an inner block is an error, not a new variable <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.4" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §6.4">[4]</abbr></a>:
+*Watch out: reusing a name inside its own scope.* Inside that range, the name is taken. Declaring it again in an inner block is an error, not a new variable <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.4" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 6.4">[4]</abbr></a>:
 
 ```java run
 public class Main {
@@ -298,7 +298,7 @@ The cost is that nothing leaks out of a method on its own. That's also the payof
 
 ## 4. Overloading: one name, several signatures
 
-Java lets several methods share a name, as long as their **parameter lists** differ in types or in the number of parameters. That's **overloading** <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.9" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §8.4.9">[5]</abbr></a>. The compiler picks the right one from the argument types at the call site.
+Java lets several methods share a name, as long as their **parameter lists** differ in types or in the number of parameters. That's **overloading** <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.9" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.4.9">[5]</abbr></a>. The compiler picks the right one from the argument types at the call site.
 
 ```java run
 import static java.lang.IO.println;
@@ -325,7 +325,7 @@ ababab
 
 **Analysis.** There are three methods named `triple`, told apart by parameter type. `triple(5)` matched the `int` version (`15`), `triple(2.5)` the `double` version (`7.5`), and `triple("ab")` the `String` version (`ababab`). The compiler chose each one from the argument's type. The name alone isn't enough to identify a method.
 
-When there's no exact match, the compiler widens the argument and picks the *closest* fit <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §15.12.2">[6]</abbr></a>:
+When there's no exact match, the compiler widens the argument and picks the *closest* fit <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.12.2">[6]</abbr></a>:
 
 ```java run
 import static java.lang.IO.println;
@@ -350,7 +350,7 @@ double 5.0
 The `int` `5` fits both `long` and `double`, and `long` is the closer one. The `float` `5.0f` can't become a `long`, so only `double` applies. When two overloads fit equally well, the compiler refuses to guess. With `pair(int, double)` and `pair(double, int)`, the call `pair(1, 2)` gives `reference to pair is ambiguous`.
 
 **The idea.**
-*The mechanics.* A method is identified by its **signature**: name plus parameter types, not its return type <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §8.4.2">[7]</abbr></a>. The compiler resolves an overloaded call by matching the argument types to a signature, entirely at compile time.
+*The mechanics.* A method is identified by its **signature**: name plus parameter types, not its return type <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.4.2">[7]</abbr></a>. The compiler resolves an overloaded call by matching the argument types to a signature, entirely at compile time.
 
 *Concrete bite.* Because the return type *isn't* part of the signature, two methods that differ only by return type count as a duplicate definition:
 
@@ -389,7 +389,7 @@ Overloading costs you resolution surprises. With mixed argument types, the compi
 
 ## 5. Varargs: any number of arguments
 
-Some methods make sense for any number of arguments, like a sum or a maximum. A **varargs** parameter, written with `...` after the type, accepts zero or more arguments <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §8.4.1">[8]</abbr></a>. Inside the method, it's an [array](/synapse/programming-languages/java/control-flow/arrays):
+Some methods make sense for any number of arguments, like a sum or a maximum. A **varargs** parameter, written with `...` after the type, accepts zero or more arguments <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.4.1">[8]</abbr></a>. Inside the method, it's an [array](/synapse/programming-languages/java/control-flow/arrays):
 
 ```java run
 import static java.lang.IO.println;
@@ -448,7 +448,7 @@ Write `log(String label, int... codes)`. A method may have at most one varargs p
 
 💡 **Earned rule.** Use varargs when callers naturally pass a short, variable list of values. Treat the parameter as an array inside, and handle the empty case, because a caller may pass nothing.
 
-The catch is that overload resolution tries varargs *last* <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §15.12.2">[6]</abbr></a>. A fixed-parameter overload with a fitting type always wins over it.
+The catch is that overload resolution tries varargs *last* <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.12.2">[6]</abbr></a>. A fixed-parameter overload with a fitting type always wins over it.
 
 </div>
 
@@ -456,7 +456,7 @@ The catch is that overload resolution tries varargs *last* <a href="https://docs
 
 ## 6. Pass-by-value: primitives
 
-When you call a method, each argument is **copied** into the parameter <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §8.4.1">[8]</abbr></a>. For a primitive, that means the method gets its own copy of the number, so changing the parameter can't touch the caller's variable.
+When you call a method, each argument is **copied** into the parameter <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.4.1">[8]</abbr></a>. For a primitive, that means the method gets its own copy of the number, so changing the parameter can't touch the caller's variable.
 
 ```java run
 import static java.lang.IO.println;
@@ -791,14 +791,14 @@ rectangle 3x5: 15
 
 ## 📚 Sources
 
-1. *The Java Language Specification, Java SE 25*, §8.4.7 "Method Body" (a body with a return type must not "complete normally") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.7" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.7</a>
-2. *The Java Language Specification, Java SE 25*, §14.17 "The `return` Statement" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.17" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.17</a>
-3. *The Java Language Specification, Java SE 25*, §6.3 "Scope of a Declaration" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3</a>
-4. *The Java Language Specification, Java SE 25*, §6.4 "Shadowing and Obscuring" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.4" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.4</a>
-5. *The Java Language Specification, Java SE 25*, §8.4.9 "Overloading" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.9" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.9</a>
-6. *The Java Language Specification, Java SE 25*, §15.12.2 "Compile-Time Step 2: Determine Method Signature" (three phases; variable arity last) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2</a>
-7. *The Java Language Specification, Java SE 25*, §8.4.2 "Method Signature" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.2</a>
-8. *The Java Language Specification, Java SE 25*, §8.4.1 "Formal Parameters" (argument values "initialize newly created parameter variables"; a variable arity parameter must be last) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.1</a>
+1. *The Java Language Specification, Java SE 25*, Section 8.4.7 "Method Body" (a body with a return type must not "complete normally") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.7" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.7</a>
+2. *The Java Language Specification, Java SE 25*, Section 14.17 "The `return` Statement" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.17" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.17</a>
+3. *The Java Language Specification, Java SE 25*, Section 6.3 "Scope of a Declaration" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3</a>
+4. *The Java Language Specification, Java SE 25*, Section 6.4 "Shadowing and Obscuring" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.4" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.4</a>
+5. *The Java Language Specification, Java SE 25*, Section 8.4.9 "Overloading" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.9" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.9</a>
+6. *The Java Language Specification, Java SE 25*, Section 15.12.2 "Compile-Time Step 2: Determine Method Signature" (three phases; variable arity last) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2</a>
+7. *The Java Language Specification, Java SE 25*, Section 8.4.2 "Method Signature" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.2</a>
+8. *The Java Language Specification, Java SE 25*, Section 8.4.1 "Formal Parameters" (argument values "initialize newly created parameter variables"; a variable arity parameter must be last) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.1</a>
 
 ---
 
@@ -807,7 +807,7 @@ rectangle 3x5: 15
 🧪 **Predict, then check.**
 
 1. A method `static int[] doubled(int[] in)` loops `in[i] *= 2` and returns `in`. It is called as `int[] a = {1,2,3}; doubled(a); System.out.println(a[0]);`. Does `a[0]` change, and why?
-2. Predict what `addOne` (from [§6](#6-pass-by-value-primitives)) prints for `inside`/`outside` if `x` starts at `0`.
+2. Predict what `addOne` (from [Section 6](#6-pass-by-value-primitives)) prints for `inside`/`outside` if `x` starts at `0`.
 3. Write an overloaded `area(int side)` (square) and `area(int w, int h)` (rectangle). Decide why the compiler can tell them apart.
 
 </div>

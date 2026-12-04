@@ -196,7 +196,7 @@ $ javap -c Main
   ...
 ```
 
-Four instructions, one byte each. The JVM is a **stack machine**: instead of registers, its instructions push values onto and pop them off an **operand stack**, and each method call gets numbered **local-variable slots** for its parameters and locals <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.6" target="_blank" rel="noopener noreferrer"><abbr title="The Java Virtual Machine Specification, Java SE 25, §2.6 Frames">[3]</abbr></a>. Here is `add(2, 3)`, one instruction at a time:
+Four instructions, one byte each. The JVM is a **stack machine**: instead of registers, its instructions push values onto and pop them off an **operand stack**, and each method call gets numbered **local-variable slots** for its parameters and locals <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.6" target="_blank" rel="noopener noreferrer"><abbr title="The Java Virtual Machine Specification, Java SE 25, Section 2.6 Frames">[3]</abbr></a>. Here is `add(2, 3)`, one instruction at a time:
 
 | Instruction | Operand stack afterwards | What happened |
 | --- | --- | --- |
@@ -206,9 +206,9 @@ Four instructions, one byte each. The JVM is a **stack machine**: instead of reg
 | `iadd` | 5 | popped 2 and 3, pushed 5 |
 | `ireturn` | (returns 5) | returned the top of the stack |
 
-One line of source, `return a + b;`, became four instructions. The `i` in each name means `int`: there are matching `l`, `f`, `d` and `a` versions for `long`, `float`, `double` and object references <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.11.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Virtual Machine Specification, Java SE 25, §2.11.1 Types and the Java Virtual Machine">[4]</abbr></a>.
+One line of source, `return a + b;`, became four instructions. The `i` in each name means `int`: there are matching `l`, `f`, `d` and `a` versions for `long`, `float`, `double` and object references <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.11.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Virtual Machine Specification, Java SE 25, Section 2.11.1 Types and the Java Virtual Machine">[4]</abbr></a>.
 
-The `.class` file also records which Java version it was compiled for, in its first eight bytes. Every class file starts with the magic number `CAFEBABE`, then a minor and a major version number <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-4.html#jvms-4.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Virtual Machine Specification, Java SE 25, §4.1 The ClassFile Structure">[5]</abbr></a>. A program can read its own class file and show you:
+The `.class` file also records which Java version it was compiled for, in its first eight bytes. Every class file starts with the magic number `CAFEBABE`, then a minor and a major version number <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-4.html#jvms-4.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Virtual Machine Specification, Java SE 25, Section 4.1 The ClassFile Structure">[5]</abbr></a>. A program can read its own class file and show you:
 
 ```java run
 import java.io.DataInputStream;
@@ -566,7 +566,7 @@ flowchart TD
   I --> X["Execute<br/>tier 0 interpreter → tier 3 C1 → tier 4 C2"]
 ```
 
-The Java Language Specification pins down exactly when the last step happens: a class is initialized immediately before its first static method call, its first instance creation, or its first use of a non-constant static field <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §12.4.1 When Initialization Occurs">[10]</abbr></a>. A `static { }` block runs during initialization, so we can use one to watch the moment arrive. This service gets no refunds on days 1 and 2:
+The Java Language Specification pins down exactly when the last step happens: a class is initialized immediately before its first static method call, its first instance creation, or its first use of a non-constant static field <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 12.4.1 When Initialization Occurs">[10]</abbr></a>. A `static { }` block runs during initialization, so we can use one to watch the moment arrive. This service gets no refunds on days 1 and 2:
 
 ```java run
 import static java.lang.IO.println;
@@ -840,14 +840,14 @@ Its loop got hot, not the method. The JVM counts loop backedges as well as calls
 
 1. *The java command*, JDK 25 documentation (`-Xint`, `-Xlog`, `-XX:+PrintCompilation`) — <a href="https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html</a>
 2. *The javap command*, JDK 25 documentation — <a href="https://docs.oracle.com/en/java/javase/25/docs/specs/man/javap.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/specs/man/javap.html</a>
-3. *The Java Virtual Machine Specification, Java SE 25*, §2.6 "Frames" (local variables and the operand stack) — <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.6" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.6</a>
-4. *The Java Virtual Machine Specification, Java SE 25*, §2.11.1 "Types and the Java Virtual Machine" — <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.11.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.11.1</a>
-5. *The Java Virtual Machine Specification, Java SE 25*, §4.1 "The ClassFile Structure" (magic number and version numbers) — <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-4.html#jvms-4.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-4.html#jvms-4.1</a>
+3. *The Java Virtual Machine Specification, Java SE 25*, Section 2.6 "Frames" (local variables and the operand stack) — <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.6" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.6</a>
+4. *The Java Virtual Machine Specification, Java SE 25*, Section 2.11.1 "Types and the Java Virtual Machine" — <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.11.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.11.1</a>
+5. *The Java Virtual Machine Specification, Java SE 25*, Section 4.1 "The ClassFile Structure" (magic number and version numbers) — <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-4.html#jvms-4.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-4.html#jvms-4.1</a>
 6. *The Java Virtual Machine Specification, Java SE 25*, Chapter 7 "Opcode Mnemonics by Opcode" — <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-7.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-7.html</a>
 7. *HotSpot Virtual Machine Garbage Collection Tuning Guide, Release 25*, "Ergonomics" (tiered compiler, using both C1 and C2) — <a href="https://docs.oracle.com/en/java/javase/25/gctuning/ergonomics1.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/gctuning/ergonomics1.html</a>
 8. OpenJDK 25 source, `src/hotspot/share/compiler/compilerDefinitions.hpp`, `enum CompLevel` — <a href="https://github.com/openjdk/jdk25u/blob/master/src/hotspot/share/compiler/compilerDefinitions.hpp" target="_blank" rel="noopener noreferrer">https://github.com/openjdk/jdk25u/blob/master/src/hotspot/share/compiler/compilerDefinitions.hpp</a>
 9. *The Java Virtual Machine Specification, Java SE 25*, Chapter 5 "Loading, Linking, and Initializing" — <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-5.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-5.html</a>
-10. *The Java Language Specification, Java SE 25*, §12.4.1 "When Initialization Occurs" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.1</a>
+10. *The Java Language Specification, Java SE 25*, Section 12.4.1 "When Initialization Occurs" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.1</a>
 11. *The javac command*, JDK 25 documentation (`--release`) — <a href="https://docs.oracle.com/en/java/javase/25/docs/specs/man/javac.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/specs/man/javac.html</a>
 12. JEP 483: Ahead-of-Time Class Loading & Linking — <a href="https://openjdk.org/jeps/483" target="_blank" rel="noopener noreferrer">https://openjdk.org/jeps/483</a>
 13. JEP 515: Ahead-of-Time Method Profiling — <a href="https://openjdk.org/jeps/515" target="_blank" rel="noopener noreferrer">https://openjdk.org/jeps/515</a>

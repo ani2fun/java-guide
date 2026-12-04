@@ -96,9 +96,9 @@ weekday
 A `Day` variable can hold *only* one of these seven, or `null`. There's no eighth day, and no way to assign a misspelled one, because the compiler checks every `Day` value against the declared set.
 
 **The idea.**
-*The mechanics.* Each constant becomes an implicitly declared `public static final` field that holds an instance of the enum type <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §8.9.3">[4]</abbr></a>. Those instances are created exactly once, when the enum class is initialized. A variable of the enum type can reference only those instances, so the set of valid values is closed at compile time.
+*The mechanics.* Each constant becomes an implicitly declared `public static final` field that holds an instance of the enum type <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.9.3">[4]</abbr></a>. Those instances are created exactly once, when the enum class is initialized. A variable of the enum type can reference only those instances, so the set of valid values is closed at compile time.
 
-Since each constant is the only instance of its kind, `==` is safe for enums. In fact, the JLS explicitly permits it "in place of the `equals` method" <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §8.9.1">[5]</abbr></a>.
+Since each constant is the only instance of its kind, `==` is safe for enums. In fact, the JLS explicitly permits it "in place of the `equals` method" <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.9.1">[5]</abbr></a>.
 
 *Concrete bite.* Because the set is closed, the compiler can check a `switch` *expression* over an enum for exhaustiveness. Cover some constants but not all, with no `default`, and it won't compile:
 
@@ -195,9 +195,9 @@ MOON: 16.2
 The field is `final` by choice, because nothing should change a planet's gravity. The JLS doesn't require it, though. An enum with a non-`final` field compiles fine, and then any code can change it. Keep enum fields `final`, since every part of the program shares the one instance.
 
 **The idea.**
-*The mechanics.* `EARTH(9.81)` calls the enum's constructor when the constant is created — once, as the enum class is initialized <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §8.9.3">[4]</abbr></a>. The fields and methods turn each constant into a small, self-describing object. In other words, an enum is a class whose instances are fixed and named.
+*The mechanics.* `EARTH(9.81)` calls the enum's constructor when the constant is created — once, as the enum class is initialized <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.9.3">[4]</abbr></a>. The fields and methods turn each constant into a small, self-describing object. In other words, an enum is a class whose instances are fixed and named.
 
-The constructor is private even when you write no modifier <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §8.9.2">[6]</abbr></a>, so no other code can create a new constant:
+The constructor is private even when you write no modifier <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.9.2">[6]</abbr></a>, so no other code can create a new constant:
 
 ```java run
 enum Planet {
@@ -233,7 +233,7 @@ Main.java:10: error: enum classes may not be instantiated
 
 ## 3. Records: immutable data carriers
 
-A **record** is a class whose whole job is to hold data. You declare its **components**, and Java generates the rest <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §8.10.3">[7]</abbr></a>:
+A **record** is a class whose whole job is to hold data. You declare its **components**, and Java generates the rest <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.10.3">[7]</abbr></a>:
 
 - a `private final` field per component;
 - a **canonical constructor** that takes every component, in order;
@@ -275,7 +275,7 @@ true
 Remember from [equals & hashCode](/synapse/programming-languages/java/core-libraries/equals-and-hashcode) how much hand-written code that contract took? A record generates it from the components, the same way every time. (One caveat: the `toString` format is not a contract. The API says it "is subject to change" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Record.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.lang.Record">[8]</abbr></a>, so never parse it.)
 
 **The idea.**
-*The mechanics.* A record class is implicitly `final`, and its superclass is always `java.lang.Record`, so it can't `extend` another class <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §8.10">[9]</abbr></a>. The compiler derives the members from the component list. You can still add your own methods, and you can check the values in a **compact constructor** — a constructor with no parameter list that runs before the fields are assigned <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.4.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §8.10.4.2">[10]</abbr></a>:
+*The mechanics.* A record class is implicitly `final`, and its superclass is always `java.lang.Record`, so it can't `extend` another class <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.10">[9]</abbr></a>. The compiler derives the members from the component list. You can still add your own methods, and you can check the values in a **compact constructor** — a constructor with no parameter list that runs before the fields are assigned <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.4.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.10.4.2">[10]</abbr></a>:
 
 ```java run
 import static java.lang.IO.println;
@@ -440,7 +440,7 @@ classDiagram
 **Analysis.** `Shape` permits exactly `Circle` and `Square`, which are both records here — records and sealed types pair naturally. The diagram shows the closed family: a `Shape` is either a `Circle` or a `Square`, and nothing else can claim to be one. A plain interface can't make that promise, because any class anywhere may implement it.
 
 **The idea.**
-*The mechanics.* `sealed … permits A, B` writes the allowed subtypes into the type itself, and the compiler lets only those types extend or implement it. Each of them, in turn, must say whether the family stays closed below it <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.1.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §8.1.1.2">[11]</abbr></a>:
+*The mechanics.* `sealed … permits A, B` writes the allowed subtypes into the type itself, and the compiler lets only those types extend or implement it. Each of them, in turn, must say whether the family stays closed below it <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.1.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.1.1.2">[11]</abbr></a>:
 
 - `final`: no subclasses (a record is implicitly `final`);
 - `sealed`: its own `permits` list;
@@ -628,14 +628,14 @@ Square[side=2.0]
 1. JEP 395: Records (Java 16) — <a href="https://openjdk.org/jeps/395" target="_blank" rel="noopener noreferrer">https://openjdk.org/jeps/395</a>
 2. JEP 409: Sealed Classes (Java 17) — <a href="https://openjdk.org/jeps/409" target="_blank" rel="noopener noreferrer">https://openjdk.org/jeps/409</a>
 3. `java.lang.Enum`, Java SE 25 API (`ordinal()`: "the initial constant is assigned an ordinal of zero"; `valueOf`) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Enum.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Enum.html</a>
-4. *The Java Language Specification, Java SE 25*, §8.9.3 "Enum Members" (each constant is an implicitly declared `public static final` field) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.3</a>
-5. *The Java Language Specification, Java SE 25*, §8.9.1 "Enum Constants" (`==` "in place of the equals method") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.1</a>
-6. *The Java Language Specification, Java SE 25*, §8.9.2 "Enum Body Declarations" (a constructor with no access modifier is `private`) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.2</a>
-7. *The Java Language Specification, Java SE 25*, §8.10.3 "Record Members" (a component field "is private, final, and non-static") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.3</a>
+4. *The Java Language Specification, Java SE 25*, Section 8.9.3 "Enum Members" (each constant is an implicitly declared `public static final` field) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.3</a>
+5. *The Java Language Specification, Java SE 25*, Section 8.9.1 "Enum Constants" (`==` "in place of the equals method") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.1</a>
+6. *The Java Language Specification, Java SE 25*, Section 8.9.2 "Enum Body Declarations" (a constructor with no access modifier is `private`) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.2</a>
+7. *The Java Language Specification, Java SE 25*, Section 8.10.3 "Record Members" (a component field "is private, final, and non-static") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.3</a>
 8. `java.lang.Record`, Java SE 25 API (the `toString` format "is subject to change") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Record.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Record.html</a>
-9. *The Java Language Specification, Java SE 25*, §8.10 "Record Classes" (implicitly `final`; the direct superclass is `Record`) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10</a>
-10. *The Java Language Specification, Java SE 25*, §8.10.4.2 "Compact Canonical Constructors" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.4.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.4.2</a>
-11. *The Java Language Specification, Java SE 25*, §8.1.1.2 "`sealed`, `non-sealed`, and `final` Classes" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.1.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.1.2</a>
+9. *The Java Language Specification, Java SE 25*, Section 8.10 "Record Classes" (implicitly `final`; the direct superclass is `Record`) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10</a>
+10. *The Java Language Specification, Java SE 25*, Section 8.10.4.2 "Compact Canonical Constructors" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.4.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.4.2</a>
+11. *The Java Language Specification, Java SE 25*, Section 8.1.1.2 "`sealed`, `non-sealed`, and `final` Classes" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.1.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.1.2</a>
 
 ---
 

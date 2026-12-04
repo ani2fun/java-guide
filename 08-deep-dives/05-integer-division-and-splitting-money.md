@@ -33,7 +33,7 @@ This deep dive assumes [Numbers and arithmetic](/synapse/programming-languages/j
 
 ### Integer division rounds toward zero
 
-When both sides of `/` are integers, Java keeps the whole part and throws the fraction away: "integer division rounds toward 0" <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §15.17.2 Division Operator /">[1]</abbr></a>. So `7 / 2` is `3`, and `-7 / 2` is `-3`. That's fine as long as you choose *when* the fraction disappears. Divide too early, and every step after it works on a number that's already wrong.
+When both sides of `/` are integers, Java keeps the whole part and throws the fraction away: "integer division rounds toward 0" <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.17.2 Division Operator /">[1]</abbr></a>. So `7 / 2` is `3`, and `-7 / 2` is `-3`. That's fine as long as you choose *when* the fraction disappears. Divide too early, and every step after it works on a number that's already wrong.
 
 A worker did three shifts and is paid $25.50 an hour. The minutes are `int`s, and the rate is a `long` in cents:
 
@@ -143,7 +143,7 @@ base  = total / people     (the quotient)
 extra = total % people     (the remainder)
 ```
 
-`/` on its own gives only `base`, and `base × people` comes up short by exactly `extra` cents. That's the missing cent. The remainder operator `%` is defined so that this equation always holds <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §15.17.3 Remainder Operator %">[2]</abbr></a>: `/` and `%` are the two halves of one division, and money code needs both.
+`/` on its own gives only `base`, and `base × people` comes up short by exactly `extra` cents. That's the missing cent. The remainder operator `%` is defined so that this equation always holds <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.17.3 Remainder Operator %">[2]</abbr></a>: `/` and `%` are the two halves of one division, and money code needs both.
 
 **Think of dealing cards.** Deal 11,500 cards to 3 players, one round at a time, each round giving every player one card. After 3,833 rounds, one card is left: not enough for another full round. So the first player takes it.
 
@@ -190,7 +190,7 @@ Watch the remainder as the total grows, split among 4 people:
 
 The remainder never reaches 4. At the moment it would, `base` steps up from 2 to 3 and the remainder starts again at 0. It cycles through 0, 1, 2, 3, which is 0 to `people - 1`. So there are always enough people to take one leftover cent each.
 
-That holds for a non-negative total. For a negative one, `%` takes the sign of the left operand <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §15.17.3 Remainder Operator %">[2]</abbr></a>, so the remainder runs from `-(people - 1)` to 0: `-11 % 4` is `-3`. A bill is never negative, but a refund split would be; Chapter 5 deals with it.
+That holds for a non-negative total. For a negative one, `%` takes the sign of the left operand <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.17.3 Remainder Operator %">[2]</abbr></a>, so the remainder runs from `-(people - 1)` to 0: `-11 % 4` is `-3`. A bill is never negative, but a refund split would be; Chapter 5 deals with it.
 
 ---
 
@@ -543,7 +543,7 @@ Everything so far assumed non-negative amounts and half-up rounding. Refunds bre
 
 ### Formatting and rounding break on negatives
 
-`/` and `%` both truncate toward zero, and the remainder takes the sign of the left operand <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §15.17.3 Remainder Operator %">[2]</abbr></a>. The `dollars` helper and the half-up trick were both written for amounts of zero or more:
+`/` and `%` both truncate toward zero, and the remainder takes the sign of the left operand <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.17.3 Remainder Operator %">[2]</abbr></a>. The `dollars` helper and the half-up trick were both written for amounts of zero or more:
 
 ```java run
 import static java.lang.IO.println;
@@ -776,8 +776,8 @@ The two tests mean the same thing, but `2 * r` can overflow when `r` is more tha
 
 ## 📚 Sources
 
-1. *The Java Language Specification, Java SE 25*, §15.17.2 "Division Operator /" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.2</a>
-2. *The Java Language Specification, Java SE 25*, §15.17.3 "Remainder Operator %" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.3</a>
+1. *The Java Language Specification, Java SE 25*, Section 15.17.2 "Division Operator /" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.2</a>
+2. *The Java Language Specification, Java SE 25*, Section 15.17.3 "Remainder Operator %" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.3</a>
 3. `java.lang.Math`, Java SE 25 API (`multiplyExact`, `addExact`, `divideExact`, `floorDiv`, `absExact`, `round`) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Math.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Math.html</a>
 4. `java.math.RoundingMode`, Java SE 25 API — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/math/RoundingMode.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/math/RoundingMode.html</a>
 5. `java.math.BigDecimal`, Java SE 25 API — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/math/BigDecimal.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/math/BigDecimal.html</a>

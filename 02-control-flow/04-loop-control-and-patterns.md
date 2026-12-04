@@ -55,7 +55,7 @@ This builds on [loops](/synapse/programming-languages/java/control-flow/loops) a
 
 ## 1. `break`: leave the loop now
 
-`break` stops a loop immediately and jumps to the code after it <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.15" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §14.15">[1]</abbr></a>. It's how you search: scan until you find a match, then stop. There's no point carrying on.
+`break` stops a loop immediately and jumps to the code after it <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.15" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.15">[1]</abbr></a>. It's how you search: scan until you find a match, then stop. There's no point carrying on.
 
 ```java run
 import static java.lang.IO.println;
@@ -83,7 +83,7 @@ public class Main {
 
 `found` starts at `-1`, a value no search can produce. If the loop ends without a match, `-1` tells you so. A value used this way, to mean "nothing", is a **sentinel**.
 
-A statement right after `break`, in the same block, can never run, and javac rejects it with `unreachable statement` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.22" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §14.22">[5]</abbr></a>. A `break` outside any loop or `switch` fails too: `break outside switch or loop`.
+A statement right after `break`, in the same block, can never run, and javac rejects it with `unreachable statement` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.22" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.22">[5]</abbr></a>. A `break` outside any loop or `switch` fails too: `break outside switch or loop`.
 
 A loop inside another loop is a **nested loop**. The inner loop runs all of its passes for *each* pass of the outer one:
 
@@ -112,7 +112,7 @@ public class Main {
 Two outer passes times three inner passes make six pairs. The `println` after the inner loop ends each row.
 
 **The idea.**
-*The mechanics.* `break` exits the **innermost** statement that encloses it and that it can leave: a loop, or a `switch` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.15" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §14.15">[1]</abbr></a>. It doesn't exit the method, and in nested loops it doesn't exit the outer loop.
+*The mechanics.* `break` exits the **innermost** statement that encloses it and that it can leave: a loop, or a `switch` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.15" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.15">[1]</abbr></a>. It doesn't exit the method, and in nested loops it doesn't exit the outer loop.
 
 *Concrete bite.* Put a `break` in an inner loop, and the outer loop keeps right on going:
 
@@ -165,13 +165,13 @@ checked 3
 checked 4
 ```
 
-The search found `2` and kept going. The `break` belonged to the `switch`, so the loop never saw it. A labeled `break`, coming up in [§3](#3-labeled-break-and-continue-nested-loops), reaches the loop.
+The search found `2` and kept going. The `break` belonged to the `switch`, so the loop never saw it. A labeled `break`, coming up in [Section 3](#3-labeled-break-and-continue-nested-loops), reaches the loop.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
 💡 **Earned rule.** Use `break` to stop a scan the moment its job is done. Remember that it leaves only the innermost loop or `switch`.
 
-That scoping has a cost. A `break` meant to abandon a *nested* search stops only the inner loop, and silently lets the outer one carry on. The labeled `break` in [§3](#3-labeled-break-and-continue-nested-loops) fixes exactly that.
+That scoping has a cost. A `break` meant to abandon a *nested* search stops only the inner loop, and silently lets the outer one carry on. The labeled `break` in [Section 3](#3-labeled-break-and-continue-nested-loops) fixes exactly that.
 
 </div>
 
@@ -179,7 +179,7 @@ That scoping has a cost. A `break` meant to abandon a *nested* search stops only
 
 ## 2. `continue`: skip to the next pass
 
-`continue` abandons the *rest of the current pass* and jumps straight to the loop's next step: the update and test <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.16" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §14.16">[2]</abbr></a>. It's how you filter: skip the elements that don't qualify, and keep looping for the ones that do.
+`continue` abandons the *rest of the current pass* and jumps straight to the loop's next step: the update and test <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.16" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.16">[2]</abbr></a>. It's how you filter: skip the elements that don't qualify, and keep looping for the ones that do.
 
 ```java run
 import static java.lang.IO.print;
@@ -321,7 +321,7 @@ The catch is the `for`-vs-`while` asymmetry. A `for` always runs its update. But
 
 ## 3. Labeled `break` and `continue`: nested loops
 
-When a `break` needs to leave more than the innermost loop, give the outer loop a **label**: a name followed by `:` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.7" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §14.7">[3]</abbr></a>. Then write `break label`, which exits the named loop and everything inside it.
+When a `break` needs to leave more than the innermost loop, give the outer loop a **label**: a name followed by `:` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.7" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.7">[3]</abbr></a>. Then write `break label`, which exits the named loop and everything inside it.
 
 ```java run
 import static java.lang.IO.println;
@@ -355,7 +355,7 @@ done
 
 **Analysis.** The loops ran until `i * j == 4` (at `i = 2, j = 2`). Then `break outer` left **both** loops at once, and execution jumped past the outer loop to `done`. A plain `break` there would have ended only the inner loop and let the outer one carry on to `i = 3`. The label is what made it abandon the whole nested search.
 
-The same label fixes the `switch` trap from [§1](#1-break-leave-the-loop-now). Name the loop, and `break search` leaves the loop from inside the `switch`:
+The same label fixes the `switch` trap from [Section 1](#1-break-leave-the-loop-now). Name the loop, and `break search` leaves the loop from inside the `switch`:
 
 ```java run
 import static java.lang.IO.println;
@@ -379,7 +379,7 @@ checked 1
 found 2
 ```
 
-`continue` takes a label too. `continue rows` ends the current pass of the loop named `rows` and starts its next pass <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.16" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §14.16">[2]</abbr></a>. Here each row prints only the pairs where `j` is not bigger than `i`:
+`continue` takes a label too. `continue rows` ends the current pass of the loop named `rows` and starts its next pass <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.16" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.16">[2]</abbr></a>. Here each row prints only the pairs where `j` is not bigger than `i`:
 
 ```java run
 import static java.lang.IO.print;
@@ -438,7 +438,7 @@ No enclosing loop carries the label `inner` (the only label is `outer`), so the 
 
 💡 **Earned rule.** Reach for a labeled `break` or `continue` only to leave or skip genuinely nested loops in one move. Name the label for what it leaves (`search:`, `rows:`).
 
-The catch is that labels are rare enough to surprise the next reader. Overuse them, and you recreate the tangled "goto" control flow that structured loops were meant to replace. Java has no `goto` statement at all <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.7" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §14.7">[3]</abbr></a>. So prefer extracting the nested search into its own [method](/synapse/programming-languages/java/control-flow/methods), and `return`ing from it once that tool is available.
+The catch is that labels are rare enough to surprise the next reader. Overuse them, and you recreate the tangled "goto" control flow that structured loops were meant to replace. Java has no `goto` statement at all <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.7" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.7">[3]</abbr></a>. So prefer extracting the nested search into its own [method](/synapse/programming-languages/java/control-flow/methods), and `return`ing from it once that tool is available.
 
 </div>
 
@@ -761,11 +761,11 @@ Seeding with the first element (`int min = v[0];`) also works, but only when the
 
 ## 📚 Sources
 
-1. *The Java Language Specification, Java SE 25*, §14.15 "The `break` Statement" ("the innermost enclosing `switch`, `while`, `do`, or `for` statement") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.15" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.15</a>
-2. *The Java Language Specification, Java SE 25*, §14.16 "The `continue` Statement" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.16" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.16</a>
-3. *The Java Language Specification, Java SE 25*, §14.7 "Labeled Statements" ("the Java programming language has no `goto` statement") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.7" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.7</a>
+1. *The Java Language Specification, Java SE 25*, Section 14.15 "The `break` Statement" ("the innermost enclosing `switch`, `while`, `do`, or `for` statement") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.15" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.15</a>
+2. *The Java Language Specification, Java SE 25*, Section 14.16 "The `continue` Statement" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.16" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.16</a>
+3. *The Java Language Specification, Java SE 25*, Section 14.7 "Labeled Statements" ("the Java programming language has no `goto` statement") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.7" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.7</a>
 4. Java SE 25 API, `java.lang.Integer` (`MIN_VALUE`, `MAX_VALUE`) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Integer.html#MIN_VALUE" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Integer.html#MIN_VALUE</a>
-5. *The Java Language Specification, Java SE 25*, §14.22 "Unreachable Statements" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.22" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.22</a>
+5. *The Java Language Specification, Java SE 25*, Section 14.22 "Unreachable Statements" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.22" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.22</a>
 
 ---
 

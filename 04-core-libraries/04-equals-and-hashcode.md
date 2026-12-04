@@ -141,12 +141,12 @@ true
 
 **Analysis.** Now `a.equals(b)` is `true`: the overridden method compared `x` and `y`, and they match. `a == b` is still `false`, because `==` checks identity, and these are still two separate objects. The two notions have now parted ways: `==` asks "same object?", while `.equals` asks "same value?".
 
-The `@Override` **annotation** asks the compiler to confirm that this method really does override one from a supertype <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.6.4.4" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §9.6.4.4">[3]</abbr></a>. For `equals`, that means the parameter type must be `Object`.
+The `@Override` **annotation** asks the compiler to confirm that this method really does override one from a supertype <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.6.4.4" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 9.6.4.4">[3]</abbr></a>. For `equals`, that means the parameter type must be `Object`.
 
 **The idea.**
 *The mechanics.* Once you override `equals`, your comparison replaces the identity check everywhere `.equals(Object)` is called — including deep inside the collections. The `instanceof` guard returns `false` for `null` and for the wrong type. That satisfies the contract's rule that `x.equals(null)` returns `false` <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#equals(java.lang.Object)" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, Object.equals(Object)">[1]</abbr></a>. The contract also asks for a relation that is *reflexive*, *symmetric*, *transitive* and *consistent*. Comparing the same fields on both sides gives you all four.
 
-*Concrete bite.* Here's a subtle slip: `public boolean equals(Point p)`, with a `Point` parameter instead of `Object`. This does *not* override `Object.equals` — it **overloads** it. The JLS calls out this exact mistake as the classic reason `@Override` exists <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.6.4.4" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §9.6.4.4">[3]</abbr></a>. Add `@Override`, and javac rejects it:
+*Concrete bite.* Here's a subtle slip: `public boolean equals(Point p)`, with a `Point` parameter instead of `Object`. This does *not* override `Object.equals` — it **overloads** it. The JLS calls out this exact mistake as the classic reason `@Override` exists <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.6.4.4" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 9.6.4.4">[3]</abbr></a>. Add `@Override`, and javac rejects it:
 
 ```java run
 import static java.lang.IO.println;
@@ -503,10 +503,10 @@ One check per objective. Answer before you open anything.
 
 | `Point` has | `equals` on two `Point(1,2)` | `contains` | `size()` after a second equal point | Proof |
 |---|---|---|---|---|
-| no overrides | `false` | — | — | [§1](#1-default-equals-is-identity) |
-| `equals(Object)`, no `hashCode` | `true` | `false` | `2` | [§3](#3-the-hashcode-contract) |
-| `equals(Object)` and `hashCode` | `true` | `true` | `1` | [§4](#4-generating-both-correctly) |
-| `equals(Point)` and `hashCode` | `true` (the overload runs) | `false` | `2` | [§2](#2-overriding-equals-for-value-equality) |
+| no overrides | `false` | — | — | [Section 1](#1-default-equals-is-identity) |
+| `equals(Object)`, no `hashCode` | `true` | `false` | `2` | [Section 3](#3-the-hashcode-contract) |
+| `equals(Object)` and `hashCode` | `true` | `true` | `1` | [Section 4](#4-generating-both-correctly) |
+| `equals(Point)` and `hashCode` | `true` (the overload runs) | `false` | `2` | [Section 2](#2-overriding-equals-for-value-equality) |
 
 **1. No overrides.** `false`. The inherited `equals` is identity, and these are two objects.
 
@@ -577,7 +577,7 @@ with hashCode: contains true
 with hashCode: size 1
 ```
 
-**4. `equals(Point)` instead of `equals(Object)`.** That method **overloads** `equals`; it doesn't override it. A `HashSet` calls `equals(Object)`, which is still the inherited identity check. The matching hash codes lead the set to the right bucket, but identity then says "different", so `contains` is `false`. The [§2](#2-overriding-equals-for-value-equality) example runs exactly this case.
+**4. `equals(Point)` instead of `equals(Object)`.** That method **overloads** `equals`; it doesn't override it. A `HashSet` calls `equals(Object)`, which is still the inherited identity check. The matching hash codes lead the set to the right bucket, but identity then says "different", so `contains` is `false`. The [Section 2](#2-overriding-equals-for-value-equality) example runs exactly this case.
 
 </details>
 
@@ -587,7 +587,7 @@ with hashCode: size 1
 
 1. `java.lang.Object.equals(Object)`, Java SE 25 API (identity; the equivalence-relation contract; "It is generally necessary to override the hashCode method") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#equals(java.lang.Object)" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#equals(java.lang.Object)</a>
 2. `java.util.List.contains(Object)`, Java SE 25 API ("such that `Objects.equals(o, e)`") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html#contains(java.lang.Object)" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html#contains(java.lang.Object)</a>
-3. *The Java Language Specification, Java SE 25*, §9.6.4.4 "@Override" (the `equals(Foo)` example) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.6.4.4" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.6.4.4</a>
+3. *The Java Language Specification, Java SE 25*, Section 9.6.4.4 "@Override" (the `equals(Foo)` example) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.6.4.4" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.6.4.4</a>
 4. `java.lang.Object.hashCode()`, Java SE 25 API (the general contract of `hashCode`) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#hashCode()" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#hashCode()</a>
 5. `java.util.Objects.hash(Object...)` and `Objects.equals(Object, Object)`, Java SE 25 API — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Objects.html#hash(java.lang.Object...)" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Objects.html#hash(java.lang.Object...)</a>
 6. `java.util.Set`, Java SE 25 API ("Great care must be exercised if mutable objects are used as set elements") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Set.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Set.html</a>
@@ -599,7 +599,7 @@ with hashCode: size 1
 
 🧪 **Predict, then check.**
 
-1. For the [§1](#1-default-equals-is-identity) `Point` (no overrides), predict `new Point(1,2).equals(new Point(1,2))`.
+1. For the [Section 1](#1-default-equals-is-identity) `Point` (no overrides), predict `new Point(1,2).equals(new Point(1,2))`.
 2. Add a correct `equals` but **no** `hashCode`. Put one `Point(1,2)` in a `HashSet`, then predict both `contains(new Point(1,2))` and `size()` after you add a second equal point.
 3. Add `hashCode` via `Objects.hash(x, y)`, and predict the same two values again.
 4. Explain why overriding `equals` with a `Point` parameter (instead of `Object`) would leave the set broken, even *with* a `hashCode`.

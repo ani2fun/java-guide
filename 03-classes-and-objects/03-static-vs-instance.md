@@ -102,7 +102,7 @@ c -> cls
 **Analysis.** Each constructor incremented the one shared `count` (`1`, `2`, `3`) and copied it into its own `id`. So the three widgets have distinct ids `1, 2, 3`, while `count` is a single value, `3`, that you reach through the class as `Widget.count`. The diagram shows three objects, each with its own `id`, all pointing at one class that holds the single `count`.
 
 **The idea.**
-*The mechanics.* A `static` field has exactly one copy, however many objects exist, even zero <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.1.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §8.3.1.1">[1]</abbr></a>. It lives with the class. An instance field is created with each object, on that object. `Widget.count` names the class's copy, and `a.id` names that object's copy.
+*The mechanics.* A `static` field has exactly one copy, however many objects exist, even zero <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.1.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.3.1.1">[1]</abbr></a>. It lives with the class. An instance field is created with each object, on that object. `Widget.count` names the class's copy, and `a.id` names that object's copy.
 
 *Concrete bite.* Because the static field is shared, a change through *any* path shows up for *everyone*. `count` reached `3` because three different constructors all incremented the same variable. That's both the feature (a class-wide tally) and the hazard (shared mutable state that any instance can change).
 
@@ -177,7 +177,7 @@ id 2 of 2
 **Analysis.** `describe()` is an instance method called on `w`, so it sees both `w.id` (`2`) and the shared `count` (`2`). `total()` is `static`, called as `Widget.total()` with no object. It can read `count` because `count` is also `static`, but it has no `id` to read. Instance methods can touch everything, while static methods can touch only static members, unless someone hands them an object.
 
 **The idea.**
-*The mechanics.* An instance method receives a hidden `this`, and an unqualified field name resolves against it. A `static` method has no `this` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.3.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §8.4.3.2">[2]</abbr></a>. A bare *instance* field name has nothing to resolve against, so the compiler rejects it.
+*The mechanics.* An instance method receives a hidden `this`, and an unqualified field name resolves against it. A `static` method has no `this` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.3.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.4.3.2">[2]</abbr></a>. A bare *instance* field name has nothing to resolve against, so the compiler rejects it.
 
 *Concrete bite.* Reading an instance field from a static method is a compile error:
 
@@ -250,7 +250,7 @@ public class Main {
 **Analysis.** `PI` is one shared value, since there's no point giving every circle its own copy of a constant. `final` means nothing can change it. `area()` reads it like any field, and `Circle.PI` reads it through the class. (The JDK already has a more precise one, `Math.PI`.)
 
 **The idea.**
-*The mechanics.* `static` gives one copy, and `final` forbids reassignment after its single initialization. Some of these fields are special. Take a `static final` field of a primitive type or `String`, set to a compile-time constant such as `100`. That's a **constant variable** <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.12.4" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §4.12.4">[3]</abbr></a>. javac copies its value into every place that reads it <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-13.html#jls-13.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §13.1">[4]</abbr></a>. [§4](#4-static-initialization-blocks) shows a consequence.
+*The mechanics.* `static` gives one copy, and `final` forbids reassignment after its single initialization. Some of these fields are special. Take a `static final` field of a primitive type or `String`, set to a compile-time constant such as `100`. That's a **constant variable** <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.12.4" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 4.12.4">[3]</abbr></a>. javac copies its value into every place that reads it <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-13.html#jls-13.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 13.1">[4]</abbr></a>. [Section 4](#4-static-initialization-blocks) shows a consequence.
 
 *Concrete bite.* Try to reassign a `static final`, and javac rejects it, just as it does an instance `final`:
 
@@ -287,7 +287,7 @@ For values that are truly fixed, this costs you nothing. The discipline is savin
 
 ## 4. `static` initialization blocks
 
-You can set a field with a simple value inline. When a class's `static` state needs *computation* to set up, a **`static` block**, `static { … }`, does that work once, when the class is initialized <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.7" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §8.7">[5]</abbr></a>.
+You can set a field with a simple value inline. When a class's `static` state needs *computation* to set up, a **`static` block**, `static { … }`, does that work once, when the class is initialized <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.7" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.7">[5]</abbr></a>.
 
 ```java run viz=array:SQUARES
 import static java.lang.IO.println;
@@ -324,14 +324,14 @@ static block ran
 At that point, the `static` block ran once and filled `SQUARES` (`0, 1, 4, 9, 16`). The reads that followed returned `9` and `16`. Think of a `static` block as the constructor for class-level state.
 
 **The idea.**
-*The mechanics.* A class is initialized **lazily**, immediately before the first of these <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §12.4.1">[6]</abbr></a>:
+*The mechanics.* A class is initialized **lazily**, immediately before the first of these <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 12.4.1">[6]</abbr></a>:
 
 - an object of the class is created;
 - a `static` method of the class is called;
 - a `static` field of the class is assigned;
-- a `static` field of the class is read, and it is **not** a constant variable ([§3](#3-static-final-constants)).
+- a `static` field of the class is read, and it is **not** a constant variable ([Section 3](#3-static-final-constants)).
 
-Initialization runs the `static` field initializers and `static` blocks in source order, exactly **once** per class <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §12.4.2">[7]</abbr></a>. Object construction happens per object, while class initialization happens once per class. The class that holds `main` is initialized before `main` starts <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.1.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §12.1.3">[8]</abbr></a>, so a `static` block in `Main` prints before `main`'s first line.
+Initialization runs the `static` field initializers and `static` blocks in source order, exactly **once** per class <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 12.4.2">[7]</abbr></a>. Object construction happens per object, while class initialization happens once per class. The class that holds `main` is initialized before `main` starts <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.1.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 12.1.3">[8]</abbr></a>, so a `static` block in `Main` prints before `main`'s first line.
 
 *Concrete bite.* The single `static block ran` line proves the "once". `main` touched `Lookup` twice (`SQUARES[3]` and `SQUARES[4]`), yet the block ran only one time.
 
@@ -398,7 +398,7 @@ Caused by: java.lang.ArrayIndexOutOfBoundsException: Index 5 out of bounds for l
 	at Table.<clinit>(Main.java:7)
 ```
 
-The real fault is the `Caused by` line: index `5` in an array of length `2`. The JVM reports it as an `ExceptionInInitializerError` at the line in `main` that first used `Table` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §12.4.2">[7]</abbr></a>. `<clinit>` is the JVM's name for a class's combined static initialization code <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.9.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Virtual Machine Specification, Java SE 25, §2.9.2">[9]</abbr></a>.
+The real fault is the `Caused by` line: index `5` in an array of length `2`. The JVM reports it as an `ExceptionInInitializerError` at the line in `main` that first used `Table` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 12.4.2">[7]</abbr></a>. `<clinit>` is the JVM's name for a class's combined static initialization code <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.9.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Virtual Machine Specification, Java SE 25, Section 2.9.2">[9]</abbr></a>.
 
 The JVM now marks the class as failed. Any later use of it throws `NoClassDefFoundError: Could not initialize class Table`, and the block never runs again.
 
@@ -414,7 +414,7 @@ The catch is that the *moment* it runs is subtle: first use, not program start. 
 
 ## 5. Instance initializers and the order of construction
 
-The `static` block has a per-object twin. An **instance initializer** is a bare block, `{ … }`, in the class body, and it runs every time an object is created <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.6" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §8.6">[10]</abbr></a>. This program logs every step of the class and object setup:
+The `static` block has a per-object twin. An **instance initializer** is a bare block, `{ … }`, in the class body, and it runs every time an object is created <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.6" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.6">[10]</abbr></a>. This program logs every step of the class and object setup:
 
 ```java run
 import static java.lang.IO.println;
@@ -467,7 +467,7 @@ constructor body
 **Analysis.** The first `new Order()` triggered class initialization: the static field initializer, then the static block, in source order. Then it built the object: the instance field initializer, then the instance block, again in source order, and finally the constructor body. The second `new` skipped the static part, since the class was already initialized, and repeated only the three instance steps.
 
 **The idea.**
-*The mechanics.* `new` works in a fixed order <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §12.5">[11]</abbr></a>:
+*The mechanics.* `new` works in a fixed order <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 12.5">[11]</abbr></a>:
 
 1. Initialize the class, if this is its first use: `static` initializers and `static` blocks, top to bottom, once.
 2. Allocate the object; every field holds its default (`0`, `false`, `null`).
@@ -476,7 +476,7 @@ constructor body
 
 Both "top to bottom" steps follow **textual order**: the order of the lines in the file.
 
-*Watch out: reading a field before its declaration.* Because static initializers run top to bottom, javac rejects an initializer that reads a field declared further down <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §8.3.3">[12]</abbr></a>:
+*Watch out: reading a field before its declaration.* Because static initializers run top to bottom, javac rejects an initializer that reads a field declared further down <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.3.3">[12]</abbr></a>:
 
 ```java run
 import static java.lang.IO.println;
@@ -549,7 +549,7 @@ Spread initializers across a class, and you pay with an order that's textual, no
 One check per objective. Answer before you open anything.
 
 ```quiz
-{"prompt": "With the §1 Widget class (static int count = 0; the constructor does count++), what does this print?", "input": "new Widget();\nnew Widget();\nSystem.out.println(Widget.count);", "lang": "java", "options": ["1", "0", "2"], "answer": "2"}
+{"prompt": "With the Section 1 Widget class (static int count = 0; the constructor does count++), what does this print?", "input": "new Widget();\nnew Widget();\nSystem.out.println(Widget.count);", "lang": "java", "options": ["1", "0", "2"], "answer": "2"}
 ```
 
 ```quiz
@@ -563,7 +563,7 @@ One check per objective. Answer before you open anything.
 <details>
 <summary>A class has, in this order: a static block printing <code>S</code>, an instance block printing <code>I</code>, and a constructor printing <code>C</code>. <code>main</code> calls <code>new</code> on it twice. What prints? And would <code>static block ran</code> print if <code>main</code> never mentioned <code>Lookup</code>?</summary>
 
-`S`, `I`, `C`, then `I`, `C`. The class initializes once, on the first `new`. Each object then runs its instance block, then its constructor body. The [§5](#5-instance-initializers-and-the-order-of-construction) proof shows the same order with field initializers added.
+`S`, `I`, `C`, then `I`, `C`. The class initializes once, on the first `new`. Each object then runs its instance block, then its constructor body. The [Section 5](#5-instance-initializers-and-the-order-of-construction) proof shows the same order with field initializers added.
 
 No. `Lookup` is initialized only when it's first used. A class that `main` never touches is never initialized, so its `static` block never runs.
 
@@ -573,18 +573,18 @@ No. `Lookup` is initialized only when it's first used. A class that `main` never
 
 ## 📚 Sources
 
-1. *The Java Language Specification, Java SE 25*, §8.3.1.1 "`static` Fields" ("exactly one incarnation of the field, no matter how many instances") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.1.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.1.1</a>
-2. *The Java Language Specification, Java SE 25*, §8.4.3.2 "`static` Methods" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.3.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.3.2</a>
-3. *The Java Language Specification, Java SE 25*, §4.12.4 "`final` Variables" (constant variable) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.12.4" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.12.4</a>
-4. *The Java Language Specification, Java SE 25*, §13.1 "The Form of a Binary" (a constant variable "must be resolved at compile time") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-13.html#jls-13.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-13.html#jls-13.1</a>
-5. *The Java Language Specification, Java SE 25*, §8.7 "Static Initializers" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.7" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.7</a>
-6. *The Java Language Specification, Java SE 25*, §12.4.1 "When Initialization Occurs" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.1</a>
-7. *The Java Language Specification, Java SE 25*, §12.4.2 "Detailed Initialization Procedure" (initializers "in textual order"; `ExceptionInInitializerError`) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.2</a>
-8. *The Java Language Specification, Java SE 25*, §12.1.3 "Initialize the Initial Class or Interface: Execute Initializers" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.1.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.1.3</a>
-9. *The Java Virtual Machine Specification, Java SE 25*, §2.9.2 "Class Initialization Methods" — <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.9.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.9.2</a>
-10. *The Java Language Specification, Java SE 25*, §8.6 "Instance Initializers" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.6" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.6</a>
-11. *The Java Language Specification, Java SE 25*, §12.5 "Creation of New Class Instances" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5</a>
-12. *The Java Language Specification, Java SE 25*, §8.3.3 "Restrictions on Field References in Initializers" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.3</a>
+1. *The Java Language Specification, Java SE 25*, Section 8.3.1.1 "`static` Fields" ("exactly one incarnation of the field, no matter how many instances") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.1.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.1.1</a>
+2. *The Java Language Specification, Java SE 25*, Section 8.4.3.2 "`static` Methods" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.3.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.3.2</a>
+3. *The Java Language Specification, Java SE 25*, Section 4.12.4 "`final` Variables" (constant variable) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.12.4" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.12.4</a>
+4. *The Java Language Specification, Java SE 25*, Section 13.1 "The Form of a Binary" (a constant variable "must be resolved at compile time") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-13.html#jls-13.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-13.html#jls-13.1</a>
+5. *The Java Language Specification, Java SE 25*, Section 8.7 "Static Initializers" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.7" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.7</a>
+6. *The Java Language Specification, Java SE 25*, Section 12.4.1 "When Initialization Occurs" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.1</a>
+7. *The Java Language Specification, Java SE 25*, Section 12.4.2 "Detailed Initialization Procedure" (initializers "in textual order"; `ExceptionInInitializerError`) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.2</a>
+8. *The Java Language Specification, Java SE 25*, Section 12.1.3 "Initialize the Initial Class or Interface: Execute Initializers" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.1.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.1.3</a>
+9. *The Java Virtual Machine Specification, Java SE 25*, Section 2.9.2 "Class Initialization Methods" — <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.9.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.9.2</a>
+10. *The Java Language Specification, Java SE 25*, Section 8.6 "Instance Initializers" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.6" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.6</a>
+11. *The Java Language Specification, Java SE 25*, Section 12.5 "Creation of New Class Instances" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5</a>
+12. *The Java Language Specification, Java SE 25*, Section 8.3.3 "Restrictions on Field References in Initializers" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.3</a>
 
 ---
 
@@ -592,7 +592,7 @@ No. `Lookup` is initialized only when it's first used. A class that `main` never
 
 🧪 **Predict, then check.**
 
-1. Predict the output of `new Widget(); new Widget(); System.out.println(Widget.count);` for the [§1](#1-static-fields-are-shared) class.
+1. Predict the output of `new Widget(); new Widget(); System.out.println(Widget.count);` for the [Section 1](#1-static-fields-are-shared) class.
 2. Decide whether a method `static double areaOf(double r)` (using only `r` and `PI`) would compile inside `Circle`, and whether `static double area()` (using the instance field `radius`) would.
 3. Predict whether `static block ran` would print if `main` *never* mentioned `Lookup` at all, and explain why.
 

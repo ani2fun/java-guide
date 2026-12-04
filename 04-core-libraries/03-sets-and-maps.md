@@ -407,7 +407,7 @@ public class Main {
 Exception in thread "main" java.lang.NullPointerException: Cannot invoke "java.lang.Integer.intValue()" because the return value of "java.util.Map.get(Object)" is null
 ```
 
-`m.get("missing")` returned `null`, because there's no such key. Assigning it to an `int` tried to unbox `null`, which is the [null-unboxing `NullPointerException`](/synapse/programming-languages/java/classes-and-objects/references-equality-and-the-object-model) <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.8" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, §5.1.8">[10]</abbr></a>. The map didn't fail. The *hidden unboxing of a `null`* did.
+`m.get("missing")` returned `null`, because there's no such key. Assigning it to an `int` tried to unbox `null`, which is the [null-unboxing `NullPointerException`](/synapse/programming-languages/java/classes-and-objects/references-equality-and-the-object-model) <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.8" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 5.1.8">[10]</abbr></a>. The map didn't fail. The *hidden unboxing of a `null`* did.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
@@ -556,7 +556,7 @@ Adding `"x"`, `"y"`, `"x"`, `"z"`, `"y"` leaves size `3`. A set ignores an eleme
 |---|---|---|
 | `TreeSet` | `[1, 3, 5]` | sorted |
 | `LinkedHashSet` | `[5, 3, 1]` | insertion order |
-| `HashSet` | `[1, 3, 5]` on JDK 25 | no promised order: this is the small-`Integer` accident of [§2](#2-three-flavors-hashed-sorted-insertion-ordered) |
+| `HashSet` | `[1, 3, 5]` on JDK 25 | no promised order: this is the small-`Integer` accident of [Section 2](#2-three-flavors-hashed-sorted-insertion-ordered) |
 
 ```java run
 import java.util.HashSet;
@@ -636,7 +636,7 @@ public class Main {
 7. `java.util.Map.put(K, V)`, Java SE 25 API ("Returns: the previous value associated with key") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html#put(K,V)" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html#put(K,V)</a>
 8. `java.util.TreeMap`, Java SE 25 API ("sorted according to the natural ordering of its keys") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/TreeMap.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/TreeMap.html</a>
 9. `java.util.Map.get(Object)`, Java SE 25 API — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html#get(java.lang.Object)" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html#get(java.lang.Object)</a>
-10. *The Java Language Specification, Java SE 25*, §5.1.8 "Unboxing Conversion" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.8" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.8</a>
+10. *The Java Language Specification, Java SE 25*, Section 5.1.8 "Unboxing Conversion" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.8" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.8</a>
 
 ---
 
