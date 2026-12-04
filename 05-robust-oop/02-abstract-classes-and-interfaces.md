@@ -30,11 +30,11 @@ Every output below was produced by compiling and running the code on Java 25.
 
 <div style="border-left:4px solid #15448e;background:rgba(21,68,142,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-📘 **How to read the "The idea" boxes.** Each one is built in three moves:
+📘 **How each section is built.** After a program's output and its **Analysis**, a section makes three moves:
 
-1. **The mechanics** — what the compiler and the JVM *do*.
-2. **A concrete bite** — a specific, runnable failure (often a real compiler error), shown so the trap is visible.
-3. **The earned rule** — the decision heuristic, now justified rather than asserted, plus its cost.
+1. It explains what the compiler and the JVM *do*.
+2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
+3. 💡 **Earned rule** gives the decision heuristic, now justified rather than asserted, plus its cost.
 
 </div>
 
@@ -133,10 +133,9 @@ square with area 9.00
 
 `Shape` owns the shared state (`name`) and the shared sentence (`describe()`). Each subclass writes only the part that differs: `area()`.
 
-**The idea.**
-*The mechanics.* An abstract method has no implementation. So an object of the abstract class would have a "hole" in it: a method with nothing to run. That's why the compiler forbids creating one <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.1.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.1.1.1">[1]</abbr></a>. It also requires every concrete subclass to override all of the abstract methods it inherits.
+An abstract method has no implementation. So an object of the abstract class would have a "hole" in it: a method with nothing to run. That's why the compiler forbids creating one <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.1.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.1.1.1">[1]</abbr></a>. It also requires every concrete subclass to override all of the abstract methods it inherits.
 
-*Concrete bite.* Try to instantiate the abstract class directly, and it won't compile:
+**See it in action.** Try to instantiate the abstract class directly, and it won't compile:
 
 ```java run
 abstract class Shape { abstract double area(); }
@@ -157,7 +156,7 @@ Main.java:5: error: Shape is abstract; cannot be instantiated
 
 `new Shape()` is rejected, because `Shape.area()` has no body, so there's no complete object to make. You can hold a `Shape` reference (pointing to a `Circle` or a `Square`), but you can't create a bare `Shape`.
 
-*Watch out: a subclass that forgets the abstract method.* A class that isn't `abstract` may not have an abstract method, whether declared or inherited <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.1.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.1.1.1">[1]</abbr></a>. Here, `Triangle` inherits `area()` without a body:
+**Watch out: a subclass that forgets the abstract method.** A class that isn't `abstract` may not have an abstract method, whether declared or inherited <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.1.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.1.1.1">[1]</abbr></a>. Here, `Triangle` inherits `area()` without a body:
 
 ```java run
 abstract class Shape { abstract double area(); }
@@ -225,10 +224,9 @@ drawing a circle
 - An interface method with no body is implicitly `abstract` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.4" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 9.4">[3]</abbr></a>.
 - An interface method with no access modifier is implicitly `public` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.4" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 9.4">[3]</abbr></a>. So the implementing method must be `public` too.
 
-**The idea.**
-*The mechanics.* An interface defines a type and a method contract. It has no instance fields and no constructor: there's nothing to instantiate, only something to implement. Any field you declare in an interface is implicitly `public static final` — in other words, a constant <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 9.3">[4]</abbr></a>. A class that declares `implements` promises to provide every abstract method, and the compiler checks that promise.
+An interface defines a type and a method contract. It has no instance fields and no constructor: there's nothing to instantiate, only something to implement. Any field you declare in an interface is implicitly `public static final` — in other words, a constant <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 9.3">[4]</abbr></a>. A class that declares `implements` promises to provide every abstract method, and the compiler checks that promise.
 
-*Concrete bite.* Leave a contracted method unimplemented, and the class won't compile:
+**See it in action.** Leave a contracted method unimplemented, and the class won't compile:
 
 ```java run
 interface Drawable { void draw(); }
@@ -249,7 +247,7 @@ class Circle implements Drawable { }
 
 `Circle` claims to be `Drawable` but never provides `draw()`, so it's incomplete. Either implement the method, or declare `Circle` itself `abstract`. Either way, the contract is enforced at compile time.
 
-*Watch out: an implementation without `public`.* `draw()` in the interface is `public`. If you write the implementation with no modifier, you narrow the access — and an override may not do that <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.4.8.3">[8]</abbr></a>:
+**Watch out: an implementation without `public`.** `draw()` in the interface is `public`. If you write the implementation with no modifier, you narrow the access — and an override may not do that <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.4.8.3">[8]</abbr></a>:
 
 ```java run
 import static java.lang.IO.println;
@@ -322,10 +320,9 @@ Hello, Ada
 
 **Analysis.** `Person` implemented only `name()`. It inherited `greet()` from the interface's `default` body, which called `name()` polymorphically (`"Hello, Ada"`). A `default` method is concrete behavior built on top of the interface's abstract methods: the interface provides the *how*, in terms of the implementer's *what*.
 
-**The idea.**
-*The mechanics.* A `default` method's implementation lives in the interface, and implementers inherit it unless they override it <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.4" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 9.4">[3]</abbr></a>. It can call the interface's abstract methods (like `name()`), which dispatch to the implementing class. So the default's behavior adapts to each implementer.
+A `default` method's implementation lives in the interface, and implementers inherit it unless they override it <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.4" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 9.4">[3]</abbr></a>. It can call the interface's abstract methods (like `name()`), which dispatch to the implementing class. So the default's behavior adapts to each implementer.
 
-*Concrete bite.* Defaults are what let interfaces evolve. Before JDK 8, adding a method to a widely implemented interface broke every implementer's compile, because each one suddenly lacked the new method.
+**See it in action.** Defaults are what let interfaces evolve. Before JDK 8, adding a method to a widely implemented interface broke every implementer's compile, because each one suddenly lacked the new method.
 
 A `default` method adds the capability along with a fallback, so old implementers keep compiling. The cost shows up only when a class inherits *two* defaults with the same signature. [Section 5](#5-one-class-many-interfaces) shows that clash, and how to fix it.
 
@@ -391,10 +388,9 @@ public class Main {
 - `reportF()` calls the `static` `toFahrenheit` by its simple name, since it's inside the interface.
 - `main` calls it as `Temperature.toFahrenheit(37)`: the interface's name, and no object.
 
-**The idea.**
-*The mechanics.* A class doesn't inherit `private` or `static` methods from its interfaces <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.4.8">[5]</abbr></a>. The `private` helper is invisible outside the interface. The `static` method stays attached to the interface, and you can reach it only through the interface's name.
+A class doesn't inherit `private` or `static` methods from its interfaces <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.4.8">[5]</abbr></a>. The `private` helper is invisible outside the interface. The `static` method stays attached to the interface, and you can reach it only through the interface's name.
 
-*Concrete bite.* Call the `static` method through an implementing class, and javac can't find it:
+**See it in action.** Call the `static` method through an implementing class, and javac can't find it:
 
 ```java run
 import static java.lang.IO.println;
@@ -427,7 +423,7 @@ Main.java:14: error: cannot find symbol
 
 `Kettle` implements `Temperature`, but `toFahrenheit` isn't a member of `Kettle`. Calling it through a `Kettle` variable, as `k.toFahrenheit(37)`, fails the same way (`location: variable k of type Kettle`). Note that this differs from a class's `static` method, which a subclass *does* inherit <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.4.8">[5]</abbr></a>.
 
-*Watch out: calling the `private` helper from outside.*
+**Watch out: calling the `private` helper from outside.**
 
 ```java run
 import static java.lang.IO.println;
@@ -510,10 +506,9 @@ classDiagram
 
 **Analysis.** `Duck` implements *both* `Swimmer` and `Flyer`, inheriting `move()` and `fly()`. It's a `Swimmer` and a `Flyer` at the same time, so a method that takes either type will accept a `Duck`. The diagram shows the two `implements` arrows (`<|..`). No single superclass could give `Duck` both identities, but interfaces can.
 
-**The idea.**
-*The mechanics.* Interfaces carry no instance fields, so combining several of them raises no questions about *state* — such as which constructor sets which field. That's one reason Java allows many interfaces but only one superclass <a href="https://docs.oracle.com/javase/tutorial/java/IandI/multipleinheritance.html" target="_blank" rel="noopener noreferrer"><abbr title="The Java Tutorials, Multiple Inheritance of State, Implementation, and Type">[12]</abbr></a>. `default` methods do bring in one form of multiple inheritance of *implementation* <a href="https://docs.oracle.com/javase/tutorial/java/IandI/multipleinheritance.html" target="_blank" rel="noopener noreferrer"><abbr title="The Java Tutorials, Multiple Inheritance of State, Implementation, and Type">[12]</abbr></a>. When two of them collide, the compiler makes you choose.
+Interfaces carry no instance fields, so combining several of them raises no questions about *state* — such as which constructor sets which field. That's one reason Java allows many interfaces but only one superclass <a href="https://docs.oracle.com/javase/tutorial/java/IandI/multipleinheritance.html" target="_blank" rel="noopener noreferrer"><abbr title="The Java Tutorials, Multiple Inheritance of State, Implementation, and Type">[12]</abbr></a>. `default` methods do bring in one form of multiple inheritance of *implementation* <a href="https://docs.oracle.com/javase/tutorial/java/IandI/multipleinheritance.html" target="_blank" rel="noopener noreferrer"><abbr title="The Java Tutorials, Multiple Inheritance of State, Implementation, and Type">[12]</abbr></a>. When two of them collide, the compiler makes you choose.
 
-*Concrete bite.* Try to extend two classes, and you get a syntax error — a class has one superclass, and that's a hard rule:
+**See it in action.** Try to extend two classes, and you get a syntax error — a class has one superclass, and that's a hard rule:
 
 ```java run
 class A {}
@@ -534,7 +529,7 @@ class C extends A, B {}
 
 `extends A, B` isn't even valid syntax, because a class has at most one superclass. For `C` to be "both," `A` and `B` would need to be interfaces, and `C` would `implement` them.
 
-*Watch out: two defaults with the same signature.* Give `Swimmer` and a new `Walker` interface each a `default` `move()`. A class that implements both now inherits two bodies for one method, and that's a compile-time error <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.4" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.4.8.4">[6]</abbr></a>:
+**Watch out: two defaults with the same signature.** Give `Swimmer` and a new `Walker` interface each a `default` `move()`. A class that implements both now inherits two bodies for one method, and that's a compile-time error <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.4" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.4.8.4">[6]</abbr></a>:
 
 ```java run
 import static java.lang.IO.println;

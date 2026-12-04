@@ -30,11 +30,11 @@ This builds on [loops](/synapse/programming-languages/java/control-flow/loops) a
 
 <div style="border-left:4px solid #15448e;background:rgba(21,68,142,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-📘 **How to read the "The idea" boxes.** Each one is built in three moves:
+📘 **How each section is built.** After a program's output and its **Analysis**, a section makes three moves:
 
-1. **The mechanics** — what the compiler and the JVM *do*.
-2. **A concrete bite** — a specific, runnable failure (often a real compiler error), shown so the trap is visible.
-3. **The earned rule** — the decision heuristic, now justified rather than asserted, plus its cost.
+1. It explains what the compiler and the JVM *do*.
+2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
+3. 💡 **Earned rule** gives the decision heuristic, now justified rather than asserted, plus its cost.
 
 </div>
 
@@ -111,10 +111,9 @@ public class Main {
 
 Two outer passes times three inner passes make six pairs. The `println` after the inner loop ends each row.
 
-**The idea.**
-*The mechanics.* `break` exits the **innermost** statement that encloses it and that it can leave: a loop, or a `switch` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.15" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.15">[1]</abbr></a>. It doesn't exit the method, and in nested loops it doesn't exit the outer loop.
+`break` exits the **innermost** statement that encloses it and that it can leave: a loop, or a `switch` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.15" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.15">[1]</abbr></a>. It doesn't exit the method, and in nested loops it doesn't exit the outer loop.
 
-*Concrete bite.* Put a `break` in an inner loop, and the outer loop keeps right on going:
+**See it in action.** Put a `break` in an inner loop, and the outer loop keeps right on going:
 
 ```java run
 import static java.lang.IO.println;
@@ -140,7 +139,7 @@ public class Main {
 
 For each `i`, the inner loop printed `j = 1`, then hit `break` at `j == 2`. But that `break` ended only the *inner* loop. The outer loop dutifully moved on to the next `i` and started a fresh inner loop, three times over. `break` stopped the inner search, not the whole thing.
 
-*Watch out: `break` inside a `switch`.* A colon-style `switch` from [Conditionals](/synapse/programming-languages/java/control-flow/conditionals) uses `break` to end each case. Inside a loop, that `break` leaves the `switch`, not the loop:
+**Watch out: `break` inside a `switch`.** A colon-style `switch` from [Conditionals](/synapse/programming-languages/java/control-flow/conditionals) uses `break` to end each case. Inside a loop, that `break` leaves the `switch`, not the loop:
 
 ```java run
 import static java.lang.IO.println;
@@ -225,13 +224,12 @@ flowchart TD
 
 **Analysis.** When `i` was `2`, `continue` skipped the `print` and went to the next pass. So `2` is missing, but the loop did **not** stop: it printed `3` and `4` afterward. The diagram shows why. `continue` routes back to the update/test, while `break` routes out of the loop entirely.
 
-**The idea.**
-*The mechanics.* `continue` jumps over everything *below* it in the body and proceeds to the loop's update-and-test.
+`continue` jumps over everything *below* it in the body and proceeds to the loop's update-and-test.
 
 - In a `for`, that update (`i++`) still runs, so the loop always advances.
 - In a `while`, the increment is part of the body, so a `continue` placed *before* it skips it.
 
-*Concrete bite.* "The rest of the body is skipped" is the whole story. The lines after `continue` run only on passes that don't `continue`:
+**See it in action.** "The rest of the body is skipped" is the whole story. The lines after `continue` run only on passes that don't `continue`:
 
 ```java run
 import static java.lang.IO.println;
@@ -259,7 +257,7 @@ checking 3
 
 `checking i` prints on every pass, because it's *above* the `continue`. `i is odd` prints only for odd `i`, because for even `i` the `continue` skipped it. The `continue` cut the body short without ending the loop.
 
-*Watch out: `continue` in a `while`, above the update.* Here the `i++` sits below the `continue`:
+**Watch out: `continue` in a `while`, above the update.** Here the `i++` sits below the `continue`:
 
 ```java run
 // expects-hang: continue skips the i++, so i stays 2 and the loop never ends
@@ -406,10 +404,9 @@ public class Main {
 
 For `i = 1`, the pair `1,2` fails the test, so `continue rows` abandoned the inner loop and moved `i` on to `2`. A plain `continue` would have skipped only `1,2`, then tried `1,3` for no reason.
 
-**The idea.**
-*The mechanics.* A label names a statement. `break label` exits *that* statement, and `continue label` starts that loop's next pass. The label must sit on an **enclosing** loop. You can't break to a label that isn't above you in the nesting.
+A label names a statement. `break label` exits *that* statement, and `continue label` starts that loop's next pass. The label must sit on an **enclosing** loop. You can't break to a label that isn't above you in the nesting.
 
-*Concrete bite.* Refer to a label that doesn't enclose the `break`, and it won't compile:
+**See it in action.** Refer to a label that doesn't enclose the `break`, and it won't compile:
 
 ```java run
 public class Main {
@@ -530,10 +527,9 @@ true
 
 `15` is the first odd value, so the loop never looked at `16`, `23` or `42`.
 
-**The idea.**
-*The mechanics.* An accumulator's **initial value** must be the right answer for an empty sequence. `0` adds nothing to a sum, and the smallest possible `int` loses to any real value in a `max`. The loop then folds each element into that running result.
+An accumulator's **initial value** must be the right answer for an empty sequence. `0` adds nothing to a sum, and the smallest possible `int` loses to any real value in a `max`. The loop then folds each element into that running result.
 
-*Concrete bite.* Initialize a `max` to `0`, and any all-negative data defeats it:
+**See it in action.** Initialize a `max` to `0`, and any all-negative data defeats it:
 
 ```java run viz=array:temps
 import static java.lang.IO.println;
@@ -557,7 +553,7 @@ public class Main {
 
 The real maximum is `-1`, but `0` was never in the data. It was a bad starting value that no negative element could beat, so the loop reported `0`, a value that isn't even in `temps`. The logic is right. The *seed* was wrong.
 
-*Watch out: no data at all.* An empty list defeats the accumulators in a different way, because the loop body never runs:
+**Watch out: no data at all.** An empty list defeats the accumulators in a different way, because the loop body never runs:
 
 ```java run
 import static java.lang.IO.println;

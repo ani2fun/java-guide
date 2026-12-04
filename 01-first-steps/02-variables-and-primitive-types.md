@@ -32,11 +32,11 @@ That word "directly" will matter later. Java has a second family of variable, th
 
 <div style="border-left:4px solid #15448e;background:rgba(21,68,142,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-📘 **How to read the "The idea" boxes.** Each one is built in three moves:
+📘 **How each section is built.** After a program's output and its **Analysis**, a section makes three moves:
 
-1. **The mechanics** — what the compiler and the JVM *do*.
-2. **A concrete bite** — a specific, runnable failure (often a real compiler error), shown so the trap is visible.
-3. **The earned rule** — the decision heuristic, now justified rather than asserted, plus its cost.
+1. It explains what the compiler and the JVM *do*.
+2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
+3. 💡 **Earned rule** gives the decision heuristic, now justified rather than asserted, plus its cost.
 
 </div>
 
@@ -92,10 +92,9 @@ value: "int 25  (the value, held directly in the box)" {
 name -> value: "labels a box holding"
 ```
 
-**The idea.**
-*The mechanics.* A declaration does two things at once. It tells the compiler the variable's **type**, so the compiler can check every later use. And it reserves a **box** that holds the value directly. The type is decided right here, in the source, before the program runs.
+A declaration does two things at once. It tells the compiler the variable's **type**, so the compiler can check every later use. And it reserves a **box** that holds the value directly. The type is decided right here, in the source, before the program runs.
 
-*Concrete bite.* Leave out the type, and the compiler has no idea what `age` is. There's no box, and no permission to make one:
+**See it in action.** Leave out the type, and the compiler has no idea what `age` is. There's no box, and no permission to make one:
 
 ```java run
 public class Main {
@@ -144,7 +143,7 @@ public class Main {
 25
 ```
 
-*Watch out: reading the box before anything is in it.* The compiler tracks whether each local variable has definitely been given a value before any line reads it — Java calls this **definite assignment** <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-16.html" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, chapter 16">[1]</abbr></a>. Read an empty box, and the program doesn't compile:
+**Watch out: reading the box before anything is in it.** The compiler tracks whether each local variable has definitely been given a value before any line reads it — Java calls this **definite assignment** <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-16.html" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, chapter 16">[1]</abbr></a>. Read an empty box, and the program doesn't compile:
 
 ```java run
 import static java.lang.IO.println;
@@ -224,10 +223,9 @@ public class Main {
 
 **Analysis.** `score` started at `10`, and then we reassigned it to `25`. Both are `int`s, so the compiler allowed it, and the box's content changed from `10` to `25`. Reassignment changes the value, but never the type. Notice that the second line has no `int`: writing `int score = 25;` again would declare a second `score`, and javac rejects that with `variable score is already defined`.
 
-**The idea.**
-*The mechanics.* The type lives with the variable, not with whatever value you assign to it. On every assignment, the compiler checks the new value's type against the variable's declared type, and rejects any mismatch before the program runs.
+The type lives with the variable, not with whatever value you assign to it. On every assignment, the compiler checks the new value's type against the variable's declared type, and rejects any mismatch before the program runs.
 
-*Concrete bite.* Try to put text into an `int`, and the compiler refuses. This is the classic Java type error:
+**See it in action.** Try to put text into an `int`, and the compiler refuses. This is the classic Java type error:
 
 ```java run
 import static java.lang.IO.println;
@@ -277,7 +275,7 @@ public class Main {
 21
 ```
 
-*Watch out: reassigning a `final` variable.* The type was never the only promise you could make. With `final`, the value is a promise too — and the compiler holds you to it:
+**Watch out: reassigning a `final` variable.** The type was never the only promise you could make. With `final`, the value is a promise too — and the compiler holds you to it:
 
 ```java run
 import static java.lang.IO.println;
@@ -388,10 +386,9 @@ public class Main {
 9223372036854775807
 ```
 
-**The idea.**
-*The mechanics.* Each primitive reserves a fixed number of bits, so it can represent only a fixed range of values. A `byte` has 8 bits, an `int` has 32, and a `long` has 64. The type isn't only a label; it decides how many bits the box has.
+Each primitive reserves a fixed number of bits, so it can represent only a fixed range of values. A `byte` has 8 bits, an `int` has 32, and a `long` has 64. The type isn't only a label; it decides how many bits the box has.
 
-*Concrete bite.* Because the size is fixed, a value outside a type's range won't fit — and the compiler tells you so:
+**See it in action.** Because the size is fixed, a value outside a type's range won't fit — and the compiler tells you so:
 
 ```java run
 import static java.lang.IO.println;
@@ -443,7 +440,7 @@ A
 
 The last line shows the other direction. An `int` goes into a `double` without needing any exception, because every `int` value fits. [Numbers and arithmetic](/synapse/programming-languages/java/first-steps/numbers-and-arithmetic) covers these conversions in full.
 
-*Watch out: the same value, in a variable.* The exception applies to constants only. Put `100` into an ordinary `int` variable first, and the compiler no longer checks the value. It checks the type instead — and an `int` doesn't always fit in a `byte`:
+**Watch out: the same value, in a variable.** The exception applies to constants only. Put `100` into an ordinary `int` variable first, and the compiler no longer checks the value. It checks the type instead — and an `int` doesn't always fit in a `byte`:
 
 ```java run
 import static java.lang.IO.println;
@@ -542,10 +539,9 @@ A
 
 The type is invisible in the output, but very real to the compiler. A lower-case `l` also makes a `long`, but it looks like the digit `1`, which is why the language specification itself prefers `L` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 3.10.1">[8]</abbr></a>.
 
-**The idea.**
-*The mechanics.* The compiler gives every literal a type based on how it's written, before considering where it goes. A bare integer literal is always an `int`, even when the variable next to it is a `long`.
+The compiler gives every literal a type based on how it's written, before considering where it goes. A bare integer literal is always an `int`, even when the variable next to it is a `long`.
 
-*Concrete bite.* That's why a number too big for an `int` is an error, even when you "meant" a `long`:
+**See it in action.** That's why a number too big for an `int` is an error, even when you "meant" a `long`:
 
 ```java run
 import static java.lang.IO.println;
@@ -584,7 +580,7 @@ public class Main {
 3000000000
 ```
 
-*Watch out: a decimal without its `f`.* The same rule bites `float`. `0.5` is a `double` literal, and a `double` doesn't always fit in a `float`:
+**Watch out: a decimal without its `f`.** The same rule bites `float`. `0.5` is a `double` literal, and a `double` doesn't always fit in a `float`:
 
 ```java run
 import static java.lang.IO.println;
@@ -643,10 +639,9 @@ Ada
 
 **Analysis.** `var count = 42` is exactly the same as `int count = 42`. The compiler reads the initializer `42`, an `int` literal, and fixes `count`'s type to `int`. Likewise, `price` becomes a `double` (from `19.99`), and `name` becomes a `String` (from `"Ada"`). `var` copied the type from the value on the right; it didn't make the variable typeless.
 
-**The idea.**
-*The mechanics.* `var` is resolved at **compile time**. The compiler looks at the initializer, works out its type, and writes that type into the variable as if you'd typed it yourself. The compiled bytecode is identical to the spelled-out version: no `var` is left at run time.
+`var` is resolved at **compile time**. The compiler looks at the initializer, works out its type, and writes that type into the variable as if you'd typed it yourself. The compiled bytecode is identical to the spelled-out version: no `var` is left at run time.
 
-*Concrete bite.* So `var` isn't dynamic typing. The inferred type is as fixed as a written one. Try to reassign across types, and it fails exactly as a spelled-out `int` would:
+**See it in action.** So `var` isn't dynamic typing. The inferred type is as fixed as a written one. Try to reassign across types, and it fails exactly as a spelled-out `int` would:
 
 ```java run
 import static java.lang.IO.println;
@@ -680,7 +675,7 @@ The error names `int`, even though you wrote `var`. That's the proof: `x`'s type
 
 </div>
 
-*Watch out: `var` with no initializer.* Leave out the initializer, and the compiler can't even guess:
+**Watch out: `var` with no initializer.** Leave out the initializer, and the compiler can't even guess:
 
 ```java run
 import static java.lang.IO.println;

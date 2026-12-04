@@ -30,11 +30,11 @@ This lesson ties together [shared references](/synapse/programming-languages/jav
 
 <div style="border-left:4px solid #15448e;background:rgba(21,68,142,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-📘 **How to read the "The idea" boxes.** Each one is built in three moves:
+📘 **How each section is built.** After a program's output and its **Analysis**, a section makes three moves:
 
-1. **The mechanics** — what the compiler and the JVM *do*.
-2. **A concrete bite** — a specific, runnable failure (often a real compiler error), shown so the trap is visible.
-3. **The earned rule** — the decision heuristic, now justified rather than asserted, plus its cost.
+1. It explains what the compiler and the JVM *do*.
+2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
+3. 💡 **Earned rule** gives the decision heuristic, now justified rather than asserted, plus its cost.
 
 </div>
 
@@ -118,10 +118,9 @@ main thread: main
 
 **Analysis.** `t.start()` ran `task` on a new thread named `worker-1`. `t.join()` made `main` wait until that thread finished, so the two lines printed in a fixed order. Without `join`, `main` could print first — the lines could come out in either order.
 
-**The idea.**
-*The mechanics.* `start()` asks the JVM to schedule a new thread that runs the `Runnable`'s `run()`. The scheduler decides when each thread runs, and interleaves them however it likes. So *the order between threads isn't guaranteed* unless you coordinate them — for example, with `join`.
+`start()` asks the JVM to schedule a new thread that runs the `Runnable`'s `run()`. The scheduler decides when each thread runs, and interleaves them however it likes. So *the order between threads isn't guaranteed* unless you coordinate them — for example, with `join`.
 
-*Concrete bite.* `start()` and `run()` are different methods. `t.run()` is only an ordinary method call on the *current* thread: no new thread, no concurrency.
+**See it in action.** `start()` and `run()` are different methods. `t.run()` is only an ordinary method call on the *current* thread: no new thread, no concurrency.
 
 ```java run
 import static java.lang.IO.println;
@@ -144,7 +143,7 @@ after run(), state = NEW
 
 The task ran on `main`, and the `Thread` object is still `NEW`, because it never started. The code "works" — sequentially — which hides the mistake until the moment concurrency was the whole point.
 
-*Watch out: starting a thread twice.* "A thread can be started at most once" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.lang.Thread.start()">[2]</abbr></a>. Once a thread finishes, you can't restart it:
+**Watch out: starting a thread twice.** "A thread can be started at most once" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.lang.Thread.start()">[2]</abbr></a>. Once a thread finishes, you can't restart it:
 
 ```java run
 import static java.lang.IO.println;
@@ -351,10 +350,9 @@ sequenceDiagram
 - The scheduler can pause a thread *between any two of those steps* — that's exactly what preemptive scheduling ([Section 1](#1-threads-and-runnable)) means.
 - Out of 400,000 increments, most were lost. Yet nothing threw: the program "succeeded" and printed a wrong number.
 
-**The idea.**
-*The mechanics.* `counter++` is a read-modify-write. With no coordination, the steps of different threads interleave in any order. One thread's write gets overwritten by another thread that read the old value: a **lost update**. The same lack of coordination also allows a **stale read**, where a thread doesn't see another thread's recent write at all ([Section 5](#5-the-java-memory-model-and-happens-before)).
+`counter++` is a read-modify-write. With no coordination, the steps of different threads interleave in any order. One thread's write gets overwritten by another thread that read the old value: a **lost update**. The same lack of coordination also allows a **stale read**, where a thread doesn't see another thread's recent write at all ([Section 5](#5-the-java-memory-model-and-happens-before)).
 
-*Concrete bite.* Those varying, sub-400,000 outputs are the race made visible. It's the [parallel-stream data race](/synapse/programming-languages/java/advanced/functional-java-and-streams) from the last lesson, now in raw threads. It's also why "it passed in testing" means little for concurrent code. A race might show up once in a thousand runs, then constantly under production load.
+**See it in action.** Those varying, sub-400,000 outputs are the race made visible. It's the [parallel-stream data race](/synapse/programming-languages/java/advanced/functional-java-and-streams) from the last lesson, now in raw threads. It's also why "it passed in testing" means little for concurrent code. A race might show up once in a thousand runs, then constantly under production load.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
@@ -398,8 +396,7 @@ public class Main {
 
 **Analysis.** Now the total is **always** exactly 400,000, run after run. `synchronized` lets only one thread execute `increment()` at a time, so each read-modify-write completes before the next one begins. No two threads interleave inside it, so no update is lost. A single keyword turned random wrong answers into a correct, deterministic result.
 
-**The idea.**
-*The mechanics.* "Each object in Java is associated with a monitor, which a thread can lock or unlock. Only one thread at a time may hold a lock on a monitor" <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 17.1">[5]</abbr></a>. A monitor is also called an object's intrinsic **lock**.
+"Each object in Java is associated with a monitor, which a thread can lock or unlock. Only one thread at a time may hold a lock on a monitor" <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 17.1">[5]</abbr></a>. A monitor is also called an object's intrinsic **lock**.
 
 - A `synchronized` method locks a monitor on entry and unlocks it on exit. A `static` method uses the monitor of its class's `Class` object, while an instance method uses `this` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.3.6" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.4.3.6">[6]</abbr></a>.
 - A `synchronized (obj) { … }` **block** locks the monitor of whichever object you name <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.19" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.19">[7]</abbr></a>.
@@ -435,7 +432,7 @@ public class Main {
 400000
 ```
 
-*Concrete bite: a lock per thread.* `synchronized` excludes only threads that lock the *same* monitor. Give each thread its own lock object, and each thread only ever excludes itself:
+**See it in action: a lock per thread.** `synchronized` excludes only threads that lock the *same* monitor. Give each thread its own lock object, and each thread only ever excludes itself:
 
 ```java run
 // ⚠️ ANTI-PATTERN — each thread locks its own object, so nothing is excluded.  Do not copy it.
@@ -513,8 +510,7 @@ sequenceDiagram
 
 That's why each `increment()` sees the running total: the lock both serializes the updates *and* publishes them. Without a happens-before edge, as in the [Section 3](#3-race-conditions) race, the JMM allows B to read an older value of `counter`.
 
-**The idea.**
-*The mechanics.* For the sake of speed, the JMM lets compilers and processors reorder and cache memory operations, so a write by one thread isn't automatically visible to another. Happens-before edges are the guarantees you get. The four this book uses most are in JLS Section 17.4.5 <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.4.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 17.4.5">[8]</abbr></a>:
+For the sake of speed, the JMM lets compilers and processors reorder and cache memory operations, so a write by one thread isn't automatically visible to another. Happens-before edges are the guarantees you get. The four this book uses most are in JLS Section 17.4.5 <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.4.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 17.4.5">[8]</abbr></a>:
 
 1. An unlock of a monitor happens-before every later lock of that monitor.
 2. A write to a `volatile` field happens-before every later read of that field.
@@ -523,7 +519,7 @@ That's why each `increment()` sees the running total: the lock both serializes t
 
 No edge, no guarantee.
 
-*Concrete bite.* This is why every program in this lesson reads `counter` only after `join()`: edge 4 makes all four threads' writes visible to `main`.
+**See it in action.** This is why every program in this lesson reads `counter` only after `join()`: edge 4 makes all four threads' writes visible to `main`.
 
 It's also why a shared flag without `volatile` or a lock can loop forever:
 

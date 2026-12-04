@@ -40,11 +40,11 @@ On your own machine, `Scanner(System.in)` pauses and waits for you to type.
 
 <div style="border-left:4px solid #15448e;background:rgba(21,68,142,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-📘 **How to read the "The idea" boxes.** Each one is built in three moves:
+📘 **How each section is built.** After a program's output and its **Analysis**, a section makes three moves:
 
-1. **The mechanics** — what the compiler and the JVM *do*.
-2. **A concrete bite** — a specific, runnable failure (often a real compiler error), shown so the trap is visible.
-3. **The earned rule** — the decision heuristic, now justified rather than asserted, plus its cost.
+1. It explains what the compiler and the JVM *do*.
+2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
+3. 💡 **Earned rule** gives the decision heuristic, now justified rather than asserted, plus its cost.
 
 </div>
 
@@ -103,10 +103,9 @@ score = 95
 
 `%n` is the platform's own line separator <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Formatter.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Formatter">[1]</abbr></a>, so prefer it to `\n` in a format string.
 
-**The idea.**
-*The mechanics.* `printf` walks the format string. At each `%…` it consumes the next argument and renders it according to the **specifier**: `%d` as a whole number, `%.2f` as a decimal with two digits after the point.
+Mechanically, `printf` walks the format string. At each `%…` it consumes the next argument and renders it according to the **specifier**: `%d` as a whole number, `%.2f` as a decimal with two digits after the point.
 
-*Concrete bite.* The specifier must match the argument's type, or `printf` throws at run time <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Formatter.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Formatter">[1]</abbr></a>:
+**See it in action.** The specifier must match the argument's type, or `printf` throws at run time <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Formatter.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Formatter">[1]</abbr></a>:
 
 ```java run
 public class Main {
@@ -123,7 +122,7 @@ Exception in thread "main" java.util.IllegalFormatConversionException: d != java
 
 `%d` demands a whole number, but it got a String, so `printf` throws `IllegalFormatConversionException`. Read the message as "`d` does not fit a `String`". The reverse fails too: `printf("%.2f%n", 5)` throws `f != java.lang.Integer`, because `5` is an `int`. Write `5.0`, or divide by `2.0` first.
 
-*Watch out: a bare `%` sign.* A `%` always starts a specifier. So `"50% done"` is read as `% d`, a specifier with no value to fill it:
+**Watch out: a bare `%` sign.** A `%` always starts a specifier. So `"50% done"` is read as `% d`, a specifier with no value to fill it:
 
 ```java run
 public class Main {
@@ -229,10 +228,9 @@ public class Main {
 
 `next()` returned `Ada` and left the Scanner sitting at the space. `nextLine()` then returned the *rest of that line*, `" Lovelace"`, space included. Only the second `nextLine()` got to `London`. The brackets show exactly where each value starts and ends.
 
-**The idea.**
-*The mechanics.* A `Scanner` is a reader over a **source**. `new Scanner(System.in)` reads the keyboard; `new Scanner("Ada")` reads a fixed string. `nextLine`, `next` and `nextInt` behave the same over either one. The Scanner keeps a position in its source, and each call consumes a little more from that position.
+A `Scanner` is a reader over a **source**. `new Scanner(System.in)` reads the keyboard; `new Scanner("Ada")` reads a fixed string. `nextLine`, `next` and `nextInt` behave the same over either one. The Scanner keeps a position in its source, and each call consumes a little more from that position.
 
-*Concrete bite.* Ask for input that isn't there, and it throws:
+**See it in action.** Ask for input that isn't there, and it throws:
 
 ```java run
 import java.util.Scanner;
@@ -311,10 +309,9 @@ public class Main {
 Next year you'll be 37
 ```
 
-**The idea.**
-*The mechanics.* `nextInt()` reads characters up to the next space or line break, and parses them into an `int`. It stops *before* the line break that ends the line. In other words, it consumes the number token, not the line.
+`nextInt()` reads characters up to the next space or line break, and parses them into an `int`. It stops *before* the line break that ends the line. In other words, it consumes the number token, not the line.
 
-*Concrete bite.* That leftover line break is the famous Scanner trap. A `nextLine()` after a `nextInt()` reads the *rest of the number's line*, which is empty, instead of the next line:
+**See it in action.** That leftover line break is the famous Scanner trap. A `nextLine()` after a `nextInt()` reads the *rest of the number's line*, which is empty, instead of the next line:
 
 ```java run
 import java.util.Scanner;
@@ -415,10 +412,9 @@ public class Main {
 7 + 5 = 12
 ```
 
-**The idea.**
-*The mechanics.* `nextInt()` skips leading spaces and reads one whole-number token, so `"7 5"` yields `7`, then `5`, across two calls. The read → compute → output shape is the backbone of interactive programs.
+`nextInt()` skips leading spaces and reads one whole-number token, so `"7 5"` yields `7`, then `5`, across two calls. The read → compute → output shape is the backbone of interactive programs.
 
-*Concrete bite.* Lose the number-ness, by reading as text and then adding, and `+` flips back to concatenation:
+**See it in action.** Lose the number-ness, by reading as text and then adding, and `+` flips back to concatenation:
 
 ```java run
 import static java.lang.IO.println;
@@ -516,10 +512,9 @@ Exception in thread "main" java.lang.NumberFormatException: For input string: "3
 
 `Integer.parseInt("42")` worked and printed `42`. `Integer.parseInt("3.5")` failed with `NumberFormatException`, because `"3.5"` isn't a *whole* number, and that halted the program. `parseInt` is strict about spaces too: `Integer.parseInt(" 42")` fails with `For input string: " 42"`. Strip the text first.
 
-**The idea.**
-*The mechanics.* Both `nextInt` and `Integer.parseInt` validate as they parse. If the characters don't form an `int`, there's no value to return, so they throw instead of guessing.
+Both `nextInt` and `Integer.parseInt` validate as they parse. If the characters don't form an `int`, there's no value to return, so they throw instead of guessing.
 
-*Concrete bite.* The outputs above are the demonstration: `42` prints, then the bad parse throws and execution stops. Real user input is unpredictable, so this isn't an edge case. It's an ordinary day.
+**See it in action.** The outputs above are the demonstration: `42` prints, then the bad parse throws and execution stops. Real user input is unpredictable, so this isn't an edge case. It's an ordinary day.
 
 **Decimals and your computer's language.** A Scanner reads numbers in the format of your computer's language settings <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Scanner.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Scanner">[2]</abbr></a>, and so does `printf`. The outputs on this page come from a computer set to US English, where the decimal mark is a point. But on a computer set to German, `nextDouble()` rejects `3.5` with `InputMismatchException` and expects `3,5`, and `printf("%.2f%n", 3.14159)` prints `3,14`.
 

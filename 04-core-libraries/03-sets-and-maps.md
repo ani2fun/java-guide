@@ -35,11 +35,11 @@ This builds on [the Collections Framework](/synapse/programming-languages/java/c
 
 <div style="border-left:4px solid #15448e;background:rgba(21,68,142,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-📘 **How to read the "The idea" boxes.** Each one is built in three moves:
+📘 **How each section is built.** After a program's output and its **Analysis**, a section makes three moves:
 
-1. **The mechanics** — what the compiler and the JVM *do*.
-2. **A concrete bite** — a specific, runnable failure (often a real compiler error), shown so the trap is visible.
-3. **The earned rule** — the decision heuristic, now justified rather than asserted, plus its cost.
+1. It explains what the compiler and the JVM *do*.
+2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
+3. 💡 **Earned rule** gives the decision heuristic, now justified rather than asserted, plus its cost.
 
 </div>
 
@@ -115,13 +115,12 @@ The diagram shows why it's fast. An element's **hash code** is a number computed
 
 The hash code picks a **bucket**, so a membership check looks in one bucket, not at every element. (The diagram is simplified to 4 buckets. A new `HashSet` starts with 16 <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/HashSet.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.HashSet">[2]</abbr></a>.)
 
-**The idea.**
-*The mechanics.* A `HashSet` keeps an array of buckets <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/HashSet.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.HashSet">[2]</abbr></a>. To add or look up an element, it computes the element's `hashCode`, maps that to a bucket index, and checks only that bucket.
+Concretely, a `HashSet` keeps an array of buckets <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/HashSet.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.HashSet">[2]</abbr></a>. To add or look up an element, it computes the element's `hashCode`, maps that to a bucket index, and checks only that bucket.
 
 - So `add` and `contains` take constant time, "assuming the hash function disperses the elements properly among the buckets" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/HashSet.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.HashSet">[2]</abbr></a>. A `List.contains` scans every element: O(n).
 - Uniqueness comes for free: an element that lands in an occupied bucket is compared with `.equals`, and dropped if an equal one is already there.
 
-*Concrete bite.* Uniqueness doesn't always mean "a duplicate is ignored". `Set.of(...)` builds an unmodifiable set, and it **rejects** duplicates at creation <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Set.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Set, Unmodifiable Sets">[1]</abbr></a>:
+**See it in action.** Uniqueness doesn't always mean "a duplicate is ignored". `Set.of(...)` builds an unmodifiable set, and it **rejects** duplicates at creation <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Set.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Set, Unmodifiable Sets">[1]</abbr></a>:
 
 ```java run
 import java.util.Set;
@@ -200,14 +199,13 @@ hash:   [1, 2, 3]
 
 The `java.util.*` import brings in every class of the package at once.
 
-**The idea.**
-*The mechanics.* Each implementation stores its elements differently:
+Each implementation stores its elements differently:
 
 - `TreeSet` keeps elements in a sorted tree, with "guaranteed log(n) time cost" for `add`, `remove` and `contains` <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/TreeSet.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.TreeSet">[4]</abbr></a>.
 - `LinkedHashSet` is a `HashSet` plus "a doubly-linked list running through all of its entries" in insertion order <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/LinkedHashSet.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.LinkedHashSet">[5]</abbr></a>. It stays constant time.
 - `HashSet` is the plain bucket array. Its API "makes no guarantees as to the iteration order", not even that the order stays the same over time <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/HashSet.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.HashSet">[2]</abbr></a>.
 
-*Concrete bite.* The `hash: [1, 2, 3]` line is a trap dressed up as order. Switch to strings, and the order is neither sorted nor the insertion order:
+**See it in action.** The `hash: [1, 2, 3]` line is a trap dressed up as order. Switch to strings, and the order is neither sorted nor the insertion order:
 
 ```java run
 import java.util.*;
@@ -384,10 +382,9 @@ pear -> 9
 - `remove("apple")` deleted the entry and returned its value, `7`.
 - The for-each over `entrySet()` visited every pair. A `TreeMap` visits keys in sorted order <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/TreeMap.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.TreeMap">[8]</abbr></a>, so `fig` came before `pear`.
 
-**The idea.**
-*The mechanics.* `get` returns the value for the key, or `null` when the key is absent. A `HashMap` may also store `null` as a value, so "a return value of null does not necessarily indicate that the map contains no mapping for the key" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html#get(java.lang.Object)" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, Map.get">[9]</abbr></a>. `getOrDefault` and `containsKey` exist to handle absence explicitly.
+`get` returns the value for the key, or `null` when the key is absent. A `HashMap` may also store `null` as a value, so "a return value of null does not necessarily indicate that the map contains no mapping for the key" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html#get(java.lang.Object)" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, Map.get">[9]</abbr></a>. `getOrDefault` and `containsKey` exist to handle absence explicitly.
 
-*Concrete bite.* Because a missing key gives `null`, assigning `get`'s result straight into a primitive unboxes `null` and throws:
+**See it in action.** Because a missing key gives `null`, assigning `get`'s result straight into a primitive unboxes `null` and throws:
 
 ```java run
 import java.util.Map;
@@ -454,10 +451,9 @@ public class Main {
 
 **Analysis.** For each word, `getOrDefault(word, 0)` returned the running count (`0` the first time a word appeared). `+ 1` incremented it, and `put` stored it back over the old value. The result is a frequency table: `a` three times, `b` twice, and `c` once.
 
-**The idea.**
-*The mechanics.* `getOrDefault(k, d)` returns the mapped value, or `d` if `k` is absent <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Map">[6]</abbr></a>. So the first occurrence reads `0`, and every later one reads the count so far. The idiom folds "start at zero on first sight" and "add one on later sights" into one expression.
+`getOrDefault(k, d)` returns the mapped value, or `d` if `k` is absent <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Map">[6]</abbr></a>. So the first occurrence reads `0`, and every later one reads the count so far. The idiom folds "start at zero on first sight" and "add one on later sights" into one expression.
 
-*Concrete bite.* Drop the default and use `get`, and the *first* occurrence of each word reads `null`, unboxes it, and throws:
+**See it in action.** Drop the default and use `get`, and the *first* occurrence of each word reads `null`, unboxes it, and throws:
 
 ```java run
 import java.util.Map;

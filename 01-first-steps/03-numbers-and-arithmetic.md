@@ -32,11 +32,11 @@ This lesson builds directly on [the primitive types](/synapse/programming-langua
 
 <div style="border-left:4px solid #15448e;background:rgba(21,68,142,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-📘 **How to read the "The idea" boxes.** Each one is built in three moves:
+📘 **How each section is built.** After a program's output and its **Analysis**, a section makes three moves:
 
-1. **The mechanics** — what the compiler and the JVM *do*.
-2. **A concrete bite** — a specific, runnable failure (often a real compiler error), shown so the trap is visible.
-3. **The earned rule** — the decision heuristic, now justified rather than asserted, plus its cost.
+1. It explains what the compiler and the JVM *do*.
+2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
+3. 💡 **Earned rule** gives the decision heuristic, now justified rather than asserted, plus its cost.
 
 </div>
 
@@ -88,10 +88,9 @@ public class Main {
 
 **Analysis.** `7 + 2 = 9`, `7 - 2 = 5`, and `7 * 2 = 14`. `7 % 2 = 1`, because `7` is `3 * 2 + 1`, leaving a remainder of `1`. `%` is how you test divisibility (a remainder of `0` when dividing by `2` means "even"). It's also how you fold a value into a range.
 
-**The idea.**
-*The mechanics.* `%` returns the remainder, and in Java, its sign follows the **left** operand — the **dividend** (the number being divided) — not the right one <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.17.3">[1]</abbr></a>.
+`%` returns the remainder, and in Java, its sign follows the **left** operand — the **dividend** (the number being divided) — not the right one <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.17.3">[1]</abbr></a>.
 
-*Concrete bite.* That means it isn't the mathematical "modulo," which is never negative for a positive divisor:
+**See it in action.** That means it isn't the mathematical "modulo," which is never negative for a positive divisor:
 
 ```java run
 import static java.lang.IO.println;
@@ -175,7 +174,7 @@ public class Main {
 40
 ```
 
-*Watch out: using `a++` as a value.* On a line of its own, `a++` adds 1. Inside a larger expression, though, it also hands back a value — and that value is the **old** one <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.14.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.14.2">[3]</abbr></a>. Written in front, `++a` adds 1 first, and hands back the **new** value:
+**Watch out: using `a++` as a value.** On a line of its own, `a++` adds 1. Inside a larger expression, though, it also hands back a value — and that value is the **old** one <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.14.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.14.2">[3]</abbr></a>. Written in front, `++a` adds 1 first, and hands back the **new** value:
 
 ```java run
 import static java.lang.IO.println;
@@ -231,10 +230,9 @@ public class Main {
 
 **Analysis.** `7 / 2` is `3` (not `3.5`), `1 / 2` is `0`, and `9 / 10` is `0`. The fraction isn't rounded; it's **truncated** — dropped toward zero, so `-7 / 2` is `-3` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.17.2">[4]</abbr></a>. Both operands are `int`, so the result is an `int`, and an `int` has nowhere to keep a fractional part.
 
-**The idea.**
-*The mechanics.* When both operands are integer types, `/` computes the integer quotient. The result has that same integer type, so a fractional part can't exist.
+When both operands are integer types, `/` computes the integer quotient. The result has that same integer type, so a fractional part can't exist.
 
-*Concrete bite.* Here's the classic "average" bug: a `double` result that's produced one step too late. (The first line declares two `int` variables in one statement, separated by a comma.)
+**See it in action.** Here's the classic "average" bug: a `double` result that's produced one step too late. (The first line declares two `int` variables in one statement, separated by a comma.)
 
 ```java run
 import static java.lang.IO.println;
@@ -297,10 +295,9 @@ public class Main {
 - `(double) total / count`: the cast turns `total` into `7.0` first, because `(double)` binds to `total` alone. So it's `7.0 / 2 = 3.5`.
 - `(int) 3.9` is a **narrowing** cast, to a type with a smaller range. It chops the fraction off toward zero, giving `3`, not `4`.
 
-**The idea.**
-*The mechanics.* A cast `(double) x` produces a value of the target type for that one spot, and automatic promotion does the same thing when types mix. Precedence matters here: a cast binds tightly, to the operand right after it. So `(double) total / count` casts `total`, *then* divides.
+A cast `(double) x` produces a value of the target type for that one spot, and automatic promotion does the same thing when types mix. Precedence matters here: a cast binds tightly, to the operand right after it. So `(double) total / count` casts `total`, *then* divides.
 
-*Concrete bite.* Cast the *result* instead of an operand, and the bug survives:
+**See it in action.** Cast the *result* instead of an operand, and the bug survives:
 
 ```java run
 import static java.lang.IO.println;
@@ -400,7 +397,7 @@ public class Main {
 
 `(int) -3.9` is `-3`: toward zero, not down. `(byte) 200` is `-56` — a different number entirely, with no warning. `3.0e10` is 3 × 10¹⁰ written in **scientific notation**; cast to an `int`, it stops at `2147483647`.
 
-*Watch out: `+=` hides a cast.* `b = b + 1;` on a `byte` doesn't compile, for the reason above. But `b += 1;` does, because a compound assignment casts its result back to the variable's type <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.26.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.26.2">[7]</abbr></a>. And that hidden cast wraps, like any other:
+**Watch out: `+=` hides a cast.** `b = b + 1;` on a `byte` doesn't compile, for the reason above. But `b += 1;` does, because a compound assignment casts its result back to the variable's type <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.26.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.26.2">[7]</abbr></a>. And that hidden cast wraps, like any other:
 
 ```java run
 import static java.lang.IO.println;
@@ -451,10 +448,9 @@ public class Main {
 
 **Analysis.** `Integer.MAX_VALUE` is the largest `int`, `2147483647`. Add `1`, and instead of `2147483648`, you get `-2147483648` — the *smallest* `int`. The value rolled over the top of the range straight to the bottom, like a car odometer passing its maximum. There's no exception and no warning, only a negative number where a larger positive one was expected.
 
-**The idea.**
-*The mechanics.* `int + int` is always an `int`, and the result keeps only the low 32 bits. When the true answer needs a 33rd bit, that bit gets discarded — and because of how signed integers are encoded, discarding it flips the sign. The type never widens itself to fit.
+`int + int` is always an `int`, and the result keeps only the low 32 bits. When the true answer needs a 33rd bit, that bit gets discarded — and because of how signed integers are encoded, discarding it flips the sign. The type never widens itself to fit.
 
-*Concrete bite.* Overflow hides in ordinary code, such as the product of two modest numbers:
+**See it in action.** Overflow hides in ordinary code, such as the product of two modest numbers:
 
 ```java run
 import static java.lang.IO.println;
@@ -475,7 +471,7 @@ public class Main {
 
 `100000 * 100000` is ten billion, far beyond an `int`, so it wraps to a meaningless `1410065408`. Nothing looked dangerous, yet the type quietly betrayed the arithmetic.
 
-*Watch out: a `long` box, too late.* Storing the product in a `long` doesn't help. The multiplication still runs as `int * int`, wraps, and only then widens — like `average` in [Section 2](#2-integer-division-truncates). Make one operand a `long` *before* the multiplication:
+**Watch out: a `long` box, too late.** Storing the product in a `long` doesn't help. The multiplication still runs as `int * int`, wraps, and only then widens — like `average` in [Section 2](#2-integer-division-truncates). Make one operand a `long` *before* the multiplication:
 
 ```java run
 import static java.lang.IO.println;
@@ -550,10 +546,9 @@ public class Main {
 
 **Analysis.** Neither `0.1` nor `0.2` is stored exactly, so their sum lands a hair above `0.3`. `1.0 - 0.9` lands a hair below `0.1`. And `1.0 / 3` has no exact form in decimal either, so `println` shows 16 digits of it. None of this is a bug in Java: it's how binary floating-point works, in every language that uses it.
 
-**The idea.**
-*The mechanics.* `double` trades exactness for range and speed. Each value is the nearest member of a fixed set of binary fractions, and each operation rounds its result to that set.
+`double` trades exactness for range and speed. Each value is the nearest member of a fixed set of binary fractions, and each operation rounds its result to that set.
 
-*Concrete bite.* Unlike integer division, floating-point division by zero doesn't throw. Instead, it gives a special value: **Infinity**, or **NaN** ("not a number") for `0.0 / 0` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.17.2">[4]</abbr></a>. And the program carries on with it:
+**See it in action.** Unlike integer division, floating-point division by zero doesn't throw. Instead, it gives a special value: **Infinity**, or **NaN** ("not a number") for `0.0 / 0` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.17.2">[4]</abbr></a>. And the program carries on with it:
 
 ```java run
 import static java.lang.IO.println;
@@ -640,10 +635,9 @@ public class Main {
 
 `8 / 4 / 2` is `(8 / 4) / 2 = 1`, not `8 / (4 / 2) = 4`. And `2 * 3 % 4` is `6 % 4 = 2`, because `*` and `%` share a level, so they run left to right too.
 
-**The idea.**
-*The mechanics.* Precedence is fixed grammar that the compiler applies before anything runs. `Math.pow` and `Math.sqrt` are library methods that take and return `double`.
+Precedence is fixed grammar that the compiler applies before anything runs. `Math.pow` and `Math.sqrt` are library methods that take and return `double`.
 
-*Concrete bite.* Assuming that `Math.pow` produces an integer bites you the moment you store its result in an `int`:
+**See it in action.** Assuming that `Math.pow` produces an integer bites you the moment you store its result in an `int`:
 
 ```java run
 import static java.lang.IO.println;

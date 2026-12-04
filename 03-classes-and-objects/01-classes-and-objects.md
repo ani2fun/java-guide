@@ -28,11 +28,11 @@ This builds directly on [methods](/synapse/programming-languages/java/control-fl
 
 <div style="border-left:4px solid #15448e;background:rgba(21,68,142,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-📘 **How to read the "The idea" boxes.** Each one is built in three moves:
+📘 **How each section is built.** After a program's output and its **Analysis**, a section makes three moves:
 
-1. **The mechanics** — what the compiler and the JVM *do*.
-2. **A concrete bite** — a specific, runnable failure (often a real compiler error), shown so the trap is visible.
-3. **The earned rule** — the decision heuristic, now justified rather than asserted, plus its cost.
+1. It explains what the compiler and the JVM *do*.
+2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
+3. 💡 **Earned rule** gives the decision heuristic, now justified rather than asserted, plus its cost.
 
 </div>
 
@@ -102,10 +102,9 @@ The fields carry no access modifier, so any class in the same package can reach 
 - `javac` still writes one bytecode file per class: `Main.class` and `Rectangle.class`.
 - Mark `Rectangle` `public` too, and javac says `class Rectangle is public, should be declared in a file named Rectangle.java`.
 
-**The idea.**
-*The mechanics.* An instance method has an implicit **receiver**: the object before the dot. Its unqualified field names (`width`, `height`) refer to *that object's* fields. A `static` method (like `main`) has no receiver. It belongs to the class, not to any object.
+An instance method has an implicit **receiver**: the object before the dot. Its unqualified field names (`width`, `height`) refer to *that object's* fields. A `static` method (like `main`) has no receiver. It belongs to the class, not to any object.
 
-*Concrete bite.* So you can't call an instance method without an object — there's no implicit receiver to supply the fields:
+**See it in action.** So you can't call an instance method without an object — there's no implicit receiver to supply the fields:
 
 ```java run
 import static java.lang.IO.println;
@@ -173,7 +172,7 @@ null
 
 Number fields start at zero, `boolean` at `false`, and `char` at the character with code `0`. Every reference type (`String`, arrays, your own classes) starts at `null`, meaning no object at all. A field may also declare its own start value, as in `int width = 1;` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.3.2">[3]</abbr></a>.
 
-*Watch out: a local variable gets no default.* The rule covers fields, not a method's local variables. An object variable declared without `new` isn't a usable object:
+**Watch out: a local variable gets no default.** The rule covers fields, not a method's local variables. An object variable declared without `new` isn't a usable object:
 
 ```java run
 import static java.lang.IO.println;
@@ -269,8 +268,7 @@ public class Main {
 
 A constructor has no return type, not even `void`. Its job is to initialize, and `new` is what returns the object. A constructor isn't a method, so you can't call it by name. `new` runs it, and so can another constructor, as you'll see below.
 
-**The idea.**
-*The mechanics.* `new` works in a fixed order <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 12.5">[6]</abbr></a>:
+Here's how `new` works. It runs in a fixed order <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 12.5">[6]</abbr></a>:
 
 1. It allocates the object and sets every field to its default ([Section 1](#1-a-class-bundles-fields-and-methods)).
 2. It runs the field initializers, such as `int width = 1;`, and then the constructor body.
@@ -278,7 +276,7 @@ A constructor has no return type, not even `void`. Its job is to initialize, and
 
 If you write **no** constructor, javac adds a **default constructor**: no parameters, and none of your code <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.9" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.8.9">[7]</abbr></a>. That's why `new Rectangle()` worked in [Section 1](#1-a-class-bundles-fields-and-methods). The moment you declare *any* constructor, javac stops adding it.
 
-*Concrete bite.* So once you add a constructor that takes arguments, you can no longer call `new Rectangle()`:
+**See it in action.** So once you add a constructor that takes arguments, you can no longer call `new Rectangle()`:
 
 ```java run
 import static java.lang.IO.println;
@@ -406,7 +404,7 @@ Main.java:12: error: cannot reference width before supertype constructor has bee
 
 The message says "supertype constructor" because `this(5, 5)` will, in turn, call the superclass constructor. Until that has happened, the object isn't ready to use. On older JDKs, both of these programs fail with `call to this must be first statement in constructor`, and you'll still see code written around that old rule.
 
-*Watch out: a constructor with a return type.* Write `void` in front of a constructor, and it becomes an ordinary method that happens to share the class's name:
+**Watch out: a constructor with a return type.** Write `void` in front of a constructor, and it becomes an ordinary method that happens to share the class's name:
 
 ```java run
 import static java.lang.IO.println;
@@ -483,10 +481,9 @@ public class Main {
 
 `this` is the current object <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.8.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.8.3">[12]</abbr></a>. In a constructor, it's the object being built. In an instance method, it's the object the method was called on.
 
-**The idea.**
-*The mechanics.* `this` is an implicit reference to the receiver object. When a local variable or parameter shares a field's name, the nearer (local) name wins whenever you write the name on its own. `this.name` selects the field.
+`this` is an implicit reference to the receiver object. When a local variable or parameter shares a field's name, the nearer (local) name wins whenever you write the name on its own. `this.name` selects the field.
 
-*Concrete bite.* Forget the `this.`, and the assignment does nothing useful. It assigns the parameter to itself and leaves the field at its default:
+**See it in action.** Forget the `this.`, and the assignment does nothing useful. It assigns the parameter to itself and leaves the field at its default:
 
 ```java run
 import static java.lang.IO.println;
@@ -573,10 +570,9 @@ b -> cls: "instance of"
 
 **Analysis.** `a` and `b` are two distinct `Counter` objects. Incrementing `a` twice and `b` once left `a.count` at `2` and `b.count` at `1`. They never got in each other's way, because each one holds its own `count`. The diagram shows two separate objects, both described by the one `Counter` class.
 
-**The idea.**
-*The mechanics.* `new` allocates a fresh object with its own fields. An object variable holds a **reference** to one such object. Assigning one object variable to another (`c = a`) copies the *reference*, not the object, so both names point at the **same** object.
+`new` allocates a fresh object with its own fields. An object variable holds a **reference** to one such object. Assigning one object variable to another (`c = a`) copies the *reference*, not the object, so both names point at the **same** object.
 
-*Concrete bite.* That's **aliasing**: two variables, one object. A change through either one shows up through both:
+**See it in action.** That's **aliasing**: two variables, one object. A change through either one shows up through both:
 
 ```java run
 import static java.lang.IO.println;

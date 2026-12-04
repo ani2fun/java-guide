@@ -33,11 +33,11 @@ Thread scheduling is nondeterministic, so several outputs below vary from run to
 
 <div style="border-left:4px solid #15448e;background:rgba(21,68,142,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-📘 **How to read the "The idea" boxes.** Each one is built in three moves:
+📘 **How each section is built.** After a program's output and its **Analysis**, a section makes three moves:
 
-1. **The mechanics** — what the compiler and the JVM *do*.
-2. **A concrete bite** — a specific, runnable failure (often a real compiler error), shown so the trap is visible.
-3. **The earned rule** — the decision heuristic, now justified rather than asserted, plus its cost.
+1. It explains what the compiler and the JVM *do*.
+2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
+3. 💡 **Earned rule** gives the decision heuristic, now justified rather than asserted, plus its cost.
 
 </div>
 
@@ -141,13 +141,12 @@ put 5   buffer=[4, 5]
 - The buffer never exceeds its capacity, and no thread spins burning CPU: waiting threads stay parked until they're notified.
 - Both methods synchronize on the *same* object, the buffer. Its lock is both the mutual-exclusion guard *and* the place where waiters sleep.
 
-**The idea.**
-*The mechanics.* Think of every monitor as having two rooms. The **entry queue** holds threads that are `BLOCKED`, trying to acquire the lock. The **wait set** holds threads that held the lock and then called `wait()`.
+Think of every monitor as having two rooms. The **entry queue** holds threads that are `BLOCKED`, trying to acquire the lock. The **wait set** holds threads that held the lock and then called `wait()`.
 
 - `wait()` releases the lock and moves the thread into the wait set, in a single step.
 - `notifyAll()` moves everyone in the wait set back toward the lock. They re-acquire it one at a time, and — thanks to the `while` loop — re-check the condition before going on.
 
-*Concrete bite.* There are two classic mistakes. First, calling `wait()` without holding the monitor fails immediately:
+**See it in action.** There are two classic mistakes. First, calling `wait()` without holding the monitor fails immediately:
 
 ```java run
 public class Main {
@@ -370,12 +369,11 @@ Break *any one* of them, and you prevent deadlock. The two practical breaks are 
 
 With a timeout, a thread gives up waiting and releases what it holds, as [Section 3](#3-reentrantlock-a-lock-as-an-object) shows. And notice what the output *doesn't* show: no exception, no stack trace. A deadlocked server stops answering.
 
-**The idea.**
-*The mechanics.* Each `synchronized (x)` blocks until `x`'s monitor is free, while *keeping* every monitor it already holds. The scheduler has no insight into your intent: it parks t1 on B's entry queue, and t2 on A's.
+Each `synchronized (x)` blocks until `x`'s monitor is free, while *keeping* every monitor it already holds. The scheduler has no insight into your intent: it parks t1 on B's entry queue, and t2 on A's.
 
 A parked thread releases nothing, so the cycle is permanent. The JVM can *detect* the cycle after the fact (that's what `jstack` does), but it won't break it.
 
-*Concrete bite.* The window for this bug depends on timing. Remove the two `pause()` calls, and the program *usually* completes, because one thread grabs both locks before the other even starts. Without the pauses, all 30 runs on JDK 25 completed, even though the bug was still there. With them, 10 out of 10 hung.
+**See it in action.** The window for this bug depends on timing. Remove the two `pause()` calls, and the program *usually* completes, because one thread grabs both locks before the other even starts. Without the pauses, all 30 runs on JDK 25 completed, even though the bug was still there. With them, 10 out of 10 hung.
 
 That's what makes deadlock the cruelest concurrency bug: it passes tests for months, then freezes production the day the load reshuffles the timing.
 
@@ -453,10 +451,9 @@ both finished — no deadlock
 
 The `try`/`finally` shape isn't optional style. `synchronized` releases its monitor on *any* exit, whether normal or through an exception <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.19" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.19">[6]</abbr></a>. `ReentrantLock` doesn't.
 
-**The idea.**
-*The mechanics.* **Reentrant** means the thread holding the lock may acquire it again, as with nested `synchronized` blocks on one object. `tryLock(timeout)` parks the thread with a deadline, and returns `false` when the deadline expires. `newCondition()` gives you `await`/`signal`/`signalAll` — [Section 1](#1-waiting-for-a-condition-wait-notify-and-guarded-blocks)'s wait set as a named object. A lock can have several conditions, such as one for "not full" and one for "not empty", so you wake only the threads whose condition changed.
+**Reentrant** means the thread holding the lock may acquire it again, as with nested `synchronized` blocks on one object. `tryLock(timeout)` parks the thread with a deadline, and returns `false` when the deadline expires. `newCondition()` gives you `await`/`signal`/`signalAll` — [Section 1](#1-waiting-for-a-condition-wait-notify-and-guarded-blocks)'s wait set as a named object. A lock can have several conditions, such as one for "not full" and one for "not empty", so you wake only the threads whose condition changed.
 
-*Concrete bite: `unlock()` outside `finally`.* An exception between `lock()` and `unlock()` skips the unlock, and the lock then outlives the thread that took it:
+**See it in action: `unlock()` outside `finally`.** An exception between `lock()` and `unlock()` skips the unlock, and the lock then outlives the thread that took it:
 
 ```java run
 // ⚠️ ANTI-PATTERN — unlock() is not in a finally, so an exception skips it.  Do not copy it.
@@ -544,7 +541,7 @@ lock still held: false
 main can lock it: true
 ```
 
-*Edge: the back-off needs its jitter.* Without the random sleep, the back-off loop above can **livelock**. Two threads moving in perfect step could acquire, fail and release forever: always busy, never making progress. The random delay is load-bearing, not decoration.
+**Edge: the back-off needs its jitter.** Without the random sleep, the back-off loop above can **livelock**. Two threads moving in perfect step could acquire, fail and release forever: always busy, never making progress. The random delay is load-bearing, not decoration.
 
 **Readers can share.** Many structures are read far more often than they're written, and two readers can't corrupt each other. A `ReadWriteLock` holds a pair of locks: "The read lock may be held simultaneously by multiple reader threads, so long as there are no writers. The write lock is exclusive" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/locks/ReadWriteLock.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.concurrent.locks.ReadWriteLock">[8]</abbr></a>.
 
@@ -718,14 +715,13 @@ all 3 arrived: round 2 done
 the same barrier served 2 rounds
 ```
 
-**The idea.**
-*The mechanics.* All three are [Section 1](#1-waiting-for-a-condition-wait-notify-and-guarded-blocks)'s pattern (state + lock + wait-until-condition), packaged with the loops and notifications already written for you:
+All three are [Section 1](#1-waiting-for-a-condition-wait-notify-and-guarded-blocks)'s pattern (state + lock + wait-until-condition), packaged with the loops and notifications already written for you:
 
 - A latch's condition is `count == 0`, and it never resets.
 - A semaphore's condition is `permits > 0`, which `release()` restores.
 - A barrier's condition is "all N have arrived", after which it resets.
 
-*Concrete bite.* Choose by lifecycle, not by surface similarity. Both traps below are documented in the API, and both run without any error:
+**See it in action.** Choose by lifecycle, not by surface similarity. Both traps below are documented in the API, and both run without any error:
 
 - A latch is "a one-shot phenomenon -- the count cannot be reset" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/CountDownLatch.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.concurrent.CountDownLatch">[10]</abbr></a>. Once it hits zero, `await()` returns immediately, forever. Reuse it for round two, and round two doesn't wait at all.
 - A semaphore has no owner: "There is no requirement that a thread that releases a permit must have acquired that permit" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Semaphore.html#release()" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.concurrent.Semaphore.release()">[11]</abbr></a>. Release on a path that never acquired, and you've minted an extra permit.
@@ -870,13 +866,12 @@ queue -> c2
 
 The diagram is the shape to remember: the queue is the *only* shared state, and the library owns it.
 
-**The idea.**
-*The mechanics.* In OpenJDK 25, `ArrayBlockingQueue` is a fixed ring buffer guarded by one `ReentrantLock` with two `Condition`s, `notEmpty` and `notFull` <a href="https://github.com/openjdk/jdk25u/blob/master/src/java.base/share/classes/java/util/concurrent/ArrayBlockingQueue.java" target="_blank" rel="noopener noreferrer"><abbr title="OpenJDK 25 source, java/util/concurrent/ArrayBlockingQueue.java">[13]</abbr></a>. That's [Section 3](#3-reentrantlock-a-lock-as-an-object)'s tools arranged into [Section 1](#1-waiting-for-a-condition-wait-notify-and-guarded-blocks)'s design, waking only the side whose condition changed. Two relatives keep the same contract, with different trade-offs <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/BlockingQueue.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.concurrent.LinkedBlockingQueue and SynchronousQueue">[12]</abbr></a>:
+In OpenJDK 25, `ArrayBlockingQueue` is a fixed ring buffer guarded by one `ReentrantLock` with two `Condition`s, `notEmpty` and `notFull` <a href="https://github.com/openjdk/jdk25u/blob/master/src/java.base/share/classes/java/util/concurrent/ArrayBlockingQueue.java" target="_blank" rel="noopener noreferrer"><abbr title="OpenJDK 25 source, java/util/concurrent/ArrayBlockingQueue.java">[13]</abbr></a>. That's [Section 3](#3-reentrantlock-a-lock-as-an-object)'s tools arranged into [Section 1](#1-waiting-for-a-condition-wait-notify-and-guarded-blocks)'s design, waking only the side whose condition changed. Two relatives keep the same contract, with different trade-offs <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/BlockingQueue.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.concurrent.LinkedBlockingQueue and SynchronousQueue">[12]</abbr></a>:
 
 - `LinkedBlockingQueue` is optionally bounded. Its source uses separate locks for the head and the tail, so a producer and a consumer don't contend with each other.
 - `SynchronousQueue` has no capacity at all: "each insert operation must wait for a corresponding remove operation by another thread". It's a direct hand-off.
 
-*Concrete bite.* The tempting shortcut is a plain `ArrayDeque` guarded by `synchronized`. But then *empty* and *full* become your problem again. `poll()` returns `null`, and you're back to busy-polling in a sleep loop, or to hand-written `wait`/`notify`. The blocking in `BlockingQueue` isn't a convenience feature — it *is* the coordination.
+**See it in action.** The tempting shortcut is a plain `ArrayDeque` guarded by `synchronized`. But then *empty* and *full* become your problem again. `poll()` returns `null`, and you're back to busy-polling in a sleep loop, or to hand-written `wait`/`notify`. The blocking in `BlockingQueue` isn't a convenience feature — it *is* the coordination.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 

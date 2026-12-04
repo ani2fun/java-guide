@@ -28,11 +28,11 @@ Every output below was produced by compiling and running the code on Java 25.
 
 <div style="border-left:4px solid #15448e;background:rgba(21,68,142,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-📘 **How to read the "The idea" boxes.** Each one is built in three moves:
+📘 **How each section is built.** After a program's output and its **Analysis**, a section makes three moves:
 
-1. **The mechanics** — what the compiler and the JVM *do*.
-2. **A concrete bite** — a specific, runnable failure (often a real compiler error), shown so the trap is visible.
-3. **The earned rule** — the decision heuristic, now justified rather than asserted, plus its cost.
+1. It explains what the compiler and the JVM *do*.
+2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
+3. 💡 **Earned rule** gives the decision heuristic, now justified rather than asserted, plus its cost.
 
 </div>
 
@@ -90,10 +90,9 @@ done
 - It skipped the `println("parsed: ...")` for that iteration.
 - One bad input no longer sinks the whole program.
 
-**The idea.**
-*The mechanics.* When code in a `try` throws, the JVM abandons the rest of the `try` block. It looks for a `catch` whose type matches the exception (here, `NumberFormatException`). If one matches, its body runs, and execution continues after the whole `try`/`catch`. The thrown object (`e`) carries the details: a message and a stack trace.
+When code in a `try` throws, the JVM abandons the rest of the `try` block. It looks for a `catch` whose type matches the exception (here, `NumberFormatException`). If one matches, its body runs, and execution continues after the whole `try`/`catch`. The thrown object (`e`) carries the details: a message and a stack trace.
 
-*Concrete bite.* The win here is targeted recovery. You guard only the operations that can fail, and the handler decides what "recover" means (skip, retry, use a default). Catch too broadly (`catch (Exception e)`), and you may swallow bugs you need to see. Catch the *specific* type, and unexpected exceptions still propagate.
+**See it in action.** The win here is targeted recovery. You guard only the operations that can fail, and the handler decides what "recover" means (skip, retry, use a default). Catch too broadly (`catch (Exception e)`), and you may swallow bugs you need to see. Catch the *specific* type, and unexpected exceptions still propagate.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
@@ -157,10 +156,9 @@ Exception in thread "main" java.lang.ArithmeticException: / by zero
 
 **Analysis.** `divide` can throw `ArithmeticException`. Since that's an *unchecked* exception, it needed no `throws` and no `try`. The code compiled without complaint, ran `divide(10, 2)` without trouble (`5`), and then threw on `divide(10, 0)`. Unchecked exceptions represent bugs (a zero divisor, a null dereference, a bad index) that the compiler doesn't force you to anticipate everywhere.
 
-**The idea.**
-*The mechanics.* The compiler keeps track of *checked* exceptions: any code that can throw one must either `catch` it or declare it with `throws` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 11.2">[2]</abbr></a>. `RuntimeException`s and `Error`s are exempt. They could happen almost anywhere, so requiring declarations for them would be unbearable.
+The compiler keeps track of *checked* exceptions: any code that can throw one must either `catch` it or declare it with `throws` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 11.2">[2]</abbr></a>. `RuntimeException`s and `Error`s are exempt. They could happen almost anywhere, so requiring declarations for them would be unbearable.
 
-*Concrete bite.* Call something that throws a *checked* exception without handling it, and the compiler refuses:
+**See it in action.** Call something that throws a *checked* exception without handling it, and the compiler refuses:
 
 ```java run
 import java.io.IOException;
@@ -230,10 +228,9 @@ skipped 2: ArrayIndexOutOfBoundsException
 
 **Analysis.** Index 1 held `"ten"`, so `parseInt` threw a `NumberFormatException`. Index 2 is past the end of the two-element array, so `parts[i]` threw an `ArrayIndexOutOfBoundsException`. One clause caught both, and `e.getClass()` reported which one had arrived.
 
-**The idea.**
-*The mechanics.* In a multi-catch, `e` has the closest common supertype of the listed types, so you can call only the methods they share. `e` is also implicitly `final`, which means the handler can't assign to it <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.20">[4]</abbr></a>.
+In a multi-catch, `e` has the closest common supertype of the listed types, so you can call only the methods they share. `e` is also implicitly `final`, which means the handler can't assign to it <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.20">[4]</abbr></a>.
 
-*Concrete bite.* The alternatives may not be related by subclassing <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.20">[4]</abbr></a>. `NumberFormatException` extends `IllegalArgumentException`, so listing both is redundant — and javac tells you so:
+**See it in action.** The alternatives may not be related by subclassing <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.20">[4]</abbr></a>. `NumberFormatException` extends `IllegalArgumentException`, so listing both is redundant — and javac tells you so:
 
 ```java run
 import static java.lang.IO.println;
@@ -260,7 +257,7 @@ Main.java:7: error: Alternatives in a multi-catch statement cannot be related by
 
 Keep only `IllegalArgumentException`, since it already catches its subclass.
 
-*Watch out: a general `catch` before a specific one.* Clauses are tried in order. Put `catch (Exception e)` first, and it catches everything, so a later `catch (NumberFormatException e)` could never run. That's a compile-time error <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.2.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 11.2.3">[3]</abbr></a>:
+**Watch out: a general `catch` before a specific one.** Clauses are tried in order. Put `catch (Exception e)` first, and it catches everything, so a later `catch (NumberFormatException e)` could never run. That's a compile-time error <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.2.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 11.2.3">[3]</abbr></a>:
 
 ```java run
 import static java.lang.IO.println;
@@ -354,8 +351,7 @@ denied: need 100, have 50
 
 The custom type turns the failure into a named, catchable thing with its own data.
 
-**The idea.**
-*The mechanics.* `throw` stops the current method and propagates the exception up the call stack. Each caller in turn is abandoned, until a matching `catch` turns up. If none does, the thread ends, and by default a **stack trace** is printed: first the exception, then one `at` line per method it passed through, innermost first. `throws` declares that propagation in the method's signature.
+`throw` stops the current method and propagates the exception up the call stack. Each caller in turn is abandoned, until a matching `catch` turns up. If none does, the thread ends, and by default a **stack trace** is printed: first the exception, then one `at` line per method it passed through, innermost first. `throws` declares that propagation in the method's signature.
 
 In this example, no method catches the exception, so the trace shows the whole path:
 
@@ -391,7 +387,7 @@ Exception in thread "main" java.lang.IllegalArgumentException: negative age: -5
 
 Read it from the top down. The first `at` line is where the exception was thrown: `checkAge`, line 6. Each line below it is a caller that was waiting: `register` at line 11, then `main` at line 15. When you're debugging, the first line under the message is the one to open first.
 
-*Concrete bite.* A custom exception beats a generic one (`throw new Exception("...")`). Callers can `catch (InsufficientFundsException e)` specifically, and tell it apart from other failures. The type itself documents the condition, and the message (`super(msg)`) and any extra fields travel with it to the handler.
+**See it in action.** A custom exception beats a generic one (`throw new Exception("...")`). Callers can `catch (InsufficientFundsException e)` specifically, and tell it apart from other failures. The type itself documents the condition, and the message (`super(msg)`) and any extra fields travel with it to the handler.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
@@ -467,8 +463,7 @@ from try
 
 `finally` intercepts every exit path, including a `return` in the middle of the `try`. That's what makes it reliable for cleanup.
 
-**The idea.**
-*The mechanics.* Whatever ends the `try` — completion, an exception, or a `return` — the `finally` block runs on the way out <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.20.2">[5]</abbr></a>. For a `return`, the value is computed first, then `finally` runs, and then control leaves.
+Whatever ends the `try` — completion, an exception, or a `return` — the `finally` block runs on the way out <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.20.2">[5]</abbr></a>. For a `return`, the value is computed first, then `finally` runs, and then control leaves.
 
 Because the value is computed *before* `finally` runs, changing the variable inside `finally` doesn't change what the method returns:
 
@@ -499,7 +494,7 @@ returned: 1
 
 The `return x` had already copied `1` aside. `finally` changed the variable, not the saved value. (With an object, `finally` could still change the object's *contents*, since the saved value is a reference to the same object.)
 
-*When `finally` doesn't run.* `finally` only runs when control *leaves* the `try`. So it's skipped whenever the thread never leaves:
+**When `finally` doesn't run.** `finally` only runs when control *leaves* the `try`. So it's skipped whenever the thread never leaves:
 
 - `System.exit` is called inside the `try`. It shuts down the JVM and never returns <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Runtime.html" target="_blank" rel="noopener noreferrer"><abbr title="java.lang.Runtime, Java SE 25 API (exit)">[11]</abbr></a>.
 - The process is killed (for example `kill -9`), the JVM crashes, or the machine loses power.
@@ -558,9 +553,9 @@ hook: cleaning up
 
 `finally` still didn't get its chance, but the hook did. Hooks also run when the program ends normally or on Ctrl+C. They don't run on a hard kill or a crash, and nothing can.
 
-*Concrete bite.* The surprise is that `finally ran` comes before `from try`, because people expect a `return` to leave immediately. It doesn't. `finally` always gets its turn first — and that's the whole point. You can release the lock or close the file, even if you bailed out early.
+**See it in action.** The surprise is that `finally ran` comes before `from try`, because people expect a `return` to leave immediately. It doesn't. `finally` always gets its turn first — and that's the whole point. You can release the lock or close the file, even if you bailed out early.
 
-*Watch out: a `return` inside `finally`.* If `finally` itself ends abruptly, through a `return` or a `throw`, that outcome replaces the `try`'s, and the original exception is discarded <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.20.2">[5]</abbr></a>:
+**Watch out: a `return` inside `finally`.** If `finally` itself ends abruptly, through a `return` or a `throw`, that outcome replaces the `try`'s, and the original exception is discarded <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.20.2">[5]</abbr></a>:
 
 ```java run
 import static java.lang.IO.println;
@@ -637,8 +632,7 @@ The only requirement is the type: `AutoCloseable` is an interface with a single 
 
 With several resources, separate them with `;`. They close in the reverse order of opening, so `try (Resource a = new Resource("A"); Resource b = new Resource("B"))` prints open A, open B, then close B, close A. A later resource may depend on an earlier one (a reader built on a file), so it gets closed while the earlier one still works.
 
-**The idea.**
-*The mechanics.* The compiler expands `try (R r = ...)` into a `try`/`finally` that calls `r.close()` on exit <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.20.3.1">[7]</abbr></a>. So there *is* a `finally` — you don't write it. In outline, the compiler produces something like this (a simplified sketch, not something you'd write yourself):
+The compiler expands `try (R r = ...)` into a `try`/`finally` that calls `r.close()` on exit <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.20.3.1">[7]</abbr></a>. So there *is* a `finally` — you don't write it. In outline, the compiler produces something like this (a simplified sketch, not something you'd write yourself):
 
 ```java
 // requires: an enclosing method and the Resource class — a sketch of the compiler's expansion, not runnable
@@ -700,7 +694,7 @@ suppressed: close of file failed
 
 **Analysis.** The resource was closed before the `catch` ran. The body's `body failed` is the exception that arrived, so the real cause isn't lost. The `close()` failure rode along with it, and `getSuppressed()` <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Throwable.html" target="_blank" rel="noopener noreferrer"><abbr title="java.lang.Throwable, Java SE 25 API (getSuppressed)">[12]</abbr></a> returned it.
 
-*Concrete bite.* The alternative — a manual `finally { r.close(); }` — is where leaks hide. Forget it, get the ordering wrong, or let `close()` itself throw and mask the real error, and a file handle or connection leaks.
+**See it in action.** The alternative — a manual `finally { r.close(); }` — is where leaks hide. Forget it, get the ordering wrong, or let `close()` itself throw and mask the real error, and a file handle or connection leaks.
 
 The masking is the subtle one, so let's watch it happen. This fake log file simulates a real-world failure: writing fails because the disk is full, and then closing fails too, because the stream is now in a bad state. The same work is done twice, once closed by hand and once with `try`-with-resources:
 
@@ -779,7 +773,7 @@ Imagine reading that log in production. It says `stream closed`, so you go hunti
 
 The work was identical in both. The only difference is who wrote the cleanup: you, or the compiler. `try`-with-resources removes that whole class of bug by construction. The close isn't optional, and it isn't yours to forget.
 
-*Adding your own `catch` and `finally`.* A `try`-with-resources can still have its own `catch` and `finally` clauses. The key is the order: the resource is closed *first*, as soon as the body ends, and only then do your `catch` and `finally` run <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.20.3.2">[13]</abbr></a>:
+**Adding your own `catch` and `finally`.** A `try`-with-resources can still have its own `catch` and `finally` clauses. The key is the order: the resource is closed *first*, as soon as the body ends, and only then do your `catch` and `finally` run <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.20.3.2">[13]</abbr></a>:
 
 ```java run
 import static java.lang.IO.println;

@@ -30,11 +30,11 @@ This lesson builds on [sorting a `List`](/synapse/programming-languages/java/cor
 
 <div style="border-left:4px solid #15448e;background:rgba(21,68,142,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-📘 **How to read the "The idea" boxes.** Each one is built in three moves:
+📘 **How each section is built.** After a program's output and its **Analysis**, a section makes three moves:
 
-1. **The mechanics** — what the library and the JVM *do*.
-2. **A concrete bite** — a specific, runnable failure, shown so the trap is visible.
-3. **The earned rule** — the decision heuristic, now justified rather than asserted, plus its cost.
+1. It explains what the library and the JVM *do*.
+2. **See it in action** shows a specific, runnable failure, so the trap is visible.
+3. 💡 **Earned rule** gives the decision heuristic, now justified rather than asserted, plus its cost.
 
 </div>
 
@@ -117,10 +117,9 @@ public class Main {
 Today is 2026-09-30
 ```
 
-**The idea.**
-*The mechanics.* Before it builds anything, `LocalDate.of` checks its arguments against the calendar. The month must be 1 to 12, and the day must exist in that month of that year <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDate.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.LocalDate.of">[2]</abbr></a>.
+Before it builds anything, `LocalDate.of` checks its arguments against the calendar. The month must be 1 to 12, and the day must exist in that month of that year <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDate.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.LocalDate.of">[2]</abbr></a>.
 
-*Concrete bite.* 2023 wasn't a leap year, so it had no 29 February. This program compiles fine, then stops at run time:
+**See it in action.** 2023 wasn't a leap year, so it had no 29 February. This program compiles fine, then stops at run time:
 
 ```java run
 import java.time.LocalDate;
@@ -142,7 +141,7 @@ before
 Exception in thread "main" java.time.DateTimeException: Invalid date 'February 29' as '2023' is not a leap year
 ```
 
-*Watch out: throwing the result away.* Every `java.time` object is **immutable**: once built, it never changes <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDate.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.LocalDate: &quot;This class is immutable and thread-safe&quot;">[2]</abbr></a>. So `plusDays` can't move a date. Instead, it returns a *new* date, and the old one stays exactly where it was. It's the same trap you met with [`greeting.toUpperCase();`](/synapse/programming-languages/java/first-steps/strings-the-basics) on a String:
+**Watch out: throwing the result away.** Every `java.time` object is **immutable**: once built, it never changes <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDate.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.LocalDate: &quot;This class is immutable and thread-safe&quot;">[2]</abbr></a>. So `plusDays` can't move a date. Instead, it returns a *new* date, and the old one stays exactly where it was. It's the same trap you met with [`greeting.toUpperCase();`](/synapse/programming-languages/java/first-steps/strings-the-basics) on a String:
 
 ```java run
 import java.time.LocalDate;
@@ -215,10 +214,9 @@ public class Main {
 
 **Analysis.** 31 January plus one month would be 31 February, which doesn't exist. So `plusMonths` picks the **last valid day** of February instead: the 29th, since 2024 is a leap year. Adding two months at once gives 31 March. But adding one month, then another, gives 29 March, because the first step already lost the 31st.
 
-**The idea.**
-*The mechanics.* `plusMonths` works in three steps. It adds to the month, checks whether the day exists in the new month, and if it doesn't, moves the day back to that month's last day <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDate.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.LocalDate.plusMonths">[2]</abbr></a>. A missing day never makes it throw, and never spills over into the following month. `plusYears` does the same thing for 29 February.
+`plusMonths` works in three steps. It adds to the month, checks whether the day exists in the new month, and if it doesn't, moves the day back to that month's last day <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDate.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.LocalDate.plusMonths">[2]</abbr></a>. A missing day never makes it throw, and never spills over into the following month. `plusYears` does the same thing for 29 February.
 
-*Concrete bite: a billing date that drifts.* Say a customer signs up on 31 January and is billed monthly. If you step the date forward one month at a time, you lose the 31st for good. If you count each bill from the sign-up date, you keep it:
+**See it in action: a billing date that drifts.** Say a customer signs up on 31 January and is billed monthly. If you step the date forward one month at a time, you lose the 31st for good. If you count each bill from the sign-up date, you keep it:
 
 ```java run
 import java.time.LocalDate;
@@ -391,10 +389,9 @@ PT-8H
 
 **Analysis.** A `Duration` never rolls over into days: 25 hours prints as `PT25H`, and `ofDays(2)` becomes `PT48H`, exactly 48 hours. `toMinutes()` gives you the total, while `toHoursPart()` and `toMinutesPart()` give you the pieces for display. And since a `LocalTime` has no date, 17:00 to 9:00 is 8 hours *backwards*, not an overnight shift.
 
-**The idea.**
-*The mechanics.* `Duration.between` measures in seconds, so both ends need a time of day <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Duration.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.Duration.between">[4]</abbr></a>. A `LocalDate` has no seconds to measure.
+`Duration.between` measures in seconds, so both ends need a time of day <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Duration.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.Duration.between">[4]</abbr></a>. A `LocalDate` has no seconds to measure.
 
-*Concrete bite.* Ask for the `Duration` between two dates, and the program compiles fine, then fails at run time:
+**See it in action.** Ask for the `Duration` between two dates, and the program compiles fine, then fails at run time:
 
 ```java run
 import java.time.Duration;
@@ -501,10 +498,9 @@ public class Main {
 
 One instant, three clock readings. Notice that offsets aren't always whole hours: India is 5 hours 30 minutes ahead of UTC.
 
-**The idea.**
-*The mechanics.* A `ZonedDateTime` holds three things: the local date-time, the offset and the zone. Its `equals` compares all three <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/chrono/ChronoZonedDateTime.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.chrono.ChronoZonedDateTime.equals and isEqual">[8]</abbr></a>, while its `isEqual` compares only the instant.
+A `ZonedDateTime` holds three things: the local date-time, the offset and the zone. Its `equals` compares all three <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/chrono/ChronoZonedDateTime.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.chrono.ChronoZonedDateTime.equals and isEqual">[8]</abbr></a>, while its `isEqual` compares only the instant.
 
-*Watch out: `equals` to ask "same moment?"* Take two objects for the same call, one per city. They describe the same moment, yet they aren't `equals`:
+**Watch out: `equals` to ask "same moment?"** Take two objects for the same call, one per city. They describe the same moment, yet they aren't `equals`:
 
 ```java run
 import java.time.LocalDateTime;
@@ -533,7 +529,7 @@ isEqual: true
 
 That's the [equals contract](/synapse/programming-languages/java/core-libraries/equals-and-hashcode) at work. `equals` answers "same value?", and a New York reading and a Tokyo reading are different values. To ask "same moment?", use `isEqual`, or compare the two `toInstant()` results.
 
-*Concrete bite: a zone name must be exact.* `ZoneId.of` looks the name up, and even a near miss fails at run time <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/ZoneId.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.ZoneId.of">[6]</abbr></a>:
+**See it in action: a zone name must be exact.** `ZoneId.of` looks the name up, and even a near miss fails at run time <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/ZoneId.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.ZoneId.of">[6]</abbr></a>:
 
 ```java run
 import java.time.ZoneId;
@@ -641,13 +637,12 @@ later:   2024-11-03T01:30-05:00[America/New_York]
 
 **Analysis.** In the gap, 02:30 moved **forward by the length of the gap**, landing on 03:30. In the overlap, 01:30 took the **earlier** offset, `-04:00` (summer time). If you want the second 01:30, `withLaterOffsetAtOverlap()` picks it: `-05:00`, one hour later in real time.
 
-**The idea.**
-*The mechanics.* `ZonedDateTime` has two kinds of addition <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/ZonedDateTime.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.ZonedDateTime.plusDays and plusHours">[7]</abbr></a>:
+In practice, `ZonedDateTime` has two kinds of addition <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/ZonedDateTime.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.ZonedDateTime.plusDays and plusHours">[7]</abbr></a>:
 
 - `plusDays`, `plusMonths` and `plusYears` work on the **local** time-line. They change the calendar, keep the clock reading, and then look up the offset again.
 - `plusHours`, `plusMinutes` and `plusSeconds` work on the **instant** time-line. They add exact elapsed time.
 
-*Concrete bite.* Picture an alarm set for 09:00 on 9 March. "Tomorrow" and "24 hours later" give different answers, because 10 March is only 23 hours long:
+**See it in action.** Picture an alarm set for 09:00 on 9 March. "Tomorrow" and "24 hours later" give different answers, because 10 March is only 23 hours long:
 
 ```java run
 import java.time.Duration;
@@ -741,10 +736,9 @@ Tuesday, 5 March 2024, 2:07 PM
 
 **Analysis.** One formatter handles both formatting and parsing. The second formatter also takes a **`Locale`**, `Locale.US`, which fixes the language of `Tuesday`, `March` and `PM`. Without one, a formatter falls back on the machine's default locale <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/format/DateTimeFormatter.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, DateTimeFormatter.ofPattern(String)">[9]</abbr></a>, and month names change from machine to machine. Since a formatter is immutable, you can safely share one instance.
 
-**The idea.**
-*The mechanics.* The formatter reads each letter as a field, without checking whether the combination makes sense. It has no way of knowing you meant the month when you wrote the minute.
+The formatter reads each letter as a field, without checking whether the combination makes sense. It has no way of knowing you meant the month when you wrote the minute.
 
-*Concrete bite: three wrong letters, no error.* Every line below compiles and runs, yet two of them print a wrong date without any warning:
+**See it in action: three wrong letters, no error.** Every line below compiles and runs, yet two of them print a wrong date without any warning:
 
 ```java run
 import java.time.LocalDate;
@@ -778,7 +772,7 @@ YYYY -> 2025-12-30
 - `hh` printed `02`: that's 14:07 on a 12-hour clock, with no `a` to say PM.
 - `YYYY` is the **week-based year** <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/format/DateTimeFormatter.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, DateTimeFormatter pattern letter Y">[9]</abbr></a>. The week containing 30 December 2024 counts as week 1 of 2025, so the date printed a year late. The bug shows up only in the few days around New Year, which is exactly why it tends to survive testing.
 
-*Watch out: parsing text that isn't ISO.* Without a formatter, `LocalDate.parse` accepts only ISO-8601:
+**Watch out: parsing text that isn't ISO.** Without a formatter, `LocalDate.parse` accepts only ISO-8601:
 
 ```java run
 import java.time.LocalDate;

@@ -31,11 +31,11 @@ Every output below was produced by compiling and running the code on Java 25.
 
 <div style="border-left:4px solid #15448e;background:rgba(21,68,142,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-📘 **How to read the "The idea" boxes.** Each one is built in three moves:
+📘 **How each section is built.** After a program's output and its **Analysis**, a section makes three moves:
 
-1. **The mechanics** — what the compiler and the JVM *do*.
-2. **A concrete bite** — a specific, runnable failure (often a real compiler error), shown so the trap is visible.
-3. **The earned rule** — the decision heuristic, now justified rather than asserted, plus its cost.
+1. It explains what the compiler and the JVM *do*.
+2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
+3. 💡 **Earned rule** gives the decision heuristic, now justified rather than asserted, plus its cost.
 
 </div>
 
@@ -87,8 +87,7 @@ unknown
 
 **Analysis.** `o instanceof String s` did three things at once: it checked the type, cast the value, and bound `s`. That's why the branch could call `s.length()` without an explicit `(String) o`. Likewise, `i` was a ready-to-use `Integer`. Compare that with the old style from [`equals`](/synapse/programming-languages/java/core-libraries/equals-and-hashcode): `if (!(o instanceof Point)) return false; Point p = (Point) o;` The pattern collapses the redundant cast away.
 
-**The idea.**
-*The mechanics.* The compiler introduces the binding variable only where the pattern is provably true <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 6.3.1">[5]</abbr></a>. The cast is implicit and guaranteed safe, so you can't get a `ClassCastException` from a mismatched manual cast.
+The compiler introduces the binding variable only where the pattern is provably true <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 6.3.1">[5]</abbr></a>. The cast is implicit and guaranteed safe, so you can't get a `ClassCastException` from a mismatched manual cast.
 
 "Provably true" also covers the code *after* a negated test that returns. So the early-exit style works too:
 
@@ -117,9 +116,9 @@ public class Main {
 
 The `if` returns whenever `o` isn't a `String`. So on the line after it, `o` must be a `String`, and `s` is in scope there <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3.2.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 6.3.2.2">[10]</abbr></a>.
 
-*Concrete bite.* The redundancy this removes is real. The classic `instanceof` + cast names the type twice, and the two can drift apart. The pattern names the type once and binds the result, so there's no second cast to get wrong.
+**See it in action.** The redundancy this removes is real. The classic `instanceof` + cast names the type twice, and the two can drift apart. The pattern names the type once and binds the result, so there's no second cast to get wrong.
 
-*Watch out: a binding where the test may have failed.* With `||`, the right side runs only when the left side is `false` — which is exactly when `s` was never bound:
+**Watch out: a binding where the test may have failed.** With `||`, the right side runs only when the left side is `false` — which is exactly when `s` was never bound:
 
 ```java run
 import static java.lang.IO.println;
@@ -189,8 +188,7 @@ other
 
 **Analysis.** The `switch` matched each value against the type patterns: a `String` took the first case (binding `s`), an `Integer` took the second, and the `Double` fell through to `default`. This is the [arrow `switch` expression](/synapse/programming-languages/java/control-flow/conditionals), generalized from constants to *types*. Each case both tests the type and binds a usable variable, and the whole thing produces a value.
 
-**The idea.**
-*The mechanics.* The `switch` evaluates the selector once, then tries each `case` pattern from top to bottom, running the first one that matches and binding its variable. A pattern `switch` must be **exhaustive**: some case has to match every possible value <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.11.1.1">[7]</abbr></a>. That's true for a `switch` *statement* with patterns too, not only for an expression. With `Object` as the selector type, there are unboundedly many possible types, so you need a `default`.
+The `switch` evaluates the selector once, then tries each `case` pattern from top to bottom, running the first one that matches and binding its variable. A pattern `switch` must be **exhaustive**: some case has to match every possible value <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.11.1.1">[7]</abbr></a>. That's true for a `switch` *statement* with patterns too, not only for an expression. With `Object` as the selector type, there are unboundedly many possible types, so you need a `default`.
 
 Two more tools let you refine the cases <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.11.1">[6]</abbr></a>:
 
@@ -237,9 +235,9 @@ other: 2.5
 
 **Analysis.** `"hi"` matched `String s` three times, but the first two guards were `false`, so it reached the unguarded `case String s`. `null` went to `case null`. And `2.5` is a `Double`, which no case names, so it fell through to `default`.
 
-*Concrete bite.* This replaces the verbose `if (o instanceof A a) … else if (o instanceof B b) …` ladder with a flat, value-producing form. The `default` is required *only* because the selector type (`Object`) is open. Close the type set with `sealed`, and the next section removes even that.
+**See it in action.** This replaces the verbose `if (o instanceof A a) … else if (o instanceof B b) …` ladder with a flat, value-producing form. The `default` is required *only* because the selector type (`Object`) is open. Close the type set with `sealed`, and the next section removes even that.
 
-*Watch out: a `null` selector without `case null`.* `default` doesn't match `null`. Without a `case null`, a `null` selector throws a `NullPointerException` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.11.3">[8]</abbr></a>:
+**Watch out: a `null` selector without `case null`.** `default` doesn't match `null`. Without a `case null`, a `null` selector throws a `NullPointerException` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.11.3">[8]</abbr></a>:
 
 ```java run
 import static java.lang.IO.println;
@@ -267,7 +265,7 @@ Exception in thread "main" java.lang.NullPointerException
 
 To fix it, add `case null ->`, or check for `null` before the `switch`.
 
-*Watch out: a general case before a specific one.* Cases are tried in order. Put `case CharSequence cs` first, and it takes every `String`, so a later `case String s` could never run. javac calls that later case **dominated**, and rejects it <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.11.1">[6]</abbr></a>:
+**Watch out: a general case before a specific one.** Cases are tried in order. Put `case CharSequence cs` first, and it takes every `String`, so a later `case String s` could never run. javac calls that later case **dominated**, and rejects it <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.11.1">[6]</abbr></a>:
 
 ```java run
 import static java.lang.IO.println;
@@ -347,10 +345,9 @@ classDiagram
 
 **Analysis.** `Shape` permits exactly `Circle` and `Square`, so a `switch` that handles both is *complete*. No `default` was needed, and the compiler accepted it. Each case bound the matched shape and computed its area. This is the payoff of the whole design: the type system guarantees that the `switch` covers every case.
 
-**The idea.**
-*The mechanics.* Because `sealed` closes the subtype set <a href="https://openjdk.org/jeps/409" target="_blank" rel="noopener noreferrer"><abbr title="JEP 409: Sealed Classes (JDK 17)">[4]</abbr></a>, the compiler can verify that a `switch` handles every one of them <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.11.1.1">[7]</abbr></a>. Exhaustiveness is checked at compile time, so completeness is *proven*, not assumed.
+Because `sealed` closes the subtype set <a href="https://openjdk.org/jeps/409" target="_blank" rel="noopener noreferrer"><abbr title="JEP 409: Sealed Classes (JDK 17)">[4]</abbr></a>, the compiler can verify that a `switch` handles every one of them <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.11.1.1">[7]</abbr></a>. Exhaustiveness is checked at compile time, so completeness is *proven*, not assumed.
 
-*Concrete bite.* Leave out a permitted case, and it won't compile:
+**See it in action.** Leave out a permitted case, and it won't compile:
 
 ```java run
 sealed interface Shape permits Circle, Square {}
@@ -417,8 +414,7 @@ public class Main {
 
 **Analysis.** `case Circle(double r)` matched a `Circle` and bound its `radius` component to `r` in one step, with no `c.radius()` call. `Rect(double w, double h)` bound both components at once. The pattern mirrors the record's *shape*: you read its data by destructuring it, which is the inverse of constructing it.
 
-**The idea.**
-*The mechanics.* A record pattern matches the record type, then gets each component by invoking its accessor method <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.30.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.30.2">[9]</abbr></a>. Record patterns can nest, and `var` lets the compiler infer a component's type. So a single case can match and destructure nested data, and a guard can test the parts:
+A record pattern matches the record type, then gets each component by invoking its accessor method <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.30.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.30.2">[9]</abbr></a>. Record patterns can nest, and `var` lets the compiler infer a component's type. So a single case can match and destructure nested data, and a guard can test the parts:
 
 ```java run
 import static java.lang.IO.println;
@@ -503,7 +499,7 @@ not a number
 
 Outside patterns, `_` stood in for a loop variable and a `catch` parameter that the code never reads. `_` isn't a name, so you can't read it back: `System.out.println(_)` gives `error: underscore not allowed here`. What you gain is a declaration that says "unused" and that the compiler holds you to.
 
-*Concrete bite.* This is the heart of data-oriented programming:
+**See it in action.** This is the heart of data-oriented programming:
 
 - `sealed` defines the set of shapes data can take.
 - `record`s define each shape's fields.

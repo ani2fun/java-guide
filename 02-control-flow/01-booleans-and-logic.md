@@ -28,11 +28,11 @@ This builds on the [primitive types](/synapse/programming-languages/java/first-s
 
 <div style="border-left:4px solid #15448e;background:rgba(21,68,142,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-📘 **How to read the "The idea" boxes.** Each one is built in three moves:
+📘 **How each section is built.** After a program's output and its **Analysis**, a section makes three moves:
 
-1. **The mechanics** — what the compiler and the JVM *do*.
-2. **A concrete bite** — a specific, runnable failure (often a real compiler error), shown so the trap is visible.
-3. **The earned rule** — the decision heuristic, now justified rather than asserted, plus its cost.
+1. It explains what the compiler and the JVM *do*.
+2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
+3. 💡 **Earned rule** gives the decision heuristic, now justified rather than asserted, plus its cost.
 
 </div>
 
@@ -79,10 +79,9 @@ false
 
 **Analysis.** Two `boolean` variables, two values, printed as `true` and `false`. There's no third option and no numeric stand-in. A `boolean` is *only* ever `true` or `false`.
 
-**The idea.**
-*The mechanics.* `boolean` is a separate type with no link to the integers. C and Python treat zero as false and any other number as true. Java has no conversion from a number to a `boolean` at all.
+`boolean` is a separate type with no link to the integers. C and Python treat zero as false and any other number as true. Java has no conversion from a number to a `boolean` at all.
 
-*Concrete bite.* So assigning a number to a `boolean` doesn't mean "0 is false, 1 is true". It doesn't compile:
+**See it in action.** So assigning a number to a `boolean` doesn't mean "0 is false, 1 is true". It doesn't compile:
 
 ```java run
 import static java.lang.IO.println;
@@ -193,13 +192,12 @@ true
 
 `5` became `5.0` before the test, so the two are equal. `'a'` is the number `97`, and `'b'` is `98`.
 
-**The idea.**
-*The mechanics.* A comparison is an expression whose result type is `boolean`. `==` (two equals signs) is the *question* "are these equal?", while `=` (one equals sign) is the *action* "assign".
+A comparison is an expression whose result type is `boolean`. `==` (two equals signs) is the *question* "are these equal?", while `=` (one equals sign) is the *action* "assign".
 
 - A comparison produces a `boolean`.
 - An assignment produces the value it assigned <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.26" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.26">[4]</abbr></a>.
 
-*Concrete bite.* C accepts `if (x = 5)`, at most with a warning, and treats the `5` as true. It's a classic silent bug. Java catches the slip at compile time, because this assignment's result is an `int`, not a `boolean`:
+**See it in action.** C accepts `if (x = 5)`, at most with a warning, and treats the `5` as true. It's a classic silent bug. Java catches the slip at compile time, because this assignment's result is an `int`, not a `boolean`:
 
 ```java run
 import static java.lang.IO.println;
@@ -223,7 +221,7 @@ Main.java:6: error: incompatible types: int cannot be converted to boolean
 
 `(x = 5)` assigns `5` to `x` and evaluates to the `int` `5`, and storing that in a `boolean` fails to compile. The very typo that compiles and misbehaves in C is a compile error here.
 
-*Watch out: the slip the compiler can't see.* The protection comes from the types. When the variable is itself a `boolean`, the assignment produces a `boolean`, so the typo compiles:
+**Watch out: the slip the compiler can't see.** The protection comes from the types. When the variable is itself a `boolean`, the assignment produces a `boolean`, so the typo compiles:
 
 ```java run
 import static java.lang.IO.println;
@@ -295,7 +293,7 @@ These three build every compound condition you'll ever write. Here are all four 
 | `false` | `true` | `false` | `true` |
 | `false` | `false` | `false` | `false` |
 
-*Watch out: a chained comparison.* In maths, you write "x is between 1 and 10" as 1 < x < 10. Java rejects that:
+**Watch out: a chained comparison.** In maths, you write "x is between 1 and 10" as 1 < x < 10. Java rejects that:
 
 ```java run
 import static java.lang.IO.println;
@@ -339,10 +337,9 @@ true
 false
 ```
 
-**The idea.**
-*The mechanics.* Each operator combines `boolean`s into a `boolean`. `!` binds tightest, then `&&`, then `||`. So `!` applies only to the term it touches, not to a whole expression.
+Each operator combines `boolean`s into a `boolean`. `!` binds tightest, then `&&`, then `||`. So `!` applies only to the term it touches, not to a whole expression.
 
-*Concrete bite.* The precedence of `!` is where intuition lets you down. "Not (a and b)" is **not** the same as "not-a and not-b":
+**See it in action.** The precedence of `!` is where intuition lets you down. "Not (a and b)" is **not** the same as "not-a and not-b":
 
 ```java run
 import static java.lang.IO.println;
@@ -431,10 +428,9 @@ false
 
 **Analysis.** `x` is `0`, so `x != 0` is `false`, and `&&` stops there. The right side, `10 / x`, is **never evaluated**, so the divide-by-zero never happens. The whole expression is `false`, and the program runs cleanly. The first test guarded the second.
 
-**The idea.**
-*The mechanics.* `&&` computes its left operand, and only when that's `true` does it compute the right. `||` is the mirror image: it computes the right only when the left is `false`. The single-character cousins `&` and `|` do **not** short-circuit: they always evaluate both sides <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.23" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.23">[6]</abbr></a>.
+`&&` computes its left operand, and only when that's `true` does it compute the right. `||` is the mirror image: it computes the right only when the left is `false`. The single-character cousins `&` and `|` do **not** short-circuit: they always evaluate both sides <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.23" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.23">[6]</abbr></a>.
 
-*Concrete bite.* Swap `&&` for `&` and the guard is gone. Both sides run, and `10 / 0` throws:
+**See it in action.** Swap `&&` for `&` and the guard is gone. Both sides run, and `10 / 0` throws:
 
 ```java run
 import static java.lang.IO.println;
@@ -549,10 +545,9 @@ The full order, tightest first, for the operators you know so far <a href="https
 | 8 | `\|\|` |
 | 9 (loosest) | `=`, `+=`, and the other assignments |
 
-**The idea.**
-*The mechanics.* Precedence is fixed grammar. The comparisons bind tighter than `&&` and `||`, so `a < b && c < d` already means `(a < b) && (c < d)`. `!` sits on the top level, and `+` binds tighter than any comparison.
+Precedence is fixed grammar. The comparisons bind tighter than `&&` and `||`, so `a < b && c < d` already means `(a < b) && (c < d)`. `!` sits on the top level, and `+` binds tighter than any comparison.
 
-*Concrete bite.* Two everyday lines run straight into those last two rules. Both look fine, and neither compiles:
+**See it in action.** Two everyday lines run straight into those last two rules. Both look fine, and neither compiles:
 
 ```java run
 import static java.lang.IO.println;
@@ -599,7 +594,7 @@ Main.java:7: error: bad operand types for binary operator '>='
 
 `+` ran first and built the text `"adult: 20"`. Then `>=` tried to compare that `String` with `18`. Line 6, with its parentheses, is the fix, and it would print `adult: true`.
 
-*A floating-point caveat.* [Numbers & Arithmetic](/synapse/programming-languages/java/first-steps/numbers-and-arithmetic) showed that `0.1 + 0.2` isn't exactly `0.3`. A `==` test turns that tiny error into a wrong answer:
+**A floating-point caveat.** [Numbers & Arithmetic](/synapse/programming-languages/java/first-steps/numbers-and-arithmetic) showed that `0.1 + 0.2` isn't exactly `0.3`. A `==` test turns that tiny error into a wrong answer:
 
 ```java run
 import static java.lang.IO.println;

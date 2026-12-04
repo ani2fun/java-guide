@@ -26,11 +26,11 @@ This pulls together [conditionals](/synapse/programming-languages/java/control-f
 
 <div style="border-left:4px solid #15448e;background:rgba(21,68,142,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-📘 **How to read the "The idea" boxes.** Each one is built in three moves:
+📘 **How each section is built.** After a program's output and its **Analysis**, a section makes three moves:
 
-1. **The mechanics** — what the compiler and the JVM *do*.
-2. **A concrete bite** — a specific, runnable failure (often a real compiler error), shown so the trap is visible.
-3. **The earned rule** — the decision heuristic, now justified rather than asserted, plus its cost.
+1. It explains what the compiler and the JVM *do*.
+2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
+3. 💡 **Earned rule** gives the decision heuristic, now justified rather than asserted, plus its cost.
 
 </div>
 
@@ -120,10 +120,9 @@ Main.java:9: error: method square in class Main cannot be applied to given types
 
 `required` is the parameter list, and `found` is what the call passed. A `double` argument such as `square(2.5)` fails too, with `possible lossy conversion from double to int`, the rule from [Numbers & Arithmetic](/synapse/programming-languages/java/first-steps/numbers-and-arithmetic).
 
-**The idea.**
-*The mechanics.* A call pauses the caller and binds each argument to the matching parameter. It runs the body until a `return`, then resumes the caller with the returned value dropped in place of the call.
+A call pauses the caller and binds each argument to the matching parameter. It runs the body until a `return`, then resumes the caller with the returned value dropped in place of the call.
 
-*Concrete bite.* A method that declares a non-`void` return type must return a value on every path, or it won't compile <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.7" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.4.7">[1]</abbr></a>. The compiler proves that you always return:
+**See it in action.** A method that declares a non-`void` return type must return a value on every path, or it won't compile <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.7" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.4.7">[1]</abbr></a>. The compiler proves that you always return:
 
 ```java run
 import static java.lang.IO.println;
@@ -191,10 +190,9 @@ Hello, Ada
 
 **Analysis.** `greet("Ada")` skipped the early-exit branch and printed the greeting. `greet("")` found an empty name, printed `(no name)`, and `return;` ended the method right there, so the greeting line never ran. A `void` method returns nothing, so `return;` carries no value. It stops.
 
-**The idea.**
-*The mechanics.* `void` means "no result", so calling a `void` method is a statement, not an expression. There's nothing to assign <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.17" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.17">[2]</abbr></a>. A `return;` in any method ends it immediately, while `return value;` ends it *and* supplies the result.
+`void` means "no result", so calling a `void` method is a statement, not an expression. There's nothing to assign <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.17" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.17">[2]</abbr></a>. A `return;` in any method ends it immediately, while `return value;` ends it *and* supplies the result.
 
-*Concrete bite.* Because a `void` call has no value, using it as one fails to compile:
+**See it in action.** Because a `void` call has no value, using it as one fails to compile:
 
 ```java run
 import static java.lang.IO.println;
@@ -263,7 +261,7 @@ Main.java:10: error: cannot find symbol
 
 It's the same rule you met in [Loops](/synapse/programming-languages/java/control-flow/loops): a variable lives from its declaration to the end of the block that holds it. A method body is only one more block.
 
-*Watch out: reusing a name inside its own scope.* Inside that range, the name is taken. Declaring it again in an inner block is an error, not a new variable <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.4" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 6.4">[4]</abbr></a>:
+**Watch out: reusing a name inside its own scope.** Inside that range, the name is taken. Declaring it again in an inner block is an error, not a new variable <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.4" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 6.4">[4]</abbr></a>:
 
 ```java run
 public class Main {
@@ -349,10 +347,9 @@ double 5.0
 
 The `int` `5` fits both `long` and `double`, and `long` is the closer one. The `float` `5.0f` can't become a `long`, so only `double` applies. When two overloads fit equally well, the compiler refuses to guess. With `pair(int, double)` and `pair(double, int)`, the call `pair(1, 2)` gives `reference to pair is ambiguous`.
 
-**The idea.**
-*The mechanics.* A method is identified by its **signature**: name plus parameter types, not its return type <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.4.2">[7]</abbr></a>. The compiler resolves an overloaded call by matching the argument types to a signature, entirely at compile time.
+A method is identified by its **signature**: name plus parameter types, not its return type <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.4.2">[7]</abbr></a>. The compiler resolves an overloaded call by matching the argument types to a signature, entirely at compile time.
 
-*Concrete bite.* Because the return type *isn't* part of the signature, two methods that differ only by return type count as a duplicate definition:
+**See it in action.** Because the return type *isn't* part of the signature, two methods that differ only by return type count as a duplicate definition:
 
 ```java run
 import static java.lang.IO.println;
@@ -422,7 +419,7 @@ public class Main {
 
 `sum()` passed an empty array, so the loop never ran and `total` stayed `0`. The last call passed an array directly, and that works too. For the same reason, `main(String... args)` is a legal way to write `main`.
 
-*Watch out: a varargs parameter that isn't last.* The compiler matches arguments left to right, so the open-ended list has to come at the end:
+**Watch out: a varargs parameter that isn't last.** The compiler matches arguments left to right, so the open-ended list has to come at the end:
 
 ```java run
 public class Main {
@@ -483,10 +480,9 @@ outside: 5
 
 **Analysis.** `addOne(x)` copied `x`'s value (`5`) into `n`. Incrementing `n` to `6` changed only that copy (`inside: 6`), while the caller's `x` stayed `5`, as `outside: 5` confirms. The method had no way to reach back and change `x`.
 
-**The idea.**
-*The mechanics.* "Pass-by-value" means the argument's *value* is copied into the parameter. The parameter is a separate variable, so assignments to it rewrite the copy, never the original. Java has no way to pass a primitive variable so that the callee can change it.
+"Pass-by-value" means the argument's *value* is copied into the parameter. The parameter is a separate variable, so assignments to it rewrite the copy, never the original. Java has no way to pass a primitive variable so that the callee can change it.
 
-*Concrete bite.* The classic `swap` shows this. The method swaps its two copies, and the caller's variables never move:
+**See it in action.** The classic `swap` shows this. The method swaps its two copies, and the caller's variables never move:
 
 ```java run
 import static java.lang.IO.println;
@@ -591,12 +587,11 @@ public class Main {
 
 Mutation reached through to the shared object. Reassignment didn't.
 
-**The idea.**
-*The mechanics.* The reference is copied, so caller and method hold two handles to the *same* object. Following a handle to change the object's contents (`arr[0] = …`) affects what both handles see.
+The reference is copied, so caller and method hold two handles to the *same* object. Following a handle to change the object's contents (`arr[0] = …`) affects what both handles see.
 
 Overwriting the handle itself (`arr = …`) changes only that local copy. Java is *always* pass-by-value. For objects, the value is the reference.
 
-*Concrete bite.* The two `99`s are the whole lesson: the mutation in `mutate` stuck, and the reassignment in `reassign` didn't. A method that "replaces your array" by assigning to its parameter silently does nothing to the caller. It's a real and common bug.
+**See it in action.** The two `99`s are the whole lesson: the mutation in `mutate` stuck, and the reassignment in `reassign` didn't. A method that "replaces your array" by assigning to its parameter silently does nothing to the caller. It's a real and common bug.
 
 A `String` parameter behaves like the `reassign` case every time. You can't change [Strings](/synapse/programming-languages/java/first-steps/strings-the-basics), so a method can only point its copy at a new one:
 

@@ -31,11 +31,11 @@ Every output below was produced by compiling and running the code.
 
 <div style="border-left:4px solid #15448e;background:rgba(21,68,142,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-📘 **How to read the "The idea" boxes.** Each one is built in three moves:
+📘 **How each section is built.** After a program's output and its **Analysis**, a section makes three moves:
 
-1. **The mechanics** — what the compiler and the JVM *do*.
-2. **A concrete bite** — a specific, runnable failure (often a real compiler error), shown so the trap is visible.
-3. **The earned rule** — the decision heuristic, now justified rather than asserted, plus its cost.
+1. It explains what the compiler and the JVM *do*.
+2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
+3. 💡 **Earned rule** gives the decision heuristic, now justified rather than asserted, plus its cost.
 
 </div>
 
@@ -106,10 +106,9 @@ Main.java:6: error: incompatible types: int cannot be converted to boolean
 
 Write the question out: `if (count != 0)`.
 
-**The idea.**
-*The mechanics.* `if (cond) { … }` guards a **block**: everything inside the braces. Without braces, `if (cond) stmt;` guards only the *single statement* right after it. The next statement isn't part of the `if` at all, however it's indented.
+`if (cond) { … }` guards a **block**: everything inside the braces. Without braces, `if (cond) stmt;` guards only the *single statement* right after it. The next statement isn't part of the `if` at all, however it's indented.
 
-*Concrete bite.* That single-statement rule, combined with misleading indentation, is a classic trap:
+**See it in action.** That single-statement rule, combined with misleading indentation, is a classic trap:
 
 ```java run
 import static java.lang.IO.println;
@@ -130,7 +129,7 @@ leave the house
 
 `cold` is `false`, so `wear a coat` is correctly skipped, but `leave the house` printed anyway. The indentation suggests both lines are guarded, but only the first one is. The braceless `if` controls exactly one statement, and the second runs no matter what.
 
-*Watch out: a stray semicolon.* A `;` on its own is a statement too. It's the **empty statement**, and it does nothing <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.6" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.6">[3]</abbr></a>. Put one after the condition, and the `if` guards that nothing:
+**Watch out: a stray semicolon.** A `;` on its own is a statement too. It's the **empty statement**, and it does nothing <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.6" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.6">[3]</abbr></a>. Put one after the condition, and the `if` guards that nothing:
 
 ```java run
 import static java.lang.IO.println;
@@ -152,7 +151,7 @@ cold
 
 `25 < 10` is `false`, yet `cold` printed anyway. The `if` ended at the `;`, so the braces after it form an ordinary block that always runs.
 
-*The dangling `else`.* With two braceless `if`s, an `else` belongs to the **nearest** `if`, whatever the indentation claims <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.5">[2]</abbr></a>:
+**The dangling `else`.** With two braceless `if`s, an `else` belongs to the **nearest** `if`, whatever the indentation claims <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.5">[2]</abbr></a>:
 
 ```java run
 import static java.lang.IO.println;
@@ -257,10 +256,9 @@ flowchart TD
 
 This chain leaves out the braces so each branch fits on one line. Every branch is a single statement, so nothing can dangle. Add a second statement to any branch, though, and you'll need the braces.
 
-**The idea.**
-*The mechanics.* Java evaluates the chain top to bottom and runs the block of the first true condition. Once one matches, the whole chain is done. So Java reaches a later condition only when every earlier one was false. In other words, order encodes priority.
+Java evaluates the chain top to bottom and runs the block of the first true condition. Once one matches, the whole chain is done. So Java reaches a later condition only when every earlier one was false. In other words, order encodes priority.
 
-*Concrete bite.* Put a broad condition before a narrow one, and the narrow one becomes unreachable:
+**See it in action.** Put a broad condition before a narrow one, and the narrow one becomes unreachable:
 
 ```java run
 import static java.lang.IO.println;
@@ -282,7 +280,7 @@ C
 
 `95` deserves an `A`, but `score >= 70` is checked first and matches. So it prints `C` and never reaches `>= 90`. The compiler sees nothing wrong. The logic is legal, but ordered backwards.
 
-*Watch out: a chain with no final `else`.* A chain often sets a variable. Without an `else`, some values set nothing, and the compiler spots that path <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-16.html" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Chapter 16">[10]</abbr></a>:
+**Watch out: a chain with no final `else`.** A chain often sets a variable. Without an `else`, some values set nothing, and the compiler spots that path <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-16.html" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Chapter 16">[10]</abbr></a>:
 
 ```java run
 import static java.lang.IO.println;
@@ -354,10 +352,9 @@ Wed
 
 **Analysis.** `day` is `3`, so execution jumped to `case 3`, printed `Wed`, and `break` ended the switch. The other cases were skipped entirely.
 
-**The idea.**
-*The mechanics.* A `switch` statement *jumps* to the matching `case` label and then runs **straight down** until it hits a `break` (or the end) <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.11.3">[5]</abbr></a>. The `break` isn't decoration. Without it, execution "falls through" into the next case's code and ignores that case's label.
+A `switch` statement *jumps* to the matching `case` label and then runs **straight down** until it hits a `break` (or the end) <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.11.3">[5]</abbr></a>. The `break` isn't decoration. Without it, execution "falls through" into the next case's code and ignores that case's label.
 
-*Concrete bite.* Drop the `break`s, and one match runs several cases:
+**See it in action.** Drop the `break`s, and one match runs several cases:
 
 ```java run
 import static java.lang.IO.println;
@@ -564,10 +561,9 @@ Main.java:9: error: switch rule completes without providing a value
 1 error
 ```
 
-**The idea.**
-*The mechanics.* An arrow `case X -> value` runs only its right-hand side and produces a value for the whole `switch`. Because the result is *used* (assigned, returned, printed), the compiler insists that the `switch` is **exhaustive**. Every possible input must be covered, or it won't compile <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.28.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.28.1">[6]</abbr></a>.
+An arrow `case X -> value` runs only its right-hand side and produces a value for the whole `switch`. Because the result is *used* (assigned, returned, printed), the compiler insists that the `switch` is **exhaustive**. Every possible input must be covered, or it won't compile <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.28.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.28.1">[6]</abbr></a>.
 
-*Concrete bite.* Leave a gap with no `default`, and the compiler refuses:
+**See it in action.** Leave a gap with no `default`, and the compiler refuses:
 
 ```java run
 import static java.lang.IO.println;
@@ -650,10 +646,9 @@ public class Main {
 
 The condition chose `1`, and `1` became `1.0`, because the whole expression has one type, `double`.
 
-**The idea.**
-*The mechanics.* `?:` is an **expression**, so it has a value. `if` is a **statement**, so it doesn't. That's why you can assign or print a ternary directly, but not an `if`.
+`?:` is an **expression**, so it has a value. `if` is a **statement**, so it doesn't. That's why you can assign or print a ternary directly, but not an `if`.
 
-*Concrete bite.* Try to use `if` where a value is required, and it fails to compile, because a statement has no value to assign:
+**See it in action.** Try to use `if` where a value is required, and it fails to compile, because a statement has no value to assign:
 
 ```java run
 import static java.lang.IO.println;
@@ -676,7 +671,7 @@ Main.java:6: error: illegal start of expression
 
 `if` can't start an expression, so Java rejects `String s = if …`. The ternary `String s = cond ? "yes" : "no";` is the expression form that works.
 
-*Watch out: a ternary inside a `+` chain.* `?:` binds more loosely than `+` and every comparison. Without parentheses, the text joins the number first:
+**Watch out: a ternary inside a `+` chain.** `?:` binds more loosely than `+` and every comparison. Without parentheses, the text joins the number first:
 
 ```java run
 import static java.lang.IO.println;

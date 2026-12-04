@@ -27,11 +27,11 @@ This is a first pass. The model underneath "object" gets its full treatment in [
 
 <div style="border-left:4px solid #15448e;background:rgba(21,68,142,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-📘 **How to read the "The idea" boxes.** Each one is built in three moves:
+📘 **How each section is built.** After a program's output and its **Analysis**, a section makes three moves:
 
-1. **The mechanics** — what the compiler and the JVM *do*.
-2. **A concrete bite** — a specific, runnable failure (often a real compiler error), shown so the trap is visible.
-3. **The earned rule** — the decision heuristic, now justified rather than asserted, plus its cost.
+1. It explains what the compiler and the JVM *do*.
+2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
+3. 💡 **Earned rule** gives the decision heuristic, now justified rather than asserted, plus its cost.
 
 </div>
 
@@ -83,10 +83,9 @@ A
 
 Remember the two kinds of quote from [Variables and primitive types](/synapse/programming-languages/java/first-steps/variables-and-primitive-types). `charAt` returns a `char` (`'A'`, single quotes, one character), not a one-character String (`"A"`, double quotes).
 
-**The idea.**
-*The mechanics.* A String variable is a **reference type**. `name` holds a reference to a String object stored elsewhere; it doesn't hold the characters directly, the way an `int` holds its number. For now, it's enough to know that a String is an object you send method calls to.
+A String variable is a **reference type**. `name` holds a reference to a String object stored elsewhere; it doesn't hold the characters directly, the way an `int` holds its number. For now, it's enough to know that a String is an object you send method calls to.
 
-*Concrete bite.* Positions run from `0` to `length − 1`, so reaching past the end is a run-time error <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.lang.String">[1]</abbr></a>:
+**See it in action.** Positions run from `0` to `length − 1`, so reaching past the end is a run-time error <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.lang.String">[1]</abbr></a>:
 
 ```java run
 import static java.lang.IO.println;
@@ -146,7 +145,7 @@ it's
 
 Each `\"` printed a quote, `\n` split the line in two, and `\\` printed a single backslash. Inside double quotes, a single quote needs no escape (`"it's"`). You need the escape only inside a `char` literal (`'\''`).
 
-*Watch out: an unescaped quote.* Leave out the backslashes, and the String ends at the second `"`. javac then reads `hi` as code:
+**Watch out: an unescaped quote.** Leave out the backslashes, and the String ends at the second `"`. javac then reads `hi` as code:
 
 ```java run
 import static java.lang.IO.println;
@@ -198,10 +197,9 @@ hello
 
 **Analysis.** `toUpperCase()` produced a *new* String, `"HELLO"`, and we stored it in `shout`. The original `greeting` is still `"hello"`. The method didn't edit the string in place. It built a new one and handed it back.
 
-**The idea.**
-*The mechanics.* Every String operation that "transforms" text returns a brand-new String object. The original keeps the same characters for its whole life. No String method changes a String in place.
+Every String operation that "transforms" text returns a brand-new String object. The original keeps the same characters for its whole life. No String method changes a String in place.
 
-*Concrete bite.* That means calling one of these methods and ignoring the result does nothing at all:
+**See it in action.** That means calling one of these methods and ignoring the result does nothing at all:
 
 ```java run
 import static java.lang.IO.println;
@@ -302,10 +300,9 @@ World
 
 `substring(0, 5)` covers positions 0 to 4, giving `"Hello"` without the comma at position 5. Because the end is excluded, `substring(7, 12)` is exactly `12 - 7 = 5` characters long.
 
-**The idea.**
-*The mechanics.* Each method reads the String and returns a result: a new String, an `int` position, or a `boolean`. The original never changes (immutability again). `indexOf` returns the position, or `-1` when it can't find the text.
+Each method reads the String and returns a result: a new String, an `int` position, or a `boolean`. The original never changes (immutability again). `indexOf` returns the position, or `-1` when it can't find the text.
 
-*Concrete bite.* That `-1` is a value, not an error, and it bites if you assume the search succeeded:
+**See it in action.** That `-1` is a value, not an error, and it bites if you assume the search succeeded:
 
 ```java run
 import static java.lang.IO.println;
@@ -364,10 +361,9 @@ sum: 12
 - In `"sum: " + 1 + 2`, the first `+` joins `"sum: "` and `1` into `"sum: 1"`. Then `+ 2` joins again, into `"sum: 12"`. The numbers were never added.
 - In `1 + 2 + " = sum"`, the first `+` is `int + int = 3`, with no String yet. Only then does `3 + " = sum"` join into `"3 = sum"`.
 
-**The idea.**
-*The mechanics.* Each `+` looks only at its immediate left and right. If either side is a String, it concatenates, converting the other side to text. Only when both sides are numbers does it add.
+Each `+` looks only at its immediate left and right. If either side is a String, it concatenates, converting the other side to text. Only when both sides are numbers does it add.
 
-*Concrete bite.* The `"sum: 12"` above is the bite: a "sum" that never added. Parenthesise the arithmetic to fix it:
+**See it in action.** The `"sum: 12"` above is the bite: a "sum" that never added. Parenthesise the arithmetic to fix it:
 
 ```java run
 import static java.lang.IO.println;
@@ -386,7 +382,7 @@ sum: 3
 
 The parentheses force `1 + 2 = 3` first, then the concatenation.
 
-*Watch out: two `char`s before any String.* A `char` is a number to `+`, as [Numbers and arithmetic](/synapse/programming-languages/java/first-steps/numbers-and-arithmetic) showed with `'A' + 1`. So `'J' + 'a'` adds character codes, and only then meets the String:
+**Watch out: two `char`s before any String.** A `char` is a number to `+`, as [Numbers and arithmetic](/synapse/programming-languages/java/first-steps/numbers-and-arithmetic) showed with `'A' + 1`. So `'J' + 'a'` adds character codes, and only then meets the String:
 
 ```java run
 import static java.lang.IO.println;
@@ -456,10 +452,9 @@ false
 
 The culprit is the **String pool**. Java stores identical string *literals*, like the `"hello"` written for `a` and `b`, once and shares them <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 3.10.5">[4]</abbr></a>. So `a` and `b` are the *same* object, and `==` happens to be true. `new String("hello")` builds a *separate* object on purpose, so `a == c` is false even though the characters match.
 
-**The idea.**
-*The mechanics.* A String variable holds a reference. `==` compares the two references (same object?), while `.equals` compares the characters. The pool reuses literal strings, so `==` is *coincidentally* true for literals. That's the most dangerous form of "it works."
+A String variable holds a reference. `==` compares the two references (same object?), while `.equals` compares the characters. The pool reuses literal strings, so `==` is *coincidentally* true for literals. That's the most dangerous form of "it works."
 
-*Concrete bite.* The coincidence collapses the moment a string comes from anywhere but a literal: a `new String`, typed input, a computation.
+**See it in action.** The coincidence collapses the moment a string comes from anywhere but a literal: a `new String`, typed input, a computation.
 
 ```java run
 import static java.lang.IO.println;
@@ -481,7 +476,7 @@ true
 
 The text is `"yes"` both ways. `==` compared object identities, found two different objects, and said `false`. `.equals` compared characters and said `true`.
 
-*Watch out: text joined while the program runs.* The same thing happens with no `new` in sight. Strings built by concatenation at run time are new objects, never taken from the pool <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 3.10.5">[4]</abbr></a>:
+**Watch out: text joined while the program runs.** The same thing happens with no `new` in sight. Strings built by concatenation at run time are new objects, never taken from the pool <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 3.10.5">[4]</abbr></a>:
 
 ```java run
 import static java.lang.IO.println;

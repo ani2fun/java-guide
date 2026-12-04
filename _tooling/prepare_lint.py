@@ -89,9 +89,9 @@ def sentences_in(prose: str) -> list[str]:
             run.append(stripped)
     out = []
     for unit in units:
-        # A sentence also ends inside a bold or italic label (`**The idea.** *The mechanics.* It …`)
+        # A sentence also ends inside a bold or italic label (`**Analysis.** **See it in action.** It …`)
         # and before a closing quote (`… a value." The payoff …`).
-        # A label on its own (`💡 **Earned rule.**`, `*Watch out: a stray semicolon.*`) is a heading
+        # A label on its own (`💡 **Earned rule.**`, `**Watch out: a stray semicolon.**`) is a heading
         # for what follows, not a sentence: it is dropped.
         pieces = re.split(r"(?:(?<=[.!?])|(?<=[.!?]\*)|(?<=[.!?]\*\*)|(?<=[.!?]\"))\s+(?=[A-Z`*\"'(\[🧪💡📘⚠])", unit)
         out += [s.strip() for s in pieces if len(s.split()) > 2 and not LABEL.match(s.strip())]

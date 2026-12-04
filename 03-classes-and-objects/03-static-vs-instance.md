@@ -26,11 +26,11 @@ This is the deep pass of [the `static` you've used on methods](/synapse/programm
 
 <div style="border-left:4px solid #15448e;background:rgba(21,68,142,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-📘 **How to read the "The idea" boxes.** Each one is built in three moves:
+📘 **How each section is built.** After a program's output and its **Analysis**, a section makes three moves:
 
-1. **The mechanics** — what the compiler and the JVM *do*.
-2. **A concrete bite** — a specific, runnable failure (often a real compiler error), shown so the trap is visible.
-3. **The earned rule** — the decision heuristic, now justified rather than asserted, plus its cost.
+1. It explains what the compiler and the JVM *do*.
+2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
+3. 💡 **Earned rule** gives the decision heuristic, now justified rather than asserted, plus its cost.
 
 </div>
 
@@ -101,12 +101,11 @@ c -> cls
 
 **Analysis.** Each constructor incremented the one shared `count` (`1`, `2`, `3`) and copied it into its own `id`. So the three widgets have distinct ids `1, 2, 3`, while `count` is a single value, `3`, that you reach through the class as `Widget.count`. The diagram shows three objects, each with its own `id`, all pointing at one class that holds the single `count`.
 
-**The idea.**
-*The mechanics.* A `static` field has exactly one copy, however many objects exist, even zero <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.1.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.3.1.1">[1]</abbr></a>. It lives with the class. An instance field is created with each object, on that object. `Widget.count` names the class's copy, and `a.id` names that object's copy.
+A `static` field has exactly one copy, however many objects exist, even zero <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.1.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.3.1.1">[1]</abbr></a>. It lives with the class. An instance field is created with each object, on that object. `Widget.count` names the class's copy, and `a.id` names that object's copy.
 
-*Concrete bite.* Because the static field is shared, a change through *any* path shows up for *everyone*. `count` reached `3` because three different constructors all incremented the same variable. That's both the feature (a class-wide tally) and the hazard (shared mutable state that any instance can change).
+**See it in action.** Because the static field is shared, a change through *any* path shows up for *everyone*. `count` reached `3` because three different constructors all incremented the same variable. That's both the feature (a class-wide tally) and the hazard (shared mutable state that any instance can change).
 
-*Watch out: a `static` field read through an object.* Java lets you write `a.count`, and it looks like `a`'s own field. It isn't:
+**Watch out: a `static` field read through an object.** Java lets you write `a.count`, and it looks like `a`'s own field. It isn't:
 
 ```java run
 import static java.lang.IO.println;
@@ -176,10 +175,9 @@ id 2 of 2
 
 **Analysis.** `describe()` is an instance method called on `w`, so it sees both `w.id` (`2`) and the shared `count` (`2`). `total()` is `static`, called as `Widget.total()` with no object. It can read `count` because `count` is also `static`, but it has no `id` to read. Instance methods can touch everything, while static methods can touch only static members, unless someone hands them an object.
 
-**The idea.**
-*The mechanics.* An instance method receives a hidden `this`, and an unqualified field name resolves against it. A `static` method has no `this` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.3.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.4.3.2">[2]</abbr></a>. A bare *instance* field name has nothing to resolve against, so the compiler rejects it.
+An instance method receives a hidden `this`, and an unqualified field name resolves against it. A `static` method has no `this` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.3.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.4.3.2">[2]</abbr></a>. A bare *instance* field name has nothing to resolve against, so the compiler rejects it.
 
-*Concrete bite.* Reading an instance field from a static method is a compile error:
+**See it in action.** Reading an instance field from a static method is a compile error:
 
 ```java run
 import static java.lang.IO.println;
@@ -249,12 +247,11 @@ public class Main {
 
 **Analysis.** `PI` is one shared value, since there's no point giving every circle its own copy of a constant. `final` means nothing can change it. `area()` reads it like any field, and `Circle.PI` reads it through the class. (The JDK already has a more precise one, `Math.PI`.)
 
-**The idea.**
-*The mechanics.* `static` gives one copy, and `final` forbids reassignment after its single initialization. Some of these fields are special.
+Put the two keywords together: `static` means one copy, and `final` means it can't change after it's initialized. Some of these fields deserve a closer look.
 
 Take a `static final` field of a primitive type or `String`, set to a compile-time constant such as `100`. That's a **constant variable** <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.12.4" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 4.12.4">[3]</abbr></a>. javac copies its value into every place that reads it <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-13.html#jls-13.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 13.1">[4]</abbr></a>. [Section 4](#4-static-initialization-blocks) shows a consequence.
 
-*Concrete bite.* Try to reassign a `static final`, and javac rejects it, as it does an instance `final`:
+**See it in action.** Try to reassign a `static final`, and javac rejects it, as it does an instance `final`:
 
 ```java run
 class Config {
@@ -325,8 +322,7 @@ static block ran
 
 At that point, the `static` block ran once and filled `SQUARES` (`0, 1, 4, 9, 16`). The reads that followed returned `9` and `16`. Think of a `static` block as the constructor for class-level state.
 
-**The idea.**
-*The mechanics.* A class is initialized **lazily**, immediately before the first of these <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 12.4.1">[6]</abbr></a>:
+A class is initialized **lazily**, immediately before the first of these <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 12.4.1">[6]</abbr></a>:
 
 - an object of the class is created;
 - a `static` method of the class is called;
@@ -335,7 +331,7 @@ At that point, the `static` block ran once and filled `SQUARES` (`0, 1, 4, 9, 16
 
 Initialization runs the `static` field initializers and `static` blocks in source order, exactly **once** per class <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 12.4.2">[7]</abbr></a>. Object construction happens per object, while class initialization happens once per class. The class that holds `main` is initialized before `main` starts <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.1.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 12.1.3">[8]</abbr></a>, so a `static` block in `Main` prints before `main`'s first line.
 
-*Concrete bite.* The single `static block ran` line proves the "once". `main` touched `Lookup` twice (`SQUARES[3]` and `SQUARES[4]`), yet the block ran only one time.
+**See it in action.** The single `static block ran` line proves the "once". `main` touched `Lookup` twice (`SQUARES[3]` and `SQUARES[4]`), yet the block ran only one time.
 
 The last rule in the list has a visible edge. Reading a constant variable doesn't initialize its class, because javac already copied the value into the reader:
 
@@ -369,7 +365,7 @@ Config initialized
 
 `Config.MAX` printed `100` with no initialization, because the `100` was already compiled into `Main`. `Config.calls` isn't a constant, so reading it initialized `Config`, and the block printed first.
 
-*Watch out: a `static` block that throws.* A `static` block runs where the class is first used, so its failure lands there too, wrapped in a new error:
+**Watch out: a `static` block that throws.** A `static` block runs where the class is first used, so its failure lands there too, wrapped in a new error:
 
 ```java run
 import static java.lang.IO.println;
@@ -468,8 +464,7 @@ constructor body
 
 **Analysis.** The first `new Order()` triggered class initialization: the static field initializer, then the static block, in source order. Then it built the object: the instance field initializer, then the instance block, again in source order, and finally the constructor body. The second `new` skipped the static part, since the class was already initialized, and repeated only the three instance steps.
 
-**The idea.**
-*The mechanics.* `new` works in a fixed order <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 12.5">[11]</abbr></a>:
+Mechanically, `new` works in a fixed order <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 12.5">[11]</abbr></a>:
 
 1. Initialize the class, if this is its first use: `static` initializers and `static` blocks, top to bottom, once.
 2. Allocate the object; every field holds its default (`0`, `false`, `null`).
@@ -478,7 +473,7 @@ constructor body
 
 Both "top to bottom" steps follow **textual order**: the order of the lines in the file.
 
-*Watch out: reading a field before its declaration.* Because static initializers run top to bottom, javac rejects an initializer that reads a field declared further down <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.3.3">[12]</abbr></a>:
+**Watch out: reading a field before its declaration.** Because static initializers run top to bottom, javac rejects an initializer that reads a field declared further down <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.3.3">[12]</abbr></a>:
 
 ```java run
 import static java.lang.IO.println;

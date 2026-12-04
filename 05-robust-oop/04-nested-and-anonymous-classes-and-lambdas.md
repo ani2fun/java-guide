@@ -31,11 +31,11 @@ This lesson builds on [methods](/synapse/programming-languages/java/control-flow
 
 <div style="border-left:4px solid #15448e;background:rgba(21,68,142,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-📘 **How to read the "The idea" boxes.** Each one is built in three moves:
+📘 **How each section is built.** After a program's output and its **Analysis**, a section makes three moves:
 
-1. **The mechanics** — what the compiler and the JVM *do*.
-2. **A concrete bite** — a specific, runnable failure (often a real compiler error), shown so the trap is visible.
-3. **The earned rule** — the decision heuristic, now justified rather than asserted, plus its cost.
+1. It explains what the compiler and the JVM *do*.
+2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
+3. 💡 **Earned rule** gives the decision heuristic, now justified rather than asserted, plus its cost.
 
 </div>
 
@@ -105,8 +105,7 @@ public class Main {
 
 The `static` keyword on a nested class means the same thing it means on a field or method: `static` means "no enclosing instance," and non-static means "tied to one."
 
-**The idea.**
-*The mechanics.* Each inner object is tied to exactly one enclosing object, fixed at the moment the inner object is created <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.1.3">[1]</abbr></a>. That link is how it reaches `x`. So two inner objects made from two different outer objects read two different sets of fields:
+Each inner object is tied to exactly one enclosing object, fixed at the moment the inner object is created <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.1.3">[1]</abbr></a>. That link is how it reaches `x`. So two inner objects made from two different outer objects read two different sets of fields:
 
 ```java run
 import static java.lang.IO.println;
@@ -145,7 +144,7 @@ public class Main {
 
 A `static` nested class carries no such link. It's still a member of `Outer`, so it can use `Outer`'s `private` members. `private static` members need no `Outer` object at all; `private` instance members it can reach only through an `Outer` object it's been given.
 
-*Concrete bite.* An inner object can't exist without its outer object. `new Outer.Inner()` in `main` names no enclosing instance, so javac refuses:
+**See it in action.** An inner object can't exist without its outer object. `new Outer.Inner()` in `main` names no enclosing instance, so javac refuses:
 
 ```java run
 import static java.lang.IO.println;
@@ -214,8 +213,7 @@ Hello, Ada
 
 **Analysis.** `new Greeter() { ... }` created an object of an unnamed class that implements `Greeter`, supplying `greet` inline. We never declared a named `class`: the implementation exists only as this one object. Before lambdas, this was how Java passed behavior around — you wrapped it in an anonymous class that implemented an interface.
 
-**The idea.**
-*The mechanics.* Behind the scenes, the compiler generates a real class with a made-up name, and instantiates it <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.9.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.9.5">[3]</abbr></a>. Compile the program above in a terminal, and list the class files:
+Behind the scenes, the compiler generates a real class with a made-up name, and instantiates it <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.9.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.9.5">[3]</abbr></a>. Compile the program above in a terminal, and list the class files:
 
 ```text
 $ javac Main.java
@@ -227,7 +225,7 @@ Main.class
 
 `Main$1` is the anonymous class. It can read the enclosing method's local variables, as long as they're effectively final ([Section 3](#3-lambdas) defines the term). That makes it a self-contained bundle of behavior.
 
-*Concrete bite.* The problem is the ceremony: four lines (`new Greeter() { @Override public String greet... }`) to express one line of logic. For an interface with a *single* method, almost all of that is noise — and that noise is exactly what a lambda removes.
+**See it in action.** The problem is the ceremony: four lines (`new Greeter() { @Override public String greet... }`) to express one line of logic. For an interface with a *single* method, almost all of that is noise — and that noise is exactly what a lambda removes.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
@@ -302,12 +300,11 @@ public class Main {
 
 With two parameters, you need parentheses. An expression body returns its value automatically, while a block body needs an explicit `return`.
 
-**The idea.**
-*The mechanics.* A lambda implements a functional interface. Because there's only one abstract method, the compiler knows exactly which method the lambda body defines, and it infers the parameter types and return type from that method's signature.
+A lambda implements a functional interface. Because there's only one abstract method, the compiler knows exactly which method the lambda body defines, and it infers the parameter types and return type from that method's signature.
 
 A lambda isn't an anonymous class, though. No `Main$2.class` shows up for one. Inside a lambda, `this` and every other name mean exactly what they mean in the surrounding code <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.27.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.27.2">[6]</abbr></a>. Inside an anonymous class, by contrast, `this` is the anonymous object.
 
-*Concrete bite.* "Exactly one abstract method" is a hard requirement. A lambda can't target an interface with two:
+**See it in action.** "Exactly one abstract method" is a hard requirement. A lambda can't target an interface with two:
 
 ```java run
 import static java.lang.IO.println;
@@ -350,7 +347,7 @@ Main.java:1: error: Unexpected @FunctionalInterface annotation
 1 error
 ```
 
-*Watch out: changing a variable the lambda uses.* A lambda may use one of its method's local variables only if that variable is **effectively final** — meaning it's never assigned again after its initializer <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.27.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.27.2">[6]</abbr></a>. A single later assignment breaks the rule, even one that comes after the lambda:
+**Watch out: changing a variable the lambda uses.** A lambda may use one of its method's local variables only if that variable is **effectively final** — meaning it's never assigned again after its initializer <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.27.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.27.2">[6]</abbr></a>. A single later assignment breaks the rule, even one that comes after the lambda:
 
 ```java run
 import static java.lang.IO.println;
@@ -487,8 +484,7 @@ Charlie
 
 Both are shorter spellings of lambdas that delegate to a single method.
 
-**The idea.**
-*The mechanics.* A method reference refers to a method without calling it <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.13" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.13">[9]</abbr></a>. The compiler matches the referenced method's shape against the functional interface's method. There are four forms:
+A method reference refers to a method without calling it <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.13" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.13">[9]</abbr></a>. The compiler matches the referenced method's shape against the functional interface's method. There are four forms:
 
 | Form | Example | The lambda it stands for |
 |---|---|---|
@@ -537,7 +533,7 @@ true
 
 `String::equalsIgnoreCase` with two arguments shows the third form clearly: `same.apply("java", "JAVA")` runs `"java".equalsIgnoreCase("JAVA")`.
 
-*Concrete bite.* Method references read as pure *intent*: `sort(String::compareToIgnoreCase)` says "sort by case-insensitive comparison," with no boilerplate parameters. But there's a boundary: a method reference works only when the lambda is *exactly* one call with matching arguments. Any extra logic (a transform, a condition) needs a full lambda.
+**See it in action.** Method references read as pure *intent*: `sort(String::compareToIgnoreCase)` says "sort by case-insensitive comparison," with no boilerplate parameters. But there's a boundary: a method reference works only when the lambda is *exactly* one call with matching arguments. Any extra logic (a transform, a condition) needs a full lambda.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
