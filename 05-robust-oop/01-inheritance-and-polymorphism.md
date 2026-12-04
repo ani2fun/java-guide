@@ -14,7 +14,7 @@ prereqs: []
 
 Picture a loop over an `Animal[]` that holds a `Dog` and a `Cat`: each one speaks in its own voice. The mechanism behind this is called **dynamic dispatch**. It lets code written against a general type drive specialized behavior it has never even seen.
 
-This lesson also shows you where dispatch stops: at fields and `static` methods, at casts back to the specific type, at `final`, and at the methods that *every* object inherits from `Object`.
+This lesson also shows you where dispatch stops. It stops at fields and `static` methods, at casts back to the specific type, and at `final`. It also covers the methods that *every* object inherits from `Object`.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
@@ -251,7 +251,7 @@ public class Main {
 a dog named Rex
 ```
 
-The code before `super(...)` can assign fields, check arguments and compute values. It can't *read* a field or call an instance method of the object, because the object isn't ready yet. javac rejects that with `cannot reference … before supertype constructor has been called`.
+The code before `super(...)` can assign fields, check arguments and compute values. It can't *read* a field or call an instance method of the object, because the object isn't ready yet. If it tries, javac rejects it with `cannot reference … before supertype constructor has been called`.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
@@ -316,7 +316,9 @@ second
 sneaked in
 ```
 
-`add(0, …)` slipped an element *under* the stack, and `get(0)` read the bottom. A real stack should allow neither. In fact, `Stack`'s own API page recommends using the `Deque` interface instead <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Stack.html" target="_blank" rel="noopener noreferrer"><abbr title="java.util.Stack, Java SE 25 API">[14]</abbr></a>. A stack *has* a list; it isn't one. Holding the list in a `private` field is called **composition**, and it exposes only the operations you choose to write.
+`add(0, …)` slipped an element *under* the stack, and `get(0)` read the bottom. A real stack should allow neither.
+
+In fact, `Stack`'s own API page recommends using the `Deque` interface instead <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Stack.html" target="_blank" rel="noopener noreferrer"><abbr title="java.util.Stack, Java SE 25 API">[14]</abbr></a>. A stack *has* a list; it isn't one. Holding the list in a `private` field is called **composition**, and it exposes only the operations you choose to write.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
@@ -370,7 +372,7 @@ Woof
 `super` is your escape hatch back to the parent's behavior. You'll often use it to *extend* that behavior: "do what the parent does, plus this."
 
 **The idea.**
-*The mechanics.* An override must have the same **signature** as the inherited method: the same name and the same parameter types <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.4.2">[4]</abbr></a>. The `@Override` annotation asks the compiler to verify that for you. If the method doesn't actually override anything, that's an error <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.6.4.4" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 9.6.4.4">[5]</abbr></a> — which catches typos and signature mismatches.
+*The mechanics.* An override must have the same **signature** as the inherited method: the same name and the same parameter types <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.4.2">[4]</abbr></a>. The `@Override` annotation asks the compiler to verify that for you. If the method doesn't override anything, that's an error <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.6.4.4" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 9.6.4.4">[5]</abbr></a> — which catches typos and signature mismatches.
 
 *Concrete bite.* Misspell the method name (or get the parameters wrong), and you've written a *new* method, not an override. `@Override` turns that silent mistake into a compile error:
 
@@ -481,7 +483,7 @@ Thing: ...
 - The **declared** type decides, at compile time, which methods you may call at all.
 - For an instance method, the **object's class** decides, at run time, which override runs <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.4.4" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.12.4.4">[7]</abbr></a>.
 
-That's why the loop's `Animal` reference can invoke `Dog.speak()`. But the first rule has a bite of its own: `Dog`'s extra method is out of reach through an `Animal` variable, even when the object really is a `Dog`:
+That's why the loop's `Animal` reference can invoke `Dog.speak()`. But the first rule has a bite of its own: `Dog`'s extra method is out of reach through an `Animal` variable, even when the object is a `Dog`:
 
 ```java run
 import static java.lang.IO.println;
@@ -541,9 +543,9 @@ animal
 
 `a.speak()` dispatched dynamically to `Dog` (`"Woof"`), but `a.kind` read `Animal`'s field (`"animal"`). Java uses only the declared type to pick the field, never the object's class <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.11.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.11.1">[8]</abbr></a>.
 
-`Dog`'s `kind` **hides** `Animal`'s, and both fields exist side by side in the object. Hiding a field like this is a code smell precisely because it causes this kind of confusion. Override *methods*; don't hide fields.
+`Dog`'s `kind` **hides** `Animal`'s, and both fields exist side by side in the object. Hiding a field like this is a code smell precisely because it causes this confusion. Override *methods*; don't hide fields.
 
-*Watch out: a `static` method does not dispatch.* A `static` method belongs to the class, not to an object. So a subclass's `static` method with the same signature **hides** the parent's, rather than overriding it <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.4.8.2">[9]</abbr></a>. Just like a field, it's picked by the declared type:
+*Watch out: a `static` method does not dispatch.* A `static` method belongs to the class, not to an object. So a subclass's `static` method with the same signature **hides** the parent's, rather than overriding it <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.4.8.2">[9]</abbr></a>. Like a field, it's picked by the declared type:
 
 ```java run
 import static java.lang.IO.println;

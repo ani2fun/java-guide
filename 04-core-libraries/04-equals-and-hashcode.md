@@ -85,7 +85,7 @@ false
 **Analysis.** `a == b` is `false` — no surprise, since these are two distinct objects. But `a.equals(b)` is `false` *too*. The inherited `equals` is an identity check, so by default `.equals` and `==` give the same answer. The class never said what it means for two points to be "equal", so Java falls back on the safest default: a thing equals only itself.
 
 **The idea.**
-*The mechanics.* For non-`null` `x` and `y`, `Object.equals` returns `true` "if and only if `x` and `y` refer to the same object" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#equals(java.lang.Object)" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, Object.equals(Object)">[1]</abbr></a>. So unless a class overrides it, "equal" simply means "the same object".
+*The mechanics.* For non-`null` `x` and `y`, `Object.equals` returns `true` "if and only if `x` and `y` refer to the same object" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#equals(java.lang.Object)" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, Object.equals(Object)">[1]</abbr></a>. So unless a class overrides it, "equal" means "the same object".
 
 *Concrete bite.* That second `false` is the surprise, because most people expect `.equals` to compare contents. And it matters beyond your own calls, because the collections use `.equals` too. `List.contains` looks for an element `e` "such that `Objects.equals(o, e)`" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html#contains(java.lang.Object)" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, List.contains(Object)">[2]</abbr></a>, and `Set` membership and `Map` key lookups work the same way. So every one of them treats your two equal points as different.
 
@@ -141,10 +141,12 @@ true
 
 **Analysis.** Now `a.equals(b)` is `true`: the overridden method compared `x` and `y`, and they match. `a == b` is still `false`, because `==` checks identity, and these are still two separate objects. The two notions have now parted ways: `==` asks "same object?", while `.equals` asks "same value?".
 
-The `@Override` **annotation** asks the compiler to confirm that this method really does override one from a supertype <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.6.4.4" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 9.6.4.4">[3]</abbr></a>. For `equals`, that means the parameter type must be `Object`.
+The `@Override` **annotation** asks the compiler to confirm that this method does override one from a supertype <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.6.4.4" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 9.6.4.4">[3]</abbr></a>. For `equals`, that means the parameter type must be `Object`.
 
 **The idea.**
-*The mechanics.* Once you override `equals`, your comparison replaces the identity check everywhere `.equals(Object)` is called — including deep inside the collections. The `instanceof` guard returns `false` for `null` and for the wrong type. That satisfies the contract's rule that `x.equals(null)` returns `false` <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#equals(java.lang.Object)" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, Object.equals(Object)">[1]</abbr></a>. The contract also asks for a relation that is *reflexive*, *symmetric*, *transitive* and *consistent*. Comparing the same fields on both sides gives you all four.
+*The mechanics.* Once you override `equals`, your comparison replaces the identity check everywhere `.equals(Object)` is called — including deep inside the collections. The `instanceof` guard returns `false` for `null` and for the wrong type.
+
+That satisfies the contract's rule that `x.equals(null)` returns `false` <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#equals(java.lang.Object)" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, Object.equals(Object)">[1]</abbr></a>. The contract also asks for a relation that is *reflexive*, *symmetric*, *transitive* and *consistent*. Comparing the same fields on both sides gives you all four.
 
 *Concrete bite.* Here's a subtle slip: `public boolean equals(Point p)`, with a `Point` parameter instead of `Object`. This does *not* override `Object.equals` — it **overloads** it. The JLS calls out this exact mistake as the classic reason `@Override` exists <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.6.4.4" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 9.6.4.4">[3]</abbr></a>. Add `@Override`, and javac rejects it:
 
@@ -240,7 +242,7 @@ The cost is some care with the signature and with the fields you include. The pa
 Here's the rule that makes or breaks hash collections <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#hashCode()" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, Object.hashCode()">[4]</abbr></a>:
 
 - **If `a.equals(b)` is `true`, then `a.hashCode()` must equal `b.hashCode()`.**
-- Unequal objects *may* share a hash code. Distinct codes just make hash tables faster.
+- Unequal objects *may* share a hash code. Distinct codes only make hash tables faster.
 - An object's hash code must stay the same for as long as the fields that `equals` uses stay the same.
 
 The `Object.equals` documentation adds: "It is generally necessary to override the `hashCode` method whenever this method is overridden" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#equals(java.lang.Object)" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, Object.equals(Object)">[1]</abbr></a>. Here's what happens if you ignore that advice. Override `equals` but keep the inherited, identity-based `hashCode`, and equal objects end up with *different* hash codes. A `HashSet` or `HashMap` then looks in the wrong bucket, and your object effectively vanishes.
@@ -310,7 +312,7 @@ p2 -> buckets.b2: "42 % 4 = 2"
 The diagram shows why, using example numbers. Identity hash codes ignore the fields entirely, so value-equal points scatter into different buckets. Your `equals` never even gets consulted, because the set never looks in the right bucket.
 
 **The idea.**
-*The mechanics.* A hash collection finds an object in two steps: first it hashes to a bucket, then it calls `.equals` within that bucket. If equal objects have unequal hash codes, step one sends them to different buckets, and step two never runs. Your `equals` is correct — it's just unreachable.
+*The mechanics.* A hash collection finds an object in two steps: first it hashes to a bucket, then it calls `.equals` within that bucket. If equal objects have unequal hash codes, step one sends them to different buckets, and step two never runs. Your `equals` is correct — it's unreachable.
 
 *Concrete bite.* That `false` and that `2` are the breakage: an element that is present reports as absent, and a duplicate slips in. Worse, the class *looks* right, because `equals` works fine on its own. It fails only inside hash collections, which makes this one of the hardest Java bugs to spot.
 
@@ -377,7 +379,9 @@ true
 **Analysis.** Now that `hashCode` is computed from `x` and `y`, two equal points hash to the *same* bucket. So `contains` finds the stored point (`true`), and the duplicate is recognized and dropped (`size` stays `1`). Every link in the chain holds: equal points produce equal hashes, equal hashes lead to the same bucket, and `equals` confirms the match.
 
 **The idea.**
-*The mechanics.* `Objects.hash(x, y)` turns the same field values into the same `int`, every time. `equals` then confirms the match within the bucket. The key is that both methods use the *same fields*. A field in `hashCode` but not in `equals` breaks the contract all over again: two objects can be equal, yet hash to different buckets. The reverse is safe but costly. A field in `equals` but not in `hashCode` keeps the contract, but it weakens the hash, so more unequal objects share a bucket.
+*The mechanics.* `Objects.hash(x, y)` turns the same field values into the same `int`, every time. `equals` then confirms the match within the bucket. The key is that both methods use the *same fields*.
+
+A field in `hashCode` but not in `equals` breaks the contract all over again: two objects can be equal, yet hash to different buckets. The reverse is safe but costly. A field in `equals` but not in `hashCode` keeps the contract, but it weakens the hash, so more unequal objects share a bucket.
 
 *Concrete bite.* The contract also asks that a hash code stay put while the object is in use. Change a field that `hashCode` depends on after the object is already in a `HashSet`, and the set loses track of it <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Set.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Set">[6]</abbr></a>:
 
@@ -429,9 +433,9 @@ false
 
 - `contains(p)` looked in the bucket for `(5, 2)` and found nothing there.
 - `contains(new Point(1, 2))` found the right bucket, but `equals` reported that the stored point is now `(5, 2)`.
-- `size()` is still `1`. The object is in the set — it's just unreachable by lookup.
+- `size()` is still `1`. The object is in the set — it's unreachable by lookup.
 
-This isn't a bug in `HashSet`. The `Set` API warns that its behavior "is not specified if the value of an object is changed in a manner that affects equals comparisons" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Set.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Set">[6]</abbr></a>, and the `Map` API says the same about keys <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Map">[7]</abbr></a>.
+This isn't a bug in `HashSet`. The `Set` API warns that its behavior "is not specified if the value of an object is changed in a manner that affects equals comparisons" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Set.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Set">[6]</abbr></a>. The `Map` API says the same about keys <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Map">[7]</abbr></a>.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
@@ -472,7 +476,7 @@ The cost is boilerplate that has to stay consistent. The payoff is correctness i
 
 </div>
 
-**Go deeper:** [Chapter 6 of *Why Does 120 + 10 = -126 in Java?!*](/synapse/programming-languages/java/deep-dives/byte-overflow-and-twos-complement#chapter-6-the-same-cliff-at-32-bits) builds that crash from a real `String` key, fixes it two ways, and has a lab where you type keys and watch which server each formula picks.
+**Go deeper:** [Chapter 6 of *Why Does 120 + 10 = -126 in Java?!*](/synapse/programming-languages/java/deep-dives/byte-overflow-and-twos-complement#chapter-6-the-same-cliff-at-32-bits) builds that crash from a real `String` key, and fixes it two ways. Its lab lets you type keys and watch which server each formula picks.
 
 ---
 
@@ -602,7 +606,9 @@ with hashCode: contains true
 with hashCode: size 1
 ```
 
-**4. `equals(Point)` instead of `equals(Object)`.** That method **overloads** `equals`; it doesn't override it. A `HashSet` calls `equals(Object)`, which is still the inherited identity check. The matching hash codes lead the set to the right bucket, but identity then says "different", so `contains` is `false`. The [Section 2](#2-overriding-equals-for-value-equality) example runs exactly this case.
+**4. `equals(Point)` instead of `equals(Object)`.** That method **overloads** `equals`; it doesn't override it.
+
+A `HashSet` calls `equals(Object)`, which is still the inherited identity check. The matching hash codes lead the set to the right bucket, but identity then says "different", so `contains` is `false`. The [Section 2](#2-overriding-equals-for-value-equality) example runs exactly this case.
 
 </details>
 

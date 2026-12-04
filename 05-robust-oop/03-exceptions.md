@@ -24,7 +24,7 @@ You've already watched programs crash: a [NullPointerException](/synapse/program
 
 Every output below was produced by compiling and running the code on Java 25.
 
-**You'll be able to:** trace which statements run when a `try` block throws, and read from a stack trace which method threw; predict whether a call compiles based on whether its exception is checked, and fix `unreported exception` with `catch` or `throws`; write a custom exception, and catch two unrelated exception types in a single multi-catch clause; trace why `finally` *prints* before a value the `try` returned, and say when `finally` doesn't run at all; predict the order of opening, closing, `catch`, `finally` and suppressed exceptions in `try`-with-resources; explain why a `return` inside `finally`, or a failing `close()` in a hand-written `finally`, loses the real exception.
+**You'll be able to:** trace which statements run when a `try` block throws, and read from a stack trace which method threw; predict whether a call compiles based on whether its exception is checked, and fix `unreported exception` with `catch` or `throws`; write a custom exception, and catch two unrelated exception types in a single multi-catch clause; explain how `finally` meets `return`: why it *prints* before the returned value, when it doesn't run, and how a `return` inside it loses an exception; predict the order of opening, closing, `catch`, `finally` and suppressed exceptions in `try`-with-resources, and why a failing `close()` in a hand-written `finally` loses the real exception.
 
 <div style="border-left:4px solid #15448e;background:rgba(21,68,142,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
@@ -111,7 +111,7 @@ done
 Every exception is a `Throwable`, and the tree splits into `Error` and `Exception` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.1.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 11.1.1">[1]</abbr></a>:
 
 - An `Error` indicates "serious problems that a reasonable application should not try to catch" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Error.html" target="_blank" rel="noopener noreferrer"><abbr title="java.lang.Error, Java SE 25 API">[10]</abbr></a>, such as running out of memory.
-- Within `Exception`, the subclass `RuntimeException` and all its descendants are **unchecked**, just like every `Error`.
+- Within `Exception`, the subclass `RuntimeException` and all its descendants are **unchecked**, like every `Error`.
 - Everything else under `Exception` is **checked**.
 
 The difference comes down to one compiler rule: checked exceptions *must* be caught or declared.
@@ -155,7 +155,7 @@ public class Main {
 Exception in thread "main" java.lang.ArithmeticException: / by zero
 ```
 
-**Analysis.** `divide` can throw `ArithmeticException`. Since that's an *unchecked* exception, it needed no `throws` and no `try`. The code compiled without complaint, ran `divide(10, 2)` just fine (`5`), and then threw on `divide(10, 0)`. Unchecked exceptions represent bugs (a zero divisor, a null dereference, a bad index) that the compiler doesn't force you to anticipate everywhere.
+**Analysis.** `divide` can throw `ArithmeticException`. Since that's an *unchecked* exception, it needed no `throws` and no `try`. The code compiled without complaint, ran `divide(10, 2)` without trouble (`5`), and then threw on `divide(10, 0)`. Unchecked exceptions represent bugs (a zero divisor, a null dereference, a bad index) that the compiler doesn't force you to anticipate everywhere.
 
 **The idea.**
 *The mechanics.* The compiler keeps track of *checked* exceptions: any code that can throw one must either `catch` it or declare it with `throws` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 11.2">[2]</abbr></a>. `RuntimeException`s and `Error`s are exempt. They could happen almost anywhere, so requiring declarations for them would be unbearable.
@@ -554,7 +554,9 @@ in try
 hook: cleaning up
 ```
 
-`main` registered the hook first; the JVM kept it aside without running it. `System.exit` began the shutdown, the JVM ran the hook, and then the program ended. `finally` still didn't get its chance, but the hook did. Hooks also run when the program ends normally or on Ctrl+C. They don't run on a hard kill or a crash, and nothing can.
+`main` registered the hook first; the JVM kept it aside without running it. `System.exit` began the shutdown, the JVM ran the hook, and then the program ended.
+
+`finally` still didn't get its chance, but the hook did. Hooks also run when the program ends normally or on Ctrl+C. They don't run on a hard kill or a crash, and nothing can.
 
 *Concrete bite.* The surprise is that `finally ran` comes before `from try`, because people expect a `return` to leave immediately. It doesn't. `finally` always gets its turn first — and that's the whole point. You can release the lock or close the file, even if you bailed out early.
 
@@ -582,7 +584,7 @@ public class Main {
 from finally
 ```
 
-The `IllegalStateException` simply vanished: no crash, no trace, just an ordinary return value. javac compiles this without a word. Only if you pass the `-Xlint:finally` option does it warn you: `finally clause cannot complete normally`.
+The `IllegalStateException` vanished: no crash, no trace, only an ordinary return value. javac compiles this without a word. Only if you pass the `-Xlint:finally` option does it warn you: `finally clause cannot complete normally`.
 
 Think of it this way: the `try` has something ready to leave with, a value or an exception. If `finally` produces its *own* way out, a `return` or a new exception, that one overwrites the original. Java carries only one outcome out of a block. Keep this in mind for the next section: a `close()` that throws inside `finally` triggers exactly the same overwrite.
 
@@ -636,7 +638,7 @@ The only requirement is the type: `AutoCloseable` is an interface with a single 
 With several resources, separate them with `;`. They close in the reverse order of opening, so `try (Resource a = new Resource("A"); Resource b = new Resource("B"))` prints open A, open B, then close B, close A. A later resource may depend on an earlier one (a reader built on a file), so it gets closed while the earlier one still works.
 
 **The idea.**
-*The mechanics.* The compiler expands `try (R r = ...)` into a `try`/`finally` that calls `r.close()` on exit <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.20.3.1">[7]</abbr></a>. So there *is* a `finally` — you just don't write it. In outline, the compiler produces something like this (a simplified sketch, not something you'd write yourself):
+*The mechanics.* The compiler expands `try (R r = ...)` into a `try`/`finally` that calls `r.close()` on exit <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.20.3.1">[7]</abbr></a>. So there *is* a `finally` — you don't write it. In outline, the compiler produces something like this (a simplified sketch, not something you'd write yourself):
 
 ```java
 // requires: an enclosing method and the Resource class — a sketch of the compiler's expansion, not runnable
@@ -898,7 +900,7 @@ Use your own `catch` to handle the error, and your own `finally` for cleanup unr
 
 </div>
 
-**Go deeper:** [Why Does the Stack Trace Blame the Wrong Method?](/synapse/programming-languages/java/deep-dives/stack-traces-and-the-debugger) reads a stack trace with four questions, walks down the frames to the line that made a bad value, follows chained exceptions to their root cause, and shows what to do when a trace arrives in a production log.
+**Go deeper:** [Why Does the Stack Trace Blame the Wrong Method?](/synapse/programming-languages/java/deep-dives/stack-traces-and-the-debugger) reads a stack trace with four questions. It walks down the frames to the line that made a bad value, and follows chained exceptions to their root cause. It also shows what to do when a trace arrives in a production log.
 
 ---
 

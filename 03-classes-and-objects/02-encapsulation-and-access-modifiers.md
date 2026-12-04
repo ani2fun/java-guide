@@ -438,7 +438,7 @@ public class Main {
 - The constructor stored the caller's array, so `input[0] = 0` changed the `Scores` object too.
 - The getter handed out the same array, so `s.getValues()[0] = -1` changed it again.
 
-`values` still points at the same array, just as `final` promised. But the array's contents changed underneath it. The fix is a **defensive copy**, made on the way in and on the way out:
+`values` still points at the same array, as `final` promised. But the array's contents changed underneath it. The fix is a **defensive copy**, made on the way in and on the way out:
 
 ```java run
 import java.util.Arrays;

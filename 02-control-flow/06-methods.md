@@ -154,7 +154,7 @@ When `x` is `0`, neither `if` returns, so there's a path with no value to hand b
 
 💡 **Earned rule.** Give each method one clear job, name it for that job, and make sure every path through a value-returning method ends in a `return`.
 
-The compiler's insistence costs you something: you must handle the cases you'd rather ignore (what *is* the sign of `0`?). The payoff: "this method forgot to return" can never reach run time.
+The compiler's insistence costs you something: you must handle the cases you'd prefer to ignore (what *is* the sign of `0`?). The payoff: "this method forgot to return" can never reach run time.
 
 </div>
 
@@ -189,7 +189,7 @@ Hello, Ada
 (no name)
 ```
 
-**Analysis.** `greet("Ada")` skipped the early-exit branch and printed the greeting. `greet("")` found an empty name, printed `(no name)`, and `return;` ended the method right there, so the greeting line never ran. A `void` method returns nothing, so `return;` carries no value. It just stops.
+**Analysis.** `greet("Ada")` skipped the early-exit branch and printed the greeting. `greet("")` found an empty name, printed `(no name)`, and `return;` ended the method right there, so the greeting line never ran. A `void` method returns nothing, so `return;` carries no value. It stops.
 
 **The idea.**
 *The mechanics.* `void` means "no result", so calling a `void` method is a statement, not an expression. There's nothing to assign <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.17" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.17">[2]</abbr></a>. A `return;` in any method ends it immediately, while `return value;` ends it *and* supplies the result.
@@ -261,7 +261,7 @@ Main.java:10: error: cannot find symbol
 
 `count` belongs to `setUp`, and it ended when `setUp` returned. To get a value out of a method, `return` it, then store the result: `int count = setUp();`.
 
-It's the same rule you met in [Loops](/synapse/programming-languages/java/control-flow/loops): a variable lives from its declaration to the end of the block that holds it. A method body is just one more block.
+It's the same rule you met in [Loops](/synapse/programming-languages/java/control-flow/loops): a variable lives from its declaration to the end of the block that holds it. A method body is only one more block.
 
 *Watch out: reusing a name inside its own scope.* Inside that range, the name is taken. Declaring it again in an inner block is an error, not a new variable <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.4" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 6.4">[4]</abbr></a>:
 
@@ -592,7 +592,9 @@ public class Main {
 Mutation reached through to the shared object. Reassignment didn't.
 
 **The idea.**
-*The mechanics.* The reference is copied, so caller and method hold two handles to the *same* object. Following a handle to change the object's contents (`arr[0] = …`) affects what both handles see. Overwriting the handle itself (`arr = …`) changes only that local copy. Java is *always* pass-by-value. For objects, the value is the reference.
+*The mechanics.* The reference is copied, so caller and method hold two handles to the *same* object. Following a handle to change the object's contents (`arr[0] = …`) affects what both handles see.
+
+Overwriting the handle itself (`arr = …`) changes only that local copy. Java is *always* pass-by-value. For objects, the value is the reference.
 
 *Concrete bite.* The two `99`s are the whole lesson: the mutation in `mutate` stuck, and the reassignment in `reassign` didn't. A method that "replaces your array" by assigning to its parameter silently does nothing to the caller. It's a real and common bug.
 

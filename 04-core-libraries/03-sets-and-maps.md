@@ -9,7 +9,7 @@ prereqs: []
 A [`List`](/synapse/programming-languages/java/core-libraries/the-collections-framework) keeps things in order and allows duplicates. Two other shapes cover most of what's left:
 
 - a **`Set`** stores *unique* elements and answers "is this in here?" in about constant time;
-- a **`Map`** stores *key → value* associations and answers "what's the value for this key?" just as fast.
+- a **`Map`** stores *key → value* associations and answers "what's the value for this key?" as fast.
 
 Both come in three forms:
 
@@ -111,7 +111,9 @@ hashfn -> buckets.b1: "97 % 4 = 1"
 
 **Analysis.** Adding `"a"` twice left the size at `2`, because the second `add` found `"a"` already present and did nothing. `contains` returned `true` for a member and `false` for a non-member, each without scanning the whole set.
 
-The diagram shows why it's fast. An element's **hash code** is a number computed from its contents: `"a"` gives `97`, and `"b"` gives `98`. The hash code picks a **bucket**, so a membership check looks in one bucket, not at every element. (The diagram is simplified to 4 buckets. A new `HashSet` starts with 16 <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/HashSet.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.HashSet">[2]</abbr></a>.)
+The diagram shows why it's fast. An element's **hash code** is a number computed from its contents: `"a"` gives `97`, and `"b"` gives `98`.
+
+The hash code picks a **bucket**, so a membership check looks in one bucket, not at every element. (The diagram is simplified to 4 buckets. A new `HashSet` starts with 16 <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/HashSet.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.HashSet">[2]</abbr></a>.)
 
 **The idea.**
 *The mechanics.* A `HashSet` keeps an array of buckets <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/HashSet.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.HashSet">[2]</abbr></a>. To add or look up an element, it computes the element's `hashCode`, maps that to a bucket index, and checks only that bucket.

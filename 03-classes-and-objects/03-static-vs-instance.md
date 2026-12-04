@@ -250,9 +250,11 @@ public class Main {
 **Analysis.** `PI` is one shared value, since there's no point giving every circle its own copy of a constant. `final` means nothing can change it. `area()` reads it like any field, and `Circle.PI` reads it through the class. (The JDK already has a more precise one, `Math.PI`.)
 
 **The idea.**
-*The mechanics.* `static` gives one copy, and `final` forbids reassignment after its single initialization. Some of these fields are special. Take a `static final` field of a primitive type or `String`, set to a compile-time constant such as `100`. That's a **constant variable** <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.12.4" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 4.12.4">[3]</abbr></a>. javac copies its value into every place that reads it <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-13.html#jls-13.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 13.1">[4]</abbr></a>. [Section 4](#4-static-initialization-blocks) shows a consequence.
+*The mechanics.* `static` gives one copy, and `final` forbids reassignment after its single initialization. Some of these fields are special.
 
-*Concrete bite.* Try to reassign a `static final`, and javac rejects it, just as it does an instance `final`:
+Take a `static final` field of a primitive type or `String`, set to a compile-time constant such as `100`. That's a **constant variable** <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.12.4" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 4.12.4">[3]</abbr></a>. javac copies its value into every place that reads it <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-13.html#jls-13.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 13.1">[4]</abbr></a>. [Section 4](#4-static-initialization-blocks) shows a consequence.
+
+*Concrete bite.* Try to reassign a `static final`, and javac rejects it, as it does an instance `final`:
 
 ```java run
 class Config {

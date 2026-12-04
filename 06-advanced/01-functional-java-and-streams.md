@@ -26,7 +26,7 @@ prereqs: []
 
 This lesson builds on [generics](/synapse/programming-languages/java/core-libraries/generics) and [lambdas](/synapse/programming-languages/java/robust-oop/nested-and-anonymous-classes-and-lambdas). Every output below was produced by compiling and running the code.
 
-**You'll be able to:** write a pipeline that filters, maps, sorts, flattens and collects, and predict its result; choose `reduce`, a collector or a primitive stream for an aggregate, and name the error you get when a key repeats in `toMap`; window and scan a stream with a gatherer; trace which elements a lazy pipeline touches, and predict when `peek` prints nothing; consume an `Optional` without `get()`, and predict when `orElse` evaluates its argument; explain why a parallel stream that writes shared state gives a wrong count, and rewrite it as a reduction.
+**You'll be able to:** write a pipeline that filters, maps, sorts, flattens and collects, predict its result, and window or scan it with a gatherer; choose `reduce`, a collector or a primitive stream for an aggregate, and name the error you get when a key repeats in `toMap`; trace which elements a lazy pipeline touches, and predict when `peek` prints nothing; consume an `Optional` without `get()`, and predict when `orElse` evaluates its argument; explain why a parallel stream that writes shared state gives a wrong count, and rewrite it as a reduction.
 
 <div style="border-left:4px solid #15448e;background:rgba(21,68,142,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
@@ -254,7 +254,7 @@ concat:  [a, b, c]
 ```
 
 **The idea.**
-*The mechanics.* `flatMap(List::stream)` turned each inner list into a stream, and poured all those streams into one. The empty list contributed zero elements, so it simply vanished. `Stream.of(…)` makes a stream from the values you list, and `concat` ran one stream after the other.
+*The mechanics.* `flatMap(List::stream)` turned each inner list into a stream, and poured all those streams into one. The empty list contributed zero elements, so it vanished. `Stream.of(…)` makes a stream from the values you list, and `concat` ran one stream after the other.
 
 *Concrete bite.* The `map` line is the trap: it printed `[[1, 2], [3], []]`, still three lists. Asking `map` to flatten does nothing, because `map` never changes the number of elements.
 
@@ -458,7 +458,7 @@ public class Main {
 
 **Analysis.** `windowFixed(3)` grouped the elements into lists of three, and the last window held what was left. `windowSliding(2)` made overlapping pairs. `scan` emitted a running total. None of these fit `map` or `filter`, because each output depends on *earlier* elements, so each step needs state.
 
-That's what you write when you build your own gatherer. This one drops an element that repeats the one just before it:
+That's what you write when you build your own gatherer. This one drops an element that repeats the one right before it:
 
 ```java run
 import java.util.stream.Gatherer;
@@ -497,7 +497,9 @@ public class Main {
 [x, y]
 ```
 
-**Analysis.** `ofSequential` took two parts <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherer.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.stream.Gatherer">[9]</abbr></a>. `Last::new` creates fresh state for each pipeline. The lambda, the *integrator*, runs once per element: it gets the state, the element, and the `downstream` (the next step). Its `boolean` result says whether it wants more elements. `push` returns `false` once the downstream wants no more, so after `limit(2)` was full, the integrator returned `false`, and the stream stopped pulling elements.
+**Analysis.** `ofSequential` took two parts <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherer.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.stream.Gatherer">[9]</abbr></a>. `Last::new` creates fresh state for each pipeline.
+
+The lambda, the *integrator*, runs once per element: it gets the state, the element, and the `downstream` (the next step). Its `boolean` result says whether it wants more elements. `push` returns `false` once the downstream wants no more, so after `limit(2)` was full, the integrator returned `false`, and the stream stopped pulling elements.
 
 ---
 
@@ -821,7 +823,7 @@ public class Main {
 124149
 ```
 
-Many threads ran `counter[0]++` at the same time, and each `++` is really three steps: read, add one, write.
+Many threads ran `counter[0]++` at the same time, and each `++` is three steps: read, add one, write.
 
 - Two threads read the same value, both write value + 1, and one update is lost.
 - The count is wrong, and *different on every run*.
@@ -854,7 +856,7 @@ public class Main {
 
 💡 **Earned rule.** Parallelize only stateless pipelines that end in a reduction or collector, and only on data large enough to outweigh the cost of splitting it up. Never let a parallel stream write to shared mutable state.
 
-The cost is that parallelism is correct only under those conditions, and it can actually be *slower* on small data. The payoff, when the conditions hold, is a multi-core speedup from a one-word change: `stream()` becomes `parallelStream()`.
+The cost is that parallelism is correct only under those conditions, and it can be *slower* on small data. The payoff, when the conditions hold, is a multi-core speedup from a one-word change: `stream()` becomes `parallelStream()`.
 
 </div>
 
@@ -1028,7 +1030,7 @@ false
 none
 ```
 
-**Why `Optional` is safer than `null`.** A method returning `null` compiles just the same, and fails only when some caller forgets the check. `Optional<String>` puts "might be missing" into the type, so the caller has to decide what happens.
+**Why `Optional` is safer than `null`.** A method returning `null` compiles all the same, and fails only when some caller forgets the check. `Optional<String>` puts "might be missing" into the type, so the caller has to decide what happens.
 
 </details>
 

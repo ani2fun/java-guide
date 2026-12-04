@@ -11,7 +11,7 @@ A program that can't read or write anything outside itself is sealed off from th
 - **Byte** I/O moves raw binary data.
 - **Character** I/O moves text: bytes interpreted through a **charset** (an encoding), such as UTF-8.
 
-The modern file API, **NIO.2** (`java.nio.file`, since JDK 7), is built on `Path` (a location) and `Files` (static operations), and it turns common tasks into one-liners. It also bridges to the [Streams API](/synapse/programming-languages/java/advanced/functional-java-and-streams): `Files.lines()` returns a `java.util.stream.Stream<String>`. That's the perfect moment to clear up a real source of confusion — the word "stream" means two different things in Java: an I/O byte stream, and the functional `Stream` pipeline.
+The modern file API, **NIO.2** (`java.nio.file`, since JDK 7), is built on `Path` (a location) and `Files` (static operations), and it turns common tasks into one-liners. It also bridges to the [Streams API](/synapse/programming-languages/java/advanced/functional-java-and-streams): `Files.lines()` returns a `java.util.stream.Stream<String>`. That's the perfect moment to clear up a real source of confusion. The word "stream" means two different things in Java: an I/O byte stream, and the functional `Stream` pipeline.
 
 Three more realities round out the picture. Text is bytes through an encoding, so one character can take several bytes. **Buffering** batches up the expensive system calls that I/O is made of. And **serialization** turns whole objects into bytes — with a security warning attached.
 
@@ -132,7 +132,7 @@ absolute?  false
 - None of these directories exists, yet nothing failed, because a `Path` is only a name. The output uses `/`, the separator on Linux and macOS.
 
 **The idea.**
-*The mechanics.* A `Path` is a value that describes a location; it never touches the disk. The `Files` methods are where the I/O actually happens. Each one performs the open-operate-close cycle, and translates operating-system errors into Java exceptions.
+*The mechanics.* A `Path` is a value that describes a location; it never touches the disk. The `Files` methods are where the I/O happens. Each one performs the open-operate-close cycle, and translates operating-system errors into Java exceptions.
 
 *Concrete bite.* Since a `Path` is only a name, operating on one that doesn't exist fails at the `Files` call, not at `Path.of`:
 
@@ -247,7 +247,7 @@ public class Main {
 lines > 2: 3
 ```
 
-**Analysis.** `Files.lines(file)` returned a `java.util.stream.Stream<String>`: a lazy pipeline over the file's lines. So we could `filter` and `count` just as with any other stream (3, 4 and 5 are greater than 2).
+**Analysis.** `Files.lines(file)` returned a `java.util.stream.Stream<String>`: a lazy pipeline over the file's lines. So we could `filter` and `count` as with any other stream (3, 4 and 5 are greater than 2).
 
 Crucially, the stream sits in a `try`-with-resources. It's backed by an *open file*, so it must be closed — unlike the in-memory streams from the streams lesson. And because it reads lazily, it never holds the whole file in memory.
 
@@ -333,7 +333,7 @@ written as ISO-8859-1, read as UTF-8:
 Exception in thread "main" java.nio.charset.MalformedInputException: Input length = 1
 ```
 
-- UTF-8's two bytes for `é`, read as ISO-8859-1, become two characters: `Ã©`. There's no error; the text is just silently wrong.
+- UTF-8's two bytes for `é`, read as ISO-8859-1, become two characters: `Ã©`. There's no error; the text is silently wrong.
 - ISO-8859-1 writes `é` as a single byte, `0xE9`, which isn't valid UTF-8 on its own. So `readString` refuses it with `MalformedInputException`.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
@@ -560,7 +560,7 @@ The cost is that `walk` visits everything below the root, which could be million
 
 ## 7. Serialization
 
-**Serialization** turns an object into a stream of bytes, and **deserialization** rebuilds an object from those bytes. "Serializability of a class is enabled by the class implementing the `java.io.Serializable` interface" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/Serializable.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.io.Serializable">[5]</abbr></a>. `Serializable` has no methods; it's just a marker.
+**Serialization** turns an object into a stream of bytes, and **deserialization** rebuilds an object from those bytes. "Serializability of a class is enabled by the class implementing the `java.io.Serializable` interface" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/Serializable.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.io.Serializable">[5]</abbr></a>. `Serializable` has no methods; it's only a marker.
 
 - `ObjectOutputStream.writeObject` writes an object, and "Objects referenced by this object are written transitively" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/ObjectOutputStream.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.io.ObjectOutputStream.writeObject(Object)">[11]</abbr></a>.
 - `ObjectInputStream.readObject` reads one back, as an `Object` that you then cast.
@@ -689,7 +689,7 @@ The constructor ran twice: once for `new Point(3, 4)`, and once during `readObje
 
 💡 **Earned rule.** Use Java serialization only between programs you trust, for classes you control. Mark fields that must not be saved as `transient`, declare a `serialVersionUID`, and prefer records, whose constructor checks run again on the way in.
 
-The cost of serialization is its security and versioning traps. The payoff is a whole object graph saved and restored in just two calls.
+The cost of serialization is its security and versioning traps. The payoff is a whole object graph saved and restored in only two calls.
 
 </div>
 

@@ -6,7 +6,7 @@ prereqs: []
 
 # Loops — Repeating Work
 
-Computers are great at doing the same thing over and over, and a **loop** is how you ask for that: repeat a block of code while a `boolean` condition stays true. Java gives you four loop shapes. They differ only in *when* they check the condition and *what* drives the repetition:
+Computers are great at doing the same thing over and over. A **loop** is how you ask for that: it repeats a block of code while a `boolean` condition stays true. Java gives you four loop shapes. They differ only in *when* they check the condition and *what* drives the repetition:
 
 - `while` checks before each pass;
 - `do-while` checks after each pass;
@@ -108,7 +108,7 @@ public class Main {
 before the loop
 ```
 
-There's no error message. The program just keeps running, and `after the loop` never prints. In a terminal, you stop a runaway program with Ctrl+C.
+There's no error message. The program keeps running, and `after the loop` never prints. In a terminal, you stop a runaway program with Ctrl+C.
 
 *Concrete bite.* The boundary is where loops go wrong. Change `<` to `<=`, and the loop runs one extra time:
 
@@ -139,7 +139,7 @@ The same loop with `<=` prints `0` through `5`: six numbers, not five. "Count fi
 
 💡 **Earned rule.** Write the condition so the body advances toward making it false, and pin down the boundary deliberately: `i < n` counts `n` times from `0`.
 
-A loose boundary costs you an off-by-one: one pass too many or too few. Forgetting the advance *entirely* costs you an infinite loop. You get no wrong output and no error, just a program that never returns.
+A loose boundary costs you an off-by-one: one pass too many or too few. Forgetting the advance *entirely* costs you an infinite loop. You get no wrong output and no error, only a program that never returns.
 
 </div>
 
@@ -339,7 +339,7 @@ after: 3
 
 The last value is `3`, not `2`. The loop stops only when the test fails, and it fails at `3`.
 
-*Watch out: a stray semicolon.* Just as with `if` in [Conditionals](/synapse/programming-languages/java/control-flow/conditionals), a `;` after the header becomes the whole body:
+*Watch out: a stray semicolon.* As with `if` in [Conditionals](/synapse/programming-languages/java/control-flow/conditionals), a `;` after the header becomes the whole body:
 
 ```java run
 import static java.lang.IO.println;

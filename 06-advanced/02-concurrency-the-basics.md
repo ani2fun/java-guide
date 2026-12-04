@@ -63,7 +63,7 @@ Before the API, let's look at the thing itself. Your program runs inside a **pro
 - The stack's default size depends on the platform. The `java` docs list 1024 KB for Linux/x64 and 2048 KB for macOS/Aarch64 <a href="https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html" target="_blank" rel="noopener noreferrer"><abbr title="The java command, JDK 25 documentation, -Xss">[1]</abbr></a>.
 - A Java `Thread` created with `new Thread(…)` is a **platform thread**, "typically mapped 1:1 to kernel threads scheduled by the operating system" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.lang.Thread, &quot;Platform threads&quot;">[2]</abbr></a>.
 
-So two Java threads on two cores really do run at the same instant. Everything in this lesson follows from one fact: the JVM's heap "is shared among all Java Virtual Machine threads", while each thread has "a private Java Virtual Machine stack" <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.5.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Virtual Machine Specification, Java SE 25, Section 2.5.2 and Section 2.5.3">[3]</abbr></a>. Separate stacks, shared objects.
+So two Java threads on two cores do run at the same instant. Everything in this lesson follows from one fact: the JVM's heap "is shared among all Java Virtual Machine threads", while each thread has "a private Java Virtual Machine stack" <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.5.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Virtual Machine Specification, Java SE 25, Section 2.5.2 and Section 2.5.3">[3]</abbr></a>. Separate stacks, shared objects.
 
 You can see the layering for yourself: one process id, several thread ids.
 
@@ -121,7 +121,7 @@ main thread: main
 **The idea.**
 *The mechanics.* `start()` asks the JVM to schedule a new thread that runs the `Runnable`'s `run()`. The scheduler decides when each thread runs, and interleaves them however it likes. So *the order between threads isn't guaranteed* unless you coordinate them — for example, with `join`.
 
-*Concrete bite.* `start()` and `run()` are different methods. `t.run()` is just an ordinary method call on the *current* thread: no new thread, no concurrency.
+*Concrete bite.* `start()` and `run()` are different methods. `t.run()` is only an ordinary method call on the *current* thread: no new thread, no concurrency.
 
 ```java run
 import static java.lang.IO.println;
@@ -345,7 +345,7 @@ sequenceDiagram
   Note over A,B: two increments, one effect — counter ends at 6, not 7
 ```
 
-**Analysis.** The result is far below 400,000, and it's different on each run. The culprit is that `counter++` is *not atomic*. It's really three steps: read `counter`, add one, and write it back.
+**Analysis.** The result is far below 400,000, and it's different on each run. The culprit is that `counter++` is *not atomic*. It's three steps: read `counter`, add one, and write it back.
 
 - The diagram traces one collision. Both threads read `5` before either one writes, both compute `6`, and B's write lands right on top of A's.
 - The scheduler can pause a thread *between any two of those steps* — that's exactly what preemptive scheduling ([Section 1](#1-threads-and-runnable)) means.
@@ -405,7 +405,7 @@ public class Main {
 - A `synchronized (obj) { … }` **block** locks the monitor of whichever object you name <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.19" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.19">[7]</abbr></a>.
 - A second thread that tries to lock a monitor that's already held is `BLOCKED` ([Section 2](#2-the-six-thread-states)) until the monitor is free.
 
-The block form, using one shared lock object, is just as correct as the method:
+The block form, using one shared lock object, is as correct as the method:
 
 ```java run
 import static java.lang.IO.println;
@@ -482,7 +482,7 @@ The cost is contention and less parallelism, because threads queue up at the loc
 
 ## 5. The Java Memory Model and happens-before
 
-`synchronized` actually did two jobs: mutual exclusion *and* **visibility**. The **Java Memory Model** (JMM) defines when one thread's writes are guaranteed to be visible to another, through the **happens-before** relation <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.4.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 17.4.5">[8]</abbr></a>. Without such a relationship, a thread may read an older value. With one, it's guaranteed to see the other thread's writes.
+`synchronized` did two jobs: mutual exclusion *and* **visibility**. The **Java Memory Model** (JMM) defines when one thread's writes are guaranteed to be visible to another, through the **happens-before** relation <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.4.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 17.4.5">[8]</abbr></a>. Without such a relationship, a thread may read an older value. With one, it's guaranteed to see the other thread's writes.
 
 ```mermaid
 ---
@@ -592,6 +592,10 @@ One check per objective. Answer before you open anything.
 
 ```quiz
 {"prompt": "Each of the four threads runs this in its loop. Is the count correct?", "input": "synchronized (new Object()) {\n    counter++;\n}", "lang": "java", "options": ["No: each lock is different, so no thread excludes another", "Yes: every increment is inside synchronized", "Yes, but it runs slower"], "answer": "No: each lock is different, so no thread excludes another"}
+```
+
+```quiz
+{"prompt": "data is a plain int field, and ready is a volatile boolean field. Thread A runs the first two lines; thread B runs the loop, then reads data. What is B guaranteed to read?", "input": "// thread A\ndata = 42;\nready = true;\n\n// thread B\nwhile (!ready) { }\nint seen = data;", "lang": "java", "options": ["42", "0 or 42", "0"], "answer": "42"}
 ```
 
 ---

@@ -478,7 +478,7 @@ sum=108 count=6 max=42
 
 Each one starts at a value that's correct for "nothing seen yet". `sum` and `count` start at `0`. `max` starts at `Integer.MIN_VALUE`, the smallest `int` <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Integer.html#MIN_VALUE" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.lang.Integer.MIN_VALUE">[4]</abbr></a>, so the very first element is guaranteed to beat it.
 
-**An average** is `sum / count`, and both are `int`s. So the division truncates, just as [Numbers & Arithmetic](/synapse/programming-languages/java/first-steps/numbers-and-arithmetic) showed. Cast one side to keep the fraction:
+**An average** is `sum / count`, and both are `int`s. So the division truncates, as [Numbers & Arithmetic](/synapse/programming-languages/java/first-steps/numbers-and-arithmetic) showed. Cast one side to keep the fraction:
 
 ```java run
 import static java.lang.IO.println;
@@ -672,7 +672,7 @@ One check per objective. Answer before you open anything.
 
 🧪 **Predict, then check.**
 
-1. Predict the output of this nested loop with a plain `break`, then with `break outer` instead (label the outer loop `outer:`): `for (int i = 1; i <= 3; i++) { for (int j = 1; j <= 3; j++) { if (i + j == 3) break; System.out.print(i + "," + j + "  "); } }`.
+1. Take a nested loop where `i` and `j` each run from 1 to 3. The inner body runs `break` when `i + j == 3`, and otherwise prints `i + "," + j`. Predict the output with a plain `break`. Then label the outer loop `outer:`, and predict the output with `break outer` instead.
 2. Predict what `for (int i = 0; i < 6; i++) { if (i % 3 != 0) continue; System.out.print(i + " "); }` prints.
 3. Write a loop that finds the **minimum** of `{7, 3, 9, 2, 8}`. Decide what to seed the accumulator with, so it would still be correct for all-negative data.
 

@@ -40,6 +40,15 @@ jobs:
       - name: prove.py
         run: JAVA25_HOME="$JAVA_HOME" python3 _tooling/prove.py
 
+  # The /prepare lint on every core lesson: register, objectives, sections, cites and the 🧪 key's
+  # shape (AGENTS.md C6). --no-run, because the prove job already runs every fence.
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: prepare_lint.py
+        run: python3 _tooling/prepare_lint.py --all --summary --no-run
+
   # The /c4 viewer is ONE merged workspace built in the spine repository, so a diagram changed
   # HERE still has to rebuild it there. Skipped when the token is absent — the spine also rebuilds
   # nightly, which bounds the staleness to a day rather than forever.

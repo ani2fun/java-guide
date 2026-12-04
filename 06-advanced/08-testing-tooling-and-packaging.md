@@ -26,7 +26,7 @@ This lesson is about everything *around* the code — the things that make it tr
 
 Most examples here use multi-file projects and the `javac`/`mvn`/`gradle`/`jar` tools, so they're shown as real terminal sessions. Every command and its output was run on JDK 25 and captured, and the ▶ Run blocks were compiled and run the same way.
 
-**You'll be able to:** predict what a false `assert` does with and without `-ea`, and explain why an assertion must have no side effects; write a JUnit test with `assertEquals` and `assertThrows`, and read a failing test's report; explain what a build tool does with a single declared dependency, and write it for both Maven and Gradle; build an executable JAR, and fix `no main manifest attribute` and a `NoClassDefFoundError` for a missing library; document an API with Markdown doc comments; read a stack trace starting from the first frame in your own code, and predict which log messages a level lets through.
+**You'll be able to:** predict what a false `assert` does with and without `-ea`, and explain why an assertion must have no side effects; write a JUnit test with `assertEquals` and `assertThrows`, and read a failing test's report; explain what a build tool does with a single declared dependency, and write it for both Maven and Gradle; build an executable JAR, fix `no main manifest attribute` and a `NoClassDefFoundError` for a missing library, and document its API with Markdown doc comments; read a stack trace starting from the first frame in your own code, and predict which log messages a level lets through.
 
 <div style="border-left:4px solid #15448e;background:rgba(21,68,142,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
@@ -550,7 +550,7 @@ Exception in thread "main" java.lang.NumberFormatException: Cannot parse null st
 
 - The first line says *what* happened (`NumberFormatException`) and *why* (`Cannot parse null string`).
 - The frames say *where*, innermost call first. Skip the `java.base` frames, since the bug is rarely in the JDK. (Their line numbers also differ between JDK builds.)
-- The first frame in your own code is `Main.parsePort(Main.java:7)`. But the `null` actually came from further down: `loadPort` asked for a `"port"` key that the map doesn't have.
+- The first frame in your own code is `Main.parsePort(Main.java:7)`. But the `null` came from further down: `loadPort` asked for a `"port"` key that the map doesn't have.
 
 The single most effective debugging move is to turn the bug into a **failing test**. It reproduces the problem on demand, tells you the moment you've fixed it, and then stays behind as a regression guard.
 
@@ -600,7 +600,7 @@ The `orders` logger had no level of its own (`null`), so it used its parent's le
 **The idea.**
 *The mechanics.* A debugger pauses the JVM at a breakpoint, and lets you inspect variables and step through execution. Logging records state over time. A failing test pins down the exact behavior. Each one turns "it's broken somewhere" into concrete, observable facts.
 
-*Concrete bite.* The anti-pattern is changing code at random, hoping the symptom disappears. That often hides the bug instead of fixing it, or breaks something else. Reproduce first, understand the cause, *then* fix — a fix you can't explain isn't really a fix.
+*Concrete bite.* The anti-pattern is changing code at random, hoping the symptom disappears. That often hides the bug instead of fixing it, or breaks something else. Reproduce first, understand the cause, *then* fix — a fix you can't explain isn't a fix.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
@@ -650,7 +650,7 @@ The `orders` logger had no level of its own (`null`), so it used its parent's le
 
 </div>
 
-**Go deeper:** [Why Does the Stack Trace Blame the Wrong Method?](/synapse/programming-languages/java/deep-dives/stack-traces-and-the-debugger) shows what an IDE does when you press Run or Debug, when to choose a conditional or an exception breakpoint, and why a crash that depends on chance has to be made repeatable before a debugger can help.
+**Go deeper:** [Why Does the Stack Trace Blame the Wrong Method?](/synapse/programming-languages/java/deep-dives/stack-traces-and-the-debugger) shows what an IDE does when you press Run or Debug. It covers when to choose a conditional or an exception breakpoint, and shows why a crash that depends on chance has to be made repeatable before a debugger can help.
 
 ---
 

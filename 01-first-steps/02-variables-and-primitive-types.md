@@ -26,7 +26,7 @@ Java is **statically typed**, where *static* means the type is decided before th
 
 The simplest values are the **primitives**: eight built-in types for numbers, true/false, and single characters. A primitive variable holds its value **directly** — the box *is* the number.
 
-That word "directly" will matter later. Java has a second family of variable, the **reference**, which holds the location of a value rather than the value itself; [References, equality and the object model](/synapse/programming-languages/java/classes-and-objects/references-equality-and-the-object-model) teaches it. For now, just remember that primitives hold their value. Every output below was produced by compiling and running the code on Java 25.
+That word "directly" will matter later. Java has a second family of variable, the **reference**, which holds the location of a value rather than the value itself; [References, equality and the object model](/synapse/programming-languages/java/classes-and-objects/references-equality-and-the-object-model) teaches it. For now, remember that primitives hold their value. Every output below was produced by compiling and running the code on Java 25.
 
 **You'll be able to:** declare a variable with a type and a legal name, and say why `2nd` and `class` are rejected; fix "might not have been initialized" by giving a variable a value before it's read; choose a primitive type for a value based on the exact ranges; predict from the literal's own type and the variable's type whether a declaration compiles; explain why a `var` variable still has one fixed type, and name where `var` isn't allowed.
 
@@ -341,7 +341,7 @@ A
 **Analysis.** Each line declared a box of a different type, and printed its value. The output shows three things:
 
 - `long` and `int` both print as plain digits. The `L` on `8_000_000_000L` tells the compiler, "this value is a `long`." It has to be, because the value is too big for an `int`.
-- The underscores in `8_000_000_000L` are just visual grouping; the compiler ignores them.
+- The underscores in `8_000_000_000L` are only visual grouping; the compiler ignores them.
 - `char grade = 'A'` uses **single** quotes for one character, and prints as `A`.
 
 Each type's size is counted in **bits**. A bit is one binary digit, a 0 or a 1, and more bits can hold a wider range of values. Here's the whole set, grouped by family:
@@ -389,7 +389,7 @@ public class Main {
 ```
 
 **The idea.**
-*The mechanics.* Each primitive reserves a fixed number of bits, so it can represent only a fixed range of values. A `byte` has 8 bits, an `int` has 32, and a `long` has 64. The type isn't just a label; it decides how many bits the box has.
+*The mechanics.* Each primitive reserves a fixed number of bits, so it can represent only a fixed range of values. A `byte` has 8 bits, an `int` has 32, and a `long` has 64. The type isn't only a label; it decides how many bits the box has.
 
 *Concrete bite.* Because the size is fixed, a value outside a type's range won't fit — and the compiler tells you so:
 
@@ -617,7 +617,7 @@ The fix is the suffix: `float ratio = 0.5f;`, as in [Section 3](#3-the-eight-pri
 
 ## 5. `var`: inferred, not dynamic
 
-Spelling a type out twice can get tedious. Since Java 10, `var` lets the compiler **infer** a local variable's type from its **initializer** — the value after `=` <a href="https://openjdk.org/jeps/286" target="_blank" rel="noopener noreferrer"><abbr title="JEP 286: Local-Variable Type Inference (JDK 10)">[10]</abbr></a>. It's a convenience, not a new kind of typing. The variable still has one fixed type; you just didn't write it out.
+Spelling a type out twice can get tedious. Since Java 10, `var` lets the compiler **infer** a local variable's type from its **initializer** — the value after `=` <a href="https://openjdk.org/jeps/286" target="_blank" rel="noopener noreferrer"><abbr title="JEP 286: Local-Variable Type Inference (JDK 10)">[10]</abbr></a>. It's a convenience, not a new form of typing. The variable still has one fixed type; you didn't write it out.
 
 ```java run
 import static java.lang.IO.println;
@@ -646,7 +646,7 @@ Ada
 **The idea.**
 *The mechanics.* `var` is resolved at **compile time**. The compiler looks at the initializer, works out its type, and writes that type into the variable as if you'd typed it yourself. The compiled bytecode is identical to the spelled-out version: no `var` is left at run time.
 
-*Concrete bite.* So `var` isn't dynamic typing. The inferred type is just as fixed as a written one. Try to reassign across types, and it fails exactly as a spelled-out `int` would:
+*Concrete bite.* So `var` isn't dynamic typing. The inferred type is as fixed as a written one. Try to reassign across types, and it fails exactly as a spelled-out `int` would:
 
 ```java run
 import static java.lang.IO.println;
@@ -766,7 +766,7 @@ After `var d = 5;`, why does `d = 5.5;` fail? And why can't a method's parameter
 <details>
 <summary>Show the answer</summary>
 
-`var d = 5;` gives `d` the type `int`, from the `int` literal `5`. `5.5` is a `double`, so javac says `incompatible types: possible lossy conversion from double to int`. `var` fixed the type just as firmly as writing `int` would have.
+`var d = 5;` gives `d` the type `int`, from the `int` literal `5`. `5.5` is a `double`, so javac says `incompatible types: possible lossy conversion from double to int`. `var` fixed the type as firmly as writing `int` would have.
 
 `var` needs an initializer to copy a type from, and a parameter doesn't have one. It works only for local variables; on a parameter, javac says `'var' is not allowed here` <a href="https://openjdk.org/jeps/286" target="_blank" rel="noopener noreferrer"><abbr title="JEP 286: Local-Variable Type Inference (JDK 10)">[10]</abbr></a>.
 
@@ -791,7 +791,7 @@ After `var d = 5;`, why does `d = 5.5;` fail? And why can't a method's parameter
 
 <div style="border-left:4px solid #6d28d9;background:rgba(109,40,217,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-🧪 **Predict, then check.** Write these four declarations, and predict for each one whether it compiles — and if not, what the error says: `int a = 5;` · `int b = 5.0;` · `byte c = 5;` · `var d = 5; d = 5.5;`. Two compile and two don't. Decide which, and why, before you run them.
+🧪 **Predict, then check.** Write these four declarations: `int a = 5;` · `int b = 5.0;` · `byte c = 5;` · `var d = 5; d = 5.5;`. For each one, predict whether it compiles, and if not, what the error says. Two compile and two don't. Decide which, and why, before you run them.
 
 Hint: think about each literal's *own* type, `5` versus `5.0`, and which box it's going into.
 

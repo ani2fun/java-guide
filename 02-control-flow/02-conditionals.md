@@ -175,7 +175,7 @@ public class Main {
 done
 ```
 
-The indentation says a non-member pays `full price`. But the `else` actually belongs to `if (sale)`, and that inner `if` sits inside `if (member)`. `member` is `false`, so neither line ran. Braces put the `else` where the indentation meant it to be:
+The indentation says a non-member pays `full price`. But the `else` belongs to `if (sale)`, and that inner `if` sits inside `if (member)`. `member` is `false`, so neither line ran. Braces put the `else` where the indentation meant it to be:
 
 ```java run
 import static java.lang.IO.println;
@@ -212,7 +212,7 @@ The payoff: "what does this `if` control?" has one answer, the block. Without br
 
 To choose among more than two paths, chain `else if`. Java tests each condition in order, runs the **first** block whose condition is `true`, and skips the rest.
 
-`else if` isn't a keyword of its own. It's an `else` whose one statement happens to be another `if` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.9" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.9">[1]</abbr></a>. So a chain is really `if`s nested inside `else`s, written flat.
+`else if` isn't a keyword of its own. It's an `else` whose one statement happens to be another `if` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.9" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.9">[1]</abbr></a>. So a chain is `if`s nested inside `else`s, written flat.
 
 ```java run
 import static java.lang.IO.println;
@@ -280,7 +280,7 @@ public class Main {
 C
 ```
 
-`95` deserves an `A`, but `score >= 70` is checked first and matches. So it prints `C` and never reaches `>= 90`. The compiler sees nothing wrong. The logic is legal, just ordered backwards.
+`95` deserves an `A`, but `score >= 70` is checked first and matches. So it prints `C` and never reaches `>= 90`. The compiler sees nothing wrong. The logic is legal, but ordered backwards.
 
 *Watch out: a chain with no final `else`.* A chain often sets a variable. Without an `else`, some values set nothing, and the compiler spots that path <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-16.html" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Chapter 16">[10]</abbr></a>:
 
@@ -630,7 +630,7 @@ adult
 
 **Analysis.** `age >= 18` is true, so the ternary produced `"adult"`. In the second, `a > b` is true, so it produced `a` (`7`), a one-line "max". Because the ternary *yields a value*, it can sit on the right of `=` or inside a `println`.
 
-When the two values are different numeric types, the result takes the wider type, just as in [arithmetic](/synapse/programming-languages/java/first-steps/numbers-and-arithmetic) <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.25" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.25.2">[9]</abbr></a>. Even the branch that was chosen changes type:
+When the two values are different numeric types, the result takes the wider type, as in [arithmetic](/synapse/programming-languages/java/first-steps/numbers-and-arithmetic) <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.25" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.25.2">[9]</abbr></a>. Even the branch that was chosen changes type:
 
 ```java run
 import static java.lang.IO.println;

@@ -304,7 +304,7 @@ Main.java:10: error: constructor Rectangle in class Rectangle cannot be applied 
   required: int,int
 ```
 
-Once `Rectangle(int, int)` exists, the default constructor is gone, so `new Rectangle()` has nothing to match. If you want both, declare both. Constructors overload just like methods <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.8" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.8.8">[8]</abbr></a>. One constructor can hand its work to another with `this(…)`:
+Once `Rectangle(int, int)` exists, the default constructor is gone, so `new Rectangle()` has nothing to match. If you want both, declare both. Constructors overload like methods <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.8" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.8.8">[8]</abbr></a>. One constructor can hand its work to another with `this(…)`:
 
 ```java run
 import static java.lang.IO.println;
@@ -444,7 +444,7 @@ The class now has no constructor of its own, so javac added the default one, hen
 
 💡 **Earned rule.** Use a constructor to guarantee that every new object starts in a valid state, with its required fields supplied at creation.
 
-The cost is that declaring one constructor removes the default one. If some callers still need `new T()`, declare that no-argument constructor yourself. The payoff is that you simply can't create "an object with `width` set but `height` forgotten".
+The cost is that declaring one constructor removes the default one. If some callers still need `new T()`, declare that no-argument constructor yourself. The payoff is that you can't create "an object with `width` set but `height` forgotten".
 
 </div>
 
@@ -602,7 +602,9 @@ public class Main {
 2
 ```
 
-`Counter c = a` did **not** make a second counter. It made `c` another name for `a`'s object. So `a.increment()` and `c.increment()` both ticked the *same* `count`, which ended at `2`. For a separate counter, call `new` again. `=` between object variables only copies the handle.
+`Counter c = a` did **not** make a second counter. It made `c` another name for `a`'s object.
+
+So `a.increment()` and `c.increment()` both ticked the *same* `count`, which ended at `2`. For a separate counter, call `new` again. `=` between object variables only copies the handle.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 

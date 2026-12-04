@@ -175,7 +175,7 @@ public class Main {
 40
 ```
 
-*Watch out: using `a++` as a value.* On a line of its own, `a++` simply adds 1. Inside a larger expression, though, it also hands back a value — and that value is the **old** one <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.14.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.14.2">[3]</abbr></a>. Written in front, `++a` adds 1 first, and hands back the **new** value:
+*Watch out: using `a++` as a value.* On a line of its own, `a++` adds 1. Inside a larger expression, though, it also hands back a value — and that value is the **old** one <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.14.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.14.2">[3]</abbr></a>. Written in front, `++a` adds 1 first, and hands back the **new** value:
 
 ```java run
 import static java.lang.IO.println;
@@ -232,7 +232,7 @@ public class Main {
 **Analysis.** `7 / 2` is `3` (not `3.5`), `1 / 2` is `0`, and `9 / 10` is `0`. The fraction isn't rounded; it's **truncated** — dropped toward zero, so `-7 / 2` is `-3` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.17.2">[4]</abbr></a>. Both operands are `int`, so the result is an `int`, and an `int` has nowhere to keep a fractional part.
 
 **The idea.**
-*The mechanics.* When both operands are integer types, `/` computes the integer quotient. The result has that same integer type, so a fractional part simply can't exist.
+*The mechanics.* When both operands are integer types, `/` computes the integer quotient. The result has that same integer type, so a fractional part can't exist.
 
 *Concrete bite.* Here's the classic "average" bug: a `double` result that's produced one step too late. (The first line declares two `int` variables in one statement, separated by a comma.)
 
@@ -400,7 +400,7 @@ public class Main {
 
 `(int) -3.9` is `-3`: toward zero, not down. `(byte) 200` is `-56` — a different number entirely, with no warning. `3.0e10` is 3 × 10¹⁰ written in **scientific notation**; cast to an `int`, it stops at `2147483647`.
 
-*Watch out: `+=` hides a cast.* `b = b + 1;` on a `byte` doesn't compile, for the reason above. But `b += 1;` does, because a compound assignment casts its result back to the variable's type <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.26.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.26.2">[7]</abbr></a>. And that hidden cast wraps, just like any other:
+*Watch out: `+=` hides a cast.* `b = b + 1;` on a `byte` doesn't compile, for the reason above. But `b += 1;` does, because a compound assignment casts its result back to the variable's type <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.26.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.26.2">[7]</abbr></a>. And that hidden cast wraps, like any other:
 
 ```java run
 import static java.lang.IO.println;
@@ -449,7 +449,7 @@ public class Main {
 -2147483648
 ```
 
-**Analysis.** `Integer.MAX_VALUE` is the largest `int`, `2147483647`. Add `1`, and instead of `2147483648`, you get `-2147483648` — the *smallest* `int`. The value rolled over the top of the range straight to the bottom, like a car odometer passing its maximum. There's no exception and no warning, just a negative number where a larger positive one was expected.
+**Analysis.** `Integer.MAX_VALUE` is the largest `int`, `2147483647`. Add `1`, and instead of `2147483648`, you get `-2147483648` — the *smallest* `int`. The value rolled over the top of the range straight to the bottom, like a car odometer passing its maximum. There's no exception and no warning, only a negative number where a larger positive one was expected.
 
 **The idea.**
 *The mechanics.* `int + int` is always an `int`, and the result keeps only the low 32 bits. When the true answer needs a 33rd bit, that bit gets discarded — and because of how signed integers are encoded, discarding it flips the sign. The type never widens itself to fit.
@@ -475,7 +475,7 @@ public class Main {
 
 `100000 * 100000` is ten billion, far beyond an `int`, so it wraps to a meaningless `1410065408`. Nothing looked dangerous, yet the type quietly betrayed the arithmetic.
 
-*Watch out: a `long` box, too late.* Storing the product in a `long` doesn't help. The multiplication still runs as `int * int`, wraps, and only then widens — just like `average` in [Section 2](#2-integer-division-truncates). Make one operand a `long` *before* the multiplication:
+*Watch out: a `long` box, too late.* Storing the product in a `long` doesn't help. The multiplication still runs as `int * int`, wraps, and only then widens — like `average` in [Section 2](#2-integer-division-truncates). Make one operand a `long` *before* the multiplication:
 
 ```java run
 import static java.lang.IO.println;
@@ -502,7 +502,7 @@ public class Main {
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** When a value can pass 2147483647, use `long` (64 bits, up to 9223372036854775807). Make at least one operand a `long`, so the operation runs in 64 bits: `100000L * 100000` gives the correct `10000000000`. The cost of ignoring overflow is the most dangerous kind of bug there is: a wrong number with nothing to flag it. When you need to be certain, `Math.multiplyExact` and `Math.addExact` **throw** instead of wrapping <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Math.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.lang.Math">[2]</abbr></a>:
+💡 **Earned rule.** When a value can pass 2147483647, use `long` (64 bits, up to 9223372036854775807). Make at least one operand a `long`, so the operation runs in 64 bits: `100000L * 100000` gives the correct `10000000000`. The cost of ignoring overflow is the most dangerous class of bug there is: a wrong number with nothing to flag it. When you need to be certain, `Math.multiplyExact` and `Math.addExact` **throw** instead of wrapping <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Math.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.lang.Math">[2]</abbr></a>:
 
 </div>
 
@@ -548,12 +548,12 @@ public class Main {
 0.3333333333333333
 ```
 
-**Analysis.** Neither `0.1` nor `0.2` is stored exactly, so their sum lands a hair above `0.3`. `1.0 - 0.9` lands a hair below `0.1`. And `1.0 / 3` has no exact form in decimal either, so `println` shows 16 digits of it. None of this is a bug in Java: it's simply how binary floating-point works, in every language that uses it.
+**Analysis.** Neither `0.1` nor `0.2` is stored exactly, so their sum lands a hair above `0.3`. `1.0 - 0.9` lands a hair below `0.1`. And `1.0 / 3` has no exact form in decimal either, so `println` shows 16 digits of it. None of this is a bug in Java: it's how binary floating-point works, in every language that uses it.
 
 **The idea.**
 *The mechanics.* `double` trades exactness for range and speed. Each value is the nearest member of a fixed set of binary fractions, and each operation rounds its result to that set.
 
-*Concrete bite.* Unlike integer division, floating-point division by zero doesn't throw. Instead, it gives a special value: **Infinity**, or **NaN** ("not a number") for `0.0 / 0` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.17.2">[4]</abbr></a>. And the program just carries on with it:
+*Concrete bite.* Unlike integer division, floating-point division by zero doesn't throw. Instead, it gives a special value: **Infinity**, or **NaN** ("not a number") for `0.0 / 0` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.17.2">[4]</abbr></a>. And the program carries on with it:
 
 ```java run
 import static java.lang.IO.println;
@@ -712,7 +712,7 @@ Main.java:5: error: incompatible types: possible lossy conversion from double to
 
 </div>
 
-**Go deeper:** three deep dives follow this lesson's traps to the end. [Why Does 0.1 + 0.2 = 0.30000000000000004 in Java?!](/synapse/programming-languages/java/deep-dives/floating-point-and-money) explains `double` and how payment systems count money; [Why Does 120 + 10 = -126 in Java?!](/synapse/programming-languages/java/deep-dives/byte-overflow-and-twos-complement) explains the wrap-around, the hidden cast in `+=`, and why `Math.abs` can't fix `Integer.MIN_VALUE`; and [Why Does Splitting $115 Three Ways Lose a Cent?](/synapse/programming-languages/java/deep-dives/integer-division-and-splitting-money) shows how to divide money without losing a cent.
+**Go deeper:** three deep dives follow this lesson's traps to the end. [Why Does 0.1 + 0.2 = 0.30000000000000004 in Java?!](/synapse/programming-languages/java/deep-dives/floating-point-and-money) explains `double` and how payment systems count money. [Why Does 120 + 10 = -126 in Java?!](/synapse/programming-languages/java/deep-dives/byte-overflow-and-twos-complement) explains the wrap-around, the hidden cast in `+=`, and why `Math.abs` can't fix `Integer.MIN_VALUE`. [Why Does Splitting $115 Three Ways Lose a Cent?](/synapse/programming-languages/java/deep-dives/integer-division-and-splitting-money) shows how to divide money without losing a cent.
 
 ---
 

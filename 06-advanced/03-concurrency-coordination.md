@@ -165,7 +165,7 @@ Exception in thread "main" java.lang.IllegalMonitorStateException: current threa
 
 The second mistake is far worse, because it *usually* works: guarding with `if` instead of `while`. A woken thread re-acquires the lock *later*, after other threads may have run — and another consumer may have emptied the buffer again in the meantime. The API also allows **spurious wakeups**: "A thread can wake up without being notified, interrupted, or timing out" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#wait(long,int)" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.lang.Object.wait(long, int)">[2]</abbr></a>.
 
-The program below makes the `if` bug happen on every run. Two consumers wait on an empty queue, and `main` puts in just *one* item. A `static synchronized` method locks the `Main.class` monitor, so the waiting and notifying both happen on `Main.class`.
+The program below makes the `if` bug happen on every run. Two consumers wait on an empty queue, and `main` puts in only *one* item. A `static synchronized` method locks the `Main.class` monitor, so the waiting and notifying both happen on `Main.class`.
 
 ```java run
 // ⚠️ ANTI-PATTERN — the guard is an if, so a woken consumer never re-checks.  Do not copy it.
@@ -366,10 +366,12 @@ flowchart LR
 3. **No preemption:** a lock cannot be taken away from its holder.
 4. **Circular wait:** the cycle in the diagram.
 
-Break *any one* of them, and you prevent deadlock. The two practical breaks are **order** (both threads take A before B, so no cycle can form) and **timeout** (give up waiting and release what you hold, as [Section 3](#3-reentrantlock-a-lock-as-an-object) shows). And notice what the output *doesn't* show: no exception, no stack trace. A deadlocked server simply stops answering.
+Break *any one* of them, and you prevent deadlock. The two practical breaks are **order** and **timeout**. With order, both threads take A before B, so no cycle can form.
+
+With a timeout, a thread gives up waiting and releases what it holds, as [Section 3](#3-reentrantlock-a-lock-as-an-object) shows. And notice what the output *doesn't* show: no exception, no stack trace. A deadlocked server stops answering.
 
 **The idea.**
-*The mechanics.* Each `synchronized (x)` blocks until `x`'s monitor is free, while *keeping* every monitor it already holds. The scheduler has no insight into your intent: it just parks t1 on B's entry queue, and t2 on A's.
+*The mechanics.* Each `synchronized (x)` blocks until `x`'s monitor is free, while *keeping* every monitor it already holds. The scheduler has no insight into your intent: it parks t1 on B's entry queue, and t2 on A's.
 
 A parked thread releases nothing, so the cycle is permanent. The JVM can *detect* the cycle after the fact (that's what `jstack` does), but it won't break it.
 
@@ -452,7 +454,7 @@ both finished — no deadlock
 The `try`/`finally` shape isn't optional style. `synchronized` releases its monitor on *any* exit, whether normal or through an exception <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.19" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.19">[6]</abbr></a>. `ReentrantLock` doesn't.
 
 **The idea.**
-*The mechanics.* **Reentrant** means the thread holding the lock may acquire it again, just as with nested `synchronized` blocks on one object. `tryLock(timeout)` parks the thread with a deadline, and returns `false` when the deadline expires. `newCondition()` gives you `await`/`signal`/`signalAll` — [Section 1](#1-waiting-for-a-condition-wait-notify-and-guarded-blocks)'s wait set as a named object. A lock can have several conditions, such as one for "not full" and one for "not empty", so you wake only the threads whose condition changed.
+*The mechanics.* **Reentrant** means the thread holding the lock may acquire it again, as with nested `synchronized` blocks on one object. `tryLock(timeout)` parks the thread with a deadline, and returns `false` when the deadline expires. `newCondition()` gives you `await`/`signal`/`signalAll` — [Section 1](#1-waiting-for-a-condition-wait-notify-and-guarded-blocks)'s wait set as a named object. A lock can have several conditions, such as one for "not full" and one for "not empty", so you wake only the threads whose condition changed.
 
 *Concrete bite: `unlock()` outside `finally`.* An exception between `lock()` and `unlock()` skips the unlock, and the lock then outlives the thread that took it:
 
@@ -674,7 +676,7 @@ public class Main {
 **Analysis.** Two synchronizers, two shapes:
 
 - The latch demo separates coordination from work. All three workers were *created* up front, and parked on `start.await()`. Nothing ran until main fired the starting gun, and then `done.await()` held main until every worker had checked out.
-- In the semaphore demo, six threads raced for three permits. The high-water mark, `maxSeen`, came out at exactly 3 on every run: the bound is enforced, not just probable.
+- In the semaphore demo, six threads raced for three permits. The high-water mark, `maxSeen`, came out at exactly 3 on every run: the bound is enforced, not only probable.
 
 The third synchronizer, **`CyclicBarrier`**, is a reusable meeting point for a *fixed team*. Each of N threads calls `await()` at the end of a phase. When all N have arrived, an optional **barrier action** runs once, all N are released together, and the barrier resets <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/CyclicBarrier.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.concurrent.CyclicBarrier">[9]</abbr></a>. It's a good fit for iterative simulations, where round k+1 may start only once every thread has finished round k:
 
@@ -726,7 +728,7 @@ the same barrier served 2 rounds
 *Concrete bite.* Choose by lifecycle, not by surface similarity. Both traps below are documented in the API, and both run without any error:
 
 - A latch is "a one-shot phenomenon -- the count cannot be reset" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/CountDownLatch.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.concurrent.CountDownLatch">[10]</abbr></a>. Once it hits zero, `await()` returns immediately, forever. Reuse it for round two, and round two doesn't wait at all.
-- A semaphore has no owner: "There is no requirement that a thread that releases a permit must have acquired that permit" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Semaphore.html#release()" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.concurrent.Semaphore.release()">[11]</abbr></a>. Release on a path that never acquired, and you've just minted an extra permit.
+- A semaphore has no owner: "There is no requirement that a thread that releases a permit must have acquired that permit" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Semaphore.html#release()" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.concurrent.Semaphore.release()">[11]</abbr></a>. Release on a path that never acquired, and you've minted an extra permit.
 
 ```java run
 import java.util.concurrent.CountDownLatch;
@@ -777,7 +779,7 @@ The cost is a vocabulary to learn, and lifecycle rules to respect (one-shot vs r
 
 ## 5. `BlockingQueue`: coordination you don't have to write
 
-Look back at [Section 1](#1-waiting-for-a-condition-wait-notify-and-guarded-blocks): forty lines of careful monitor discipline, just for a bounded producer/consumer buffer. That pattern is so central that the library ships it whole. A **`BlockingQueue`** is a thread-safe queue where `put()` blocks while the queue is full, and `take()` blocks while it's empty <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/BlockingQueue.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.concurrent.BlockingQueue">[12]</abbr></a>. Here's [Section 1](#1-waiting-for-a-condition-wait-notify-and-guarded-blocks), done by the library:
+Look back at [Section 1](#1-waiting-for-a-condition-wait-notify-and-guarded-blocks): forty lines of careful monitor discipline, only for a bounded producer/consumer buffer. That pattern is so central that the library ships it whole. A **`BlockingQueue`** is a thread-safe queue where `put()` blocks while the queue is full, and `take()` blocks while it's empty <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/BlockingQueue.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.concurrent.BlockingQueue">[12]</abbr></a>. Here's [Section 1](#1-waiting-for-a-condition-wait-notify-and-guarded-blocks), done by the library:
 
 ```java run
 import java.util.concurrent.ArrayBlockingQueue;

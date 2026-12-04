@@ -61,7 +61,7 @@ You can declare a class inside another class. Java has four kinds of nested clas
 
 - A **`static` nested class** is scoped to its enclosing class, but has no link to any instance of it.
 - A non-static **inner class** (a *member* class) holds a hidden link to an enclosing *instance*, so it can read that instance's fields.
-- A **local class** is declared inside a block, such as a method body, just like a local variable <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.3">[2]</abbr></a>.
+- A **local class** is declared inside a block, such as a method body, like a local variable <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.3">[2]</abbr></a>.
 - An **anonymous class** has no name at all ([Section 2](#2-anonymous-classes)).
 
 ```java run
@@ -141,7 +141,9 @@ public class Main {
 2
 ```
 
-`sa` and `sa2` share `a`'s `count`, so the second step on `a` gives `2`. Meanwhile, `sb` works on `b`'s `count`, starting from `100`. A `static` nested class carries no such link. It's still a member of `Outer`, so it can use `Outer`'s `private` members. `private static` members need no `Outer` object at all; `private` instance members it can reach only through an `Outer` object it's been given.
+`sa` and `sa2` share `a`'s `count`, so the second step on `a` gives `2`. Meanwhile, `sb` works on `b`'s `count`, starting from `100`.
+
+A `static` nested class carries no such link. It's still a member of `Outer`, so it can use `Outer`'s `private` members. `private static` members need no `Outer` object at all; `private` instance members it can reach only through an `Outer` object it's been given.
 
 *Concrete bite.* An inner object can't exist without its outer object. `new Outer.Inner()` in `main` names no enclosing instance, so javac refuses:
 
@@ -187,7 +189,7 @@ Write `outer.new Inner()` instead, or make the class `static` if it never needs 
 
 ## 2. Anonymous classes
 
-When you want to implement an [interface](/synapse/programming-languages/java/robust-oop/abstract-classes-and-interfaces) just once, right where you need it, you can write an **anonymous class**. The expression `new Interface() { ... }` defines an unnamed implementing class and instantiates it, all in one go.
+When you want to implement an [interface](/synapse/programming-languages/java/robust-oop/abstract-classes-and-interfaces) only once, right where you need it, you can write an **anonymous class**. The expression `new Interface() { ... }` defines an unnamed implementing class and instantiates it, all in one go.
 
 ```java run
 import static java.lang.IO.println;
@@ -435,7 +437,7 @@ DONE
 - `isLong` answers `true` or `false`.
 - `length` maps a `String` to an `Integer`.
 - `greeting` takes no argument at all.
-- `shout` returns nothing; it just prints.
+- `shout` returns nothing; it prints.
 
 The package also has many variants of these four, such as `BiFunction<T, U, R>` for two arguments, and `IntPredicate` for an `int` without boxing.
 
@@ -483,7 +485,7 @@ Charlie
 - `names.sort(String::compareToIgnoreCase)` sorted the list case-insensitively. Here, `String::compareToIgnoreCase` stands for the lambda `(a, b) -> a.compareToIgnoreCase(b)`, used as a `Comparator`.
 - `names.forEach(System.out::println)` printed each name. `System.out::println` is the lambda `s -> System.out.println(s)`.
 
-Both are just shorter spellings of lambdas that delegate to a single method.
+Both are shorter spellings of lambdas that delegate to a single method.
 
 **The idea.**
 *The mechanics.* A method reference refers to a method without calling it <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.13" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.13">[9]</abbr></a>. The compiler matches the referenced method's shape against the functional interface's method. There are four forms:

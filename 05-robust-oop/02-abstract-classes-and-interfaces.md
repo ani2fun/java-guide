@@ -179,7 +179,7 @@ class Triangle extends Shape {
 1 error
 ```
 
-The message hints at both fixes: override `area()`, or declare `Triangle` `abstract` too. You'll see the same message if you write `abstract double area();` inside a class you forgot to mark `abstract` — oddly, that class is told it doesn't override its own method.
+The message hints at both fixes: override `area()`, or declare `Triangle` `abstract` too. You'll see the same message if you write `abstract double area();` inside a class you forgot to mark `abstract`. Oddly, that class is told it doesn't override its own method.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
@@ -291,7 +291,7 @@ The interface never wrote `public`, yet `draw()` is `public` anyway. The fix is 
 
 ## 3. `default` methods
 
-Since JDK 8, an interface method can have a body, as long as it's marked `default` <a href="https://openjdk.org/jeps/126" target="_blank" rel="noopener noreferrer"><abbr title="JEP 126: Lambda Expressions & Virtual Extension Methods (JDK 8)">[10]</abbr></a>. Implementers inherit it for free, and may override it if they like. This lets an interface ship actual behavior, not just signatures. It's also how you add a method to an interface without breaking every existing implementer.
+Since JDK 8, an interface method can have a body, as long as it's marked `default` <a href="https://openjdk.org/jeps/126" target="_blank" rel="noopener noreferrer"><abbr title="JEP 126: Lambda Expressions & Virtual Extension Methods (JDK 8)">[10]</abbr></a>. Implementers inherit it for free, and may override it if they like. This lets an interface ship actual behavior, not only signatures. It's also how you add a method to an interface without breaking every existing implementer.
 
 ```java run
 import static java.lang.IO.println;
@@ -325,13 +325,15 @@ Hello, Ada
 **The idea.**
 *The mechanics.* A `default` method's implementation lives in the interface, and implementers inherit it unless they override it <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.4" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 9.4">[3]</abbr></a>. It can call the interface's abstract methods (like `name()`), which dispatch to the implementing class. So the default's behavior adapts to each implementer.
 
-*Concrete bite.* Defaults are what let interfaces evolve. Before JDK 8, adding a method to a widely implemented interface broke every implementer's compile, because each one suddenly lacked the new method. A `default` method adds the capability along with a fallback, so old implementers keep compiling. The cost shows up only when a class inherits *two* defaults with the same signature. [Section 5](#5-one-class-many-interfaces) shows that clash, and how to fix it.
+*Concrete bite.* Defaults are what let interfaces evolve. Before JDK 8, adding a method to a widely implemented interface broke every implementer's compile, because each one suddenly lacked the new method.
+
+A `default` method adds the capability along with a fallback, so old implementers keep compiling. The cost shows up only when a class inherits *two* defaults with the same signature. [Section 5](#5-one-class-many-interfaces) shows that clash, and how to fix it.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
 💡 **Earned rule.** Use a `default` method to provide optional or derivable behavior on an interface — especially to extend an existing interface compatibly — while keeping the interface's core as abstract signatures.
 
-- The cost: an interface with many defaults drifts toward being an abstract class, just without state.
+- The cost: an interface with many defaults drifts toward being an abstract class without state.
 - The payoff: interfaces that carry useful behavior, and can grow without breaking implementers.
 
 </div>
@@ -583,7 +585,7 @@ public class Main {
 swimming and walking
 ```
 
-`Duck` chose both, in its own order. It could just as well pick one, or write something entirely new. Because javac reports the clash when it compiles `Duck`, it can't slip by unnoticed.
+`Duck` chose both, in its own order. It could equally pick one, or write something entirely new. Because javac reports the clash when it compiles `Duck`, it can't slip by unnoticed.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 

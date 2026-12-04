@@ -6,9 +6,9 @@ prereqs: []
 
 # Strings, the Basics — Text as an Immutable Object
 
-A **String** is a piece of text: characters in double quotes, like `"Ada"`. Unlike the [primitives of the last chapters](/synapse/programming-languages/java/first-steps/variables-and-primitive-types), a String is an **object** — a value that bundles its data together with **methods**, which are actions you can ask it to perform. Two consequences of being an object flow through everything you do with text:
+A **String** is a piece of text: characters in double quotes, like `"Ada"`. Unlike the [primitives of the last chapters](/synapse/programming-languages/java/first-steps/variables-and-primitive-types), a String is an **object**: a value that bundles its data together with **methods**. A method is an action you can ask the object to perform. Two consequences of being an object flow through everything you do with text:
 
-- A String is **immutable**: it can never be changed. Every method that seems to edit it actually returns a *new* String.
+- A String is **immutable**: it can never be changed. Every method that seems to edit it returns a *new* String.
 - Comparing two strings means choosing between two questions: "the same object?" (`==`) or "the same characters?" (`.equals`). Choosing the wrong one is among the most common beginner bugs in Java.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
@@ -175,7 +175,7 @@ The caret points at `hi`, the first thing after the String ended. So whenever ja
 
 ## 2. Immutability: methods return new strings
 
-A String never changes. Methods that look like they edit it (`toUpperCase`, `replace`, `strip`) actually return a **new** String and leave the original alone. This property is called **immutability**, and the String API puts it plainly: "Strings are constant; their values cannot be changed after they are created" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.lang.String">[1]</abbr></a>.
+A String never changes. Methods that look like they edit it (`toUpperCase`, `replace`, `strip`) return a **new** String and leave the original alone. This property is called **immutability**, and the String API puts it plainly: "Strings are constant; their values cannot be changed after they are created" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.lang.String">[1]</abbr></a>.
 
 ```java run
 import static java.lang.IO.println;
@@ -220,7 +220,9 @@ public class Main {
 hello
 ```
 
-`toUpperCase()` ran and produced `"HELLO"`, but nothing caught the result, so it was thrown away. `greeting` was never going to change. To keep the new value, assign it: `greeting = greeting.toUpperCase();`. That line points the *variable* at the new String. The old String itself stays exactly as it was.
+`toUpperCase()` ran and produced `"HELLO"`, but nothing caught the result, so it was thrown away. `greeting` was never going to change.
+
+To keep the new value, assign it: `greeting = greeting.toUpperCase();`. That line points the *variable* at the new String. The old String itself stays exactly as it was.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
@@ -324,7 +326,9 @@ public class Main {
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Check `indexOf`'s result against `-1` before you use it as a position. A method that returns a sentinel instead of throwing costs you a *delayed* failure. Nothing looks wrong at the `indexOf` call. You find out only later, when `-1` reaches code that can't handle it. `Optional`, covered in [Modern Java idioms](/synapse/programming-languages/java/advanced/modern-java-idioms), is the typed alternative to sentinel values.
+💡 **Earned rule.** Check `indexOf`'s result against `-1` before you use it as a position. A method that returns a sentinel instead of throwing costs you a *delayed* failure.
+
+Nothing looks wrong at the `indexOf` call. You find out only later, when `-1` reaches code that can't handle it. `Optional`, covered in [Modern Java idioms](/synapse/programming-languages/java/advanced/modern-java-idioms), is the typed alternative to sentinel values.
 
 </div>
 
@@ -453,7 +457,7 @@ false
 The culprit is the **String pool**. Java stores identical string *literals*, like the `"hello"` written for `a` and `b`, once and shares them <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 3.10.5">[4]</abbr></a>. So `a` and `b` are the *same* object, and `==` happens to be true. `new String("hello")` builds a *separate* object on purpose, so `a == c` is false even though the characters match.
 
 **The idea.**
-*The mechanics.* A String variable holds a reference. `==` compares the two references (same object?), while `.equals` compares the characters. The pool reuses literal strings, so `==` is *coincidentally* true for literals. That's the most dangerous kind of "it works."
+*The mechanics.* A String variable holds a reference. `==` compares the two references (same object?), while `.equals` compares the characters. The pool reuses literal strings, so `==` is *coincidentally* true for literals. That's the most dangerous form of "it works."
 
 *Concrete bite.* The coincidence collapses the moment a string comes from anywhere but a literal: a `new String`, typed input, a computation.
 
@@ -607,7 +611,7 @@ Hint: `"ja" + "va"` is two *literals*, joined by the compiler before the program
 | `x == z` | `false` | `new` always builds a separate object. |
 | `x.equals(z)` | `true` | Same characters. |
 
-**Why `"ja" + "va"` lands in the pool.** It joins two literals, so it's a **constant expression**. The compiler joins it before the program runs, and constant strings are pooled just like literals <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 3.10.5">[4]</abbr></a>.
+**Why `"ja" + "va"` lands in the pool.** It joins two literals, so it's a **constant expression**. The compiler joins it before the program runs, and constant strings are pooled like literals <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 3.10.5">[4]</abbr></a>.
 
 **The rule.** `==` compares identity (the same object?). `.equals` compares characters.
 

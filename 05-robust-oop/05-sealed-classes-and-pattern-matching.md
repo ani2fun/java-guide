@@ -190,7 +190,7 @@ other
 **Analysis.** The `switch` matched each value against the type patterns: a `String` took the first case (binding `s`), an `Integer` took the second, and the `Double` fell through to `default`. This is the [arrow `switch` expression](/synapse/programming-languages/java/control-flow/conditionals), generalized from constants to *types*. Each case both tests the type and binds a usable variable, and the whole thing produces a value.
 
 **The idea.**
-*The mechanics.* The `switch` evaluates the selector once, then tries each `case` pattern from top to bottom, running the first one that matches and binding its variable. A pattern `switch` must be **exhaustive**: some case has to match every possible value <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.11.1.1">[7]</abbr></a>. That's true for a `switch` *statement* with patterns too, not just for an expression. With `Object` as the selector type, there are unboundedly many possible types, so you need a `default`.
+*The mechanics.* The `switch` evaluates the selector once, then tries each `case` pattern from top to bottom, running the first one that matches and binding its variable. A pattern `switch` must be **exhaustive**: some case has to match every possible value <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.11.1.1">[7]</abbr></a>. That's true for a `switch` *statement* with patterns too, not only for an expression. With `Object` as the selector type, there are unboundedly many possible types, so you need a `default`.
 
 Two more tools let you refine the cases <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.11.1">[6]</abbr></a>:
 
@@ -499,7 +499,9 @@ count = 3
 not a number
 ```
 
-**Analysis.** `Point(var x1, _)` matched a `Point` with any `y`, without naming it. `case Line _` matched every other `Line` and bound nothing. Outside patterns, `_` stood in for a loop variable and a `catch` parameter that the code never reads. `_` isn't a name, so you can't read it back: `System.out.println(_)` gives `error: underscore not allowed here`. What you gain is a declaration that says "unused" and that the compiler holds you to.
+**Analysis.** `Point(var x1, _)` matched a `Point` with any `y`, without naming it. `case Line _` matched every other `Line` and bound nothing.
+
+Outside patterns, `_` stood in for a loop variable and a `catch` parameter that the code never reads. `_` isn't a name, so you can't read it back: `System.out.println(_)` gives `error: underscore not allowed here`. What you gain is a declaration that says "unused" and that the compiler holds you to.
 
 *Concrete bite.* This is the heart of data-oriented programming:
 
@@ -606,7 +608,7 @@ One check per objective. Answer before you open anything.
 
 **1. `describe` as a pattern `switch`**
 
-It prints the same three lines as the [Section 1](#1-pattern-matching-for-instanceof) `if` chain. Each `case` checks the type and binds the variable, just as `instanceof String s` did.
+It prints the same three lines as the [Section 1](#1-pattern-matching-for-instanceof) `if` chain. Each `case` checks the type and binds the variable, as `instanceof String s` did.
 
 ```java run
 import static java.lang.IO.println;

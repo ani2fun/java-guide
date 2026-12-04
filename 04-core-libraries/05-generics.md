@@ -6,7 +6,7 @@ prereqs: []
 
 # Generics — Type Safety Without Casts
 
-You've been using generics ever since [the Collections Framework](/synapse/programming-languages/java/core-libraries/the-collections-framework): `List<Integer>` simply means "a list of `Integer`". Generics let a class or method work over *a* type that the caller chooses, and the compiler enforces that choice. So a `List<String>` accepts only `String`s and hands back only `String`s — no casting required.
+You've been using generics ever since [the Collections Framework](/synapse/programming-languages/java/core-libraries/the-collections-framework): `List<Integer>` means "a list of `Integer`". Generics let a class or method work over *a* type that the caller chooses, and the compiler enforces that choice. So a `List<String>` accepts only `String`s and hands back only `String`s — no casting required.
 
 Here's the catch, and it's the second half of this lesson: generics are a **compile-time** device. The compiler **erases** them, so at run time `List<String>` and `List<Integer>` are the *same* class. This **type erasure** explains why generics cost you no extra classes. It also explains what they can't do, such as `new T[10]`.
 
@@ -84,7 +84,7 @@ HELLO
 `new Box<>("hello")` uses the diamond you met in [the Collections Framework](/synapse/programming-languages/java/core-libraries/the-collections-framework): the compiler infers `String` from the variable's type. You'll see more of this **type inference** in [Section 2](#2-generic-methods-and-bounded-types).
 
 **The idea.**
-*The mechanics.* The compiler checks every use of a `Box<String>` as if `T` were `String`. The guarantee is static: any code that makes a `Box<String>` hold or return something other than a `String` simply doesn't compile.
+*The mechanics.* The compiler checks every use of a `Box<String>` as if `T` were `String`. The guarantee is static: any code that makes a `Box<String>` hold or return something other than a `String` doesn't compile.
 
 *Concrete bite.* You feel that guarantee as a compile error the moment you misuse the box:
 
@@ -157,7 +157,7 @@ The cost is a more abstract class definition, plus one restriction: `T` must be 
 
 ## 2. Generic methods and bounded types
 
-A *method* can have its own type parameter too. You declare it just before the return type: `<T> T pick(...)` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.4" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.4.4">[4]</abbr></a>. Add a **bound**, `<T extends Something>`, and `T` is restricted to subtypes of `Something`. In exchange, you can call `Something`'s methods on `T`.
+A *method* can have its own type parameter too. You declare it right before the return type: `<T> T pick(...)` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.4" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.4.4">[4]</abbr></a>. Add a **bound**, `<T extends Something>`, and `T` is restricted to subtypes of `Something`. In exchange, you can call `Something`'s methods on `T`.
 
 ```java run
 import static java.lang.IO.println;
@@ -264,7 +264,7 @@ Main.java:8: error: incompatible types: Object cannot be converted to String
 
 💡 **Earned rule.** Use a generic method when one algorithm applies across many types. Add a bound (`extends`) exactly when the body needs methods beyond `Object`'s. Let the compiler infer type arguments — but give it a declared type to infer from.
 
-The cost of a bound is that it narrows what callers may pass. The payoff is that the body can actually *do* something with `T` (compare it, call its interface's methods) while staying type-safe.
+The cost of a bound is that it narrows what callers may pass. The payoff is that the body can *do* something with `T` (compare it, call its interface's methods) while staying type-safe.
 
 </div>
 
@@ -306,7 +306,7 @@ public class Main {
 4.0
 ```
 
-**Analysis.** Because `sum` accepts `List<? extends Number>`, it could sum both a `List<Integer>` (`6.0`) and a `List<Double>` (`4.0`). Every element is *some* kind of `Number`, and that's all `sum` needs in order to call `doubleValue()`. The wildcard widened the parameter from "exactly `List<Number>`" to "a list of any `Number` subtype".
+**Analysis.** Because `sum` accepts `List<? extends Number>`, it could sum both a `List<Integer>` (`6.0`) and a `List<Double>` (`4.0`). Every element is *some* subtype of `Number`, and that's all `sum` needs in order to call `doubleValue()`. The wildcard widened the parameter from "exactly `List<Number>`" to "a list of any `Number` subtype".
 
 **The idea.**
 *The mechanics.* Without a wildcard, `List<Number>` matches only `List<Number>`. It has to work that way: otherwise you could pass in a `List<Integer>` and then put a `Double` into it.
@@ -440,7 +440,7 @@ true
 ArrayList
 ```
 
-**Analysis.** Both lists report the *same* class, `ArrayList`, and `getClass() == getClass()` is `true`. At run time, the `<String>` and `<Integer>` are simply gone: generics were enforced during compilation, then erased. That's why generics need no extra classes — and why some things are impossible.
+**Analysis.** Both lists report the *same* class, `ArrayList`, and `getClass() == getClass()` is `true`. At run time, the `<String>` and `<Integer>` are gone: generics were enforced during compilation, then erased. That's why generics need no extra classes — and why some things are impossible.
 
 **The idea.**
 *The mechanics.* Erasure replaces each type variable with the erasure of its bound, or with `Object` when there is no bound <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.6" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 4.6">[8]</abbr></a>. Wherever the code needs the real type, the compiler inserts a cast. You can see both effects with `javap -c`, the JDK's bytecode printer, on the [Section 1](#1-generic-classes-type-parameters) `Box<String>` program:
@@ -704,7 +704,7 @@ java.util.ArrayList
 
 **4. `obj instanceof Map<String,Integer>`**
 
-The JVM keeps no type arguments at run time, so it can't check `<String,Integer>` — and starting from a plain `Object`, the compiler can't prove it either. javac rejects it with `Object cannot be safely cast to Map<String,Integer>`. Test `obj instanceof Map<?, ?>` instead.
+The JVM keeps no type arguments at run time, so it can't check `<String,Integer>`. Starting from a plain `Object`, the compiler can't prove it either, so javac rejects it with `Object cannot be safely cast to Map<String,Integer>`. Test `obj instanceof Map<?, ?>` instead.
 
 </details>
 

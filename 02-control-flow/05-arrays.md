@@ -103,7 +103,7 @@ primes: "int[] primes   (length = 4)" {
 
 `primes` came pre-filled by its literal. `scores.length` is `3`, and `primes.length` is `4`. The diagram shows the shape: `primes` is one block of four numbered slots.
 
-You've actually used an array since your very first program. `main(String[] args)` receives one, holding the words typed after `java Main`. The Run button types none, so it's empty:
+You've used an array since your very first program. `main(String[] args)` receives one, holding the words typed after `java Main`. The Run button types none, so it's empty:
 
 ```java run
 import static java.lang.IO.println;
@@ -226,7 +226,7 @@ The first loop assigned to a copy, as in [Loops](/synapse/programming-languages/
 
 💡 **Earned rule.** Choose the form by what you know. Use a literal when you have the values up front. Use `new T[n]` when you'll fill the slots later, relying on the `0`/`false`/`null` defaults until you do. Print an array with `Arrays.toString`.
 
-The defaults have a cost: a slot you *forgot* to fill is silently `0`, not an error. So a half-initialized array looks just like one full of `0`s.
+The defaults have a cost: a slot you *forgot* to fill is silently `0`, not an error. So a half-initialized array looks like one full of `0`s.
 
 </div>
 
@@ -445,7 +445,9 @@ Assume every row is the same length, and you pay with exactly this per-row `Arra
 
 ## 5. Arrays are not growable lists
 
-Now the defining limit comes back: an array's `length` is fixed forever at creation. You can't append, insert, or remove. There's no `add`, and no `length = …`. To "grow" an array, you allocate a bigger one and copy. That rigidity is exactly what [The Collections Framework](/synapse/programming-languages/java/core-libraries/the-collections-framework) replaces with growable `List`s.
+Now the defining limit comes back: an array's `length` is fixed forever at creation. You can't append, insert, or remove.
+
+There's no `add`, and no `length = …`. To "grow" an array, you allocate a bigger one and copy. That rigidity is exactly what [The Collections Framework](/synapse/programming-languages/java/core-libraries/the-collections-framework) replaces with growable `List`s.
 
 ```java run
 import static java.lang.IO.println;
@@ -552,7 +554,7 @@ Two arrays with equal contents are still two arrays. `Arrays.equals` compares th
 
 💡 **Earned rule.** Use an array when the size is known and fixed. Reach for an `ArrayList`, in [The Collections Framework](/synapse/programming-languages/java/core-libraries/the-collections-framework), the moment the collection needs to grow or shrink. Copy with `Arrays.copyOf`, compare with `Arrays.equals`, and never with `=` or `==`.
 
-Force a growable problem onto an array, and you pay for allocate-and-copy over and over. Choose an array only when the size is truly fixed, and you pay for its fixed size just once, when you pick it.
+Force a growable problem onto an array, and you pay for allocate-and-copy over and over. Choose an array only when the size is truly fixed, and you pay for its fixed size only once, when you pick it.
 
 </div>
 

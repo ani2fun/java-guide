@@ -130,7 +130,7 @@ Main.java:6: error: incomparable types: boolean and int
 
 💡 **Earned rule.** Conditions in Java are genuine `boolean`s. To ask "is this non-zero?", write the comparison: `count != 0` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.2.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 4.2.5">[1]</abbr></a>.
 
-It costs you a few more characters than the bare `count`. The payoff: a whole family of C bugs, where a stray integer gets read as a truth value, simply can't happen. The compiler forbids the mix-up.
+It costs you a few more characters than the bare `count`. The payoff: a whole family of C bugs, where a stray integer gets read as a truth value, can't happen. The compiler forbids the mix-up.
 
 </div>
 
@@ -170,7 +170,7 @@ true
 
 On primitives like these, `==` compares values. On *objects*, it compares identity, as [Strings, the Basics](/synapse/programming-languages/java/first-steps/strings-the-basics) showed.
 
-When you compare two different numeric types, Java promotes them first, just the way [arithmetic](/synapse/programming-languages/java/first-steps/numbers-and-arithmetic) does <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.20.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.20.1 and Section 15.21.1">[3]</abbr></a>. A `char` compares as its number:
+When you compare two different numeric types, Java promotes them first, the same way [arithmetic](/synapse/programming-languages/java/first-steps/numbers-and-arithmetic) does <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.20.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.20.1 and Section 15.21.1">[3]</abbr></a>. A `char` compares as its number:
 
 ```java run
 import static java.lang.IO.println;
@@ -410,7 +410,7 @@ Forget De Morgan, and you get a condition that looks negated but tests the wrong
 - `false && anything` is `false` without ever looking at the right side.
 - `true || anything` is `true` the same way.
 
-This isn't just about speed. It's a guard.
+This isn't only about speed. It's a guard.
 
 ```java run
 import static java.lang.IO.println;

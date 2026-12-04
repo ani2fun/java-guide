@@ -28,7 +28,7 @@ Then there's **virtual threads**, final since JDK 21, which change the economics
 
 This lesson takes a deeper pass at [concurrency basics](/synapse/programming-languages/java/advanced/concurrency-the-basics), using [lambdas](/synapse/programming-languages/java/robust-oop/nested-and-anonymous-classes-and-lambdas) as tasks. Every output below was produced by compiling and running the code. Timings are illustrative, and vary from machine to machine.
 
-**You'll be able to:** submit a `Callable` and a `Runnable` to an executor, and predict what each `Future` holds and what `get()` throws when a task fails; shut an executor down and wait for it to finish; fix a shared counter with an atomic, and explain why `set(get() + 1)` still races; compose asynchronous steps with `thenCombine`, `thenCompose` and `exceptionally`, and know when to choose `thenCompose` over `thenApply`; predict when virtual threads help, and when they don't (CPU-bound work, a pinned carrier); pass context to a call with a scoped value.
+**You'll be able to:** submit a `Callable` and a `Runnable` to an executor, predict what each `Future` holds and what `get()` throws when a task fails, and shut the executor down cleanly; fix a shared counter with an atomic, and explain why `set(get() + 1)` still races; compose asynchronous steps with `thenCombine`, `thenCompose` and `exceptionally`, and know when to choose `thenCompose` over `thenApply`; predict when virtual threads help, and when they don't (CPU-bound work, a pinned carrier); pass context to a call with a scoped value.
 
 <div style="border-left:4px solid #15448e;background:rgba(21,68,142,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
@@ -198,7 +198,7 @@ public class Main {
 Exception in thread "main" java.util.concurrent.ExecutionException: java.lang.ArithmeticException: / by zero
 ```
 
-The task threw `ArithmeticException` on its worker thread. The `Future` stored it, and `get()` re-threw it wrapped in `ExecutionException`; call `getCause()` to get the original. A raw `Thread` has no caller to hand an exception to, so its uncaught exception just gets printed, and the thread ends. A pool, by contrast, delivers the exception to whoever is waiting for the result.
+The task threw `ArithmeticException` on its worker thread. The `Future` stored it, and `get()` re-threw it wrapped in `ExecutionException`; call `getCause()` to get the original. A raw `Thread` has no caller to hand an exception to, so its uncaught exception gets printed, and the thread ends. A pool, by contrast, delivers the exception to whoever is waiting for the result.
 
 Shutting down involves three distinct methods, and production code uses all three:
 
@@ -516,7 +516,7 @@ public class Main {
 fallback: service down
 ```
 
-The `thenApply` stage never ran. A failed stage completes the future *exceptionally*, later value stages get skipped, and the exception travels down the chain until `exceptionally` turns it back into a value. The handler receives it wrapped in a `CompletionException`, which is why the code calls `getCause()`. Without the handler, the exception would surface at `get()`, wrapped in `ExecutionException`, just as in [Section 1](#1-executorservice-and-future).
+The `thenApply` stage never ran. A failed stage completes the future *exceptionally*, later value stages get skipped, and the exception travels down the chain until `exceptionally` turns it back into a value. The handler receives it wrapped in a `CompletionException`, which is why the code calls `getCause()`. Without the handler, the exception would surface at `get()`, wrapped in `ExecutionException`, as in [Section 1](#1-executorservice-and-future).
 
 **The idea.**
 *The mechanics.* A `CompletableFuture` represents a value that will be ready later, plus a graph of continuations. `thenApply`, `thenCompose` and `thenCombine` register callbacks that fire on completion. So instead of blocking thread by thread, you build a dependency graph that the executor drives. Failures travel through the same graph as values do: every stage completes either *normally* or *exceptionally*.
@@ -690,7 +690,7 @@ platform: isVirtual=false isDaemon=false
 inside: isVirtual=true
 ```
 
-A virtual thread can't always unmount. When it can't, it's **pinned** to its carrier: if it blocks while pinned, it holds on to that OS thread for the whole wait, quietly costing you the very scalability you came for.
+A virtual thread can't always unmount. When it can't, it's **pinned** to its carrier. If it blocks while pinned, it holds on to that OS thread for the whole wait. That quietly costs you the very scalability you came for.
 
 In JDK 21, the common cause was `synchronized`: a virtual thread was pinned "when it executes code inside a `synchronized` block or method" <a href="https://openjdk.org/jeps/444" target="_blank" rel="noopener noreferrer"><abbr title="JEP 444: Virtual Threads, &quot;Pinning&quot;">[8]</abbr></a>. JDK 24 reimplemented monitors, so a virtual thread that blocks inside `synchronized` now unmounts like any other <a href="https://openjdk.org/jeps/491" target="_blank" rel="noopener noreferrer"><abbr title="JEP 491: Synchronize Virtual Threads without Pinning (JDK 24)">[10]</abbr></a>. This program makes the difference visible. It limits the JVM to **one** carrier thread, then runs 100 virtual threads that each sleep for 50 ms while holding a monitor:
 
@@ -729,9 +729,11 @@ public class Main {
 overlapped (under 1 s): true
 ```
 
-On JDK 25, each virtual thread unmounted while it slept, even inside `synchronized`, so the 100 sleeps overlapped on the single carrier. We ran the same program on JDK 21, and it printed `overlapped (under 1 s): false`: there, each thread stayed pinned for its whole sleep, so the sleeps ran one after another, and the run took about 5.4 s.
+On JDK 25, each virtual thread unmounted while it slept, even inside `synchronized`, so the 100 sleeps overlapped on the single carrier. We ran the same program on JDK 21, and it printed `overlapped (under 1 s): false`. There, each thread stayed pinned for its whole sleep. So the sleeps ran one after another, and the run took about 5.4 s.
 
-Pinning hasn't gone away entirely. A virtual thread is still pinned when it blocks inside native code that calls back into Java, and in a few cases during class loading and initialization <a href="https://openjdk.org/jeps/491" target="_blank" rel="noopener noreferrer"><abbr title="JEP 491: Synchronize Virtual Threads without Pinning (JDK 24)">[10]</abbr></a>. These are rare in application code. To find them, record a JDK Flight Recorder (JFR) session and look for `jdk.VirtualThreadPinned` events. The JDK 21 flag `-Djdk.tracePinnedThreads` no longer does anything.
+Pinning hasn't gone away entirely. A virtual thread is still pinned when it blocks inside native code that calls back into Java, and in a few cases during class loading and initialization <a href="https://openjdk.org/jeps/491" target="_blank" rel="noopener noreferrer"><abbr title="JEP 491: Synchronize Virtual Threads without Pinning (JDK 24)">[10]</abbr></a>.
+
+These are rare in application code. To find them, record a JDK Flight Recorder (JFR) session and look for `jdk.VirtualThreadPinned` events. The JDK 21 flag `-Djdk.tracePinnedThreads` no longer does anything.
 
 **The idea.**
 *The mechanics.* A virtual thread occupies a carrier OS thread only while it's executing. The moment it blocks (on I/O, `sleep`, or a lock), the JVM *unmounts* it and frees the carrier for another virtual thread. Blocking parks a cheap object rather than an expensive OS thread, so the thread count is limited by memory, not by the OS. A native frame on the stack prevents the unmount; on JDK 21, so did a held monitor.
@@ -779,7 +781,9 @@ after run, bound: false
 Exception in thread "main" java.util.NoSuchElementException: ScopedValue not bound
 ```
 
-`where(USER, "alice").run(…)` bound `USER` only while `run` was executing. `audit` read it with `get()`, two calls deep, without a parameter. Once `run` returned, the binding was gone, so the last `audit` call threw. The binding is also immutable: code inside `run` can read `USER`, but it can't change it for its caller. That's what makes a scoped value safe to share with millions of virtual threads.
+`where(USER, "alice").run(…)` bound `USER` only while `run` was executing. `audit` read it with `get()`, two calls deep, without a parameter.
+
+Once `run` returned, the binding was gone, so the last `audit` call threw. The binding is also immutable: code inside `run` can read `USER`, but it can't change it for its caller. That's what makes a scoped value safe to share with millions of virtual threads.
 
 **Structured concurrency.** One more thing to look out for, because you'll meet it in code review. `StructuredTaskScope` is still a *preview* API in JDK 25 <a href="https://openjdk.org/jeps/505" target="_blank" rel="noopener noreferrer"><abbr title="JEP 505: Structured Concurrency (Fifth Preview) (JDK 25)">[11]</abbr></a>. It needs `--enable-preview`, so this block has no working Run button here. A scope owns its forked subtasks the way a `try` block owns a resource:
 
@@ -795,7 +799,9 @@ try (var scope = StructuredTaskScope.open()) {
 }
 ```
 
-We ran this with `fetchUser` returning `"alice"` and `fetchScore` returning `42`, and it printed `alice: 42`. When `fetchScore` threw an `IllegalStateException` instead, `join()` cancelled the other subtask and threw a `StructuredTaskScope.FailedException` that wrapped it. Concurrent work starts together, ends together, and can't leak a runaway thread. The API has changed between previews: JDK 21's version used `new StructuredTaskScope.ShutdownOnFailure()` and `throwIfFailed()`, so code written for one preview won't compile on another. The shape is worth recognizing, even before the API is final.
+We ran this with `fetchUser` returning `"alice"` and `fetchScore` returning `42`, and it printed `alice: 42`. When `fetchScore` threw an `IllegalStateException` instead, `join()` cancelled the other subtask and threw a `StructuredTaskScope.FailedException` that wrapped it.
+
+Concurrent work starts together, ends together, and can't leak a runaway thread. The API has changed between previews: JDK 21's version used `new StructuredTaskScope.ShutdownOnFailure()` and `throwIfFailed()`, so code written for one preview won't compile on another. The shape is worth recognizing, even before the API is final.
 
 ---
 
@@ -885,7 +891,7 @@ One check per objective. Answer before you open anything.
 
 1. Predict the two lines printed by submitting `() -> "a".repeat(3)` and `() -> 2 + 2` to a pool and printing each `Future.get()`.
 2. Predict whether an `AtomicInteger` incremented 100,000 times by each of 5 threads prints exactly `500000`, and explain why.
-3. In terms of mounting and unmounting, explain why 100,000 virtual threads each doing `Thread.sleep(100)` finish in under a second — not 100,000 × 100 ms — while 100,000 platform threads couldn't.
+3. In terms of mounting and unmounting, explain why 100,000 virtual threads each doing `Thread.sleep(100)` finish in under a second, not 100,000 × 100 ms. Then explain why 100,000 platform threads couldn't.
 
 </div>
 

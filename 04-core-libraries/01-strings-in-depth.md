@@ -6,7 +6,7 @@ prereqs: []
 
 # Strings in Depth — Immutability and Its Cost
 
-In [Strings, the Basics](/synapse/programming-languages/java/first-steps/strings-the-basics) you learned that a `String` is immutable: every method that seems to edit it actually returns a *new* object. That was a fact about correctness. Here it becomes a fact about *performance*:
+In [Strings, the Basics](/synapse/programming-languages/java/first-steps/strings-the-basics) you learned that a `String` is immutable: every method that seems to edit it returns a *new* object. That was a fact about correctness. Here it becomes a fact about *performance*:
 
 - each concatenation that runs builds a brand-new String, so concatenating in a loop does O(N²) work;
 - `StringBuilder`, a mutable buffer of characters, is the O(N) fix.
@@ -292,7 +292,9 @@ true
 Written as two literals, `"he" + "llo"` is a constant expression, so it's pooled. The variable `a` is what makes `b` a runtime string.
 
 **The idea.**
-*The mechanics.* The class `String` keeps a private pool, "initially empty" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html#intern()" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, String.intern()">[9]</abbr></a>. `intern()` looks for an equal string there. If it finds one, it returns that one. Otherwise, it adds this string and returns it. Literals are interned "as if by execution of the method `String.intern`" <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 3.10.5">[8]</abbr></a>.
+*The mechanics.* The class `String` keeps a private pool, "initially empty" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html#intern()" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, String.intern()">[9]</abbr></a>. `intern()` looks for an equal string there.
+
+If it finds one, it returns that one. Otherwise, it adds this string and returns it. Literals are interned "as if by execution of the method `String.intern`" <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 3.10.5">[8]</abbr></a>.
 
 *Concrete bite.* `b == c` coming out `false` is the identity trap again. Only pooled strings share identity, and a variable-built string isn't pooled. `intern()` *can* make `==` work, but if you need it to compare strings, that's a sign you should use `.equals`.
 
@@ -617,7 +619,7 @@ One check per objective. Answer before you open anything.
 
 🧪 **Predict, then check.**
 
-1. Build `"0123456789"` two ways and print the length of each: once with `String out = ""; for (int i = 0; i < 10; i++) out += i;`, once with a `StringBuilder`.
+1. Build `"0123456789"` two ways, and print the length of each. First start from `String out = "";` and run `out += i;` for `i` from 0 to 9. Then build the same text with a `StringBuilder`.
 2. Predict `new StringBuilder("x").equals(new StringBuilder("x"))`.
 3. Write a text block holding three lines of JSON: `{` on its own line, a `"key": 1` line, and `}` on its own line. Predict where the closing `"""` must go so that `{` and `}` sit at the left margin.
 

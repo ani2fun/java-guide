@@ -167,7 +167,7 @@ The cost is one extra check. The payoff is that a malformed tag fails where you 
 
 ## 2. Numbers, money and percentages
 
-**`NumberFormat`** (in `java.text`) formats numbers according to a locale's rules. You never build the rules yourself; you just ask for a formatter <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/text/NumberFormat.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.text.NumberFormat">[2]</abbr></a>:
+**`NumberFormat`** (in `java.text`) formats numbers according to a locale's rules. You never build the rules yourself; you ask for a formatter <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/text/NumberFormat.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.text.NumberFormat">[2]</abbr></a>:
 
 - `getInstance(locale)` — a plain number;
 - `getCurrencyInstance(locale)` — an amount of money, with the currency symbol;
@@ -275,7 +275,7 @@ public class Main {
 Exception in thread "main" java.text.ParseException: Unparseable number: "abc"
 ```
 
-In France, the comma is the decimal separator, so `"1,234"` means one point two three four, not a thousand. `"12abc"` gave `12` without complaint, because parsing simply stopped at `a`. Only text with no number at its start throws.
+In France, the comma is the decimal separator, so `"1,234"` means one point two three four, not a thousand. `"12abc"` gave `12` without complaint, because parsing stopped at `a`. Only text with no number at its start throws.
 
 That forgiving behaviour is called **lenient** parsing, and it's the default. Since JDK 23, you can ask for **strict** parsing instead: `setStrict(true)` makes `parse` reject text that has anything left over after the number <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/text/NumberFormat.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.text.NumberFormat (Leniency; setStrict, since 23)">[2]</abbr></a>:
 
@@ -537,7 +537,7 @@ de-DE: Hello, Goodbye   (bundle )
 - `de-DE` found no German bundle at all, and fell back to the base bundle.
 
 **The idea.**
-*The mechanics.* `getBundle` builds a list of candidate names from the requested locale: `Messages_de_DE`, then `Messages_de`. If none of them exists, it doesn't go to the base bundle just yet. Instead, it builds a second list from the **default locale**, and searches again. Only after that does it take the base bundle <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ResourceBundle.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, ResourceBundle.getBundle, the lookup algorithm">[5]</abbr></a>.
+*The mechanics.* `getBundle` builds a list of candidate names from the requested locale: `Messages_de_DE`, then `Messages_de`. If none of them exists, it doesn't go to the base bundle yet. Instead, it builds a second list from the **default locale**, and searches again. Only after that does it take the base bundle <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ResourceBundle.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, ResourceBundle.getBundle, the lookup algorithm">[5]</abbr></a>.
 
 *Concrete bite: the server's locale leaks into the reply.* Here, a German user asks a server whose default locale is French:
 

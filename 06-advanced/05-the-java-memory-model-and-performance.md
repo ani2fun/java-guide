@@ -115,9 +115,9 @@ public class Main {
  running = false; we killed the process. Neither println was ever reached.)
 ```
 
-The JLS describes this exact bug, for a loop on a non-`volatile` field. The compiler "is free to read the field this.done" just once, "and reuse the cached value in each execution of the loop" <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 17.3">[2]</abbr></a>.
+The JLS describes this exact bug, for a loop on a non-`volatile` field. The compiler "is free to read the field this.done" only once, "and reuse the cached value in each execution of the loop" <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 17.3">[2]</abbr></a>.
 
-In effect, the worker's loop becomes `if (running) while (true) count++;`. That's a perfectly legal transformation of code that never said another thread would touch the field. The write from `main` does happen — the worker just never looks again.
+In effect, the worker's loop becomes `if (running) while (true) count++;`. That's a perfectly legal transformation of code that never said another thread would touch the field. The write from `main` does happen — the worker never looks again.
 
 **The idea.**
 *The mechanics.* A `volatile` write happens-before every later read of that field <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.4.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 17.4.5">[3]</abbr></a>. So a reader that comes after the write is guaranteed to see it, along with everything written before it. The JIT may not keep the field in a register, or reorder other memory operations across it, in any way that would break that guarantee.
@@ -146,7 +146,7 @@ public class Main {
 135052
 ```
 
-Even though `counter` is `volatile`, `counter++` is still a read-modify-write. `volatile` makes each *access* visible, but it doesn't make the *three* steps atomic. So updates still get lost, just as they did without `volatile`. Visibility isn't atomicity: for an atomic counter, you need `AtomicInteger` or a lock.
+Even though `counter` is `volatile`, `counter++` is still a read-modify-write. `volatile` makes each *access* visible, but it doesn't make the *three* steps atomic. So updates still get lost, as they did without `volatile`. Visibility isn't atomicity: for an atomic counter, you need `AtomicInteger` or a lock.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
@@ -662,7 +662,7 @@ One limit: a mutable object *inside* a record (a `List`, say) is covered only as
 | 10 | nothing at all: the method never got hot, so it stayed interpreted |
 | 10 million | the method at tier 3 (C1), then at tier 4 (C2) |
 
-A benchmark that doesn't warm up measures the interpreter and C1 — not the C2 code that actually runs in production.
+A benchmark that doesn't warm up measures the interpreter and C1 — not the C2 code that runs in production.
 
 </details>
 

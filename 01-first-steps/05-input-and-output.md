@@ -288,7 +288,9 @@ public class Main {
 Enter your age: Next year you'll be 37
 ```
 
-**Analysis.** `nextInt()` read `36` and returned the **int** `36`, not the text `"36"`, so `age + 1` is real arithmetic: `37`. The parentheses earn their keep, too. As [Strings, the basics](/synapse/programming-languages/java/first-steps/strings-the-basics) showed, `"… be " + age + 1` would join into `"… be 361"`. `(age + 1)` forces the addition first. The runnable twin reads the number from a fixed source:
+**Analysis.** `nextInt()` read `36` and returned the **int** `36`, not the text `"36"`, so `age + 1` is real arithmetic: `37`. The parentheses earn their keep, too.
+
+As [Strings, the basics](/synapse/programming-languages/java/first-steps/strings-the-basics) showed, `"… be " + age + 1` would join into `"… be 361"`. `(age + 1)` forces the addition first. The runnable twin reads the number from a fixed source:
 
 ```java run
 import java.util.Scanner;
@@ -523,7 +525,7 @@ Exception in thread "main" java.lang.NumberFormatException: For input string: "3
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Convert at the boundary, and assume conversion *can* fail on real input. Unhandled bad input costs you a crash right at the parse, and everything after it gets skipped. Recovering gracefully, by asking again instead of crashing, takes `try`/`catch`, which [Exceptions](/synapse/programming-languages/java/robust-oop/exceptions) teaches. For now, just know that it happens, and where.
+💡 **Earned rule.** Convert at the boundary, and assume conversion *can* fail on real input. Unhandled bad input costs you a crash right at the parse, and everything after it gets skipped. Recovering gracefully, by asking again instead of crashing, takes `try`/`catch`, which [Exceptions](/synapse/programming-languages/java/robust-oop/exceptions) teaches. For now, know that it happens, and where.
 
 </div>
 
@@ -607,7 +609,7 @@ Call `sc.nextLine()` once after `nextInt()` to consume that leftover line break.
 
 🧪 **Predict, then check.** Take the [Section 4](#4-a-first-interactive-program) runnable twin and predict its output if the source string were `"10 20"` instead of `"7 5"`. Now predict what happens if the source were `"ten 20"`. Which line throws, and with what exception?
 
-Finally, change the twin to read two numbers and print their **average** to two decimals with `printf`. Hint: as you saw in [Numbers and arithmetic](/synapse/programming-languages/java/first-steps/numbers-and-arithmetic), `nextInt` gives you `int`s, so force floating-point division before the `%.2f`. Or reach for `nextDouble` if you'd rather read decimals directly. Build it and confirm.
+Finally, change the twin to read two numbers and print their **average** to two decimals with `printf`. Hint: as you saw in [Numbers and arithmetic](/synapse/programming-languages/java/first-steps/numbers-and-arithmetic), `nextInt` gives you `int`s, so force floating-point division before the `%.2f`. Or reach for `nextDouble` if you want to read decimals directly. Build it and confirm.
 
 </div>
 

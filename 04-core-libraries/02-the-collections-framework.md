@@ -25,7 +25,9 @@ Code written against `List` works with any list, so you can swap implementations
 
 </div>
 
-This is the deep pass of [arrays](/synapse/programming-languages/java/control-flow/arrays). The `<Integer>` notation is a *generic* type, "a `List` of `Integer`". It gets its full treatment in [Generics](/synapse/programming-languages/java/core-libraries/generics). For now, read it as "this list holds `Integer`s". Every output below was produced by compiling and running the code on Java 25.
+This is the deep pass of [arrays](/synapse/programming-languages/java/control-flow/arrays). The `<Integer>` notation is a *generic* type, "a `List` of `Integer`".
+
+It gets its full treatment in [Generics](/synapse/programming-languages/java/core-libraries/generics). For now, read it as "this list holds `Integer`s". Every output below was produced by compiling and running the code on Java 25.
 
 **You'll be able to:** add, read, replace and remove elements of a `List`, and predict what a `List.of` list allows; explain why a list holds `Integer`, not `int`, and predict what `remove(1)` removes from a `List<Integer>`; predict when changing a list inside a for-each throws, and remove safely with an `Iterator`; sort a list in natural, reverse and case-insensitive order, and make a class of your own sortable; use a `Deque` as a stack and as a queue, and pick between `ArrayList`, `LinkedList` and `ArrayDeque`.
 
@@ -97,7 +99,7 @@ public class Main {
 
 **Analysis.** We never declared a size. `add` grew the list to three.
 
-- `get(1)` returned the element at index 1 (`85`). Indices start at `0`, just as with arrays.
+- `get(1)` returned the element at index 1 (`85`). Indices start at `0`, as with arrays.
 - `set(1, 100)` replaced it.
 - Printing the list shows `[90, 100, 95]`. A `List` has a readable `toString`, unlike a bare array.
 
@@ -298,7 +300,9 @@ classDiagram
 The variable type (`List`) is the contract, and the `new` type is the implementation.
 
 **The idea.**
-*The mechanics.* The compiler checks a call on a `List` variable against `List`'s declared methods only. So any object whose class implements `List` will do. At run time, the actual implementation's methods run. [Inheritance & Polymorphism](/synapse/programming-languages/java/robust-oop/inheritance-and-polymorphism) calls this dynamic dispatch. Your code depends on the interface, not the class.
+*The mechanics.* The compiler checks a call on a `List` variable against `List`'s declared methods only. So any object whose class implements `List` will do.
+
+At run time, the actual implementation's methods run. [Inheritance & Polymorphism](/synapse/programming-languages/java/robust-oop/inheritance-and-polymorphism) calls this dynamic dispatch. Your code depends on the interface, not the class.
 
 *Concrete bite.* The payoff is swap-ability. Change `new ArrayList<>()` to `new LinkedList<>()`, and nothing else breaks, because every caller spoke to `List`. Declare the variable as `ArrayList` instead, and the choice is welded in. Callers can now use `ArrayList`-only methods, and swapping becomes a refactor.
 

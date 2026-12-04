@@ -8,7 +8,7 @@ prereqs: []
 
 Three modern features let you model data so precisely that whole categories of bugs become impossible to write:
 
-- An **enum** is a fixed set of named constants. You list every value of the type up front, so an invalid one simply can't exist.
+- An **enum** is a fixed set of named constants. You list every value of the type up front, so an invalid one can't exist.
 - A **record** (Java 16) is a data carrier. You declare its *components*, and Java generates the constructor, the accessors, and a correct [`equals`/`hashCode`](/synapse/programming-languages/java/core-libraries/equals-and-hashcode)/`toString` for you <a href="https://openjdk.org/jeps/395" target="_blank" rel="noopener noreferrer"><abbr title="JEP 395: Records">[1]</abbr></a>.
 - A **sealed** type (Java 17) names exactly which classes may implement it, so its set of subtypes is closed and known <a href="https://openjdk.org/jeps/409" target="_blank" rel="noopener noreferrer"><abbr title="JEP 409: Sealed Classes">[2]</abbr></a>.
 
@@ -190,7 +190,7 @@ MARS: 37.1
 MOON: 16.2
 ```
 
-**Analysis.** Each constant passed a `gravity` value to the enum's constructor (`EARTH(9.81)`). The constructor stored it in a field, and `weightOf` used it. So `Planet` isn't just three names: it's three objects, each bundling a value with a method, and `values()` lets you loop over them.
+**Analysis.** Each constant passed a `gravity` value to the enum's constructor (`EARTH(9.81)`). The constructor stored it in a field, and `weightOf` used it. So `Planet` isn't only three names: it's three objects, each bundling a value with a method, and `values()` lets you loop over them.
 
 The field is `final` by choice, because nothing should change a planet's gravity. The JLS doesn't require it, though. An enum with a non-`final` field compiles fine, and then any code can change it. Keep enum fields `final`, since every part of the program shares the one instance.
 
@@ -275,7 +275,7 @@ true
 Remember from [equals & hashCode](/synapse/programming-languages/java/core-libraries/equals-and-hashcode) how much hand-written code that contract took? A record generates it from the components, the same way every time. (One caveat: the `toString` format is not a contract. The API says it "is subject to change" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Record.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.lang.Record">[8]</abbr></a>, so never parse it.)
 
 **The idea.**
-*The mechanics.* A record class is implicitly `final`, and its superclass is always `java.lang.Record`, so it can't `extend` another class <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.10">[9]</abbr></a>. The compiler derives the members from the component list. You can still add your own methods, and you can check the values in a **compact constructor** — a constructor with no parameter list that runs before the fields are assigned <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.4.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.10.4.2">[10]</abbr></a>:
+*The mechanics.* A record class is implicitly `final`, and its superclass is always `java.lang.Record`, so it can't `extend` another class <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.10">[9]</abbr></a>. The compiler derives the members from the component list. You can still add your own methods. You can also check the values in a **compact constructor**: a constructor with no parameter list, which runs before the fields are assigned <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.4.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.10.4.2">[10]</abbr></a>:
 
 ```java run
 import static java.lang.IO.println;
@@ -307,7 +307,7 @@ Range[low=2, high=5] has length 3
 Exception in thread "main" java.lang.IllegalArgumentException: low 5 > high 2
 ```
 
-The compact constructor rejected `(5, 2)`, so an invalid `Range` can never exist. Meanwhile, `length()` is just an ordinary method added to the record.
+The compact constructor rejected `(5, 2)`, so an invalid `Range` can never exist. Meanwhile, `length()` is only an ordinary method added to the record.
 
 *Concrete bite.* The immutability is real. Record components are `final` and come with no setters, so you can't change one after construction:
 
@@ -335,7 +335,7 @@ Main.java:8: error: x has private access in Point
 
 `p.x = 5` is rejected, because the component field is `private` and `final`. The only way to read it is through the accessor `p.x()`. To "change" a point, you build a new one.
 
-*Watch out: a mutable component.* `final` protects the field, not the object the field refers to — just like the `final` array in [Encapsulation & Access Modifiers](/synapse/programming-languages/java/classes-and-objects/encapsulation-and-access-modifiers). So a record that holds a `List` shares that list with whoever else has it:
+*Watch out: a mutable component.* `final` protects the field, not the object the field refers to — like the `final` array in [Encapsulation & Access Modifiers](/synapse/programming-languages/java/classes-and-objects/encapsulation-and-access-modifiers). So a record that holds a `List` shares that list with whoever else has it:
 
 ```java run
 import java.util.ArrayList;

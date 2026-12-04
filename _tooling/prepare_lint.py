@@ -55,14 +55,19 @@ LONG_SENTENCE = 30
 TARGET_SENTENCE = 20
 WALL = 5
 LIST_ITEM = re.compile(r"^(\d+[.)]|[-*+])\s")
+LABEL = re.compile(r"^[^\w\s*`]*\s*(\*\*?)[^*]+\1$")
 
 
 def prose_of(text: str) -> str:
-    """The prose: fences, tables, headings, comments, HTML tags and frontmatter out."""
+    """The prose: fences, tables, headings, comments, HTML tags, frontmatter and the 📚 Sources
+    list out. A source entry is a citation, not a sentence the reader has to parse."""
     text = re.sub(r"\A---.*?\n---\n", "", text, flags=re.S)
+    text = re.sub(r"^## 📚 Sources.*?(?=^---\s*$|^## |\Z)", "", text, flags=re.M | re.S)
     text = re.sub(r"^```.*?^```\s*$", "", text, flags=re.M | re.S)
     text = re.sub(r"<!--.*?-->", "", text, flags=re.S)
     text = re.sub(r"<abbr title=\"[^\"]*\">\[\d+\]</abbr>", "", text)
+    # A `<` inside inline code (`<|..`, `List<String>`) is text, not the start of an HTML tag.
+    text = re.sub(r"`[^`\n]*`", lambda m: m.group(0).replace("<", "‹").replace(">", "›"), text)
     text = re.sub(r"<[^>]+>", "", text)
     # The objectives line is a list separated by `;`: each objective is its own unit.
     text = re.sub(r"^\*\*You'll be able to:\*\*(.*)$",
@@ -84,7 +89,12 @@ def sentences_in(prose: str) -> list[str]:
             run.append(stripped)
     out = []
     for unit in units:
-        out += [s.strip() for s in re.split(r"(?<=[.!?])\s+(?=[A-Z`*\"'(])", unit) if len(s.split()) > 2]
+        # A sentence also ends inside a bold or italic label (`**The idea.** *The mechanics.* It …`)
+        # and before a closing quote (`… a value." The payoff …`).
+        # A label on its own (`💡 **Earned rule.**`, `*Watch out: a stray semicolon.*`) is a heading
+        # for what follows, not a sentence: it is dropped.
+        pieces = re.split(r"(?:(?<=[.!?])|(?<=[.!?]\*)|(?<=[.!?]\*\*)|(?<=[.!?]\"))\s+(?=[A-Z`*\"'(\[🧪💡📘⚠])", unit)
+        out += [s.strip() for s in pieces if len(s.split()) > 2 and not LABEL.match(s.strip())]
     return out
 
 

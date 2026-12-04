@@ -65,7 +65,9 @@ This is the deep pass of [primitives](/synapse/programming-languages/java/first-
 
 A primitive variable *is* its value: the bits sit right in the variable. A reference variable holds a **pointer** to an object stored elsewhere <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.3.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 4.3.1">[1]</abbr></a>, and the object itself isn't in the variable.
 
-So where do they live? Each running method has a **frame** on its thread's **stack**, which holds its local variables <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.5.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Virtual Machine Specification, Java SE 25, Section 2.5.2">[2]</abbr></a>. Every object and array is allocated on the **heap**, one area shared by the whole program <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.5.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Virtual Machine Specification, Java SE 25, Section 2.5.3">[3]</abbr></a>. This lesson calls the pointer an **address**. The JVM doesn't pin down how it's stored <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.7" target="_blank" rel="noopener noreferrer"><abbr title="The Java Virtual Machine Specification, Java SE 25, Section 2.7">[4]</abbr></a>, but the picture holds.
+So where do they live? Each running method has a **frame** on its thread's **stack**, which holds its local variables <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.5.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Virtual Machine Specification, Java SE 25, Section 2.5.2">[2]</abbr></a>.
+
+Every object and array is allocated on the **heap**, one area shared by the whole program <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.5.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Virtual Machine Specification, Java SE 25, Section 2.5.3">[3]</abbr></a>. This lesson calls the pointer an **address**. The JVM doesn't pin down how it's stored <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.7" target="_blank" rel="noopener noreferrer"><abbr title="The Java Virtual Machine Specification, Java SE 25, Section 2.7">[4]</abbr></a>, but the picture holds.
 
 Assignment copies whatever the variable holds — and that's the whole story:
 
@@ -115,7 +117,9 @@ stack.b -> heap.arr
 
 `int[] b = a` copied the *reference*. `a` and `b` now hold the same address and point at the **one** array, so `b[0] = 99` changed the array they both see. Hence `99 99`.
 
-The diagram is the model. These local variables sit on the stack. The primitives hold values, and the references hold addresses that point into the heap. Two references can point at the same object. (A primitive *field* is different: it sits inside its object, on the heap.)
+The diagram is the model. These local variables sit on the stack.
+
+The primitives hold values, and the references hold addresses that point into the heap. Two references can point at the same object. (A primitive *field* is different: it sits inside its object, on the heap.)
 
 **The idea.**
 *The mechanics.* A variable stores a fixed-size slot of bits. For a primitive, those bits are the value. For a reference type (arrays, `String`, every class), they are the *address* of a heap object. `=` copies the slot (the value, or the address), never the heap object itself.
@@ -196,7 +200,9 @@ false
 true
 ```
 
-An array's `.equals` is the one every object starts with, inherited from the class `Object`. It returns `true` only when both sides are the same object <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#equals(java.lang.Object)" target="_blank" rel="noopener noreferrer"><abbr title="java.lang.Object.equals(Object), Java SE 25 API">[6]</abbr></a>. Your own classes start out the same way: two `new Box(7)` objects aren't `.equals` until the class defines what "equal" means. [equals & hashCode](/synapse/programming-languages/java/core-libraries/equals-and-hashcode) shows how. For arrays, compare contents with `Arrays.equals`.
+An array's `.equals` is the one every object starts with, inherited from the class `Object`. It returns `true` only when both sides are the same object <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#equals(java.lang.Object)" target="_blank" rel="noopener noreferrer"><abbr title="java.lang.Object.equals(Object), Java SE 25 API">[6]</abbr></a>.
+
+Your own classes start out the same way: two `new Box(7)` objects aren't `.equals` until the class defines what "equal" means. [equals & hashCode](/synapse/programming-languages/java/core-libraries/equals-and-hashcode) shows how. For arrays, compare contents with `Arrays.equals`.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 

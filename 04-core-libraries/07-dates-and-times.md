@@ -96,7 +96,7 @@ public class Main {
 MARCH FRIDAY
 ```
 
-**Analysis.** Each type prints in the **ISO-8601** format: year-month-day, then a `T`, then the time. Months count from 1, so March is `3`. `getMonth()` and `getDayOfWeek()` return the enum constants `Month.MARCH` and `DayOfWeek.FRIDAY`. These are ordinary [enums](/synapse/programming-languages/java/core-libraries/enums-and-records), so `==` and `switch` work on them just as you'd expect.
+**Analysis.** Each type prints in the **ISO-8601** format: year-month-day, then a `T`, then the time. Months count from 1, so March is `3`. `getMonth()` and `getDayOfWeek()` return the enum constants `Month.MARCH` and `DayOfWeek.FRIDAY`. These are ordinary [enums](/synapse/programming-languages/java/core-libraries/enums-and-records), so `==` and `switch` work on them as you'd expect.
 
 `LocalDate.now()` reads today's date from the machine's clock, in the machine's default time zone. Because its output changes every day, no other example in this lesson uses it:
 
@@ -118,7 +118,7 @@ Today is 2026-09-30
 ```
 
 **The idea.**
-*The mechanics.* Before it builds anything, `LocalDate.of` checks its arguments against the calendar. The month must be 1 to 12, and the day must actually exist in that month of that year <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDate.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.LocalDate.of">[2]</abbr></a>.
+*The mechanics.* Before it builds anything, `LocalDate.of` checks its arguments against the calendar. The month must be 1 to 12, and the day must exist in that month of that year <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDate.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.LocalDate.of">[2]</abbr></a>.
 
 *Concrete bite.* 2023 wasn't a leap year, so it had no 29 February. This program compiles fine, then stops at run time:
 
@@ -392,7 +392,7 @@ PT-8H
 **Analysis.** A `Duration` never rolls over into days: 25 hours prints as `PT25H`, and `ofDays(2)` becomes `PT48H`, exactly 48 hours. `toMinutes()` gives you the total, while `toHoursPart()` and `toMinutesPart()` give you the pieces for display. And since a `LocalTime` has no date, 17:00 to 9:00 is 8 hours *backwards*, not an overnight shift.
 
 **The idea.**
-*The mechanics.* `Duration.between` measures in seconds, so both ends need a time of day <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Duration.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.Duration.between">[4]</abbr></a>. A `LocalDate` simply has no seconds to measure.
+*The mechanics.* `Duration.between` measures in seconds, so both ends need a time of day <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Duration.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.Duration.between">[4]</abbr></a>. A `LocalDate` has no seconds to measure.
 
 *Concrete bite.* Ask for the `Duration` between two dates, and the program compiles fine, then fails at run time:
 
@@ -678,7 +678,7 @@ plusHours(24): 2024-03-10T10:00-04:00[America/New_York]
 elapsed:       PT23H
 ```
 
-The amount types split the same way. Adding `Period.ofDays(1)` gives 09:00, just like `plusDays`. Adding `Duration.ofDays(1)` gives 10:00, because a `Duration` day is always exactly 24 hours <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Period.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.Period, class description">[3]</abbr></a>.
+The amount types split the same way. Adding `Period.ofDays(1)` gives 09:00, like `plusDays`. Adding `Duration.ofDays(1)` gives 10:00, because a `Duration` day is always exactly 24 hours <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Period.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.Period, class description">[3]</abbr></a>.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 

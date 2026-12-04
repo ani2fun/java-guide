@@ -26,7 +26,7 @@ Everything so far has fit in a single file. Real programs are hundreds of classe
 
 These examples span *multiple files* and use the `javac`, `jar`, `java` and `jlink` tools, so they're shown as terminal sessions. The in-page ▶ Run sandbox compiles only a single file, so it can't build a multi-package project. Every command and output below was run on JDK 25 and pasted in, not typed by hand.
 
-**You'll be able to:** predict where `javac -d` puts a class file, and which `java -cp` command runs it; predict from a type's modifier and its module's `exports` and `requires` whether code in another package or module can use it; import a whole module, and resolve the clash it can cause; explain why `exports` isn't enough for reflection, and fix it with `opens`; wire up a service with `provides … with`, `uses` and `ServiceLoader`; name the module that a plain JAR on the module path becomes, and build a runtime image with `jlink`.
+**You'll be able to:** predict where `javac -d` puts a class file, and which `java -cp` command runs it; predict from a type's modifier and its module's `exports` and `requires` whether code in another package or module can use it; import a whole module and resolve the clash it can cause, and fix reflection that `exports` can't allow with `opens`; wire up a service with `provides … with`, `uses` and `ServiceLoader`; name the module that a plain JAR on the module path becomes, and build a runtime image with `jlink`.
 
 <div style="border-left:4px solid #15448e;background:rgba(21,68,142,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
@@ -161,7 +161,7 @@ src2/com/example/Main.java:6: error: whisper(String) is not public in Text; cann
 **The idea.**
 *The mechanics.* The compiler checks each access against both the member's modifier *and* the package of the code doing the accessing <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.6.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 6.6.1">[3]</abbr></a>. Package-private grants access only to code in the same package. Crossing a package boundary requires `public` (or `protected`, for subclasses).
 
-*Concrete bite.* This is real encapsulation, not just a convention. A package can expose a `public` API while keeping helper classes and methods package-private, and no outside code can reach them, because the compiler enforces it. That's how libraries hide their internals from the code that uses them.
+*Concrete bite.* This is real encapsulation, not only a convention. A package can expose a `public` API while keeping helper classes and methods package-private, and no outside code can reach them, because the compiler enforces it. That's how libraries hide their internals from the code that uses them.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
@@ -255,7 +255,7 @@ This is called "strong encapsulation": the classpath's hole (public-but-internal
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Use modules when you ship a library or a large app, and you want to *enforce* its API surface and dependencies, not just document them.
+💡 **Earned rule.** Use modules when you ship a library or a large app, and you want to *enforce* its API surface and dependencies, not only document them.
 
 - The cost is real friction: every dependency must be `requires`d, reflective and classpath tricks break, and much of the ecosystem still runs on the classpath.
 - The payoff: reliable, declared boundaries. For application code, the classpath is often fine; modules earn their keep in libraries and platforms.
@@ -443,7 +443,7 @@ app -> api: "requires"
 app -> english: "ServiceLoader finds\n(no requires)" { style.stroke-dash: 4 }
 ```
 
-**Analysis.** `greet.app` never mentions `greet.english`. `ServiceLoader.load(Greeter.class)` found the provider because `greet.english` was on the module path and declared `provides`. Take that module off the path, and the same program still runs — it just finds nothing:
+**Analysis.** `greet.app` never mentions `greet.english`. `ServiceLoader.load(Greeter.class)` found the provider because `greet.english` was on the module path and declared `provides`. Take that module off the path, and the same program still runs — it finds nothing:
 
 ```
 $ java --module-path out-noeng -m greet.app/com.greet.app.Main
@@ -464,7 +464,7 @@ Exception in thread "main" java.util.ServiceConfigurationError: com.greet.api.Gr
 💡 **Earned rule.** Use a service when the consumer should work with whichever implementations happen to be installed: plug-ins, drivers, formats. Put the interface in its own exported module, `provides` in each implementation, and `uses` in the consumer.
 
 - The cost: three modules instead of one, and a lookup that might find zero providers.
-- The payoff: you can add or remove an implementation just by changing the module path, without recompiling the consumer.
+- The payoff: you can add or remove an implementation only by changing the module path, without recompiling the consumer.
 
 </div>
 
@@ -589,7 +589,7 @@ java.base@25.0.5
 
 **Analysis.**
 
-- The image holds just two modules: the app, and `java.base`, the one JDK module it `requires`.
+- The image holds only two modules: the app, and `java.base`, the one JDK module it `requires`.
 - `--launcher` wrote the launcher script `image/bin/hello`.
 - On this machine, the image took 49 MB, compared with 294 MB for the full JDK it came from (`du -sh`). Your `java.base` version and the sizes will differ.
 
