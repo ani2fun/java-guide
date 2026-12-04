@@ -574,8 +574,27 @@ Without the backslashes, the String ends at the second `"`. javac reads `hi` as 
 {"prompt": "input holds text the user typed. Which line tests whether they typed yes?", "options": ["input == \"yes\"", "input.equals(\"yes\")", "input = \"yes\""], "answer": "input.equals(\"yes\")"}
 ```
 
+---
+
+## 📚 Sources
+
+1. Java SE 25 API, `java.lang.String` (immutability; `charAt`, `substring`, `indexOf`, `strip` (since 11), `trim`) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html</a>
+2. *The Java Language Specification, Java SE 25*, Section 3.10.7 "Escape Sequences" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.7" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.7</a>
+3. *The Java Language Specification, Java SE 25*, Section 15.18.1 "String Concatenation Operator `+`" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.18.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.18.1</a>
+4. *The Java Language Specification, Java SE 25*, Section 3.10.5 "String Literals" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.5" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.5</a>
+
+---
+
+<div style="border-left:4px solid #6d28d9;background:rgba(109,40,217,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
+
+🧪 **Predict, then check.** Predict the four lines of output before running this code. `String x = "java"; String y = "ja" + "va"; String z = new String("java");` then print `x == y`, `x.equals(y)`, `x == z`, and `x.equals(z)`.
+
+Hint: `"ja" + "va"` is two *literals*, joined by the compiler before the program runs. Does that land it in the pool with `x`, or make a separate object like `z`? Decide each `true`/`false`, then run it. Reconcile any surprise with the rule: `==` compares identity, while `.equals` compares characters.
+
+</div>
+
 <details>
-<summary>Answers to the 🧪 box at the end of this lesson (predict first, then open)</summary>
+<summary>Answers to the 🧪 box above (predict first, then open)</summary>
 
 **What the four lines print**
 
@@ -615,25 +634,6 @@ x.equals(z) true
 ```
 
 </details>
-
----
-
-## 📚 Sources
-
-1. Java SE 25 API, `java.lang.String` (immutability; `charAt`, `substring`, `indexOf`, `strip` (since 11), `trim`) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html</a>
-2. *The Java Language Specification, Java SE 25*, Section 3.10.7 "Escape Sequences" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.7" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.7</a>
-3. *The Java Language Specification, Java SE 25*, Section 15.18.1 "String Concatenation Operator `+`" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.18.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.18.1</a>
-4. *The Java Language Specification, Java SE 25*, Section 3.10.5 "String Literals" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.5" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.5</a>
-
----
-
-<div style="border-left:4px solid #6d28d9;background:rgba(109,40,217,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
-
-🧪 **Predict, then check.** Predict the four lines of output before running this code. `String x = "java"; String y = "ja" + "va"; String z = new String("java");` then print `x == y`, `x.equals(y)`, `x == z`, and `x.equals(z)`.
-
-Hint: `"ja" + "va"` is two *literals*, joined by the compiler before the program runs. Does that land it in the pool with `x`, or make a separate object like `z`? Decide each `true`/`false`, then run it. Reconcile any surprise with the rule: `==` compares identity, while `.equals` compares characters.
-
-</div>
 
 ## Your Turn
 

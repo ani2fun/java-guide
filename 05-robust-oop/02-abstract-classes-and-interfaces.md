@@ -654,8 +654,38 @@ One check per objective. Answer before you open anything.
 {"prompt": "Several shapes share a name field, a constructor that sets it, and a describe() method; only area() differs. Which fits?", "options": ["An interface with a default describe() and a name constant", "An abstract class with the field, the constructor, describe() and an abstract area()", "One concrete class with a switch on the shape"], "answer": "An abstract class with the field, the constructor, describe() and an abstract area()"}
 ```
 
+---
+
+## 📚 Sources
+
+1. *The Java Language Specification, Java SE 25*, Section 8.1.1.1 "`abstract` Classes" (no instance by `new`; a subclass object runs its constructor; no abstract method in a non-abstract class) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.1.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.1.1</a>
+2. *The Java Language Specification, Java SE 25*, Section 8.4.3.1 "`abstract` Methods" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.3.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.3.1</a>
+3. *The Java Language Specification, Java SE 25*, Section 9.4 "Method Declarations" (implicitly `public`; implicitly `abstract` without `private`, `default` or `static`; default, static and private methods) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.4" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.4</a>
+4. *The Java Language Specification, Java SE 25*, Section 9.3 "Field (Constant) Declarations" ("implicitly public, static, and final") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.3</a>
+5. *The Java Language Specification, Java SE 25*, Section 8.4.8 "Inheritance, Overriding, and Hiding" ("A class does not inherit private or static methods from its superinterface types") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8</a>
+6. *The Java Language Specification, Java SE 25*, Section 8.4.8.4 "Inheriting Methods with Override-Equivalent Signatures" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.4" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.4</a>
+7. *The Java Language Specification, Java SE 25*, Section 15.12.1 "Compile-Time Step 1: Determine Type to Search" (`TypeName.super.m()`) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.1</a>
+8. *The Java Language Specification, Java SE 25*, Section 8.4.8.3 "Requirements in Overriding and Hiding" ("at least as much access") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.3</a>
+9. *The Java Language Specification, Java SE 25*, Section 8.1.4 "Superclasses and Subclasses" and Section 8.1.5 "Superinterfaces" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.4" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.4</a>
+10. JEP 126: Lambda Expressions & Virtual Extension Methods (JDK 8) — <a href="https://openjdk.org/jeps/126" target="_blank" rel="noopener noreferrer">https://openjdk.org/jeps/126</a>
+11. JEP 213: Milling Project Coin (JDK 9; "support for private interface methods") — <a href="https://openjdk.org/jeps/213" target="_blank" rel="noopener noreferrer">https://openjdk.org/jeps/213</a>
+12. The Java Tutorials, "Multiple Inheritance of State, Implementation, and Type" (Oracle) — <a href="https://docs.oracle.com/javase/tutorial/java/IandI/multipleinheritance.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/tutorial/java/IandI/multipleinheritance.html</a>
+13. *The Java Language Specification, Java SE 8 Edition*, Section 9.4 "Method Declarations" ("An interface can declare static methods"; the SE 7 edition made a `static` interface method a compile-time error) — <a href="https://docs.oracle.com/javase/specs/jls/se8/html/jls-9.html#jls-9.4" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se8/html/jls-9.html#jls-9.4</a>
+
+---
+
+<div style="border-left:4px solid #6d28d9;background:rgba(109,40,217,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
+
+🧪 **Predict, then check.**
+
+1. Add a `Triangle extends Shape` whose `area()` returns `0.5 * base * height`. Predict the three areas printed for a `Circle(1)`, a `Square(2)` and a `Triangle(3, 4)`.
+2. Give `Greeter` a second `default` method, `loudGreet()`, that returns `greet().toUpperCase()`, and predict `new Person("Ada").loudGreet()`.
+3. Predict whether `class Robot implements Swimmer, Flyer {}` compiles, and what `move()` and `fly()` return on a `Robot`. Explain why two interfaces are fine but two classes are not.
+
+</div>
+
 <details>
-<summary>Answers to the 🧪 box at the end of this lesson (predict first, then open)</summary>
+<summary>Answers to the 🧪 box above (predict first, then open)</summary>
 
 **1. `Triangle` and the three areas**
 
@@ -764,36 +794,6 @@ flying
 **Why two interfaces are fine but two classes aren't.** An interface brings no fields (no state) along. A class does, and Java allows only one superclass, so `extends A, B` doesn't compile.
 
 </details>
-
----
-
-## 📚 Sources
-
-1. *The Java Language Specification, Java SE 25*, Section 8.1.1.1 "`abstract` Classes" (no instance by `new`; a subclass object runs its constructor; no abstract method in a non-abstract class) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.1.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.1.1</a>
-2. *The Java Language Specification, Java SE 25*, Section 8.4.3.1 "`abstract` Methods" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.3.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.3.1</a>
-3. *The Java Language Specification, Java SE 25*, Section 9.4 "Method Declarations" (implicitly `public`; implicitly `abstract` without `private`, `default` or `static`; default, static and private methods) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.4" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.4</a>
-4. *The Java Language Specification, Java SE 25*, Section 9.3 "Field (Constant) Declarations" ("implicitly public, static, and final") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.3</a>
-5. *The Java Language Specification, Java SE 25*, Section 8.4.8 "Inheritance, Overriding, and Hiding" ("A class does not inherit private or static methods from its superinterface types") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8</a>
-6. *The Java Language Specification, Java SE 25*, Section 8.4.8.4 "Inheriting Methods with Override-Equivalent Signatures" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.4" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.4</a>
-7. *The Java Language Specification, Java SE 25*, Section 15.12.1 "Compile-Time Step 1: Determine Type to Search" (`TypeName.super.m()`) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.1</a>
-8. *The Java Language Specification, Java SE 25*, Section 8.4.8.3 "Requirements in Overriding and Hiding" ("at least as much access") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.3</a>
-9. *The Java Language Specification, Java SE 25*, Section 8.1.4 "Superclasses and Subclasses" and Section 8.1.5 "Superinterfaces" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.4" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.4</a>
-10. JEP 126: Lambda Expressions & Virtual Extension Methods (JDK 8) — <a href="https://openjdk.org/jeps/126" target="_blank" rel="noopener noreferrer">https://openjdk.org/jeps/126</a>
-11. JEP 213: Milling Project Coin (JDK 9; "support for private interface methods") — <a href="https://openjdk.org/jeps/213" target="_blank" rel="noopener noreferrer">https://openjdk.org/jeps/213</a>
-12. The Java Tutorials, "Multiple Inheritance of State, Implementation, and Type" (Oracle) — <a href="https://docs.oracle.com/javase/tutorial/java/IandI/multipleinheritance.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/tutorial/java/IandI/multipleinheritance.html</a>
-13. *The Java Language Specification, Java SE 8 Edition*, Section 9.4 "Method Declarations" ("An interface can declare static methods"; the SE 7 edition made a `static` interface method a compile-time error) — <a href="https://docs.oracle.com/javase/specs/jls/se8/html/jls-9.html#jls-9.4" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se8/html/jls-9.html#jls-9.4</a>
-
----
-
-<div style="border-left:4px solid #6d28d9;background:rgba(109,40,217,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
-
-🧪 **Predict, then check.**
-
-1. Add a `Triangle extends Shape` whose `area()` returns `0.5 * base * height`. Predict the three areas printed for a `Circle(1)`, a `Square(2)` and a `Triangle(3, 4)`.
-2. Give `Greeter` a second `default` method, `loudGreet()`, that returns `greet().toUpperCase()`, and predict `new Person("Ada").loudGreet()`.
-3. Predict whether `class Robot implements Swimmer, Flyer {}` compiles, and what `move()` and `fly()` return on a `Robot`. Explain why two interfaces are fine but two classes are not.
-
-</div>
 
 ## Your Turn
 

@@ -942,8 +942,39 @@ At least one check per objective. Answer before you open anything.
 {"prompt": "What does the caller's catch receive?", "input": "try {\n    // the body throws \"disk full\"\n} finally {\n    log.close();  // throws \"stream closed\"\n}", "lang": "java", "options": ["\"disk full\", with \"stream closed\" suppressed", "\"stream closed\"; \"disk full\" is lost", "Both, as two separate exceptions"], "answer": "\"stream closed\"; \"disk full\" is lost"}
 ```
 
+---
+
+## 📚 Sources
+
+1. *The Java Language Specification, Java SE 25*, Section 11.1.1 "The Kinds of Exceptions" (the checked and unchecked exception classes) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.1.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.1.1</a>
+2. *The Java Language Specification, Java SE 25*, Section 11.2 "Compile-Time Checking of Exceptions" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.2</a>
+3. *The Java Language Specification, Java SE 25*, Section 11.2.3 "Exception Checking" (a `catch` the `try` cannot reach; a `catch` a preceding clause already covers) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.2.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.2.3</a>
+4. *The Java Language Specification, Java SE 25*, Section 14.20 "The `try` statement" (multi-catch; alternatives may not be subtypes; the parameter is implicitly `final`) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20</a>
+5. *The Java Language Specification, Java SE 25*, Section 14.20.2 "Execution of `try`-`finally` and `try`-`catch`-`finally`" (an abrupt `finally` discards the earlier reason) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.2</a>
+6. *The Java Language Specification, Java SE 25*, Section 14.20.3 "`try`-with-resources" ("closed in the reverse order"; a later exception "is suppressed") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3</a>
+7. *The Java Language Specification, Java SE 25*, Section 14.20.3.1 "Basic `try`-with-resources" (the translation to `try`/`finally`) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3.1</a>
+8. *The Java Language Specification, Java SE 25*, Section 14.18 "The `throw` Statement" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.18" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.18</a>
+9. *The Java Language Specification, Java SE 25*, Section 8.4.6 "Method Throws" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.6" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.6</a>
+10. `java.lang.Error`, Java SE 25 API ("serious problems that a reasonable application should not try to catch") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Error.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Error.html</a>
+11. `java.lang.Runtime`, Java SE 25 API (`exit`: "An invocation of this method never returns normally"; `addShutdownHook`) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Runtime.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Runtime.html</a>
+12. `java.lang.Throwable`, Java SE 25 API (`getSuppressed`: exceptions "suppressed, typically by the try-with-resources statement") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Throwable.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Throwable.html</a>
+13. *The Java Language Specification, Java SE 25*, Section 14.20.3.2 "Extended `try`-with-resources" (resources are closed before any `catch` or `finally` clause runs) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3.2</a>
+
+---
+
+<div style="border-left:4px solid #6d28d9;background:rgba(109,40,217,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
+
+🧪 **Predict, then check.**
+
+1. Predict the output of a loop that `parseInt`s `{"1", "x", "3"}` inside a `try`/`catch`, sums the valid values, and prints the total.
+2. Predict whether you can call a method `void read() throws IOException` from `main` without a `try`, and what error you get if you can't.
+3. Predict the exact order of lines printed by a `try`-with-resources that opens two resources, `A` then `B` (each printing on open and on close). Explain why `B` closes before `A`.
+4. Take the `LogFile` example from section 6 and explain, in one sentence each, why the manual version reports `stream closed` and the `try`-with-resources version reports `disk full`.
+
+</div>
+
 <details>
-<summary>Answers to the 🧪 box at the end of this lesson (predict first, then open)</summary>
+<summary>Answers to the 🧪 box above (predict first, then open)</summary>
 
 **1. The total of `{"1", "x", "3"}`**
 
@@ -1042,37 +1073,6 @@ close A
 - **`try`-with-resources version:** the body's exception stays the one you catch, so it reports `disk full`. The `close()` failure is attached to it as a **suppressed** exception, as the [Section 6](#6-try-with-resources) run shows.
 
 </details>
-
----
-
-## 📚 Sources
-
-1. *The Java Language Specification, Java SE 25*, Section 11.1.1 "The Kinds of Exceptions" (the checked and unchecked exception classes) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.1.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.1.1</a>
-2. *The Java Language Specification, Java SE 25*, Section 11.2 "Compile-Time Checking of Exceptions" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.2</a>
-3. *The Java Language Specification, Java SE 25*, Section 11.2.3 "Exception Checking" (a `catch` the `try` cannot reach; a `catch` a preceding clause already covers) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.2.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.2.3</a>
-4. *The Java Language Specification, Java SE 25*, Section 14.20 "The `try` statement" (multi-catch; alternatives may not be subtypes; the parameter is implicitly `final`) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20</a>
-5. *The Java Language Specification, Java SE 25*, Section 14.20.2 "Execution of `try`-`finally` and `try`-`catch`-`finally`" (an abrupt `finally` discards the earlier reason) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.2</a>
-6. *The Java Language Specification, Java SE 25*, Section 14.20.3 "`try`-with-resources" ("closed in the reverse order"; a later exception "is suppressed") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3</a>
-7. *The Java Language Specification, Java SE 25*, Section 14.20.3.1 "Basic `try`-with-resources" (the translation to `try`/`finally`) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3.1</a>
-8. *The Java Language Specification, Java SE 25*, Section 14.18 "The `throw` Statement" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.18" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.18</a>
-9. *The Java Language Specification, Java SE 25*, Section 8.4.6 "Method Throws" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.6" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.6</a>
-10. `java.lang.Error`, Java SE 25 API ("serious problems that a reasonable application should not try to catch") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Error.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Error.html</a>
-11. `java.lang.Runtime`, Java SE 25 API (`exit`: "An invocation of this method never returns normally"; `addShutdownHook`) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Runtime.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Runtime.html</a>
-12. `java.lang.Throwable`, Java SE 25 API (`getSuppressed`: exceptions "suppressed, typically by the try-with-resources statement") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Throwable.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Throwable.html</a>
-13. *The Java Language Specification, Java SE 25*, Section 14.20.3.2 "Extended `try`-with-resources" (resources are closed before any `catch` or `finally` clause runs) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3.2</a>
-
----
-
-<div style="border-left:4px solid #6d28d9;background:rgba(109,40,217,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
-
-🧪 **Predict, then check.**
-
-1. Predict the output of a loop that `parseInt`s `{"1", "x", "3"}` inside a `try`/`catch`, sums the valid values, and prints the total.
-2. Predict whether you can call a method `void read() throws IOException` from `main` without a `try`, and what error you get if you can't.
-3. Predict the exact order of lines printed by a `try`-with-resources that opens two resources, `A` then `B` (each printing on open and on close). Explain why `B` closes before `A`.
-4. Take the `LogFile` example from section 6 and explain, in one sentence each, why the manual version reports `stream closed` and the `try`-with-resources version reports `disk full`.
-
-</div>
 
 ## Your Turn
 

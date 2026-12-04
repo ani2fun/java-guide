@@ -865,8 +865,42 @@ One check per objective. Answer before you open anything.
 {"prompt": "You need a Stack with push and pop only, backed by a list. Which design passes the is-a test?", "options": ["class Stack extends ArrayList", "class Stack with a private List field", "class Stack extends Object and makes the list public"], "answer": "class Stack with a private List field"}
 ```
 
+---
+
+## 📚 Sources
+
+1. *The Java Language Specification, Java SE 25*, Section 8.1.4 "Superclasses and Subclasses" (the default direct superclass is `Object`; a `final` class may not be named in `extends`) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.4" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.4</a>
+2. *The Java Language Specification, Java SE 25*, Section 8.2 "Class Members" ("Members of a class that are declared private are not inherited"; constructors are not members) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.2</a>
+3. *The Java Language Specification, Java SE 25*, Section 8.8.7 "Constructor Body" (the implicit `super();`; the prologue and the early construction context) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7</a>
+4. *The Java Language Specification, Java SE 25*, Section 8.4.2 "Method Signature" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.2</a>
+5. *The Java Language Specification, Java SE 25*, Section 9.6.4.4 "`@Override`" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.6.4.4" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.6.4.4</a>
+6. *The Java Language Specification, Java SE 25*, Section 8.4.8.3 "Requirements in Overriding and Hiding" (return-type-substitutable; "at least as much access") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.3</a>
+7. *The Java Language Specification, Java SE 25*, Section 15.12.4.4 "Locate Method to Invoke" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.4.4" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.4.4</a>
+8. *The Java Language Specification, Java SE 25*, Section 15.11.1 "Field Access Using a Primary" ("only the type of the Primary expression … is used in determining which field to use") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.11.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.11.1</a>
+9. *The Java Language Specification, Java SE 25*, Section 8.4.8.2 "Hiding (by Class Methods)" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.2</a>
+10. *The Java Language Specification, Java SE 25*, Section 5.1.6 "Narrowing Reference Conversion" (may require a test at run time) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.6" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.6</a>
+11. *The Java Language Specification, Java SE 25*, Section 15.16 "Cast Expressions" (`ClassCastException` "if a cast is found to be impermissible at run time") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.16" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.16</a>
+12. *The Java Language Specification, Java SE 25*, Section 15.20.2 "The `instanceof` Operator" (the null reference gives `false`) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.20.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.20.2</a>
+13. `java.lang.Object`, Java SE 25 API (`toString`: `getClass().getName() + '@' + Integer.toHexString(hashCode())`) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html</a>
+14. `java.util.Stack`, Java SE 25 API (`extends Vector`; `Deque` "should be used in preference to this class") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Stack.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Stack.html</a>
+15. JEP 513: Flexible Constructor Bodies (JDK 25) — <a href="https://openjdk.org/jeps/513" target="_blank" rel="noopener noreferrer">https://openjdk.org/jeps/513</a>
+16. *The Java Language Specification, Java SE 25*, Section 8.4.3.3 "`final` Methods" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.3.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.3.3</a>
+17. *The Java Language Specification, Java SE 25*, Section 12.5 "Creation of New Class Instances" (room for "all the instance variables that may be hidden") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5</a>
+
+---
+
+<div style="border-left:4px solid #6d28d9;background:rgba(109,40,217,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
+
+🧪 **Predict, then check.**
+
+1. Add a `Bird extends Animal` that overrides `speak()` to return `"Tweet"`. Put a `Dog`, a `Cat`, and a `Bird` in an `Animal[]`, then predict the three lines printed when you call `speak()` on each.
+2. Predict what `a.speak()` and `a.kind` print for `Animal a = new Dog();`, given the [Section 3](#3-dynamic-dispatch-polymorphism) hidden field.
+3. Predict the compiler's reaction to a subclass overriding a `final` method, and explain why fields and methods resolve differently.
+
+</div>
+
 <details>
-<summary>Answers to the 🧪 box at the end of this lesson (predict first, then open)</summary>
+<summary>Answers to the 🧪 box above (predict first, then open)</summary>
 
 **1. `Bird` in an `Animal[]`**
 
@@ -970,40 +1004,6 @@ unknown
 **Why fields and methods differ.** Methods are chosen by the object's class at run time; fields are chosen by the declared type at compile time. So only methods are polymorphic.
 
 </details>
-
----
-
-## 📚 Sources
-
-1. *The Java Language Specification, Java SE 25*, Section 8.1.4 "Superclasses and Subclasses" (the default direct superclass is `Object`; a `final` class may not be named in `extends`) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.4" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.4</a>
-2. *The Java Language Specification, Java SE 25*, Section 8.2 "Class Members" ("Members of a class that are declared private are not inherited"; constructors are not members) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.2</a>
-3. *The Java Language Specification, Java SE 25*, Section 8.8.7 "Constructor Body" (the implicit `super();`; the prologue and the early construction context) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7</a>
-4. *The Java Language Specification, Java SE 25*, Section 8.4.2 "Method Signature" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.2</a>
-5. *The Java Language Specification, Java SE 25*, Section 9.6.4.4 "`@Override`" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.6.4.4" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.6.4.4</a>
-6. *The Java Language Specification, Java SE 25*, Section 8.4.8.3 "Requirements in Overriding and Hiding" (return-type-substitutable; "at least as much access") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.3</a>
-7. *The Java Language Specification, Java SE 25*, Section 15.12.4.4 "Locate Method to Invoke" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.4.4" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.4.4</a>
-8. *The Java Language Specification, Java SE 25*, Section 15.11.1 "Field Access Using a Primary" ("only the type of the Primary expression … is used in determining which field to use") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.11.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.11.1</a>
-9. *The Java Language Specification, Java SE 25*, Section 8.4.8.2 "Hiding (by Class Methods)" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.2</a>
-10. *The Java Language Specification, Java SE 25*, Section 5.1.6 "Narrowing Reference Conversion" (may require a test at run time) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.6" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.6</a>
-11. *The Java Language Specification, Java SE 25*, Section 15.16 "Cast Expressions" (`ClassCastException` "if a cast is found to be impermissible at run time") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.16" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.16</a>
-12. *The Java Language Specification, Java SE 25*, Section 15.20.2 "The `instanceof` Operator" (the null reference gives `false`) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.20.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.20.2</a>
-13. `java.lang.Object`, Java SE 25 API (`toString`: `getClass().getName() + '@' + Integer.toHexString(hashCode())`) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html</a>
-14. `java.util.Stack`, Java SE 25 API (`extends Vector`; `Deque` "should be used in preference to this class") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Stack.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Stack.html</a>
-15. JEP 513: Flexible Constructor Bodies (JDK 25) — <a href="https://openjdk.org/jeps/513" target="_blank" rel="noopener noreferrer">https://openjdk.org/jeps/513</a>
-16. *The Java Language Specification, Java SE 25*, Section 8.4.3.3 "`final` Methods" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.3.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.3.3</a>
-17. *The Java Language Specification, Java SE 25*, Section 12.5 "Creation of New Class Instances" (room for "all the instance variables that may be hidden") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5</a>
-
----
-
-<div style="border-left:4px solid #6d28d9;background:rgba(109,40,217,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
-
-🧪 **Predict, then check.**
-
-1. Add a `Bird extends Animal` that overrides `speak()` to return `"Tweet"`. Put a `Dog`, a `Cat`, and a `Bird` in an `Animal[]`, then predict the three lines printed when you call `speak()` on each.
-2. Predict what `a.speak()` and `a.kind` print for `Animal a = new Dog();`, given the [Section 3](#3-dynamic-dispatch-polymorphism) hidden field.
-3. Predict the compiler's reaction to a subclass overriding a `final` method, and explain why fields and methods resolve differently.
-
-</div>
 
 ## Your Turn
 

@@ -764,8 +764,44 @@ One check per objective. Answer before you open anything.
 {"prompt": "What does d.poll() return?", "input": "Deque<Integer> d = new ArrayDeque<>();\nd.push(1);\nd.push(2);\nd.offer(3);", "lang": "java", "options": ["1", "2", "3"], "answer": "2"}
 ```
 
+---
+
+## 📚 Sources
+
+1. `java.util.List`, Java SE 25 API ("Unmodifiable Lists"; `remove(int)` and `remove(Object)`) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html</a>
+2. `java.util.ArrayList`, Java SE 25 API (growth policy; "fail-fast … on a best-effort basis") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ArrayList.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ArrayList.html</a>
+3. *The Java Language Specification, Java SE 25*, Section 4.5.1 "Type Arguments of Parameterized Types" ("Type arguments may be either reference types or wildcards") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.5.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.5.1</a>
+4. *The Java Language Specification, Java SE 25*, Section 5.1.7 "Boxing Conversion" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.7" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.7</a>
+5. *The Java Language Specification, Java SE 25*, Section 5.1.8 "Unboxing Conversion" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.8" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.8</a>
+6. *The Java Language Specification, Java SE 25*, Section 15.12.2 "Compile-Time Step 2: Determine Method Signature" (the first phase permits no boxing) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2</a>
+7. `java.util.Collection`, Java SE 25 API ("The root interface in the collection hierarchy") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html</a>
+8. `java.util.Iterator`, Java SE 25 API — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Iterator.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Iterator.html</a>
+9. *The Java Language Specification, Java SE 25*, Section 14.14.2 "The enhanced `for` statement" (translation to an `Iterator` loop) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.14.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.14.2</a>
+10. `java.lang.Comparable`, Java SE 25 API (natural ordering; `compareTo` returns "a negative integer, zero, or a positive integer") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Comparable.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Comparable.html</a>
+11. `java.util.Comparator.reverseOrder()` and `java.lang.String.CASE_INSENSITIVE_ORDER`, Java SE 25 API — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Comparator.html#reverseOrder()" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Comparator.html#reverseOrder()</a>
+12. `java.util.Arrays.sort(int[])`, Java SE 25 API — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Arrays.html#sort(int%5B%5D)" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Arrays.html#sort(int%5B%5D)</a>
+13. `java.lang.String.compareTo(String)`, Java SE 25 API ("based on the Unicode value of each character") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html#compareTo(java.lang.String)" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html#compareTo(java.lang.String)</a>
+14. `java.util.List.sort(Comparator)`, Java SE 25 API ("If the specified comparator is null then … the elements' natural ordering should be used") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html#sort(java.util.Comparator)" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html#sort(java.util.Comparator)</a>
+15. `java.util.Deque`, Java SE 25 API (the two method families; stack and queue tables) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Deque.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Deque.html</a>
+16. `java.util.ArrayDeque`, Java SE 25 API ("Null elements are prohibited"; faster than `Stack` and `LinkedList`) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ArrayDeque.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ArrayDeque.html</a>
+17. `java.util.Stack`, Java SE 25 API — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Stack.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Stack.html</a>
+18. `java.util.LinkedList`, Java SE 25 API ("Doubly-linked list"; index operations traverse) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/LinkedList.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/LinkedList.html</a>
+19. *The Java Language Specification, Java SE 25*, Section 15.9 "Class Instance Creation Expressions" (the diamond form `<>`) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.9" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.9</a>
+
+---
+
+<div style="border-left:4px solid #6d28d9;background:rgba(109,40,217,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
+
+🧪 **Predict, then check.**
+
+1. Create a `List<String>`, `add("a")`, `add("b")`, `add("c")`, then `set(0, "z")`, and print it.
+2. Predict whether removing every `"b"` from `["a", "b", "b", "c"]` inside a for-each throws, then rewrite it with an `Iterator`.
+3. For `List<Integer> xs = new ArrayList<>(); xs.add(5); xs.add(7);`, predict what `xs.remove(1)` leaves, and what `xs.remove(Integer.valueOf(1))` would do instead.
+
+</div>
+
 <details>
-<summary>Answers to the 🧪 box at the end of this lesson (predict first, then open)</summary>
+<summary>Answers to the 🧪 box above (predict first, then open)</summary>
 
 **1. `set(0, "z")`**
 
@@ -878,42 +914,6 @@ false
 ```
 
 </details>
-
----
-
-## 📚 Sources
-
-1. `java.util.List`, Java SE 25 API ("Unmodifiable Lists"; `remove(int)` and `remove(Object)`) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html</a>
-2. `java.util.ArrayList`, Java SE 25 API (growth policy; "fail-fast … on a best-effort basis") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ArrayList.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ArrayList.html</a>
-3. *The Java Language Specification, Java SE 25*, Section 4.5.1 "Type Arguments of Parameterized Types" ("Type arguments may be either reference types or wildcards") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.5.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.5.1</a>
-4. *The Java Language Specification, Java SE 25*, Section 5.1.7 "Boxing Conversion" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.7" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.7</a>
-5. *The Java Language Specification, Java SE 25*, Section 5.1.8 "Unboxing Conversion" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.8" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.8</a>
-6. *The Java Language Specification, Java SE 25*, Section 15.12.2 "Compile-Time Step 2: Determine Method Signature" (the first phase permits no boxing) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2</a>
-7. `java.util.Collection`, Java SE 25 API ("The root interface in the collection hierarchy") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html</a>
-8. `java.util.Iterator`, Java SE 25 API — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Iterator.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Iterator.html</a>
-9. *The Java Language Specification, Java SE 25*, Section 14.14.2 "The enhanced `for` statement" (translation to an `Iterator` loop) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.14.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.14.2</a>
-10. `java.lang.Comparable`, Java SE 25 API (natural ordering; `compareTo` returns "a negative integer, zero, or a positive integer") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Comparable.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Comparable.html</a>
-11. `java.util.Comparator.reverseOrder()` and `java.lang.String.CASE_INSENSITIVE_ORDER`, Java SE 25 API — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Comparator.html#reverseOrder()" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Comparator.html#reverseOrder()</a>
-12. `java.util.Arrays.sort(int[])`, Java SE 25 API — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Arrays.html#sort(int%5B%5D)" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Arrays.html#sort(int%5B%5D)</a>
-13. `java.lang.String.compareTo(String)`, Java SE 25 API ("based on the Unicode value of each character") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html#compareTo(java.lang.String)" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html#compareTo(java.lang.String)</a>
-14. `java.util.List.sort(Comparator)`, Java SE 25 API ("If the specified comparator is null then … the elements' natural ordering should be used") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html#sort(java.util.Comparator)" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html#sort(java.util.Comparator)</a>
-15. `java.util.Deque`, Java SE 25 API (the two method families; stack and queue tables) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Deque.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Deque.html</a>
-16. `java.util.ArrayDeque`, Java SE 25 API ("Null elements are prohibited"; faster than `Stack` and `LinkedList`) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ArrayDeque.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ArrayDeque.html</a>
-17. `java.util.Stack`, Java SE 25 API — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Stack.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Stack.html</a>
-18. `java.util.LinkedList`, Java SE 25 API ("Doubly-linked list"; index operations traverse) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/LinkedList.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/LinkedList.html</a>
-19. *The Java Language Specification, Java SE 25*, Section 15.9 "Class Instance Creation Expressions" (the diamond form `<>`) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.9" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.9</a>
-
----
-
-<div style="border-left:4px solid #6d28d9;background:rgba(109,40,217,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
-
-🧪 **Predict, then check.**
-
-1. Create a `List<String>`, `add("a")`, `add("b")`, `add("c")`, then `set(0, "z")`, and print it.
-2. Predict whether removing every `"b"` from `["a", "b", "b", "c"]` inside a for-each throws, then rewrite it with an `Iterator`.
-3. For `List<Integer> xs = new ArrayList<>(); xs.add(5); xs.add(7);`, predict what `xs.remove(1)` leaves, and what `xs.remove(Integer.valueOf(1))` would do instead.
-
-</div>
 
 ## Your Turn
 

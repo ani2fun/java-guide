@@ -594,8 +594,33 @@ One check per objective. Answer before you open anything.
 {"prompt": "Each of the four threads runs this in its loop. Is the count correct?", "input": "synchronized (new Object()) {\n    counter++;\n}", "lang": "java", "options": ["No: each lock is different, so no thread excludes another", "Yes: every increment is inside synchronized", "Yes, but it runs slower"], "answer": "No: each lock is different, so no thread excludes another"}
 ```
 
+---
+
+## 📚 Sources
+
+1. The `java` command, JDK 25 documentation, `-Xss` ("The default value depends on the platform") — <a href="https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html</a>
+2. `java.lang.Thread`, Java SE 25 API ("Platform threads"; `start()`: "A thread can be started at most once"; `join()`, `interrupt()`) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html</a>
+3. *The Java Virtual Machine Specification, Java SE 25*, Section 2.5.2 "Java Virtual Machine Stacks" and Section 2.5.3 "Heap" — <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.5.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.5.3</a>
+4. `java.lang.Thread.State`, Java SE 25 API — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.State.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.State.html</a>
+5. *The Java Language Specification, Java SE 25*, Section 17.1 "Synchronization" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.1</a>
+6. *The Java Language Specification, Java SE 25*, Section 8.4.3.6 "`synchronized` Methods" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.3.6" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.3.6</a>
+7. *The Java Language Specification, Java SE 25*, Section 14.19 "The `synchronized` Statement" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.19" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.19</a>
+8. *The Java Language Specification, Java SE 25*, Section 17.4.5 "Happens-before Order" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.4.5" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.4.5</a>
+
+---
+
+<div style="border-left:4px solid #6d28d9;background:rgba(109,40,217,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
+
+🧪 **Predict, then check.**
+
+1. Predict whether two threads, each doing `counter += 1` a million times without synchronization, can ever print exactly `2000000` — and why it usually won't.
+2. Predict the difference between `t.start()` and `t.run()` for a task that prints the current thread's name.
+3. Explain, in terms of happens-before, why a `boolean running` flag that one thread sets and another polls should be `volatile`, even though a boolean write is atomic.
+
+</div>
+
 <details>
-<summary>Answers to the 🧪 box at the end of this lesson (predict first, then open)</summary>
+<summary>Answers to the 🧪 box above (predict first, then open)</summary>
 
 **1. Two threads, a million unsynchronized increments each**
 
@@ -637,31 +662,6 @@ A `boolean` write is atomic, but atomicity isn't the problem: **visibility** is.
 - A `volatile` write happens-before every later read of that field (edge 2 in [Section 5](#5-the-java-memory-model-and-happens-before)). So the reader sees `false` promptly, and the loop stops.
 
 </details>
-
----
-
-## 📚 Sources
-
-1. The `java` command, JDK 25 documentation, `-Xss` ("The default value depends on the platform") — <a href="https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html</a>
-2. `java.lang.Thread`, Java SE 25 API ("Platform threads"; `start()`: "A thread can be started at most once"; `join()`, `interrupt()`) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html</a>
-3. *The Java Virtual Machine Specification, Java SE 25*, Section 2.5.2 "Java Virtual Machine Stacks" and Section 2.5.3 "Heap" — <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.5.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.5.3</a>
-4. `java.lang.Thread.State`, Java SE 25 API — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.State.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.State.html</a>
-5. *The Java Language Specification, Java SE 25*, Section 17.1 "Synchronization" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.1</a>
-6. *The Java Language Specification, Java SE 25*, Section 8.4.3.6 "`synchronized` Methods" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.3.6" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.3.6</a>
-7. *The Java Language Specification, Java SE 25*, Section 14.19 "The `synchronized` Statement" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.19" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.19</a>
-8. *The Java Language Specification, Java SE 25*, Section 17.4.5 "Happens-before Order" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.4.5" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.4.5</a>
-
----
-
-<div style="border-left:4px solid #6d28d9;background:rgba(109,40,217,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
-
-🧪 **Predict, then check.**
-
-1. Predict whether two threads, each doing `counter += 1` a million times without synchronization, can ever print exactly `2000000` — and why it usually won't.
-2. Predict the difference between `t.start()` and `t.run()` for a task that prints the current thread's name.
-3. Explain, in terms of happens-before, why a `boolean running` flag that one thread sets and another polls should be `volatile`, even though a boolean write is atomic.
-
-</div>
 
 ## Your Turn
 

@@ -587,8 +587,36 @@ One check per objective. Answer before you open anything.
 {"prompt": "Which of these compiles in Java 25?", "options": ["Object o; o instanceof List<String>", "Collection<String> c; c instanceof List<String>", "new T[10] inside a generic class"], "answer": "Collection<String> c; c instanceof List<String>"}
 ```
 
+---
+
+## 📚 Sources
+
+1. *The Java Language Specification, Java SE 25*, Section 8.1.2 "Generic Classes and Type Parameters" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.2</a>
+2. *The Java Language Specification, Java SE 25*, Section 4.5 "Parameterized Types" (type arguments) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.5" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.5</a>
+3. *The Java Language Specification, Java SE 25*, Section 4.8 "Raw Types" ("only as a concession to compatibility of legacy code") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.8" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.8</a>
+4. *The Java Language Specification, Java SE 25*, Section 8.4.4 "Generic Methods" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.4" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.4</a>
+5. *The Java Language Specification, Java SE 25*, Chapter 18 "Type Inference" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-18.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-18.html</a>
+6. *The Java Language Specification, Java SE 25*, Section 4.10 "Subtyping" ("Subtyping does not extend through parameterized types") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.10" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.10</a>
+7. *The Java Language Specification, Java SE 25*, Section 4.5.1 "Type Arguments of Parameterized Types" (wildcards) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.5.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.5.1</a>
+8. *The Java Language Specification, Java SE 25*, Section 4.6 "Type Erasure" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.6" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.6</a>
+9. *The Java Language Specification, Java SE 25*, Section 15.20.2 "The `instanceof` Operator" (the operand "must be checked cast compatible") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.20.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.20.2</a>
+10. *The Java Language Specification, Java SE 25*, Section 15.10.1 "Array Creation Expressions" (the element type must be reifiable) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.10.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.10.1</a>
+
+---
+
+<div style="border-left:4px solid #6d28d9;background:rgba(109,40,217,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
+
+🧪 **Predict, then check.**
+
+1. Write a `Pair<A, B>` class with two type parameters, plus a `first()` and a `second()`. Predict what `new Pair<String, Integer>("x", 1).second() + 1` evaluates to.
+2. Predict whether `static <T> T firstOrNull(List<T> xs)` compiles, and whether adding `xs.get(0).compareTo(...)` inside it does.
+3. Predict `new ArrayList<String>().getClass() == new ArrayList<Double>().getClass()`.
+4. Explain in one sentence why `obj instanceof Map<String,Integer>` is rejected when `obj` is an `Object`.
+
+</div>
+
 <details>
-<summary>Answers to the 🧪 box at the end of this lesson (predict first, then open)</summary>
+<summary>Answers to the 🧪 box above (predict first, then open)</summary>
 
 **1. `Pair<A, B>` and `second() + 1`**
 
@@ -679,34 +707,6 @@ java.util.ArrayList
 The JVM keeps no type arguments at run time, so it can't check `<String,Integer>` — and starting from a plain `Object`, the compiler can't prove it either. javac rejects it with `Object cannot be safely cast to Map<String,Integer>`. Test `obj instanceof Map<?, ?>` instead.
 
 </details>
-
----
-
-## 📚 Sources
-
-1. *The Java Language Specification, Java SE 25*, Section 8.1.2 "Generic Classes and Type Parameters" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.2</a>
-2. *The Java Language Specification, Java SE 25*, Section 4.5 "Parameterized Types" (type arguments) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.5" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.5</a>
-3. *The Java Language Specification, Java SE 25*, Section 4.8 "Raw Types" ("only as a concession to compatibility of legacy code") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.8" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.8</a>
-4. *The Java Language Specification, Java SE 25*, Section 8.4.4 "Generic Methods" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.4" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.4</a>
-5. *The Java Language Specification, Java SE 25*, Chapter 18 "Type Inference" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-18.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-18.html</a>
-6. *The Java Language Specification, Java SE 25*, Section 4.10 "Subtyping" ("Subtyping does not extend through parameterized types") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.10" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.10</a>
-7. *The Java Language Specification, Java SE 25*, Section 4.5.1 "Type Arguments of Parameterized Types" (wildcards) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.5.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.5.1</a>
-8. *The Java Language Specification, Java SE 25*, Section 4.6 "Type Erasure" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.6" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.6</a>
-9. *The Java Language Specification, Java SE 25*, Section 15.20.2 "The `instanceof` Operator" (the operand "must be checked cast compatible") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.20.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.20.2</a>
-10. *The Java Language Specification, Java SE 25*, Section 15.10.1 "Array Creation Expressions" (the element type must be reifiable) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.10.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.10.1</a>
-
----
-
-<div style="border-left:4px solid #6d28d9;background:rgba(109,40,217,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
-
-🧪 **Predict, then check.**
-
-1. Write a `Pair<A, B>` class with two type parameters, plus a `first()` and a `second()`. Predict what `new Pair<String, Integer>("x", 1).second() + 1` evaluates to.
-2. Predict whether `static <T> T firstOrNull(List<T> xs)` compiles, and whether adding `xs.get(0).compareTo(...)` inside it does.
-3. Predict `new ArrayList<String>().getClass() == new ArrayList<Double>().getClass()`.
-4. Explain in one sentence why `obj instanceof Map<String,Integer>` is rejected when `obj` is an `Object`.
-
-</div>
 
 ## Your Turn
 

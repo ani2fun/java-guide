@@ -590,8 +590,30 @@ One check per objective. Answer before you open anything.
 {"prompt": "What is passes afterwards?", "input": "int passes = 0;\nfor (double x = 0.0; x < 1.0; x += 0.1) {\n    passes++;\n}", "lang": "java", "options": ["10", "11", "The loop never ends"], "answer": "11"}
 ```
 
+---
+
+## 📚 Sources
+
+1. *The Java Language Specification, Java SE 25*, Section 14.12 "The `while` Statement" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.12" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.12</a>
+2. *The Java Language Specification, Java SE 25*, Section 14.13 "The `do` Statement" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.13" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.13</a>
+3. *The Java Language Specification, Java SE 25*, Section 14.14.1 "The basic `for` Statement" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.14.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.14.1</a>
+4. *The Java Language Specification, Java SE 25*, Section 14.14.2 "The enhanced `for` statement" (an array, or an `Iterable`) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.14.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.14.2</a>
+5. *The Java Language Specification, Java SE 25*, Section 6.3 "Scope of a Declaration" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3</a>
+
+---
+
+<div style="border-left:4px solid #6d28d9;background:rgba(109,40,217,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
+
+🧪 **Predict, then check.**
+
+1. Predict the exact output of `for (int i = 10; i > 0; i -= 2) System.out.print(i + " ");`: how many numbers, and which?
+2. Predict how many times each loop body runs when the variable starts at `3` and the condition is `< 3`: a `while`, then a `do-while`.
+3. Rewrite the [Section 1](#1-while-test-before-each-pass) `while` (printing `0 1 2 3 4`) as a `for` loop, and confirm it prints the same line.
+
+</div>
+
 <details>
-<summary>Answers to the 🧪 box at the end of this lesson (predict first, then open)</summary>
+<summary>Answers to the 🧪 box above (predict first, then open)</summary>
 
 **1. The countdown by 2**
 
@@ -675,28 +697,6 @@ public class Main {
 ```
 
 </details>
-
----
-
-## 📚 Sources
-
-1. *The Java Language Specification, Java SE 25*, Section 14.12 "The `while` Statement" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.12" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.12</a>
-2. *The Java Language Specification, Java SE 25*, Section 14.13 "The `do` Statement" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.13" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.13</a>
-3. *The Java Language Specification, Java SE 25*, Section 14.14.1 "The basic `for` Statement" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.14.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.14.1</a>
-4. *The Java Language Specification, Java SE 25*, Section 14.14.2 "The enhanced `for` statement" (an array, or an `Iterable`) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.14.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.14.2</a>
-5. *The Java Language Specification, Java SE 25*, Section 6.3 "Scope of a Declaration" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3</a>
-
----
-
-<div style="border-left:4px solid #6d28d9;background:rgba(109,40,217,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
-
-🧪 **Predict, then check.**
-
-1. Predict the exact output of `for (int i = 10; i > 0; i -= 2) System.out.print(i + " ");`: how many numbers, and which?
-2. Predict how many times each loop body runs when the variable starts at `3` and the condition is `< 3`: a `while`, then a `do-while`.
-3. Rewrite the [Section 1](#1-while-test-before-each-pass) `while` (printing `0 1 2 3 4`) as a `for` loop, and confirm it prints the same line.
-
-</div>
 
 ## Your Turn
 

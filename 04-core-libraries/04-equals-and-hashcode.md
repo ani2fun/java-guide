@@ -496,8 +496,33 @@ One check per objective. Answer before you open anything.
 {"prompt": "Point has matching equals and hashCode over x and y. p is added to a HashSet, then p.x changes. What does set.contains(p) print?", "options": ["false", "true", "It throws ConcurrentModificationException"], "answer": "false"}
 ```
 
+---
+
+## 📚 Sources
+
+1. `java.lang.Object.equals(Object)`, Java SE 25 API (identity; the equivalence-relation contract; "It is generally necessary to override the hashCode method") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#equals(java.lang.Object)" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#equals(java.lang.Object)</a>
+2. `java.util.List.contains(Object)`, Java SE 25 API ("such that `Objects.equals(o, e)`") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html#contains(java.lang.Object)" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html#contains(java.lang.Object)</a>
+3. *The Java Language Specification, Java SE 25*, Section 9.6.4.4 "@Override" (the `equals(Foo)` example) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.6.4.4" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.6.4.4</a>
+4. `java.lang.Object.hashCode()`, Java SE 25 API (the general contract of `hashCode`) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#hashCode()" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#hashCode()</a>
+5. `java.util.Objects.hash(Object...)` and `Objects.equals(Object, Object)`, Java SE 25 API — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Objects.html#hash(java.lang.Object...)" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Objects.html#hash(java.lang.Object...)</a>
+6. `java.util.Set`, Java SE 25 API ("Great care must be exercised if mutable objects are used as set elements") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Set.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Set.html</a>
+7. `java.util.Map`, Java SE 25 API ("great care must be exercised if mutable objects are used as map keys") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html</a>
+
+---
+
+<div style="border-left:4px solid #6d28d9;background:rgba(109,40,217,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
+
+🧪 **Predict, then check.**
+
+1. For the [Section 1](#1-default-equals-is-identity) `Point` (no overrides), predict `new Point(1,2).equals(new Point(1,2))`.
+2. Add a correct `equals` but **no** `hashCode`. Put one `Point(1,2)` in a `HashSet`, then predict both `contains(new Point(1,2))` and `size()` after you add a second equal point.
+3. Add `hashCode` via `Objects.hash(x, y)`, and predict the same two values again.
+4. Explain why overriding `equals` with a `Point` parameter (instead of `Object`) would leave the set broken, even *with* a `hashCode`.
+
+</div>
+
 <details>
-<summary>Answers to the 🧪 box at the end of this lesson (predict first, then open)</summary>
+<summary>Answers to the 🧪 box above (predict first, then open)</summary>
 
 **The four predictions at a glance**
 
@@ -580,31 +605,6 @@ with hashCode: size 1
 **4. `equals(Point)` instead of `equals(Object)`.** That method **overloads** `equals`; it doesn't override it. A `HashSet` calls `equals(Object)`, which is still the inherited identity check. The matching hash codes lead the set to the right bucket, but identity then says "different", so `contains` is `false`. The [Section 2](#2-overriding-equals-for-value-equality) example runs exactly this case.
 
 </details>
-
----
-
-## 📚 Sources
-
-1. `java.lang.Object.equals(Object)`, Java SE 25 API (identity; the equivalence-relation contract; "It is generally necessary to override the hashCode method") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#equals(java.lang.Object)" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#equals(java.lang.Object)</a>
-2. `java.util.List.contains(Object)`, Java SE 25 API ("such that `Objects.equals(o, e)`") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html#contains(java.lang.Object)" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html#contains(java.lang.Object)</a>
-3. *The Java Language Specification, Java SE 25*, Section 9.6.4.4 "@Override" (the `equals(Foo)` example) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.6.4.4" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.6.4.4</a>
-4. `java.lang.Object.hashCode()`, Java SE 25 API (the general contract of `hashCode`) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#hashCode()" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#hashCode()</a>
-5. `java.util.Objects.hash(Object...)` and `Objects.equals(Object, Object)`, Java SE 25 API — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Objects.html#hash(java.lang.Object...)" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Objects.html#hash(java.lang.Object...)</a>
-6. `java.util.Set`, Java SE 25 API ("Great care must be exercised if mutable objects are used as set elements") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Set.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Set.html</a>
-7. `java.util.Map`, Java SE 25 API ("great care must be exercised if mutable objects are used as map keys") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html</a>
-
----
-
-<div style="border-left:4px solid #6d28d9;background:rgba(109,40,217,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
-
-🧪 **Predict, then check.**
-
-1. For the [Section 1](#1-default-equals-is-identity) `Point` (no overrides), predict `new Point(1,2).equals(new Point(1,2))`.
-2. Add a correct `equals` but **no** `hashCode`. Put one `Point(1,2)` in a `HashSet`, then predict both `contains(new Point(1,2))` and `size()` after you add a second equal point.
-3. Add `hashCode` via `Objects.hash(x, y)`, and predict the same two values again.
-4. Explain why overriding `equals` with a `Point` parameter (instead of `Object`) would leave the set broken, even *with* a `hashCode`.
-
-</div>
 
 ## Your Turn
 

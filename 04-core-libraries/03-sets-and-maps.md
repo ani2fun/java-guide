@@ -543,8 +543,36 @@ One check per objective. Answer before you open anything.
 {"prompt": "What does the second line do?", "input": "Map<String, Integer> m = new HashMap<>();\nint n = m.get(\"a\");", "lang": "java", "options": ["n is 0", "It throws NullPointerException", "It does not compile"], "answer": "It throws NullPointerException"}
 ```
 
+---
+
+## 📚 Sources
+
+1. `java.util.Set`, Java SE 25 API ("Unmodifiable Sets": duplicates "result in IllegalArgumentException") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Set.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Set.html</a>
+2. `java.util.HashSet`, Java SE 25 API (no iteration-order guarantee; constant time "assuming the hash function disperses the elements properly") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/HashSet.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/HashSet.html</a>
+3. `java.lang.Integer.hashCode()`, Java SE 25 API ("equal to the primitive int value") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Integer.html#hashCode()" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Integer.html#hashCode()</a>
+4. `java.util.TreeSet`, Java SE 25 API ("guaranteed log(n) time cost"; elements "must implement the Comparable interface") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/TreeSet.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/TreeSet.html</a>
+5. `java.util.LinkedHashSet`, Java SE 25 API — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/LinkedHashSet.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/LinkedHashSet.html</a>
+6. `java.util.Map`, Java SE 25 API (one value per key; the three collection views; `getOrDefault`; "Unmodifiable Maps") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html</a>
+7. `java.util.Map.put(K, V)`, Java SE 25 API ("Returns: the previous value associated with key") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html#put(K,V)" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html#put(K,V)</a>
+8. `java.util.TreeMap`, Java SE 25 API ("sorted according to the natural ordering of its keys") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/TreeMap.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/TreeMap.html</a>
+9. `java.util.Map.get(Object)`, Java SE 25 API — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html#get(java.lang.Object)" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html#get(java.lang.Object)</a>
+10. *The Java Language Specification, Java SE 25*, Section 5.1.8 "Unboxing Conversion" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.8" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.8</a>
+
+---
+
+<div style="border-left:4px solid #6d28d9;background:rgba(109,40,217,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
+
+🧪 **Predict, then check.**
+
+1. Predict the size of a `Set<String>` after adding `"x"`, `"y"`, `"x"`, `"z"`, `"y"`.
+2. Predict the three lines printed by adding `5, 3, 5, 1` to a `TreeSet`, a `LinkedHashSet` and a `HashSet`, and printing each.
+3. For `Map<String,Integer> m = new HashMap<>();`, predict what `System.out.println(m.get("a"));` prints, and what `int n = m.get("a");` does instead.
+4. Fix the counting loop `m.put(w, m.get(w) + 1)` so it doesn't throw.
+
+</div>
+
 <details>
-<summary>Answers to the 🧪 box at the end of this lesson (predict first, then open)</summary>
+<summary>Answers to the 🧪 box above (predict first, then open)</summary>
 
 **1. The set size**
 
@@ -622,34 +650,6 @@ public class Main {
 ```
 
 </details>
-
----
-
-## 📚 Sources
-
-1. `java.util.Set`, Java SE 25 API ("Unmodifiable Sets": duplicates "result in IllegalArgumentException") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Set.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Set.html</a>
-2. `java.util.HashSet`, Java SE 25 API (no iteration-order guarantee; constant time "assuming the hash function disperses the elements properly") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/HashSet.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/HashSet.html</a>
-3. `java.lang.Integer.hashCode()`, Java SE 25 API ("equal to the primitive int value") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Integer.html#hashCode()" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Integer.html#hashCode()</a>
-4. `java.util.TreeSet`, Java SE 25 API ("guaranteed log(n) time cost"; elements "must implement the Comparable interface") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/TreeSet.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/TreeSet.html</a>
-5. `java.util.LinkedHashSet`, Java SE 25 API — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/LinkedHashSet.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/LinkedHashSet.html</a>
-6. `java.util.Map`, Java SE 25 API (one value per key; the three collection views; `getOrDefault`; "Unmodifiable Maps") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html</a>
-7. `java.util.Map.put(K, V)`, Java SE 25 API ("Returns: the previous value associated with key") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html#put(K,V)" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html#put(K,V)</a>
-8. `java.util.TreeMap`, Java SE 25 API ("sorted according to the natural ordering of its keys") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/TreeMap.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/TreeMap.html</a>
-9. `java.util.Map.get(Object)`, Java SE 25 API — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html#get(java.lang.Object)" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html#get(java.lang.Object)</a>
-10. *The Java Language Specification, Java SE 25*, Section 5.1.8 "Unboxing Conversion" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.8" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.8</a>
-
----
-
-<div style="border-left:4px solid #6d28d9;background:rgba(109,40,217,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
-
-🧪 **Predict, then check.**
-
-1. Predict the size of a `Set<String>` after adding `"x"`, `"y"`, `"x"`, `"z"`, `"y"`.
-2. Predict the three lines printed by adding `5, 3, 5, 1` to a `TreeSet`, a `LinkedHashSet` and a `HashSet`, and printing each.
-3. For `Map<String,Integer> m = new HashMap<>();`, predict what `System.out.println(m.get("a"));` prints, and what `int n = m.get("a");` does instead.
-4. Fix the counting loop `m.put(w, m.get(w) + 1)` so it doesn't throw.
-
-</div>
 
 ## Your Turn
 

@@ -533,8 +533,36 @@ One check per objective. Answer before you open anything.
 {"prompt": "Does the record compile?", "input": "sealed interface Shape permits Circle, Square {}\n\nrecord Rectangle(double w, double h) implements Shape {}", "lang": "java", "options": ["Yes, records are always allowed", "Yes, but only with non-sealed", "No, Rectangle is not in the permits clause"], "answer": "No, Rectangle is not in the permits clause"}
 ```
 
+---
+
+## 📚 Sources
+
+1. JEP 395: Records (Java 16) — <a href="https://openjdk.org/jeps/395" target="_blank" rel="noopener noreferrer">https://openjdk.org/jeps/395</a>
+2. JEP 409: Sealed Classes (Java 17) — <a href="https://openjdk.org/jeps/409" target="_blank" rel="noopener noreferrer">https://openjdk.org/jeps/409</a>
+3. `java.lang.Enum`, Java SE 25 API (`ordinal()`: "the initial constant is assigned an ordinal of zero"; `valueOf`) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Enum.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Enum.html</a>
+4. *The Java Language Specification, Java SE 25*, Section 8.9.3 "Enum Members" (each constant is an implicitly declared `public static final` field) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.3</a>
+5. *The Java Language Specification, Java SE 25*, Section 8.9.1 "Enum Constants" (`==` "in place of the equals method") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.1</a>
+6. *The Java Language Specification, Java SE 25*, Section 8.9.2 "Enum Body Declarations" (a constructor with no access modifier is `private`) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.2</a>
+7. *The Java Language Specification, Java SE 25*, Section 8.10.3 "Record Members" (a component field "is private, final, and non-static") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.3</a>
+8. `java.lang.Record`, Java SE 25 API (the `toString` format "is subject to change") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Record.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Record.html</a>
+9. *The Java Language Specification, Java SE 25*, Section 8.10 "Record Classes" (implicitly `final`; the direct superclass is `Record`) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10</a>
+10. *The Java Language Specification, Java SE 25*, Section 8.10.4.2 "Compact Canonical Constructors" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.4.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.4.2</a>
+11. *The Java Language Specification, Java SE 25*, Section 8.1.1.2 "`sealed`, `non-sealed`, and `final` Classes" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.1.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.1.2</a>
+
+---
+
+<div style="border-left:4px solid #6d28d9;background:rgba(109,40,217,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
+
+🧪 **Predict, then check.**
+
+1. Give `Day` a `boolean isWeekend()` method, and predict what `Day.SAT.isWeekend()` and `Day.MON.isWeekend()` return.
+2. For `record Money(int cents, String currency) {}`, predict the output of printing `new Money(100, "USD")`, and of comparing two equal `Money` values with `.equals`.
+3. Predict whether `record Rectangle(double w, double h) implements Shape {}` compiles, given `sealed interface Shape permits Circle, Square {}`, and what one change makes it compile.
+
+</div>
+
 <details>
-<summary>Answers to the 🧪 box at the end of this lesson (predict first, then open)</summary>
+<summary>Answers to the 🧪 box above (predict first, then open)</summary>
 
 **1. `isWeekend()`**
 
@@ -620,34 +648,6 @@ Square[side=2.0]
 ```
 
 </details>
-
----
-
-## 📚 Sources
-
-1. JEP 395: Records (Java 16) — <a href="https://openjdk.org/jeps/395" target="_blank" rel="noopener noreferrer">https://openjdk.org/jeps/395</a>
-2. JEP 409: Sealed Classes (Java 17) — <a href="https://openjdk.org/jeps/409" target="_blank" rel="noopener noreferrer">https://openjdk.org/jeps/409</a>
-3. `java.lang.Enum`, Java SE 25 API (`ordinal()`: "the initial constant is assigned an ordinal of zero"; `valueOf`) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Enum.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Enum.html</a>
-4. *The Java Language Specification, Java SE 25*, Section 8.9.3 "Enum Members" (each constant is an implicitly declared `public static final` field) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.3</a>
-5. *The Java Language Specification, Java SE 25*, Section 8.9.1 "Enum Constants" (`==` "in place of the equals method") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.1</a>
-6. *The Java Language Specification, Java SE 25*, Section 8.9.2 "Enum Body Declarations" (a constructor with no access modifier is `private`) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.2</a>
-7. *The Java Language Specification, Java SE 25*, Section 8.10.3 "Record Members" (a component field "is private, final, and non-static") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.3</a>
-8. `java.lang.Record`, Java SE 25 API (the `toString` format "is subject to change") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Record.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Record.html</a>
-9. *The Java Language Specification, Java SE 25*, Section 8.10 "Record Classes" (implicitly `final`; the direct superclass is `Record`) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10</a>
-10. *The Java Language Specification, Java SE 25*, Section 8.10.4.2 "Compact Canonical Constructors" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.4.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.4.2</a>
-11. *The Java Language Specification, Java SE 25*, Section 8.1.1.2 "`sealed`, `non-sealed`, and `final` Classes" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.1.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.1.2</a>
-
----
-
-<div style="border-left:4px solid #6d28d9;background:rgba(109,40,217,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
-
-🧪 **Predict, then check.**
-
-1. Give `Day` a `boolean isWeekend()` method, and predict what `Day.SAT.isWeekend()` and `Day.MON.isWeekend()` return.
-2. For `record Money(int cents, String currency) {}`, predict the output of printing `new Money(100, "USD")`, and of comparing two equal `Money` values with `.equals`.
-3. Predict whether `record Rectangle(double w, double h) implements Shape {}` compiles, given `sealed interface Shape permits Circle, Square {}`, and what one change makes it compile.
-
-</div>
 
 ## Your Turn
 

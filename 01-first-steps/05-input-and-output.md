@@ -591,8 +591,26 @@ Call `sc.nextLine()` once after `nextInt()` to consume that leftover line break.
 {"prompt": "Which exception does Integer.parseInt(\"3.5\") throw?", "options": ["InputMismatchException", "ArithmeticException", "NumberFormatException"], "answer": "NumberFormatException"}
 ```
 
+---
+
+## 📚 Sources
+
+1. Java SE 25 API, `java.util.Formatter` (conversions `%s`, `%d`, `%f`, `%n`, `%%`; `IllegalFormatConversionException`) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Formatter.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Formatter.html</a>
+2. Java SE 25 API, `java.util.Scanner` (tokens, `next`, `nextLine`, `nextInt`, `InputMismatchException`, localized numbers) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Scanner.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Scanner.html</a>
+3. Java SE 25 API, `java.lang.Integer` (`parseInt`, `NumberFormatException`) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Integer.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Integer.html</a>
+
+---
+
+<div style="border-left:4px solid #6d28d9;background:rgba(109,40,217,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
+
+🧪 **Predict, then check.** Take the [Section 4](#4-a-first-interactive-program) runnable twin and predict its output if the source string were `"10 20"` instead of `"7 5"`. Now predict what happens if the source were `"ten 20"`. Which line throws, and with what exception?
+
+Finally, change the twin to read two numbers and print their **average** to two decimals with `printf`. Hint: as you saw in [Numbers and arithmetic](/synapse/programming-languages/java/first-steps/numbers-and-arithmetic), `nextInt` gives you `int`s, so force floating-point division before the `%.2f`. Or reach for `nextDouble` if you'd rather read decimals directly. Build it and confirm.
+
+</div>
+
 <details>
-<summary>Answers to the 🧪 box at the end of this lesson (predict first, then open)</summary>
+<summary>Answers to the 🧪 box above (predict first, then open)</summary>
 
 **1. The source `"10 20"`**
 
@@ -644,24 +662,6 @@ average = 6.00
 ```
 
 </details>
-
----
-
-## 📚 Sources
-
-1. Java SE 25 API, `java.util.Formatter` (conversions `%s`, `%d`, `%f`, `%n`, `%%`; `IllegalFormatConversionException`) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Formatter.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Formatter.html</a>
-2. Java SE 25 API, `java.util.Scanner` (tokens, `next`, `nextLine`, `nextInt`, `InputMismatchException`, localized numbers) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Scanner.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Scanner.html</a>
-3. Java SE 25 API, `java.lang.Integer` (`parseInt`, `NumberFormatException`) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Integer.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Integer.html</a>
-
----
-
-<div style="border-left:4px solid #6d28d9;background:rgba(109,40,217,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
-
-🧪 **Predict, then check.** Take the [Section 4](#4-a-first-interactive-program) runnable twin and predict its output if the source string were `"10 20"` instead of `"7 5"`. Now predict what happens if the source were `"ten 20"`. Which line throws, and with what exception?
-
-Finally, change the twin to read two numbers and print their **average** to two decimals with `printf`. Hint: as you saw in [Numbers and arithmetic](/synapse/programming-languages/java/first-steps/numbers-and-arithmetic), `nextInt` gives you `int`s, so force floating-point division before the `%.2f`. Or reach for `nextDouble` if you'd rather read decimals directly. Build it and confirm.
-
-</div>
 
 ## Your Turn
 

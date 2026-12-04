@@ -524,8 +524,39 @@ One check per objective. Answer before you open anything.
 {"prompt": "Nothing else refers to the first Counter. What is true of it?", "input": "Counter a = new Counter();\na = new Counter();", "lang": "java", "options": ["It is unreachable, and the garbage collector may reclaim it", "It is deleted at once", "It stays alive until main ends"], "answer": "It is unreachable, and the garbage collector may reclaim it"}
 ```
 
+---
+
+## 📚 Sources
+
+1. *The Java Language Specification, Java SE 25*, Section 4.3.1 "Objects" ("The reference values … are pointers to these objects, and a special null reference") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.3.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.3.1</a>
+2. *The Java Virtual Machine Specification, Java SE 25*, Section 2.5.2 "Java Virtual Machine Stacks" — <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.5.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.5.2</a>
+3. *The Java Virtual Machine Specification, Java SE 25*, Section 2.5.3 "Heap" (reclaimed by a garbage collector; "objects are never explicitly deallocated") — <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.5.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.5.3</a>
+4. *The Java Virtual Machine Specification, Java SE 25*, Section 2.7 "Representation of Objects" — <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.7" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.7</a>
+5. *The Java Language Specification, Java SE 25*, Section 15.21.3 "Reference Equality Operators `==` and `!=`" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.21.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.21.3</a>
+6. `java.lang.Object.equals(Object)`, Java SE 25 API — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#equals(java.lang.Object)" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#equals(java.lang.Object)</a>
+7. *The Java Language Specification, Java SE 25*, Section 5.1.7 "Boxing Conversion" (−128 to 127: "It is always the case that a == b") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.7" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.7</a>
+8. *The Java Language Specification, Java SE 25*, Section 5.1.8 "Unboxing Conversion" ("If r is null, unboxing conversion throws a NullPointerException") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.8" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.8</a>
+9. `java.lang.Integer.valueOf(int)`, Java SE 25 API ("will always cache values in the range -128 to 127 … and may cache other values") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Integer.html#valueOf(int)" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Integer.html#valueOf(int)</a>
+10. *The Java Language Specification, Java SE 25*, Section 15.21.1 "Numerical Equality Operators `==` and `!=`" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.21.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.21.1</a>
+11. *The Java Language Specification, Java SE 25*, Section 3.10.5 "String Literals" (constant-expression strings are "interned") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.5" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.5</a>
+12. JEP 358: Helpful NullPointerExceptions (JDK 14; local names need `javac -g`) — <a href="https://openjdk.org/jeps/358" target="_blank" rel="noopener noreferrer">https://openjdk.org/jeps/358</a>
+13. `java.util.Objects.equals(Object, Object)`, Java SE 25 API — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Objects.html#equals(java.lang.Object,java.lang.Object)" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Objects.html#equals(java.lang.Object,java.lang.Object)</a>
+14. *The Java Language Specification, Java SE 25*, Section 12.6.1 "Implementing Finalization" ("A reachable object is any object that can be accessed in any potential continuing computation from any live thread") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.6.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.6.1</a>
+
+---
+
+<div style="border-left:4px solid #6d28d9;background:rgba(109,40,217,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
+
+🧪 **Predict, then check.**
+
+1. Predict each line: `Integer p = 100, q = 100; System.out.println(p == q);`, then `Integer r = 200, s = 200; System.out.println(r == s);`, then `System.out.println(r.equals(s));`.
+2. For `String x = "ab" + "c";` and `String y = "abc";`, predict `x == y`. (Hint: is `"ab" + "c"` a compile-time constant?)
+3. Predict what `String z = null; System.out.println(z + "!");` prints, and what `z.toUpperCase()` would do instead.
+
+</div>
+
 <details>
-<summary>Answers to the 🧪 box at the end of this lesson (predict first, then open)</summary>
+<summary>Answers to the 🧪 box above (predict first, then open)</summary>
 
 **1. Boxed `Integer`s and `==`**
 
@@ -587,37 +618,6 @@ Exception in thread "main" java.lang.NullPointerException: Cannot invoke "String
 `<local1>` is `z`: slot `0` holds `args`, and `z` comes next.
 
 </details>
-
----
-
-## 📚 Sources
-
-1. *The Java Language Specification, Java SE 25*, Section 4.3.1 "Objects" ("The reference values … are pointers to these objects, and a special null reference") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.3.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.3.1</a>
-2. *The Java Virtual Machine Specification, Java SE 25*, Section 2.5.2 "Java Virtual Machine Stacks" — <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.5.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.5.2</a>
-3. *The Java Virtual Machine Specification, Java SE 25*, Section 2.5.3 "Heap" (reclaimed by a garbage collector; "objects are never explicitly deallocated") — <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.5.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.5.3</a>
-4. *The Java Virtual Machine Specification, Java SE 25*, Section 2.7 "Representation of Objects" — <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.7" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.7</a>
-5. *The Java Language Specification, Java SE 25*, Section 15.21.3 "Reference Equality Operators `==` and `!=`" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.21.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.21.3</a>
-6. `java.lang.Object.equals(Object)`, Java SE 25 API — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#equals(java.lang.Object)" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#equals(java.lang.Object)</a>
-7. *The Java Language Specification, Java SE 25*, Section 5.1.7 "Boxing Conversion" (−128 to 127: "It is always the case that a == b") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.7" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.7</a>
-8. *The Java Language Specification, Java SE 25*, Section 5.1.8 "Unboxing Conversion" ("If r is null, unboxing conversion throws a NullPointerException") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.8" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.8</a>
-9. `java.lang.Integer.valueOf(int)`, Java SE 25 API ("will always cache values in the range -128 to 127 … and may cache other values") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Integer.html#valueOf(int)" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Integer.html#valueOf(int)</a>
-10. *The Java Language Specification, Java SE 25*, Section 15.21.1 "Numerical Equality Operators `==` and `!=`" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.21.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.21.1</a>
-11. *The Java Language Specification, Java SE 25*, Section 3.10.5 "String Literals" (constant-expression strings are "interned") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.5" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.5</a>
-12. JEP 358: Helpful NullPointerExceptions (JDK 14; local names need `javac -g`) — <a href="https://openjdk.org/jeps/358" target="_blank" rel="noopener noreferrer">https://openjdk.org/jeps/358</a>
-13. `java.util.Objects.equals(Object, Object)`, Java SE 25 API — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Objects.html#equals(java.lang.Object,java.lang.Object)" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Objects.html#equals(java.lang.Object,java.lang.Object)</a>
-14. *The Java Language Specification, Java SE 25*, Section 12.6.1 "Implementing Finalization" ("A reachable object is any object that can be accessed in any potential continuing computation from any live thread") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.6.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.6.1</a>
-
----
-
-<div style="border-left:4px solid #6d28d9;background:rgba(109,40,217,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
-
-🧪 **Predict, then check.**
-
-1. Predict each line: `Integer p = 100, q = 100; System.out.println(p == q);`, then `Integer r = 200, s = 200; System.out.println(r == s);`, then `System.out.println(r.equals(s));`.
-2. For `String x = "ab" + "c";` and `String y = "abc";`, predict `x == y`. (Hint: is `"ab" + "c"` a compile-time constant?)
-3. Predict what `String z = null; System.out.println(z + "!");` prints, and what `z.toUpperCase()` would do instead.
-
-</div>
 
 ## Your Turn
 

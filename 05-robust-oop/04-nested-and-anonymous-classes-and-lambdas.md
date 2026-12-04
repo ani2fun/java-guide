@@ -605,8 +605,34 @@ One check per objective. Answer before you open anything.
 {"prompt": "Which method reference stands for the lambda s -> s.length()?", "options": ["String::length", "s::length", "String.length()"], "answer": "String::length"}
 ```
 
+---
+
+## 📚 Sources
+
+1. *The Java Language Specification, Java SE 25*, Section 8.1.3 "Inner Classes and Enclosing Instances" (member, local and anonymous inner classes; the immediately enclosing instance is fixed at creation) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.3</a>
+2. *The Java Language Specification, Java SE 25*, Section 14.3 "Local Class and Interface Declarations" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.3</a>
+3. *The Java Language Specification, Java SE 25*, Section 15.9.5 "Anonymous Class Declarations" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.9.5" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.9.5</a>
+4. *The Java Language Specification, Java SE 25*, Section 9.8 "Functional Interfaces" (one abstract method, "aside from the methods of Object") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.8" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.8</a>
+5. *The Java Language Specification, Java SE 25*, Section 15.27 "Lambda Expressions" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.27" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.27</a>
+6. *The Java Language Specification, Java SE 25*, Section 15.27.2 "Lambda Body" (captured locals "must either be final or effectively final"; `this` as in the surrounding context) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.27.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.27.2</a>
+7. *The Java Language Specification, Java SE 25*, Section 9.6.4.9 "`@FunctionalInterface`" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.6.4.9" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.6.4.9</a>
+8. `java.util.function`, Java SE 25 API ("Functional interfaces provide target types for lambda expressions and method references") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/package-summary.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/package-summary.html</a>
+9. *The Java Language Specification, Java SE 25*, Section 15.13 "Method Reference Expressions" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.13" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.13</a>
+
+---
+
+<div style="border-left:4px solid #6d28d9;background:rgba(109,40,217,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
+
+🧪 **Predict, then check.**
+
+1. Write a functional interface `IntOp { int apply(int a, int b); }`, and predict what `IntOp add = (a, b) -> a + b; System.out.println(add.apply(3, 4));` prints.
+2. Rewrite the [Section 2](#2-anonymous-classes) anonymous `Greeter` as a lambda, and confirm that the output is identical.
+3. Predict the output of sorting `["banana","Apple","cherry"]` with `String::compareToIgnoreCase`, then printing with `forEach(System.out::println)`. Explain which lambda each method reference stands for.
+
+</div>
+
 <details>
-<summary>Answers to the 🧪 box at the end of this lesson (predict first, then open)</summary>
+<summary>Answers to the 🧪 box above (predict first, then open)</summary>
 
 **1. `IntOp` and `add.apply(3, 4)`**
 
@@ -692,32 +718,6 @@ cherry
 ```
 
 </details>
-
----
-
-## 📚 Sources
-
-1. *The Java Language Specification, Java SE 25*, Section 8.1.3 "Inner Classes and Enclosing Instances" (member, local and anonymous inner classes; the immediately enclosing instance is fixed at creation) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.3</a>
-2. *The Java Language Specification, Java SE 25*, Section 14.3 "Local Class and Interface Declarations" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.3</a>
-3. *The Java Language Specification, Java SE 25*, Section 15.9.5 "Anonymous Class Declarations" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.9.5" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.9.5</a>
-4. *The Java Language Specification, Java SE 25*, Section 9.8 "Functional Interfaces" (one abstract method, "aside from the methods of Object") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.8" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.8</a>
-5. *The Java Language Specification, Java SE 25*, Section 15.27 "Lambda Expressions" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.27" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.27</a>
-6. *The Java Language Specification, Java SE 25*, Section 15.27.2 "Lambda Body" (captured locals "must either be final or effectively final"; `this` as in the surrounding context) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.27.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.27.2</a>
-7. *The Java Language Specification, Java SE 25*, Section 9.6.4.9 "`@FunctionalInterface`" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.6.4.9" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.6.4.9</a>
-8. `java.util.function`, Java SE 25 API ("Functional interfaces provide target types for lambda expressions and method references") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/package-summary.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/package-summary.html</a>
-9. *The Java Language Specification, Java SE 25*, Section 15.13 "Method Reference Expressions" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.13" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.13</a>
-
----
-
-<div style="border-left:4px solid #6d28d9;background:rgba(109,40,217,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
-
-🧪 **Predict, then check.**
-
-1. Write a functional interface `IntOp { int apply(int a, int b); }`, and predict what `IntOp add = (a, b) -> a + b; System.out.println(add.apply(3, 4));` prints.
-2. Rewrite the [Section 2](#2-anonymous-classes) anonymous `Greeter` as a lambda, and confirm that the output is identical.
-3. Predict the output of sorting `["banana","Apple","cherry"]` with `String::compareToIgnoreCase`, then printing with `forEach(System.out::println)`. Explain which lambda each method reference stands for.
-
-</div>
 
 ## Your Turn
 

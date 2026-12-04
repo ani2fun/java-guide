@@ -759,8 +759,36 @@ One check per objective. Answer before you open anything.
 {"prompt": "A Serializable class has a transient String token set to \"tok\". What is token after a write-then-read round trip?", "options": ["\"tok\"", "null", "The read throws NotSerializableException"], "answer": "null"}
 ```
 
+---
+
+## 📚 Sources
+
+1. `java.nio.file.Files`, Java SE 25 API (`readString` and its UTF-8 default; "not intended for reading very large files"; `lines`, `list` and `walk` "must be used within a try-with-resources statement") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html</a>
+2. `java.nio.file.Path`, Java SE 25 API (`resolve`, `normalize`, `relativize`) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html</a>
+3. JEP 400: UTF-8 by Default (JDK 18) — <a href="https://openjdk.org/jeps/400" target="_blank" rel="noopener noreferrer">https://openjdk.org/jeps/400</a>
+4. `java.io` package summary, Java SE 25 API — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/package-summary.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/package-summary.html</a>
+5. `java.io.Serializable`, Java SE 25 API — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/Serializable.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/Serializable.html</a>
+6. *The Java Language Specification, Java SE 25*, Section 8.3.1.3 "`transient` Fields" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.1.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.1.3</a>
+7. `java.io.ObjectInputStream`, Java SE 25 API (the deserialization warning; records rebuilt through the canonical constructor) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/ObjectInputStream.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/ObjectInputStream.html</a>
+8. `java.io.ObjectInputFilter`, Java SE 25 API — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/ObjectInputFilter.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/ObjectInputFilter.html</a>
+9. `java.nio.file.DirectoryStream`, Java SE 25 API ("The elements returned by the iterator are in no specific order") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/DirectoryStream.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/DirectoryStream.html</a>
+10. *Java Object Serialization Specification*, Java SE 25, Section 3.1 "The ObjectInputStream Class" — <a href="https://docs.oracle.com/en/java/javase/25/docs/specs/serialization/input.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/specs/serialization/input.html</a>
+11. `java.io.ObjectOutputStream`, Java SE 25 API — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/ObjectOutputStream.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/ObjectOutputStream.html</a>
+
+---
+
+<div style="border-left:4px solid #6d28d9;background:rgba(109,40,217,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
+
+🧪 **Predict, then check.**
+
+1. Predict the byte count and character count that `Files.writeString`, followed by `readAllBytes`/`readString`, report for the string `"a€b"` (the euro sign `€` is 3 bytes in UTF-8).
+2. Predict whether `Files.readString(Path.of("nope.txt"))` throws at `Path.of` or at `readString`, and which exception it throws.
+3. Rewrite the [Section 3](#3-the-stream-name-clash) example to *sum* the numbers in the file with a stream, and work out why the `Files.lines` stream needs a `try`-with-resources where a `List.stream()` wouldn't.
+
+</div>
+
 <details>
-<summary>Answers to the 🧪 box at the end of this lesson (predict first, then open)</summary>
+<summary>Answers to the 🧪 box above (predict first, then open)</summary>
 
 **1. Bytes and characters in `"a€b"`**
 
@@ -848,34 +876,6 @@ sum: 14
 ```
 
 </details>
-
----
-
-## 📚 Sources
-
-1. `java.nio.file.Files`, Java SE 25 API (`readString` and its UTF-8 default; "not intended for reading very large files"; `lines`, `list` and `walk` "must be used within a try-with-resources statement") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html</a>
-2. `java.nio.file.Path`, Java SE 25 API (`resolve`, `normalize`, `relativize`) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html</a>
-3. JEP 400: UTF-8 by Default (JDK 18) — <a href="https://openjdk.org/jeps/400" target="_blank" rel="noopener noreferrer">https://openjdk.org/jeps/400</a>
-4. `java.io` package summary, Java SE 25 API — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/package-summary.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/package-summary.html</a>
-5. `java.io.Serializable`, Java SE 25 API — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/Serializable.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/Serializable.html</a>
-6. *The Java Language Specification, Java SE 25*, Section 8.3.1.3 "`transient` Fields" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.1.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.1.3</a>
-7. `java.io.ObjectInputStream`, Java SE 25 API (the deserialization warning; records rebuilt through the canonical constructor) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/ObjectInputStream.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/ObjectInputStream.html</a>
-8. `java.io.ObjectInputFilter`, Java SE 25 API — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/ObjectInputFilter.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/ObjectInputFilter.html</a>
-9. `java.nio.file.DirectoryStream`, Java SE 25 API ("The elements returned by the iterator are in no specific order") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/DirectoryStream.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/DirectoryStream.html</a>
-10. *Java Object Serialization Specification*, Java SE 25, Section 3.1 "The ObjectInputStream Class" — <a href="https://docs.oracle.com/en/java/javase/25/docs/specs/serialization/input.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/specs/serialization/input.html</a>
-11. `java.io.ObjectOutputStream`, Java SE 25 API — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/ObjectOutputStream.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/ObjectOutputStream.html</a>
-
----
-
-<div style="border-left:4px solid #6d28d9;background:rgba(109,40,217,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
-
-🧪 **Predict, then check.**
-
-1. Predict the byte count and character count that `Files.writeString`, followed by `readAllBytes`/`readString`, report for the string `"a€b"` (the euro sign `€` is 3 bytes in UTF-8).
-2. Predict whether `Files.readString(Path.of("nope.txt"))` throws at `Path.of` or at `readString`, and which exception it throws.
-3. Rewrite the [Section 3](#3-the-stream-name-clash) example to *sum* the numbers in the file with a stream, and work out why the `Files.lines` stream needs a `try`-with-resources where a `List.stream()` wouldn't.
-
-</div>
 
 ## Your Turn
 

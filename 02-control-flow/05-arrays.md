@@ -619,8 +619,33 @@ One check per objective. Answer before you open anything.
 {"prompt": "What does it print?", "input": "int[] a = {1, 2, 3};\nint[] b = {1, 2, 3};\nSystem.out.println(a == b);", "lang": "java", "options": ["true", "false", "It does not compile"], "answer": "false"}
 ```
 
+---
+
+## 📚 Sources
+
+1. *The Java Language Specification, Java SE 25*, Section 10.3 "Array Creation" and Section 10.6 "Array Initializers" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-10.html#jls-10.6" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-10.html#jls-10.6</a>
+2. *The Java Language Specification, Java SE 25*, Section 4.12.5 "Initial Values of Variables" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.12.5" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.12.5</a>
+3. *The Java Virtual Machine Specification, Java SE 25*, Section 2.7 "Representation of Objects" ("does not mandate any particular internal structure for objects") — <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.7" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.7</a>
+4. Java SE 25 API, `java.util.Arrays` (`toString`, `equals`, `copyOf`) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Arrays.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Arrays.html</a>
+5. Java SE 25 API, `java.lang.Object.toString` ("`getClass().getName() + '@' + Integer.toHexString(hashCode())`") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#toString()" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#toString()</a>
+6. *The Java Language Specification, Java SE 25*, Section 10.4 "Array Access" ("All array accesses are checked at run time") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-10.html#jls-10.4" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-10.html#jls-10.4</a>
+7. *The Java Language Specification, Java SE 25*, Section 14.14.2 "The enhanced `for` statement" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.14.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.14.2</a>
+8. *The Java Language Specification, Java SE 25*, Section 10.7 "Array Members" ("The `public final` field `length`") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-10.html#jls-10.7" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-10.html#jls-10.7</a>
+
+---
+
+<div style="border-left:4px solid #6d28d9;background:rgba(109,40,217,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
+
+🧪 **Predict, then check.**
+
+1. For `int[] a = new int[4];` then `a[0] = 5; a[3] = 9;`, predict `a.length`, `a[1]`, and what `a[4]` does.
+2. Predict the output of summing `{ {1,2}, {3,4,5} }` with nested for-each, and what `m[0][2]` would do.
+3. Write a loop that reverses the *printing* of `{1, 2, 3, 4}` (last to first). Which loop shape do you need, and what is the starting index?
+
+</div>
+
 <details>
-<summary>Answers to the 🧪 box at the end of this lesson (predict first, then open)</summary>
+<summary>Answers to the 🧪 box above (predict first, then open)</summary>
 
 **1. The length-4 array**
 
@@ -706,31 +731,6 @@ public class Main {
 ```
 
 </details>
-
----
-
-## 📚 Sources
-
-1. *The Java Language Specification, Java SE 25*, Section 10.3 "Array Creation" and Section 10.6 "Array Initializers" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-10.html#jls-10.6" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-10.html#jls-10.6</a>
-2. *The Java Language Specification, Java SE 25*, Section 4.12.5 "Initial Values of Variables" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.12.5" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.12.5</a>
-3. *The Java Virtual Machine Specification, Java SE 25*, Section 2.7 "Representation of Objects" ("does not mandate any particular internal structure for objects") — <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.7" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.7</a>
-4. Java SE 25 API, `java.util.Arrays` (`toString`, `equals`, `copyOf`) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Arrays.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Arrays.html</a>
-5. Java SE 25 API, `java.lang.Object.toString` ("`getClass().getName() + '@' + Integer.toHexString(hashCode())`") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#toString()" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#toString()</a>
-6. *The Java Language Specification, Java SE 25*, Section 10.4 "Array Access" ("All array accesses are checked at run time") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-10.html#jls-10.4" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-10.html#jls-10.4</a>
-7. *The Java Language Specification, Java SE 25*, Section 14.14.2 "The enhanced `for` statement" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.14.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.14.2</a>
-8. *The Java Language Specification, Java SE 25*, Section 10.7 "Array Members" ("The `public final` field `length`") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-10.html#jls-10.7" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-10.html#jls-10.7</a>
-
----
-
-<div style="border-left:4px solid #6d28d9;background:rgba(109,40,217,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
-
-🧪 **Predict, then check.**
-
-1. For `int[] a = new int[4];` then `a[0] = 5; a[3] = 9;`, predict `a.length`, `a[1]`, and what `a[4]` does.
-2. Predict the output of summing `{ {1,2}, {3,4,5} }` with nested for-each, and what `m[0][2]` would do.
-3. Write a loop that reverses the *printing* of `{1, 2, 3, 4}` (last to first). Which loop shape do you need, and what is the starting index?
-
-</div>
 
 ## Your Turn
 

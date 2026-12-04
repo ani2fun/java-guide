@@ -736,8 +736,41 @@ A `double` stores the nearest binary fraction, not the exact decimal. `0.1 + 0.2
 
 </details>
 
+---
+
+## 📚 Sources
+
+1. *The Java Language Specification, Java SE 25*, Section 4.2.5 "The `boolean` Type and `boolean` Values" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.2.5" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.2.5</a>
+2. *The Java Language Specification, Java SE 25*, Section 3.9 "Keywords" ("`true` and `false` are not keywords"; they are boolean literals) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.9" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.9</a>
+3. *The Java Language Specification, Java SE 25*, Section 15.20.1 "Numerical Comparison Operators" and Section 15.21.1 "Numerical Equality Operators" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.20.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.20.1</a>
+4. *The Java Language Specification, Java SE 25*, Section 15.26 "Assignment Operators" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.26" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.26</a>
+5. *The Java Language Specification, Java SE 25*, Section 15.20 "Relational Operators" (`a<b<c` "is always a compile-time error") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.20" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.20</a>
+6. *The Java Language Specification, Java SE 25*, Section 15.23 "Conditional-And Operator `&&`" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.23" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.23</a>
+7. *The Java Language Specification, Java SE 25*, Section 15.24 "Conditional-Or Operator `||`" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.24" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.24</a>
+8. *The Java Language Specification, Java SE 25*, Section 15.22.2 "Boolean Logical Operators `&`, `^`, and `|`" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.22.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.22.2</a>
+9. *The Java Language Specification, Java SE 25*, Chapter 15 "Expressions" ("Precedence among operators is managed by a hierarchy of grammar productions") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html</a>
+10. *The Java Language Specification, Java SE 25*, Section 15.15.6 "Logical Complement Operator `!`" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.15.6" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.15.6</a>
+11. *The Java Language Specification, Java SE 25*, Section 15.21.1 "Numerical Equality Operators `==` and `!=`" ("If either operand is NaN, then the result of `==` is false") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.21.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.21.1</a>
+12. Java SE 25 API, `java.lang.Double.isNaN` — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Double.html#isNaN(double)" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Double.html#isNaN(double)</a>
+13. Java SE 25 API, `java.lang.Math.ulp` (the distance to the next `double`) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Math.html#ulp(double)" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Math.html#ulp(double)</a>
+
+---
+
+<div style="border-left:4px solid #6d28d9;background:rgba(109,40,217,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
+
+🧪 **Predict, then check.** Predict each line's output before running:
+
+- `System.out.println(5 > 3);`
+- `System.out.println(5 > 3 && 2 > 4);`
+- `System.out.println(5 > 3 || 2 > 4);`
+- `System.out.println(!(5 > 3));`
+
+Then a harder one: with `int n = 0;`, what does `System.out.println(n != 0 && 100 / n > 0);` print? What would change if you wrote `&` instead of `&&`? Explain that second answer in terms of short-circuiting before you run it.
+
+</div>
+
 <details>
-<summary>Answers to the 🧪 box at the end of this lesson (predict first, then open)</summary>
+<summary>Answers to the 🧪 box above (predict first, then open)</summary>
 
 **1. The four warm-up lines**
 
@@ -799,39 +832,6 @@ Exception in thread "main" java.lang.ArithmeticException: / by zero
 ```
 
 </details>
-
----
-
-## 📚 Sources
-
-1. *The Java Language Specification, Java SE 25*, Section 4.2.5 "The `boolean` Type and `boolean` Values" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.2.5" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.2.5</a>
-2. *The Java Language Specification, Java SE 25*, Section 3.9 "Keywords" ("`true` and `false` are not keywords"; they are boolean literals) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.9" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.9</a>
-3. *The Java Language Specification, Java SE 25*, Section 15.20.1 "Numerical Comparison Operators" and Section 15.21.1 "Numerical Equality Operators" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.20.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.20.1</a>
-4. *The Java Language Specification, Java SE 25*, Section 15.26 "Assignment Operators" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.26" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.26</a>
-5. *The Java Language Specification, Java SE 25*, Section 15.20 "Relational Operators" (`a<b<c` "is always a compile-time error") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.20" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.20</a>
-6. *The Java Language Specification, Java SE 25*, Section 15.23 "Conditional-And Operator `&&`" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.23" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.23</a>
-7. *The Java Language Specification, Java SE 25*, Section 15.24 "Conditional-Or Operator `||`" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.24" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.24</a>
-8. *The Java Language Specification, Java SE 25*, Section 15.22.2 "Boolean Logical Operators `&`, `^`, and `|`" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.22.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.22.2</a>
-9. *The Java Language Specification, Java SE 25*, Chapter 15 "Expressions" ("Precedence among operators is managed by a hierarchy of grammar productions") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html</a>
-10. *The Java Language Specification, Java SE 25*, Section 15.15.6 "Logical Complement Operator `!`" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.15.6" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.15.6</a>
-11. *The Java Language Specification, Java SE 25*, Section 15.21.1 "Numerical Equality Operators `==` and `!=`" ("If either operand is NaN, then the result of `==` is false") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.21.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.21.1</a>
-12. Java SE 25 API, `java.lang.Double.isNaN` — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Double.html#isNaN(double)" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Double.html#isNaN(double)</a>
-13. Java SE 25 API, `java.lang.Math.ulp` (the distance to the next `double`) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Math.html#ulp(double)" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Math.html#ulp(double)</a>
-
----
-
-<div style="border-left:4px solid #6d28d9;background:rgba(109,40,217,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
-
-🧪 **Predict, then check.** Predict each line's output before running:
-
-- `System.out.println(5 > 3);`
-- `System.out.println(5 > 3 && 2 > 4);`
-- `System.out.println(5 > 3 || 2 > 4);`
-- `System.out.println(!(5 > 3));`
-
-Then a harder one: with `int n = 0;`, what does `System.out.println(n != 0 && 100 / n > 0);` print? What would change if you wrote `&` instead of `&&`? Explain that second answer in terms of short-circuiting before you run it.
-
-</div>
 
 ## Your Turn
 

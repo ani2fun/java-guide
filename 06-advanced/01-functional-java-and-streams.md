@@ -921,8 +921,35 @@ One check per objective. Answer before you open anything.
 {"prompt": "What is c[0] afterwards?", "input": "int[] c = {0};\nIntStream.range(0, 1_000_000).parallel().forEach(n -> c[0]++);", "lang": "java", "options": ["Usually less than 1000000, and different each run", "Always 1000000", "It does not compile"], "answer": "Usually less than 1000000, and different each run"}
 ```
 
+---
+
+## 📚 Sources
+
+1. `java.util.stream` package summary, Java SE 25 API ("Stream operations and pipelines", "Parallelism", "Associativity") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/package-summary.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/package-summary.html</a>
+2. `java.util.stream.Stream`, Java SE 25 API (`toList()` since 16; `sorted`; `reduce`; `peek` "exists mainly to support debugging"; `count()` may skip the pipeline) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html</a>
+3. `java.util.stream.Collectors`, Java SE 25 API (`toList()` "no guarantees on the type, mutability …"; `toMap` and `IllegalStateException` on duplicate keys) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html</a>
+4. `java.util.Comparator.comparing(Function)`, Java SE 25 API — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Comparator.html#comparing(java.util.function.Function)" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Comparator.html#comparing(java.util.function.Function)</a>
+5. `java.util.stream.IntStream`, Java SE 25 API (`sum()`, `average()` returning `OptionalDouble`) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/IntStream.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/IntStream.html</a>
+6. `java.util.Optional`, Java SE 25 API (the API note on return types; `orElseGet`) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html</a>
+7. *The Java Language Specification, Java SE 25*, Section 15.27.2 "Lambda Body" (a local variable used but not declared in a lambda body must be final or effectively final) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.27.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.27.2</a>
+8. JEP 485: Stream Gatherers (JDK 24) — <a href="https://openjdk.org/jeps/485" target="_blank" rel="noopener noreferrer">https://openjdk.org/jeps/485</a>
+9. `java.util.stream.Gatherer`, Java SE 25 API ("An intermediate operation that transforms a stream of input elements into a stream of output elements"; `ofSequential`; `Downstream.push`) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherer.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherer.html</a>
+10. `java.util.stream.Gatherers`, Java SE 25 API ("such as windowing functions, folding functions"; since 24) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherers.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherers.html</a>
+
+---
+
+<div style="border-left:4px solid #6d28d9;background:rgba(109,40,217,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
+
+🧪 **Predict, then check.**
+
+1. Predict the output of `Stream.of(1,2,3,4).filter(n -> n % 2 == 0).map(n -> n * n).collect(Collectors.toList())`.
+2. Predict the `peek` lines printed by `Stream.of(10,20,30).peek(System.out::println).map(n -> n + 1).findFirst()`.
+3. Predict whether `List.of("a","bb","ccc").stream().filter(s -> s.length() > 5).findFirst()` is present, and what `.orElse("none")` returns. Then explain why `Optional` is safer here than returning `null`.
+
+</div>
+
 <details>
-<summary>Answers to the 🧪 box at the end of this lesson (predict first, then open)</summary>
+<summary>Answers to the 🧪 box above (predict first, then open)</summary>
 
 **1. Filter the evens, then square them**
 
@@ -1004,33 +1031,6 @@ none
 **Why `Optional` is safer than `null`.** A method returning `null` compiles just the same, and fails only when some caller forgets the check. `Optional<String>` puts "might be missing" into the type, so the caller has to decide what happens.
 
 </details>
-
----
-
-## 📚 Sources
-
-1. `java.util.stream` package summary, Java SE 25 API ("Stream operations and pipelines", "Parallelism", "Associativity") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/package-summary.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/package-summary.html</a>
-2. `java.util.stream.Stream`, Java SE 25 API (`toList()` since 16; `sorted`; `reduce`; `peek` "exists mainly to support debugging"; `count()` may skip the pipeline) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html</a>
-3. `java.util.stream.Collectors`, Java SE 25 API (`toList()` "no guarantees on the type, mutability …"; `toMap` and `IllegalStateException` on duplicate keys) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html</a>
-4. `java.util.Comparator.comparing(Function)`, Java SE 25 API — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Comparator.html#comparing(java.util.function.Function)" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Comparator.html#comparing(java.util.function.Function)</a>
-5. `java.util.stream.IntStream`, Java SE 25 API (`sum()`, `average()` returning `OptionalDouble`) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/IntStream.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/IntStream.html</a>
-6. `java.util.Optional`, Java SE 25 API (the API note on return types; `orElseGet`) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html</a>
-7. *The Java Language Specification, Java SE 25*, Section 15.27.2 "Lambda Body" (a local variable used but not declared in a lambda body must be final or effectively final) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.27.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.27.2</a>
-8. JEP 485: Stream Gatherers (JDK 24) — <a href="https://openjdk.org/jeps/485" target="_blank" rel="noopener noreferrer">https://openjdk.org/jeps/485</a>
-9. `java.util.stream.Gatherer`, Java SE 25 API ("An intermediate operation that transforms a stream of input elements into a stream of output elements"; `ofSequential`; `Downstream.push`) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherer.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherer.html</a>
-10. `java.util.stream.Gatherers`, Java SE 25 API ("such as windowing functions, folding functions"; since 24) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherers.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherers.html</a>
-
----
-
-<div style="border-left:4px solid #6d28d9;background:rgba(109,40,217,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
-
-🧪 **Predict, then check.**
-
-1. Predict the output of `Stream.of(1,2,3,4).filter(n -> n % 2 == 0).map(n -> n * n).collect(Collectors.toList())`.
-2. Predict the `peek` lines printed by `Stream.of(10,20,30).peek(System.out::println).map(n -> n + 1).findFirst()`.
-3. Predict whether `List.of("a","bb","ccc").stream().filter(s -> s.length() > 5).findFirst()` is present, and what `.orElse("none")` returns. Then explain why `Optional` is safer here than returning `null`.
-
-</div>
 
 ## Your Turn
 

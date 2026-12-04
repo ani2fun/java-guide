@@ -656,8 +656,30 @@ One check per objective. Answer before you open anything.
 {"prompt": "What does it print?", "input": "int sum = 15, count = 2;\nSystem.out.println(sum / count);", "lang": "java", "options": ["7.5", "8", "7"], "answer": "7"}
 ```
 
+---
+
+## 📚 Sources
+
+1. *The Java Language Specification, Java SE 25*, Section 14.15 "The `break` Statement" ("the innermost enclosing `switch`, `while`, `do`, or `for` statement") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.15" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.15</a>
+2. *The Java Language Specification, Java SE 25*, Section 14.16 "The `continue` Statement" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.16" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.16</a>
+3. *The Java Language Specification, Java SE 25*, Section 14.7 "Labeled Statements" ("the Java programming language has no `goto` statement") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.7" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.7</a>
+4. Java SE 25 API, `java.lang.Integer` (`MIN_VALUE`, `MAX_VALUE`) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Integer.html#MIN_VALUE" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Integer.html#MIN_VALUE</a>
+5. *The Java Language Specification, Java SE 25*, Section 14.22 "Unreachable Statements" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.22" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.22</a>
+
+---
+
+<div style="border-left:4px solid #6d28d9;background:rgba(109,40,217,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
+
+🧪 **Predict, then check.**
+
+1. Predict the output of this nested loop with a plain `break`, then with `break outer` instead (label the outer loop `outer:`): `for (int i = 1; i <= 3; i++) { for (int j = 1; j <= 3; j++) { if (i + j == 3) break; System.out.print(i + "," + j + "  "); } }`.
+2. Predict what `for (int i = 0; i < 6; i++) { if (i % 3 != 0) continue; System.out.print(i + " "); }` prints.
+3. Write a loop that finds the **minimum** of `{7, 3, 9, 2, 8}`. Decide what to seed the accumulator with, so it would still be correct for all-negative data.
+
+</div>
+
 <details>
-<summary>Answers to the 🧪 box at the end of this lesson (predict first, then open)</summary>
+<summary>Answers to the 🧪 box above (predict first, then open)</summary>
 
 **1. The nested loop: plain `break` vs `break outer`**
 
@@ -756,28 +778,6 @@ seed 0 on {7, 3, 9, 2, 8} = 0  (wrong: 0 is not in the data)
 Seeding with the first element (`int min = v[0];`) also works, but only when the array is not empty.
 
 </details>
-
----
-
-## 📚 Sources
-
-1. *The Java Language Specification, Java SE 25*, Section 14.15 "The `break` Statement" ("the innermost enclosing `switch`, `while`, `do`, or `for` statement") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.15" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.15</a>
-2. *The Java Language Specification, Java SE 25*, Section 14.16 "The `continue` Statement" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.16" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.16</a>
-3. *The Java Language Specification, Java SE 25*, Section 14.7 "Labeled Statements" ("the Java programming language has no `goto` statement") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.7" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.7</a>
-4. Java SE 25 API, `java.lang.Integer` (`MIN_VALUE`, `MAX_VALUE`) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Integer.html#MIN_VALUE" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Integer.html#MIN_VALUE</a>
-5. *The Java Language Specification, Java SE 25*, Section 14.22 "Unreachable Statements" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.22" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.22</a>
-
----
-
-<div style="border-left:4px solid #6d28d9;background:rgba(109,40,217,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
-
-🧪 **Predict, then check.**
-
-1. Predict the output of this nested loop with a plain `break`, then with `break outer` instead (label the outer loop `outer:`): `for (int i = 1; i <= 3; i++) { for (int j = 1; j <= 3; j++) { if (i + j == 3) break; System.out.print(i + "," + j + "  "); } }`.
-2. Predict what `for (int i = 0; i < 6; i++) { if (i % 3 != 0) continue; System.out.print(i + " "); }` prints.
-3. Write a loop that finds the **minimum** of `{7, 3, 9, 2, 8}`. Decide what to seed the accumulator with, so it would still be correct for all-negative data.
-
-</div>
 
 ## Your Turn
 

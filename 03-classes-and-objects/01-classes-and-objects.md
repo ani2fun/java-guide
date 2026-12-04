@@ -652,8 +652,10 @@ References cost you exactly this aliasing surprise: "I changed `c`, and `a` chan
 
 One check per objective. Answer before you open anything.
 
+**Write a class.** Write a class `Circle` with a `double radius` field, a constructor that sets it, and an `area()` method that returns `3.0 * radius * radius`. Build circles of radius `1.0` and `2.0`, and print both areas.
+
 <details>
-<summary>Write a class <code>Circle</code> with a <code>double radius</code> field, a constructor that sets it, and an <code>area()</code> method that returns <code>3.0 * radius * radius</code>. Build circles of radius <code>1.0</code> and <code>2.0</code>, and print both areas.</summary>
+<summary>Show an answer (try it first)</summary>
 
 ```java run
 import static java.lang.IO.println;
@@ -733,9 +735,115 @@ public class Main {
 2. Predict the output of `Counter x = new Counter(); Counter y = new Counter(); Counter z = x; x.increment(); z.increment(); y.increment();`, then printing `x.count`, `y.count` and `z.count`.
 3. Explain why `area()` needs no parameters even though it uses `width` and `height`.
 
-The quizzes above answer the first two; the `Circle` answer covers the third.
-
 </div>
+
+<details>
+<summary>Answers to the 🧪 box above (predict first, then open)</summary>
+
+**1. `width = width` but `this.name = name`**
+
+`area()` returns `0`, while `name` is set correctly. `width = width` and `height = height` assign each parameter to itself, so both fields keep their default `0`. Only `this.name = name` reaches a field:
+
+```java run
+import static java.lang.IO.println;
+
+class Rectangle {
+    int width, height;
+    String name;
+
+    Rectangle(int width, int height, String name) {
+        width = width;
+        height = height;
+        this.name = name;
+    }
+
+    int area() { return width * height; }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Rectangle r = new Rectangle(3, 4, "box");
+        println("name = " + r.name);
+        println("area = " + r.area());
+    }
+}
+```
+
+**Output:**
+```
+name = box
+area = 0
+```
+
+**2. Three counters, one alias**
+
+It prints `2`, `1`, `2`. `z = x` copies the reference, so `x` and `z` name one object, which is incremented twice. `y` is its own object, incremented once:
+
+```java run
+import static java.lang.IO.println;
+
+class Counter {
+    int count;
+    void increment() { count++; }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Counter x = new Counter();
+        Counter y = new Counter();
+        Counter z = x;
+        x.increment();
+        z.increment();
+        y.increment();
+        println("x.count = " + x.count);
+        println("y.count = " + y.count);
+        println("z.count = " + z.count);
+    }
+}
+```
+
+**Output:**
+```
+x.count = 2
+y.count = 1
+z.count = 2
+```
+
+**3. Why `area()` takes no parameters**
+
+`area()` is an instance method, so it always runs on one object: the one before the dot. A bare `width` inside it means `this.width`, the field of that object. The same method, called on two rectangles, reads two different pairs of fields:
+
+```java run
+import static java.lang.IO.println;
+
+class Rectangle {
+    int width, height;
+
+    Rectangle(int width, int height) {
+        this.width = width;
+        this.height = height;
+    }
+
+    int area() { return this.width * this.height; }   // same as width * height
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Rectangle small = new Rectangle(2, 3);
+        Rectangle big = new Rectangle(5, 10);
+        println(small.area());
+        println(big.area());
+    }
+}
+```
+
+**Output:**
+```
+6
+50
+```
+
+</details>
 
 ## Your Turn
 

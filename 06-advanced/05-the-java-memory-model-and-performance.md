@@ -601,8 +601,39 @@ One check per objective. Answer before you open anything.
 {"prompt": "A program adds every request object to a static List and never removes them. Under load, what happens eventually?", "options": ["The GC frees the old requests, because they are no longer used", "OutOfMemoryError: Java heap space — the list keeps them reachable", "The JIT removes the list"], "answer": "OutOfMemoryError: Java heap space — the list keeps them reachable"}
 ```
 
+---
+
+## 📚 Sources
+
+1. *The Java Language Specification, Java SE 25*, Section 8.3.1.4 "`volatile` Fields" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.1.4" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.1.4</a>
+2. *The Java Language Specification, Java SE 25*, Section 17.3 "Sleep and Yield" (the `this.done` loop the compiler may read once) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.3</a>
+3. *The Java Language Specification, Java SE 25*, Section 17.4.5 "Happens-before Order" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.4.5" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.4.5</a>
+4. *The Java Language Specification, Java SE 25*, Section 17.5 "`final` Field Semantics" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.5" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.5</a>
+5. *The Java Language Specification, Java SE 25*, Section 8.10.3 "Record Members" ("A component field is private, final, and non-static") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.3</a>
+6. *The Java Language Specification, Java SE 25*, Section 12.4.1 "When Initialization Occurs" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.1</a>
+7. *The Java Language Specification, Java SE 25*, Section 12.4.2 "Detailed Initialization Procedure" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.2</a>
+8. *HotSpot Virtual Machine Garbage Collection Tuning Guide*, Release 25, "Ergonomics" (G1 on server-class machines, Serial otherwise; "Tiered compiler, using both C1 and C2") — <a href="https://docs.oracle.com/en/java/javase/25/gctuning/ergonomics1.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/gctuning/ergonomics1.html</a>
+9. The `java` command, JDK 25 documentation (`-XX:+PrintCompilation`, `-Xlog`) — <a href="https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html</a>
+10. OpenJDK 25 source, `src/hotspot/share/compiler/compilerDefinitions.hpp` (`enum CompLevel`) — <a href="https://github.com/openjdk/jdk25u/blob/master/src/hotspot/share/compiler/compilerDefinitions.hpp" target="_blank" rel="noopener noreferrer">https://github.com/openjdk/jdk25u/blob/master/src/hotspot/share/compiler/compilerDefinitions.hpp</a>
+11. OpenJDK Code Tools, JMH (Java Microbenchmark Harness) — <a href="https://github.com/openjdk/jmh" target="_blank" rel="noopener noreferrer">https://github.com/openjdk/jmh</a>
+12. *HotSpot Virtual Machine Garbage Collection Tuning Guide*, Release 25, "Garbage Collector Implementation" (the weak generational hypothesis) — <a href="https://docs.oracle.com/en/java/javase/25/gctuning/garbage-collector-implementation1.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/gctuning/garbage-collector-implementation1.html</a>
+13. *The Java Language Specification, Java SE 25*, Section 12.6.1 "Implementing Finalization" (the definition of a reachable object) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.6.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.6.1</a>
+
+---
+
+<div style="border-left:4px solid #6d28d9;background:rgba(109,40,217,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
+
+🧪 **Predict, then check.**
+
+1. Predict whether making a shared `int counter` `volatile` is enough for four threads to increment it to exactly the right total, and explain why.
+2. Explain, in terms of happens-before, why writing several plain fields and then setting a `volatile` `ready = true` lets a reader that sees `ready == true` also see those fields.
+3. Predict which of [Section 3](#3-safe-publication-reordering-final-and-double-checked-locking)'s publication tools a `record` uses, and why that makes records safe to hand between threads with no synchronization at all.
+4. Predict what `-XX:+PrintCompilation` shows for a method called 10 times versus 10 million times, and why a benchmark must warm up.
+
+</div>
+
 <details>
-<summary>Answers to the 🧪 box at the end of this lesson (predict first, then open)</summary>
+<summary>Answers to the 🧪 box above (predict first, then open)</summary>
 
 **1. A `volatile` counter**
 
@@ -634,37 +665,6 @@ One limit: a mutable object *inside* a record (a `List`, say) is covered only as
 A benchmark that doesn't warm up measures the interpreter and C1 — not the C2 code that actually runs in production.
 
 </details>
-
----
-
-## 📚 Sources
-
-1. *The Java Language Specification, Java SE 25*, Section 8.3.1.4 "`volatile` Fields" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.1.4" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.1.4</a>
-2. *The Java Language Specification, Java SE 25*, Section 17.3 "Sleep and Yield" (the `this.done` loop the compiler may read once) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.3</a>
-3. *The Java Language Specification, Java SE 25*, Section 17.4.5 "Happens-before Order" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.4.5" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.4.5</a>
-4. *The Java Language Specification, Java SE 25*, Section 17.5 "`final` Field Semantics" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.5" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.5</a>
-5. *The Java Language Specification, Java SE 25*, Section 8.10.3 "Record Members" ("A component field is private, final, and non-static") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.3</a>
-6. *The Java Language Specification, Java SE 25*, Section 12.4.1 "When Initialization Occurs" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.1</a>
-7. *The Java Language Specification, Java SE 25*, Section 12.4.2 "Detailed Initialization Procedure" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.2</a>
-8. *HotSpot Virtual Machine Garbage Collection Tuning Guide*, Release 25, "Ergonomics" (G1 on server-class machines, Serial otherwise; "Tiered compiler, using both C1 and C2") — <a href="https://docs.oracle.com/en/java/javase/25/gctuning/ergonomics1.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/gctuning/ergonomics1.html</a>
-9. The `java` command, JDK 25 documentation (`-XX:+PrintCompilation`, `-Xlog`) — <a href="https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html</a>
-10. OpenJDK 25 source, `src/hotspot/share/compiler/compilerDefinitions.hpp` (`enum CompLevel`) — <a href="https://github.com/openjdk/jdk25u/blob/master/src/hotspot/share/compiler/compilerDefinitions.hpp" target="_blank" rel="noopener noreferrer">https://github.com/openjdk/jdk25u/blob/master/src/hotspot/share/compiler/compilerDefinitions.hpp</a>
-11. OpenJDK Code Tools, JMH (Java Microbenchmark Harness) — <a href="https://github.com/openjdk/jmh" target="_blank" rel="noopener noreferrer">https://github.com/openjdk/jmh</a>
-12. *HotSpot Virtual Machine Garbage Collection Tuning Guide*, Release 25, "Garbage Collector Implementation" (the weak generational hypothesis) — <a href="https://docs.oracle.com/en/java/javase/25/gctuning/garbage-collector-implementation1.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/gctuning/garbage-collector-implementation1.html</a>
-13. *The Java Language Specification, Java SE 25*, Section 12.6.1 "Implementing Finalization" (the definition of a reachable object) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.6.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.6.1</a>
-
----
-
-<div style="border-left:4px solid #6d28d9;background:rgba(109,40,217,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
-
-🧪 **Predict, then check.**
-
-1. Predict whether making a shared `int counter` `volatile` is enough for four threads to increment it to exactly the right total, and explain why.
-2. Explain, in terms of happens-before, why writing several plain fields and then setting a `volatile` `ready = true` lets a reader that sees `ready == true` also see those fields.
-3. Predict which of [Section 3](#3-safe-publication-reordering-final-and-double-checked-locking)'s publication tools a `record` uses, and why that makes records safe to hand between threads with no synchronization at all.
-4. Predict what `-XX:+PrintCompilation` shows for a method called 10 times versus 10 million times, and why a benchmark must warm up.
-
-</div>
 
 ## Your Turn
 

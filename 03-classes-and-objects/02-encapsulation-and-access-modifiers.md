@@ -545,8 +545,31 @@ Copy the array in the constructor and in the getter, for example with `Arrays.co
 
 </details>
 
+---
+
+## 📚 Sources
+
+1. *The Java Language Specification, Java SE 25*, Section 6.6.1 "Determining Accessibility" (`private`: access "from within the body of the top level class") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.6.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.6.1</a>
+2. *The Java Language Specification, Java SE 25*, Section 7.4.2 "Unnamed Packages" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.4.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.4.2</a>
+3. *The Java Language Specification, Java SE 25*, Section 8.1.1 "Class Modifiers" ("The access modifiers protected and private pertain only to member classes") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.1</a>
+4. *The Java Language Specification, Java SE 25*, Section 8.3.1.2 "`final` Fields" (a blank `final` instance variable "must be definitely assigned … at the end of every constructor") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.1.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.1.2</a>
+5. *The Java Language Specification, Java SE 25*, Section 4.12.4 "`final` Variables" (the object's state "may be changed", but the variable "will always refer to the same object") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.12.4" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.12.4</a>
+6. *The Java Language Specification, Java SE 25*, Section 8.10.1 "Record Components" (each component gives "a private field declared implicitly, and a public accessor method") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.1</a>
+
+---
+
+<div style="border-left:4px solid #6d28d9;background:rgba(109,40,217,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
+
+🧪 **Predict, then check.**
+
+1. Give `Account` a `withdraw(int amount)` that refuses to let the balance go negative. Predict the output of `new Account(100)`, then `withdraw(150)`, then `getBalance()`.
+2. Predict the compiler's reaction to `acct.balance -= 10;` in `main` when `balance` is `private`.
+3. If `Point` were *not* immutable, and two variables aliased the same `Point`, what could go wrong that immutability prevents?
+
+</div>
+
 <details>
-<summary>Answers to the 🧪 box at the end of this lesson (predict first, then open)</summary>
+<summary>Answers to the 🧪 box above (predict first, then open)</summary>
 
 **1. `withdraw(150)` on an account holding 100**
 
@@ -650,29 +673,6 @@ safe.x = 1
 ```
 
 </details>
-
----
-
-## 📚 Sources
-
-1. *The Java Language Specification, Java SE 25*, Section 6.6.1 "Determining Accessibility" (`private`: access "from within the body of the top level class") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.6.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.6.1</a>
-2. *The Java Language Specification, Java SE 25*, Section 7.4.2 "Unnamed Packages" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.4.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.4.2</a>
-3. *The Java Language Specification, Java SE 25*, Section 8.1.1 "Class Modifiers" ("The access modifiers protected and private pertain only to member classes") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.1</a>
-4. *The Java Language Specification, Java SE 25*, Section 8.3.1.2 "`final` Fields" (a blank `final` instance variable "must be definitely assigned … at the end of every constructor") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.1.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.1.2</a>
-5. *The Java Language Specification, Java SE 25*, Section 4.12.4 "`final` Variables" (the object's state "may be changed", but the variable "will always refer to the same object") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.12.4" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.12.4</a>
-6. *The Java Language Specification, Java SE 25*, Section 8.10.1 "Record Components" (each component gives "a private field declared implicitly, and a public accessor method") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.1</a>
-
----
-
-<div style="border-left:4px solid #6d28d9;background:rgba(109,40,217,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
-
-🧪 **Predict, then check.**
-
-1. Give `Account` a `withdraw(int amount)` that refuses to let the balance go negative. Predict the output of `new Account(100)`, then `withdraw(150)`, then `getBalance()`.
-2. Predict the compiler's reaction to `acct.balance -= 10;` in `main` when `balance` is `private`.
-3. If `Point` were *not* immutable, and two variables aliased the same `Point`, what could go wrong that immutability prevents?
-
-</div>
 
 ## Your Turn
 

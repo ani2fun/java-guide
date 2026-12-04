@@ -573,8 +573,36 @@ One check per objective. Answer before you open anything.
 {"prompt": "With the Section 4 describe, what does this print?", "input": "record Point(int x, int y) {}\nrecord Line(Point start, Point end) {}\n\ndescribe(new Line(new Point(2, 0), new Point(2, 9)));", "lang": "java", "options": ["line from (2, 0) to (2, 9)", "vertical line at x = 2", "not a line"], "answer": "vertical line at x = 2"}
 ```
 
+---
+
+## 📚 Sources
+
+1. JEP 394: Pattern Matching for `instanceof` (JDK 16) — <a href="https://openjdk.org/jeps/394" target="_blank" rel="noopener noreferrer">https://openjdk.org/jeps/394</a>
+2. JEP 440: Record Patterns (JDK 21) — <a href="https://openjdk.org/jeps/440" target="_blank" rel="noopener noreferrer">https://openjdk.org/jeps/440</a>
+3. JEP 441: Pattern Matching for `switch` (JDK 21) — <a href="https://openjdk.org/jeps/441" target="_blank" rel="noopener noreferrer">https://openjdk.org/jeps/441</a>
+4. JEP 409: Sealed Classes (JDK 17) — <a href="https://openjdk.org/jeps/409" target="_blank" rel="noopener noreferrer">https://openjdk.org/jeps/409</a>
+5. *The Java Language Specification, Java SE 25*, Section 6.3.1 "Scope for Pattern Variables in Expressions" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3.1</a>
+6. *The Java Language Specification, Java SE 25*, Section 14.11.1 "Switch Blocks" (guards; `case null`; "It is a compile-time error if any switch label in a switch block is dominated") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1</a>
+7. *The Java Language Specification, Java SE 25*, Section 14.11.1.1 "Exhaustive Switch Blocks" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1.1</a>
+8. *The Java Language Specification, Java SE 25*, Section 14.11.3 "Execution of a `switch` Statement" (a `null` selector with no matching label throws `NullPointerException`) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.3</a>
+9. *The Java Language Specification, Java SE 25*, Section 14.30.2 "Pattern Matching" ("Each record component of v is determined by invoking the accessor method") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.30.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.30.2</a>
+10. *The Java Language Specification, Java SE 25*, Section 6.3.2.2 "`if` Statements" (a pattern variable introduced "when false" is in scope after an `if` whose body cannot complete normally) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3.2.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3.2.2</a>
+11. JEP 456: Unnamed Variables & Patterns (JDK 22) — <a href="https://openjdk.org/jeps/456" target="_blank" rel="noopener noreferrer">https://openjdk.org/jeps/456</a>
+
+---
+
+<div style="border-left:4px solid #6d28d9;background:rgba(109,40,217,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
+
+🧪 **Predict, then check.**
+
+1. Rewrite the [Section 1](#1-pattern-matching-for-instanceof) `describe` as a pattern `switch`, and predict its three outputs.
+2. Take `sealed interface Json permits JNull, JNum, JStr {}`, with records `JNull()`, `JNum(double v)` and `JStr(String s)`. Predict whether a `switch` handling only `JNum` and `JStr` compiles, and the error if not.
+3. Predict the area printed by `area(new Rect(2, 5))` using the [Section 4](#4-record-patterns) record pattern, and explain why no `default` is needed.
+
+</div>
+
 <details>
-<summary>Answers to the 🧪 box at the end of this lesson (predict first, then open)</summary>
+<summary>Answers to the 🧪 box above (predict first, then open)</summary>
 
 **1. `describe` as a pattern `switch`**
 
@@ -672,34 +700,6 @@ public class Main {
 ```
 
 </details>
-
----
-
-## 📚 Sources
-
-1. JEP 394: Pattern Matching for `instanceof` (JDK 16) — <a href="https://openjdk.org/jeps/394" target="_blank" rel="noopener noreferrer">https://openjdk.org/jeps/394</a>
-2. JEP 440: Record Patterns (JDK 21) — <a href="https://openjdk.org/jeps/440" target="_blank" rel="noopener noreferrer">https://openjdk.org/jeps/440</a>
-3. JEP 441: Pattern Matching for `switch` (JDK 21) — <a href="https://openjdk.org/jeps/441" target="_blank" rel="noopener noreferrer">https://openjdk.org/jeps/441</a>
-4. JEP 409: Sealed Classes (JDK 17) — <a href="https://openjdk.org/jeps/409" target="_blank" rel="noopener noreferrer">https://openjdk.org/jeps/409</a>
-5. *The Java Language Specification, Java SE 25*, Section 6.3.1 "Scope for Pattern Variables in Expressions" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3.1</a>
-6. *The Java Language Specification, Java SE 25*, Section 14.11.1 "Switch Blocks" (guards; `case null`; "It is a compile-time error if any switch label in a switch block is dominated") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1</a>
-7. *The Java Language Specification, Java SE 25*, Section 14.11.1.1 "Exhaustive Switch Blocks" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1.1</a>
-8. *The Java Language Specification, Java SE 25*, Section 14.11.3 "Execution of a `switch` Statement" (a `null` selector with no matching label throws `NullPointerException`) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.3</a>
-9. *The Java Language Specification, Java SE 25*, Section 14.30.2 "Pattern Matching" ("Each record component of v is determined by invoking the accessor method") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.30.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.30.2</a>
-10. *The Java Language Specification, Java SE 25*, Section 6.3.2.2 "`if` Statements" (a pattern variable introduced "when false" is in scope after an `if` whose body cannot complete normally) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3.2.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3.2.2</a>
-11. JEP 456: Unnamed Variables & Patterns (JDK 22) — <a href="https://openjdk.org/jeps/456" target="_blank" rel="noopener noreferrer">https://openjdk.org/jeps/456</a>
-
----
-
-<div style="border-left:4px solid #6d28d9;background:rgba(109,40,217,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
-
-🧪 **Predict, then check.**
-
-1. Rewrite the [Section 1](#1-pattern-matching-for-instanceof) `describe` as a pattern `switch`, and predict its three outputs.
-2. Take `sealed interface Json permits JNull, JNum, JStr {}`, with records `JNull()`, `JNum(double v)` and `JStr(String s)`. Predict whether a `switch` handling only `JNum` and `JStr` compiles, and the error if not.
-3. Predict the area printed by `area(new Rect(2, 5))` using the [Section 4](#4-record-patterns) record pattern, and explain why no `default` is needed.
-
-</div>
 
 ## Your Turn
 

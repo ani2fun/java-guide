@@ -860,8 +860,37 @@ One check per objective. Answer before you open anything.
 {"prompt": "10,000 virtual threads each compute a large prime, with no blocking, on an 8-core machine. Compared with a pool of 8 platform threads, the virtual threads are…", "options": ["about 1,000 times faster", "no faster: the work is CPU-bound, and there are still 8 cores", "slower, because every virtual thread is pinned"], "answer": "no faster: the work is CPU-bound, and there are still 8 cores"}
 ```
 
+---
+
+## 📚 Sources
+
+1. `java.util.concurrent.ExecutorService` and `Future`, Java SE 25 API (`shutdown`, `shutdownNow`, `awaitTermination`; `close()` since 19) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ExecutorService.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ExecutorService.html</a>
+2. `java.util.concurrent.Callable`, Java SE 25 API — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Callable.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Callable.html</a>
+3. `java.util.concurrent.atomic` package summary, Java SE 25 API — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/atomic/package-summary.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/atomic/package-summary.html</a>
+4. `java.util.concurrent.atomic.AtomicInteger`, Java SE 25 API (memory effects as `VarHandle.getVolatile`/`setVolatile`; `compareAndSet`; `updateAndGet`) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html</a>
+5. `java.util.HashMap`, Java SE 25 API ("it must be synchronized externally") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/HashMap.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/HashMap.html</a>
+6. `java.util.concurrent.ConcurrentHashMap`, Java SE 25 API — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html</a>
+7. `java.util.concurrent.CompletableFuture`, Java SE 25 API (`supplyAsync` runs in `ForkJoinPool.commonPool()`) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/CompletableFuture.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/CompletableFuture.html</a>
+8. JEP 444: Virtual Threads (JDK 21; "Pinning") — <a href="https://openjdk.org/jeps/444" target="_blank" rel="noopener noreferrer">https://openjdk.org/jeps/444</a>
+9. `java.lang.Thread`, Java SE 25 API ("Virtual threads are daemon threads") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html</a>
+10. JEP 491: Synchronize Virtual Threads without Pinning (JDK 24; the remaining pinning cases; `jdk.VirtualThreadPinned`; `jdk.tracePinnedThreads` "is no longer needed") — <a href="https://openjdk.org/jeps/491" target="_blank" rel="noopener noreferrer">https://openjdk.org/jeps/491</a>
+11. JEP 505: Structured Concurrency (Fifth Preview) (JDK 25; `StructuredTaskScope.open()`) — <a href="https://openjdk.org/jeps/505" target="_blank" rel="noopener noreferrer">https://openjdk.org/jeps/505</a>
+12. JEP 506: Scoped Values (JDK 25) — <a href="https://openjdk.org/jeps/506" target="_blank" rel="noopener noreferrer">https://openjdk.org/jeps/506</a>
+
+---
+
+<div style="border-left:4px solid #6d28d9;background:rgba(109,40,217,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
+
+🧪 **Predict, then check.**
+
+1. Predict the two lines printed by submitting `() -> "a".repeat(3)` and `() -> 2 + 2` to a pool and printing each `Future.get()`.
+2. Predict whether an `AtomicInteger` incremented 100,000 times by each of 5 threads prints exactly `500000`, and explain why.
+3. In terms of mounting and unmounting, explain why 100,000 virtual threads each doing `Thread.sleep(100)` finish in under a second — not 100,000 × 100 ms — while 100,000 platform threads couldn't.
+
+</div>
+
 <details>
-<summary>Answers to the 🧪 box at the end of this lesson (predict first, then open)</summary>
+<summary>Answers to the 🧪 box above (predict first, then open)</summary>
 
 **1. Two `Future`s from a pool**
 
@@ -928,35 +957,6 @@ In three runs on JDK 25, 100,000 virtual threads each sleeping 100 ms finished i
 - 100,000 platform threads, by contrast, would each need an OS thread with its own large stack.
 
 </details>
-
----
-
-## 📚 Sources
-
-1. `java.util.concurrent.ExecutorService` and `Future`, Java SE 25 API (`shutdown`, `shutdownNow`, `awaitTermination`; `close()` since 19) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ExecutorService.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ExecutorService.html</a>
-2. `java.util.concurrent.Callable`, Java SE 25 API — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Callable.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Callable.html</a>
-3. `java.util.concurrent.atomic` package summary, Java SE 25 API — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/atomic/package-summary.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/atomic/package-summary.html</a>
-4. `java.util.concurrent.atomic.AtomicInteger`, Java SE 25 API (memory effects as `VarHandle.getVolatile`/`setVolatile`; `compareAndSet`; `updateAndGet`) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html</a>
-5. `java.util.HashMap`, Java SE 25 API ("it must be synchronized externally") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/HashMap.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/HashMap.html</a>
-6. `java.util.concurrent.ConcurrentHashMap`, Java SE 25 API — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html</a>
-7. `java.util.concurrent.CompletableFuture`, Java SE 25 API (`supplyAsync` runs in `ForkJoinPool.commonPool()`) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/CompletableFuture.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/CompletableFuture.html</a>
-8. JEP 444: Virtual Threads (JDK 21; "Pinning") — <a href="https://openjdk.org/jeps/444" target="_blank" rel="noopener noreferrer">https://openjdk.org/jeps/444</a>
-9. `java.lang.Thread`, Java SE 25 API ("Virtual threads are daemon threads") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html</a>
-10. JEP 491: Synchronize Virtual Threads without Pinning (JDK 24; the remaining pinning cases; `jdk.VirtualThreadPinned`; `jdk.tracePinnedThreads` "is no longer needed") — <a href="https://openjdk.org/jeps/491" target="_blank" rel="noopener noreferrer">https://openjdk.org/jeps/491</a>
-11. JEP 505: Structured Concurrency (Fifth Preview) (JDK 25; `StructuredTaskScope.open()`) — <a href="https://openjdk.org/jeps/505" target="_blank" rel="noopener noreferrer">https://openjdk.org/jeps/505</a>
-12. JEP 506: Scoped Values (JDK 25) — <a href="https://openjdk.org/jeps/506" target="_blank" rel="noopener noreferrer">https://openjdk.org/jeps/506</a>
-
----
-
-<div style="border-left:4px solid #6d28d9;background:rgba(109,40,217,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
-
-🧪 **Predict, then check.**
-
-1. Predict the two lines printed by submitting `() -> "a".repeat(3)` and `() -> 2 + 2` to a pool and printing each `Future.get()`.
-2. Predict whether an `AtomicInteger` incremented 100,000 times by each of 5 threads prints exactly `500000`, and explain why.
-3. In terms of mounting and unmounting, explain why 100,000 virtual threads each doing `Thread.sleep(100)` finish in under a second — not 100,000 × 100 ms — while 100,000 platform threads couldn't.
-
-</div>
 
 ## Your Turn
 

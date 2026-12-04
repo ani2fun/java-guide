@@ -680,8 +680,43 @@ One check per objective. Answer before you open anything.
 {"prompt": "A JAR named text-utils.jar has no module-info.class and no Automatic-Module-Name. On the module path, what is its module name?", "options": ["text-utils", "text.utils", "It has no name: it is the unnamed module"], "answer": "text.utils"}
 ```
 
+---
+
+## 📚 Sources
+
+1. *The Java Language Specification, Java SE 25*, Section 7.2 "Host Support for Modules and Packages" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.2</a>
+2. *The Java Language Specification, Java SE 25*, Section 7.5 "Import Declarations" (makes classes "available by their simple names") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.5" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.5</a>
+3. *The Java Language Specification, Java SE 25*, Section 6.6.1 "Determining Accessibility" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.6.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.6.1</a>
+4. *The Java Language Specification, Java SE 25*, Section 7.7 "Module Declarations" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7</a>
+5. *The Java Language Specification, Java SE 25*, Section 7.7.2 "Exported and Opened Packages" (`opens`: "access at run time, but not compile time", and reflective access) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7.2</a>
+6. *The Java Language Specification, Java SE 25*, Section 7.7.3 "Service Consumption" and Section 7.7.4 "Service Provision" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7.3</a>
+7. *The Java Language Specification, Java SE 25*, Section 7.7.5 "Unnamed Modules" (reads every observable module; exports and opens every package) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7.5" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7.5</a>
+8. JEP 261: Module System (JDK 9) — <a href="https://openjdk.org/jeps/261" target="_blank" rel="noopener noreferrer">https://openjdk.org/jeps/261</a>
+9. JEP 282: jlink: The Java Linker (JDK 9) — <a href="https://openjdk.org/jeps/282" target="_blank" rel="noopener noreferrer">https://openjdk.org/jeps/282</a>
+10. JEP 403: Strongly Encapsulate JDK Internals (JDK 17) — <a href="https://openjdk.org/jeps/403" target="_blank" rel="noopener noreferrer">https://openjdk.org/jeps/403</a>
+11. The `jlink` command, JDK 25 documentation ("assemble and optimize a set of modules and their dependencies into a custom runtime image") — <a href="https://docs.oracle.com/en/java/javase/25/docs/specs/man/jlink.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/specs/man/jlink.html</a>
+12. `java.util.ServiceLoader`, Java SE 25 API — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.html</a>
+13. `java.lang.module.ModuleFinder`, Java SE 25 API (`of`: automatic module names from `Automatic-Module-Name` or the JAR file name) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/module/ModuleFinder.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/module/ModuleFinder.html</a>
+14. The `jar` command, JDK 25 documentation — <a href="https://docs.oracle.com/en/java/javase/25/docs/specs/man/jar.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/specs/man/jar.html</a>
+15. `java.lang.module.ModuleDescriptor`, Java SE 25 API (an automatic module "is treated as if all packages are exported and open") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/module/ModuleDescriptor.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/module/ModuleDescriptor.html</a>
+16. `java.lang.Module`, Java SE 25 API ("All types that are not in a named module are members of their defining class loader's unnamed module") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Module.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Module.html</a>
+17. JEP 511: Module Import Declarations (JDK 25) — <a href="https://openjdk.org/jeps/511" target="_blank" rel="noopener noreferrer">https://openjdk.org/jeps/511</a>
+18. *The Java Language Specification, Java SE 25*, Section 7.5.5 "Single-Module-Import Declarations" ("A single-module-import declaration can be used in any source file") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.5.5" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.5.5</a>
+
+---
+
+<div style="border-left:4px solid #6d28d9;background:rgba(109,40,217,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
+
+🧪 **Predict, then check.**
+
+1. Given `package com.shop.model;` at the top of a file, predict which directory it must live in.
+2. If `com.shop.model.Order` has a `public` field and a package-private `validate()` method, predict which one a class in `com.shop.web` can access.
+3. For a module that declares only `exports com.shop.api;`, predict whether another module can use a `public` class in `com.shop.internal`, and which single line in `module-info.java` would change the answer.
+
+</div>
+
 <details>
-<summary>Answers to the 🧪 box at the end of this lesson (predict first, then open)</summary>
+<summary>Answers to the 🧪 box above (predict first, then open)</summary>
 
 **1. The directory for `package com.shop.model;`**
 
@@ -718,41 +753,6 @@ package com.shop.internal is not visible
 The one line in `module-info.java` that changes the answer is `exports com.shop.internal;` ([Section 3](#3-modules-module-infojava)).
 
 </details>
-
----
-
-## 📚 Sources
-
-1. *The Java Language Specification, Java SE 25*, Section 7.2 "Host Support for Modules and Packages" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.2</a>
-2. *The Java Language Specification, Java SE 25*, Section 7.5 "Import Declarations" (makes classes "available by their simple names") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.5" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.5</a>
-3. *The Java Language Specification, Java SE 25*, Section 6.6.1 "Determining Accessibility" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.6.1" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.6.1</a>
-4. *The Java Language Specification, Java SE 25*, Section 7.7 "Module Declarations" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7</a>
-5. *The Java Language Specification, Java SE 25*, Section 7.7.2 "Exported and Opened Packages" (`opens`: "access at run time, but not compile time", and reflective access) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7.2" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7.2</a>
-6. *The Java Language Specification, Java SE 25*, Section 7.7.3 "Service Consumption" and Section 7.7.4 "Service Provision" — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7.3" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7.3</a>
-7. *The Java Language Specification, Java SE 25*, Section 7.7.5 "Unnamed Modules" (reads every observable module; exports and opens every package) — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7.5" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7.5</a>
-8. JEP 261: Module System (JDK 9) — <a href="https://openjdk.org/jeps/261" target="_blank" rel="noopener noreferrer">https://openjdk.org/jeps/261</a>
-9. JEP 282: jlink: The Java Linker (JDK 9) — <a href="https://openjdk.org/jeps/282" target="_blank" rel="noopener noreferrer">https://openjdk.org/jeps/282</a>
-10. JEP 403: Strongly Encapsulate JDK Internals (JDK 17) — <a href="https://openjdk.org/jeps/403" target="_blank" rel="noopener noreferrer">https://openjdk.org/jeps/403</a>
-11. The `jlink` command, JDK 25 documentation ("assemble and optimize a set of modules and their dependencies into a custom runtime image") — <a href="https://docs.oracle.com/en/java/javase/25/docs/specs/man/jlink.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/specs/man/jlink.html</a>
-12. `java.util.ServiceLoader`, Java SE 25 API — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.html</a>
-13. `java.lang.module.ModuleFinder`, Java SE 25 API (`of`: automatic module names from `Automatic-Module-Name` or the JAR file name) — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/module/ModuleFinder.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/module/ModuleFinder.html</a>
-14. The `jar` command, JDK 25 documentation — <a href="https://docs.oracle.com/en/java/javase/25/docs/specs/man/jar.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/specs/man/jar.html</a>
-15. `java.lang.module.ModuleDescriptor`, Java SE 25 API (an automatic module "is treated as if all packages are exported and open") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/module/ModuleDescriptor.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/module/ModuleDescriptor.html</a>
-16. `java.lang.Module`, Java SE 25 API ("All types that are not in a named module are members of their defining class loader's unnamed module") — <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Module.html" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Module.html</a>
-17. JEP 511: Module Import Declarations (JDK 25) — <a href="https://openjdk.org/jeps/511" target="_blank" rel="noopener noreferrer">https://openjdk.org/jeps/511</a>
-18. *The Java Language Specification, Java SE 25*, Section 7.5.5 "Single-Module-Import Declarations" ("A single-module-import declaration can be used in any source file") — <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.5.5" target="_blank" rel="noopener noreferrer">https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.5.5</a>
-
----
-
-<div style="border-left:4px solid #6d28d9;background:rgba(109,40,217,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
-
-🧪 **Predict, then check.**
-
-1. Given `package com.shop.model;` at the top of a file, predict which directory it must live in.
-2. If `com.shop.model.Order` has a `public` field and a package-private `validate()` method, predict which one a class in `com.shop.web` can access.
-3. For a module that declares only `exports com.shop.api;`, predict whether another module can use a `public` class in `com.shop.internal`, and which single line in `module-info.java` would change the answer.
-
-</div>
 
 ## Your Turn
 
