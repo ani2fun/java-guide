@@ -38,15 +38,18 @@ This is the deep pass of [the `static` you've used on methods](/synapse/programm
 
 ## Table of contents
 
-1. [`static` fields are shared](#1-static-fields-are-shared)
-2. [`static` vs instance methods](#2-static-vs-instance-methods)
-3. [`static final` constants](#3-static-final-constants)
-4. [`static` initialization blocks](#4-static-initialization-blocks)
-5. [Instance initializers and the order of construction](#5-instance-initializers-and-the-order-of-construction)
-6. [Mental-model summary](#6-mental-model-summary)
-7. [Gotcha checklist](#7-gotcha-checklist)
-8. [Check yourself](#-check-yourself)
-9. [Sources](#-sources)
+- [`static` vs Instance — the Class vs the Object](#static-vs-instance--the-class-vs-the-object)
+  - [Table of contents](#table-of-contents)
+  - [1. `static` fields are shared](#1-static-fields-are-shared)
+  - [2. `static` vs instance methods](#2-static-vs-instance-methods)
+  - [3. `static final` constants](#3-static-final-constants)
+  - [4. `static` initialization blocks](#4-static-initialization-blocks)
+  - [5. Instance initializers and the order of construction](#5-instance-initializers-and-the-order-of-construction)
+  - [6. Mental-model summary](#6-mental-model-summary)
+  - [7. Gotcha checklist](#7-gotcha-checklist)
+  - [✅ Check yourself](#-check-yourself)
+  - [📚 Sources](#-sources)
+  - [Your Turn](#your-turn)
 
 ---
 
@@ -329,7 +332,7 @@ A class is initialized **lazily**, immediately before the first of these <a href
 - a `static` field of the class is assigned;
 - a `static` field of the class is read, and it is **not** a constant variable ([Section 3](#3-static-final-constants)).
 
-Initialization runs the `static` field initializers and `static` blocks in source order, exactly **once** per class <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 12.4.2">[7]</abbr></a>. Object construction happens per object, while class initialization happens once per class. The class that holds `main` is initialized before `main` starts <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.1.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 12.1.3">[8]</abbr></a>, so a `static` block in `Main` prints before `main`'s first line.
+During class initialization, Java sets up all `static` fields and runs any `static` blocks from top to bottom, in the exact order they appear in your code. Crucially, this happens **only once** per class <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 12.4.2">[7]</abbr></a>. Think of it this way: object construction happens every time you create a new instance, whereas class initialization is a one-time setup for the class itself. Because Java initializes the class holding `main` before actually starting `main` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.1.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 12.1.3">[8]</abbr></a>, any `static` block inside `Main` will execute—and print its output—before the very first line of `main` runs.
 
 **See it in action.** The single `static block ran` line proves the "once". `main` touched `Lookup` twice (`SQUARES[3]` and `SQUARES[4]`), yet the block ran only one time.
 
