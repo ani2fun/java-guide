@@ -36,7 +36,7 @@ This lesson takes a deeper pass at [concurrency basics](/synapse/programming-lan
 
 1. It explains what the compiler and the JVM *do*.
 2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
-3. 💡 **Earned rule** gives the decision heuristic, now justified rather than asserted, plus its cost.
+3. 💡 **Key Point** gives the decision heuristic, now justified rather than asserted, plus its cost.
 
 </div>
 
@@ -248,7 +248,7 @@ Since Java 19, an `ExecutorService` is also `AutoCloseable`. Its `close()` "invo
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Use an `ExecutorService` instead of raw `Thread`s. Submit tasks, collect results through `Future`, and shut down deliberately: `shutdown()` → `awaitTermination` → `shutdownNow()`, or `try`-with-resources. For CPU-bound work, size a fixed pool near the core count. For work that mostly *blocks*, don't tune a bigger pool — use [Section 4](#4-virtual-threads)'s virtual threads instead.
+💡 **Key Point.** Use an `ExecutorService` instead of raw `Thread`s. Submit tasks, collect results through `Future`, and shut down deliberately: `shutdown()` → `awaitTermination` → `shutdownNow()`, or `try`-with-resources. For CPU-bound work, size a fixed pool near the core count. For work that mostly *blocks*, don't tune a bigger pool — use [Section 4](#4-virtual-threads)'s virtual threads instead.
 
 The cost is owning the lifecycle, and unwrapping `ExecutionException`. The payoff is pooled, reusable threads, queued tasks, and exceptions that reach the caller instead of disappearing.
 
@@ -389,7 +389,7 @@ Each `merge` reads the old count and writes the new one in a single atomic step.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Use atomics (`AtomicInteger`, `AtomicLong`, `AtomicReference`) for single shared values, and concurrent collections (`ConcurrentHashMap`) for shared maps. Save `synchronized` for critical sections that span several steps.
+💡 **Key Point.** Use atomics (`AtomicInteger`, `AtomicLong`, `AtomicReference`) for single shared values, and concurrent collections (`ConcurrentHashMap`) for shared maps. Save `synchronized` for critical sections that span several steps.
 
 The cost is that atomics make only *individual* operations atomic, so compound logic needs `compareAndSet`, `updateAndGet`, `merge`, or a lock. The payoff is correctness without blocking, for the common case of one shared counter or reference.
 
@@ -580,7 +580,7 @@ It's the same map-vs-flatMap distinction you saw with [`map` and `flatMap` on st
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Use `CompletableFuture` to compose several asynchronous operations (calling services, combining results) without blocking between them. A plain `Future.get()` is fine for a single result you need right away. And use `thenCompose` whenever the next step returns a future.
+💡 **Key Point.** Use `CompletableFuture` to compose several asynchronous operations (calling services, combining results) without blocking between them. A plain `Future.get()` is fine for a single result you need right away. And use `thenCompose` whenever the next step returns a future.
 
 The cost is a richer API, plus careful exception handling (`exceptionally`, `handle`). The payoff is non-blocking pipelines that scale far better than a thread blocked at every step.
 
@@ -738,7 +738,7 @@ A virtual thread occupies a carrier OS thread only while it's executing. The mom
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Use virtual threads (one per task, through `newVirtualThreadPerTaskExecutor`) for high-concurrency *blocking* workloads: servers handling thousands of requests, or fan-out I/O. Write simple blocking code instead of callback chains.
+💡 **Key Point.** Use virtual threads (one per task, through `newVirtualThreadPerTaskExecutor`) for high-concurrency *blocking* workloads: servers handling thousands of requests, or fan-out I/O. Write simple blocking code instead of callback chains.
 
 The cost: they don't help CPU-bound work, and on JDK 21, blocking inside a monitor pins the carrier (there, use a `ReentrantLock` around blocking calls). The payoff is large: thread-per-request blocking code that scales to millions of concurrent tasks on a handful of cores.
 

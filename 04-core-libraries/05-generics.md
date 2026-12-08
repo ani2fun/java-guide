@@ -30,7 +30,7 @@ Every output below was produced by compiling and running the code on Java 25.
 
 1. It explains what the compiler and the JVM *do*.
 2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
-3. 💡 **Earned rule** gives the decision heuristic, now justified rather than asserted, plus its cost.
+3. 💡 **Key Point** gives the decision heuristic, now justified rather than asserted, plus its cost.
 
 </div>
 
@@ -146,7 +146,7 @@ javac compiled this with nothing more than a note: `Main.java uses unchecked or 
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Parameterize a container or wrapper with `<T>`, so its callers get type safety and never need a cast. Never write a raw type in new code.
+💡 **Key Point.** Parameterize a container or wrapper with `<T>`, so its callers get type safety and never need a cast. Never write a raw type in new code.
 
 The cost is a more abstract class definition, plus one restriction: `T` must be a reference type. `Box<int>` won't compile; only `Box<Integer>` will. The payoff is that misuse becomes a compile error instead of a run-time cast failure.
 
@@ -260,7 +260,7 @@ Main.java:8: error: incompatible types: Object cannot be converted to String
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Use a generic method when one algorithm applies across many types. Add a bound (`extends`) exactly when the body needs methods beyond `Object`'s. Let the compiler infer type arguments — but give it a declared type to infer from.
+💡 **Key Point.** Use a generic method when one algorithm applies across many types. Add a bound (`extends`) exactly when the body needs methods beyond `Object`'s. Let the compiler infer type arguments — but give it a declared type to infer from.
 
 The cost of a bound is that it narrows what callers may pass. The payoff is that the body can *do* something with `T` (compare it, call its interface's methods) while staying type-safe.
 
@@ -403,7 +403,7 @@ Since `List<Integer>` is not a `List<Number>`, `sum(ints)` won't compile. That's
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Use `? extends T` for parameters you only **read** from (producers), and `? super T` for parameters you only **write** to (consumers). That's PECS.
+💡 **Key Point.** Use `? extends T` for parameters you only **read** from (producers), and `? super T` for parameters you only **write** to (consumers). That's PECS.
 
 The cost is the wildcard syntax and its restriction: you can't add to a `? extends` list. The payoff is APIs that accept a whole family of related generic types, instead of one exact match.
 
@@ -520,7 +520,7 @@ Main.java:2: error: generic array creation
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Rely on generics for compile-time safety, but remember the run-time blind spot: the type argument doesn't exist there. That means no `instanceof List<String>` on an `Object`, and no `new T[]`.
+💡 **Key Point.** Rely on generics for compile-time safety, but remember the run-time blind spot: the type argument doesn't exist there. That means no `instanceof List<String>` on an `Object`, and no `new T[]`.
 
 The cost of erasure is these gaps, plus the "unchecked" warnings you get when you mix in raw types. The payoff is compatibility: generic code runs on the very same classes as code written before generics existed.
 

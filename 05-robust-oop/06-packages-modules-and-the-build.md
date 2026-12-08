@@ -34,7 +34,7 @@ These examples span *multiple files* and use the `javac`, `jar`, `java` and `jli
 
 1. It explains what the compiler and the JVM *do*.
 2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
-3. 💡 **Earned rule** gives the decision heuristic, now justified rather than asserted, plus its cost.
+3. 💡 **Key Point** gives the decision heuristic, now justified rather than asserted, plus its cost.
 
 </div>
 
@@ -114,7 +114,7 @@ Caused by: java.lang.ClassNotFoundException: com.example.util.Text
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Organize classes into packages by feature or layer, keep your source directories matching the package names, and let `javac -d` lay out the class files. Then run with the right classpath and the fully-qualified name.
+💡 **Key Point.** Organize classes into packages by feature or layer, keep your source directories matching the package names, and let `javac -d` lay out the class files. Then run with the right classpath and the fully-qualified name.
 
 - The cost: the directory discipline, plus getting the classpath right (a frequent cause of "could not find or load main class").
 - The payoff: namespaced, collision-free organization that scales from one file to thousands.
@@ -163,7 +163,7 @@ The compiler checks each access against both the member's modifier *and* the pac
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Make a package's intended API `public`, and keep everything else package-private (the default), so internals stay internal across the boundary.
+💡 **Key Point.** Make a package's intended API `public`, and keep everything else package-private (the default), so internals stay internal across the boundary.
 
 - The cost: thinking carefully about what belongs in the API.
 - The payoff: a package's surface is exactly what you marked `public`. But, as the next section shows, the classpath has a hole that this can't close.
@@ -252,7 +252,7 @@ This is called "strong encapsulation": the classpath's hole (public-but-internal
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Use modules when you ship a library or a large app, and you want to *enforce* its API surface and dependencies, not only document them.
+💡 **Key Point.** Use modules when you ship a library or a large app, and you want to *enforce* its API surface and dependencies, not only document them.
 
 - The cost is real friction: every dependency must be `requires`d, reflective and classpath tricks break, and much of the ecosystem still runs on the classpath.
 - The payoff: reliable, declared boundaries. For application code, the classpath is often fine; modules earn their keep in libraries and platforms.
@@ -365,7 +365,7 @@ A package can be exported, opened, both, or neither. Writing `opens com.lib.mode
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** `exports` the packages other modules compile against. `opens` only what a framework must reach by reflection, and prefer `opens … to` that framework's module.
+💡 **Key Point.** `exports` the packages other modules compile against. `opens` only what a framework must reach by reflection, and prefer `opens … to` that framework's module.
 
 - The cost: one more line to keep in step whenever a library starts using reflection.
 - The payoff: `private` stays private, except where you chose to open it.
@@ -456,7 +456,7 @@ Exception in thread "main" java.util.ServiceConfigurationError: com.greet.api.Gr
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Use a service when the consumer should work with whichever implementations happen to be installed: plug-ins, drivers, formats. Put the interface in its own exported module, `provides` in each implementation, and `uses` in the consumer.
+💡 **Key Point.** Use a service when the consumer should work with whichever implementations happen to be installed: plug-ins, drivers, formats. Put the interface in its own exported module, `provides` in each implementation, and `uses` in the consumer.
 
 - The cost: three modules instead of one, and a lookup that might find zero providers.
 - The payoff: you can add or remove an implementation only by changing the module path, without recompiling the consumer.
@@ -527,7 +527,7 @@ Automatic modules are the bridge for migration. By putting a library's JAR on th
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Classpath code lives in the unnamed module and sees everything — which is why it runs unchanged on modern JDKs. When a modular app needs a plain JAR, put it on the module path as an automatic module, and check its name with `jar --describe-module`.
+💡 **Key Point.** Classpath code lives in the unnamed module and sees everything — which is why it runs unchanged on modern JDKs. When a modular app needs a plain JAR, put it on the module path as an automatic module, and check its name with `jar --describe-module`.
 
 - The cost: automatic modules export everything, so they give you no encapsulation.
 - The payoff: you can modularize an application before all of its libraries are modular.
@@ -603,7 +603,7 @@ or the Gradle equivalent, `implementation("com.google.guava:guava:33.0.0-jre")` 
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Use `javac`, `jar` and `jlink` to understand what's going on under the hood, but use a build tool (Maven or Gradle) for any real project. Declare dependencies by coordinates, and let the tool handle resolution, compilation, and packaging.
+💡 **Key Point.** Use `javac`, `jar` and `jlink` to understand what's going on under the hood, but use a build tool (Maven or Gradle) for any real project. Declare dependencies by coordinates, and let the tool handle resolution, compilation, and packaging.
 
 - The cost: learning the tool and its conventions.
 - The payoff: reproducible builds with managed, transitive dependencies. Once you're past a couple of files, that's non-negotiable. [Testing, Tooling & Packaging](/synapse/programming-languages/java/advanced/testing-tooling-and-packaging) returns to build tools, alongside testing and shipping a runnable JAR.

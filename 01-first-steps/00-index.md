@@ -24,6 +24,6 @@ Every code block with a ▶ Run button is live — click it, change the code, an
 
 1. It explains what the compiler and the JVM are *actually doing*.
 2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
-3. 💡 **Earned rule** gives the decision heuristic, now justified rather than asserted, plus its cost.
+3. 💡 **Key Point** gives the decision heuristic, now justified rather than asserted, plus its cost.
 
 </div>

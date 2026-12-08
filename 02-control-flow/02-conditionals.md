@@ -35,7 +35,7 @@ Every output below was produced by compiling and running the code.
 
 1. It explains what the compiler and the JVM *do*.
 2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
-3. 💡 **Earned rule** gives the decision heuristic, now justified rather than asserted, plus its cost.
+3. 💡 **Key Point** gives the decision heuristic, now justified rather than asserted, plus its cost.
 
 </div>
 
@@ -199,7 +199,7 @@ full price
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Always use braces, even for a one-line body: `if (cond) { … }`. It costs you two extra characters.
+💡 **Key Point.** Always use braces, even for a one-line body: `if (cond) { … }`. It costs you two extra characters.
 
 The payoff: "what does this `if` control?" has one answer, the block. Without braces, the answer depends on where the semicolons fall and which `if` is nearest. That's how a guarded line and an always-run line end up looking identical.
 
@@ -313,7 +313,7 @@ This is the rule from [Variables & Primitive Types](/synapse/programming-languag
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** In an `else if` chain, order conditions from most specific (narrowest) to least, because the first match wins. End a chain that sets a variable with an `else`.
+💡 **Key Point.** In an `else if` chain, order conditions from most specific (narrowest) to least, because the first match wins. End a chain that sets a variable with an `else`.
 
 A misordered chain costs you a *silent* misclassification, not an error. When ranges overlap, read the chain as "first true wins", and put the tightest test on top.
 
@@ -444,7 +444,7 @@ Each `case` label must also be a **constant**: a literal, or a `final` variable 
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** End every `case` of a `switch` *statement* with `break` (or `return`) unless you deliberately want fall-through.
+💡 **Key Point.** End every `case` of a `switch` *statement* with `break` (or `return`) unless you deliberately want fall-through.
 
 This footgun is exactly what the colon-and-`break` form costs you. A forgotten `break` is silent and runs too much code. The arrow form in the next section gets rid of it.
 
@@ -592,7 +592,7 @@ An `int` can be more than `1` or `2`, and a `switch` *expression* must always pr
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Prefer arrow `switch` expressions when you're computing a value from one of several cases. They can't fall through, and the compiler checks exhaustiveness for you.
+💡 **Key Point.** Prefer arrow `switch` expressions when you're computing a value from one of several cases. They can't fall through, and the compiler checks exhaustiveness for you.
 
 The cost is that you must handle every case (or add a `default`). But that's the whole point: the compiler turns "I forgot a branch" from a run-time bug into a build error. Java 21 extends this to `sealed` types and pattern matching <a href="https://openjdk.org/jeps/441" target="_blank" rel="noopener noreferrer"><abbr title="JEP 441: Pattern Matching for switch (JDK 21)">[11]</abbr></a>, in [Sealed Classes & Pattern Matching](/synapse/programming-languages/java/robust-oop/sealed-classes-and-pattern-matching).
 
@@ -698,7 +698,7 @@ Main.java:6: error: bad operand types for binary operator '>='
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Reach for `?:` to choose between two *values* in one expression (`max = a > b ? a : b`), and `if` to choose between two *actions*. Put a ternary in parentheses whenever it sits inside a longer expression.
+💡 **Key Point.** Reach for `?:` to choose between two *values* in one expression (`max = a > b ? a : b`), and `if` to choose between two *actions*. Put a ternary in parentheses whenever it sits inside a longer expression.
 
 `?:` costs you readability. Nested ternaries (`a ? b : c ? d : e`) get unreadable fast. Keep each one to a single, simple choice, and use `if`/`else` or a `switch` expression for anything branchier.
 

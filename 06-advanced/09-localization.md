@@ -35,7 +35,7 @@ This lesson uses [nested classes](/synapse/programming-languages/java/robust-oop
 
 1. It explains what the library and the JVM *do*.
 2. **See it in action** shows a specific, runnable failure, so the trap is visible.
-3. 💡 **Earned rule** gives the decision heuristic, now justified rather than asserted, plus its cost.
+3. 💡 **Key Point** gives the decision heuristic, now justified rather than asserted, plus its cost.
 
 </div>
 
@@ -156,7 +156,7 @@ The wrong tag silently gave the empty locale. Every format built from it would u
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Build a locale with `Locale.of(language, country)`, a constant, or `forLanguageTag` with a hyphenated tag. If the tag came from outside the program, check after `forLanguageTag` that `getLanguage()` isn't empty.
+💡 **Key Point.** Build a locale with `Locale.of(language, country)`, a constant, or `forLanguageTag` with a hyphenated tag. If the tag came from outside the program, check after `forLanguageTag` that `getLanguage()` isn't empty.
 
 The cost is one extra check. The payoff is that a malformed tag fails where you can see it — not three calls later, as English text for a French reader.
 
@@ -350,7 +350,7 @@ JPY has 0 decimal places
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Format numbers for people with `NumberFormat` and the reader's locale. Store money as an amount *and* a currency code, and set the currency on the formatter. Parse numbers from people using the locale they typed in, and never compare formatted text against a string typed on a keyboard.
+💡 **Key Point.** Format numbers for people with `NumberFormat` and the reader's locale. Store money as an amount *and* a currency code, and set the currency on the formatter. Parse numbers from people using the locale they typed in, and never compare formatted text against a string typed on a keyboard.
 
 The cost is carrying a locale and a currency through the program. The payoff is that no reader ever sees `1,234` and reads a thousand when you meant one and a quarter.
 
@@ -462,7 +462,7 @@ Index 4 is the space. On JDK 17, the same program prints an ordinary space (U+00
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Show dates to people with `ofLocalizedDate`/`ofLocalizedDateTime` and their locale. Never parse localized output: it's meant for reading, and its exact characters change between JDK versions. Exchange dates between programs in ISO-8601.
+💡 **Key Point.** Show dates to people with `ofLocalizedDate`/`ofLocalizedDateTime` and their locale. Never parse localized output: it's meant for reading, and its exact characters change between JDK versions. Exchange dates between programs in ISO-8601.
 
 The cost is two formats per date, one for people and one for programs. The payoff is that a JDK upgrade can't break the data your program reads.
 
@@ -640,7 +640,7 @@ Goodbye
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Put every key in the base bundle, and only the differences in each language's bundle. Always pass the reader's locale to `getBundle`. And on a server, where the default locale belongs to the machine, use a no-fallback `Control`.
+💡 **Key Point.** Put every key in the base bundle, and only the differences in each language's bundle. Always pass the reader's locale to `getBundle`. And on a server, where the default locale belongs to the machine, use a no-fallback `Control`.
 
 The cost is a longer `getBundle` call. The payoff is that what a user reads depends on the user, not on where the program happens to be deployed.
 
@@ -754,7 +754,7 @@ English has two plural forms. Other languages have more, so each translation car
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Keep a whole sentence, with numbered placeholders, as a single bundle value — never build it from pieces with `+`. Write every apostrophe as `''`, give years the `#` style, and build the `MessageFormat` with the reader's locale.
+💡 **Key Point.** Keep a whole sentence, with numbered placeholders, as a single bundle value — never build it from pieces with `+`. Write every apostrophe as `''`, give years the `#` style, and build the `MessageFormat` with the reader's locale.
 
 The cost is escaping apostrophes by hand. The payoff is that a translator can reorder the sentence without touching the code.
 
@@ -801,7 +801,7 @@ false
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Decide who reads each piece of output. For a person, pass their locale. For a program — a file format, a log line, a key, a protocol — pass `Locale.ROOT` to `String.format`, `toUpperCase` and `toLowerCase`. Leave the default locale to code whose output nobody else reads.
+💡 **Key Point.** Decide who reads each piece of output. For a person, pass their locale. For a program — a file format, a log line, a key, a protocol — pass `Locale.ROOT` to `String.format`, `toUpperCase` and `toLowerCase`. Leave the default locale to code whose output nobody else reads.
 
 The cost is an extra argument on everyday calls. The payoff is a program that behaves the same in Ankara, Berlin and New York.
 

@@ -32,7 +32,7 @@ This builds directly on [methods](/synapse/programming-languages/java/control-fl
 
 1. It explains what the compiler and the JVM *do*.
 2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
-3. 💡 **Earned rule** gives the decision heuristic, now justified rather than asserted, plus its cost.
+3. 💡 **Key Point** gives the decision heuristic, now justified rather than asserted, plus its cost.
 
 </div>
 
@@ -226,7 +226,7 @@ To see the fields, print them: `r.width + " x " + r.height`. A later chapter sho
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Group a piece of data with the methods that operate on it into a class, and call instance methods through an object (`r.area()`).
+💡 **Key Point.** Group a piece of data with the methods that operate on it into a class, and call instance methods through an object (`r.area()`).
 
 This bundling costs you the ceremony of creating objects before you can use their behavior. The payoff is that an object carries its own data, so nobody has to hand a method the state it works on.
 
@@ -440,7 +440,7 @@ The class now has no constructor of its own, so javac added the default one, hen
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Use a constructor to guarantee that every new object starts in a valid state, with its required fields supplied at creation.
+💡 **Key Point.** Use a constructor to guarantee that every new object starts in a valid state, with its required fields supplied at creation.
 
 The cost is that declaring one constructor removes the default one. If some callers still need `new T()`, declare that no-argument constructor yourself. The payoff is that you can't create "an object with `width` set but `height` forgotten".
 
@@ -514,7 +514,7 @@ public class Main {
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** When a parameter shadows a field, qualify the field with `this.`: `this.width = width`.
+💡 **Key Point.** When a parameter shadows a field, qualify the field with `this.`: `this.width = width`.
 
 Reusing the field's name for the parameter costs you exactly this trap: a self-assignment that leaves fields at their defaults. The language allows it and javac stays silent, so make `this.` a habit in constructors and setters.
 
@@ -604,7 +604,7 @@ So `a.increment()` and `c.increment()` both ticked the *same* `count`, which end
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Reach for `new` whenever you need a distinct object. Assigning object variables aliases them. It doesn't copy the object.
+💡 **Key Point.** Reach for `new` whenever you need a distinct object. Assigning object variables aliases them. It doesn't copy the object.
 
 References cost you exactly this aliasing surprise: "I changed `c`, and `a` changed too". It's the same pass-by-value-of-a-reference effect you saw in [Methods](/synapse/programming-languages/java/control-flow/methods). [References, Equality & the Object Model](/synapse/programming-languages/java/classes-and-objects/references-equality-and-the-object-model) draws the full picture.
 

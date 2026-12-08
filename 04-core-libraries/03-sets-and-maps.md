@@ -39,7 +39,7 @@ This builds on [the Collections Framework](/synapse/programming-languages/java/c
 
 1. It explains what the compiler and the JVM *do*.
 2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
-3. 💡 **Earned rule** gives the decision heuristic, now justified rather than asserted, plus its cost.
+3. 💡 **Key Point** gives the decision heuristic, now justified rather than asserted, plus its cost.
 
 </div>
 
@@ -146,7 +146,7 @@ Exception in thread "main" java.lang.IllegalArgumentException: duplicate element
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Use a `Set` when you need uniqueness or fast membership tests: "have I seen this?", "is this allowed?". Reach for a `HashSet` by default. Use `Set.of` only for fixed values you know are distinct.
+💡 **Key Point.** Use a `Set` when you need uniqueness or fast membership tests: "have I seen this?", "is this allowed?". Reach for a `HashSet` by default. Use `Set.of` only for fixed values you know are distinct.
 
 The cost is losing order, plus a small overhead per element. The payoff is membership in constant time instead of the O(n) scan a `List.contains` does.
 
@@ -267,7 +267,7 @@ The fix is the one from [sorting a list](/synapse/programming-languages/java/cor
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Pick the implementation by the order you need:
+💡 **Key Point.** Pick the implementation by the order you need:
 
 - `HashSet` when order doesn't matter (fastest);
 - `TreeSet` when you need sorted iteration (O(log n), and the elements must be comparable);
@@ -410,7 +410,7 @@ Exception in thread "main" java.lang.NullPointerException: Cannot invoke "java.l
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Treat `Map.get` as possibly returning `null`. Use `getOrDefault(key, fallback)` or `containsKey` when a key may be absent, and never assign `get`'s result straight into a primitive. Walk a map through `entrySet()` when you need both keys and values.
+💡 **Key Point.** Treat `Map.get` as possibly returning `null`. Use `getOrDefault(key, fallback)` or `containsKey` when a key may be absent, and never assign `get`'s result straight into a primitive. Walk a map through `entrySet()` when you need both keys and values.
 
 The cost is a fallback value or an extra check. The payoff is no surprise `NullPointerException` from a lookup that missed.
 
@@ -481,7 +481,7 @@ The `getOrDefault(..., 0)` isn't decoration. It's the seed that makes the count 
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Count with `map.put(k, map.getOrDefault(k, 0) + 1)`. Once you have the method references of [Lambdas](/synapse/programming-languages/java/robust-oop/nested-and-anonymous-classes-and-lambdas), `merge(k, 1, Integer::sum)` does the same in one call.
+💡 **Key Point.** Count with `map.put(k, map.getOrDefault(k, 0) + 1)`. Once you have the method references of [Lambdas](/synapse/programming-languages/java/robust-oop/nested-and-anonymous-classes-and-lambdas), `merge(k, 1, Integer::sum)` does the same in one call.
 
 The `getOrDefault` form costs a little length. The payoff is that it works with only what you know so far, and it makes "the default for a new key" explicit.
 

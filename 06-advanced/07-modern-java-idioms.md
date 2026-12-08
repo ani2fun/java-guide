@@ -41,7 +41,7 @@ This lesson draws on the chapters [Core Libraries](/synapse/programming-language
 
 1. It explains what the compiler and the JVM *do*.
 2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
-3. 💡 **Earned rule** gives the decision heuristic, now justified rather than asserted, plus its cost.
+3. 💡 **Key Point** gives the decision heuristic, now justified rather than asserted, plus its cost.
 
 </div>
 
@@ -213,7 +213,7 @@ Compare this with the [inheritance](/synapse/programming-languages/java/robust-o
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Reach for `record` + `sealed` + pattern `switch` to model closed sets of structured data — results, events, AST nodes, protocol messages — and process them exhaustively. Leave out the `default`, so that a new case is a compile error rather than a silent wrong answer.
+💡 **Key Point.** Reach for `record` + `sealed` + pattern `switch` to model closed sets of structured data — results, events, AST nodes, protocol messages — and process them exhaustively. Leave out the `default`, so that a new case is a compile error rather than a silent wrong answer.
 
 - The cost: choosing this style over class polymorphism, and maintaining the `permits` list (which the compiler enforces).
 - The payoff: concise, immutable data, plus operations that the compiler proves complete. A whole class of "forgot a case" bugs disappears.
@@ -331,7 +331,7 @@ Exception in thread "main" java.lang.NumberFormatException: For input string: "a
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Return `Optional<T>` from methods that may find nothing. Build it with `ofNullable` at the boundaries, and consume it with `map`/`filter`/`orElse`. Keep `null` out of your domain logic.
+💡 **Key Point.** Return `Optional<T>` from methods that may find nothing. Build it with `ofNullable` at the boundaries, and consume it with `map`/`filter`/`orElse`. Keep `null` out of your domain logic.
 
 - The cost: wrapping and unwrapping, plus discipline about where `Optional` belongs (in return types, not fields).
 - The payoff: "absent" becomes a typed, composable case, instead of a run-time crash.
@@ -448,7 +448,7 @@ Main.java:9: error: incompatible types: Object cannot be converted to String
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Default to immutability for data you share or use as keys: `record`s, `final` fields, transform-by-new, and `List.copyOf` for any list you keep. Use `var` where the initializer makes the type obvious — and never with a bare diamond.
+💡 **Key Point.** Default to immutability for data you share or use as keys: `record`s, `final` fields, transform-by-new, and `List.copyOf` for any list you keep. Use `var` where the initializer makes the type obvious — and never with a bare diamond.
 
 - The cost: extra allocations and verbose deep updates (for immutability), and hidden types if you overuse `var`.
 - The payoff: data that's safe to share without defensive copies, and code with less ceremony.
@@ -528,7 +528,7 @@ Why does the composition work? Because the features share a common philosophy:
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Compose the modern features when you model and transform data: sealed records for data, pattern switches and streams for operations, and `Optional` for absence. Reach for classic object-oriented design (mutable state, inheritance) when behavior and identity dominate.
+💡 **Key Point.** Compose the modern features when you model and transform data: sealed records for data, pattern switches and streams for operations, and `Optional` for absence. Reach for classic object-oriented design (mutable state, inheritance) when behavior and identity dominate.
 
 - The cost: the judgment to know which paradigm fits.
 - The payoff: for the large class of data-shaped problems, modern Java is concise, immutable, and compiler-verified from end to end.

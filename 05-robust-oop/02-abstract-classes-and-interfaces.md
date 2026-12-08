@@ -34,7 +34,7 @@ Every output below was produced by compiling and running the code on Java 25.
 
 1. It explains what the compiler and the JVM *do*.
 2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
-3. 💡 **Earned rule** gives the decision heuristic, now justified rather than asserted, plus its cost.
+3. 💡 **Key Point** gives the decision heuristic, now justified rather than asserted, plus its cost.
 
 </div>
 
@@ -182,7 +182,7 @@ The message hints at both fixes: override `area()`, or declare `Triangle` `abstr
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Use an abstract class when subtypes share both a common type *and* some implementation or state, but a key operation (like `area()`) must differ per subtype.
+💡 **Key Point.** Use an abstract class when subtypes share both a common type *and* some implementation or state, but a key operation (like `area()`) must differ per subtype.
 
 - The cost: a class can extend only one abstract class (single inheritance).
 - The payoff: shared code plus an enforced contract. The compiler guarantees that no subclass forgets to implement the abstract methods.
@@ -278,7 +278,7 @@ The interface never wrote `public`, yet `draw()` is `public` anyway. The fix is 
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Define an interface to specify *what* a type can do, without dictating *how* or sharing state. Then program against it, so any implementer fits.
+💡 **Key Point.** Define an interface to specify *what* a type can do, without dictating *how* or sharing state. Then program against it, so any implementer fits.
 
 - The cost: a plain interface carries no implementation (until `default` methods, coming up next).
 - The payoff: a contract decoupled from any class. It's the foundation for swappable implementations, and for [lambdas](/synapse/programming-languages/java/robust-oop/nested-and-anonymous-classes-and-lambdas).
@@ -328,7 +328,7 @@ A `default` method adds the capability along with a fallback, so old implementer
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Use a `default` method to provide optional or derivable behavior on an interface — especially to extend an existing interface compatibly — while keeping the interface's core as abstract signatures.
+💡 **Key Point.** Use a `default` method to provide optional or derivable behavior on an interface — especially to extend an existing interface compatibly — while keeping the interface's core as abstract signatures.
 
 - The cost: an interface with many defaults drifts toward being an abstract class without state.
 - The payoff: interfaces that carry useful behavior, and can grow without breaking implementers.
@@ -459,7 +459,7 @@ Main.java:17: error: label(double,String) has private access in Temperature
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Put a helper that belongs with the type in a `static` interface method, and call it by the interface's name. Put code that several `default` methods share in a `private` method.
+💡 **Key Point.** Put a helper that belongs with the type in a `static` interface method, and call it by the interface's name. Put code that several `default` methods share in a `private` method.
 
 - The cost: you can never reach a `static` interface method through an implementer, so callers must name the interface.
 - The payoff: the contract stays small. Implementers and callers see only the abstract and `default` methods.
@@ -584,7 +584,7 @@ swimming and walking
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Reach for an interface (or several) when a type needs to play multiple roles, or when you want maximum decoupling. Reach for an abstract class when subtypes share state and implementation.
+💡 **Key Point.** Reach for an interface (or several) when a type needs to play multiple roles, or when you want maximum decoupling. Reach for an abstract class when subtypes share state and implementation.
 
 - The cost of interfaces: they can't hold instance state.
 - The payoff: a class can implement as many as it needs, freely modeling "is-a-kind-of-capability." That's why most Java APIs are built on interfaces, with abstract classes as an implementation convenience.

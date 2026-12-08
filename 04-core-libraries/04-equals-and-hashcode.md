@@ -35,7 +35,7 @@ Every output below was produced by compiling and running the code on Java 25.
 
 1. It explains what the compiler and the JVM *do*.
 2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
-3. 💡 **Earned rule** gives the decision heuristic, now justified rather than asserted, plus its cost.
+3. 💡 **Key Point** gives the decision heuristic, now justified rather than asserted, plus its cost.
 
 </div>
 
@@ -90,7 +90,7 @@ For non-`null` `x` and `y`, `Object.equals` returns `true` "if and only if `x` a
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Override `equals` when a class represents a *value* — a point, an amount of money, a name — and two instances with the same fields should count as equal. The default identity behavior is right only for objects whose identity *is* their meaning.
+💡 **Key Point.** Override `equals` when a class represents a *value* — a point, an amount of money, a name — and two instances with the same fields should count as equal. The default identity behavior is right only for objects whose identity *is* their meaning.
 
 The cost is writing and maintaining the method. The payoff is that equality means what your domain says it means, not "same allocation".
 
@@ -227,7 +227,7 @@ false
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Override `equals(Object o)` — with that exact signature, plus `@Override` — and compare the fields that define value equality. Guard the type with `instanceof`.
+💡 **Key Point.** Override `equals(Object o)` — with that exact signature, plus `@Override` — and compare the fields that define value equality. Guard the type with `instanceof`.
 
 The cost is some care with the signature and with the fields you include. The payoff is value semantics everywhere `.equals` is used — but only if you also fix `hashCode`, which is exactly what the next section insists on.
 
@@ -315,7 +315,7 @@ A hash collection finds an object in two steps: first it hashes to a bucket, the
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Whenever you override `equals`, override `hashCode` in the same change, so that equal objects always produce equal hashes. Never one without the other.
+💡 **Key Point.** Whenever you override `equals`, override `hashCode` in the same change, so that equal objects always produce equal hashes. Never one without the other.
 
 The cost is writing a second method. The cost of skipping it is a class that passes its `a.equals(b)` tests, yet silently corrupts every `HashSet` or `HashMap` it is used in.
 
@@ -435,7 +435,7 @@ This isn't a bug in `HashSet`. The `Set` API warns that its behavior "is not spe
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Generate `equals` and `hashCode` together, from the same fields — with `Objects.equals` and `Objects.hash`, or your IDE's generator — and keep them in sync whenever the fields change. Never change those fields while the object is in a hash collection. Better still, make them `final`.
+💡 **Key Point.** Generate `equals` and `hashCode` together, from the same fields — with `Objects.equals` and `Objects.hash`, or your IDE's generator — and keep them in sync whenever the fields change. Never change those fields while the object is in a hash collection. Better still, make them `final`.
 
 The cost is boilerplate that has to stay consistent. The payoff is correctness in every hash collection. And a [`record`](/synapse/programming-languages/java/core-libraries/enums-and-records) removes the cost entirely: it generates `equals`, `hashCode` and `toString` from its components, which are `final`.
 

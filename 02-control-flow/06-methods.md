@@ -30,7 +30,7 @@ This pulls together [conditionals](/synapse/programming-languages/java/control-f
 
 1. It explains what the compiler and the JVM *do*.
 2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
-3. 💡 **Earned rule** gives the decision heuristic, now justified rather than asserted, plus its cost.
+3. 💡 **Key Point** gives the decision heuristic, now justified rather than asserted, plus its cost.
 
 </div>
 
@@ -151,7 +151,7 @@ When `x` is `0`, neither `if` returns, so there's a path with no value to hand b
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Give each method one clear job, name it for that job, and make sure every path through a value-returning method ends in a `return`.
+💡 **Key Point.** Give each method one clear job, name it for that job, and make sure every path through a value-returning method ends in a `return`.
 
 The compiler's insistence costs you something: you must handle the cases you'd prefer to ignore (what *is* the sign of `0`?). The payoff: "this method forgot to return" can never reach run time.
 
@@ -220,7 +220,7 @@ Main.java:9: error: incompatible types: void cannot be converted to String
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Use `void` for methods that act (print, change something), and a real return type for methods that compute. Reach for an early `return` to handle edge cases first and keep the main logic unindented.
+💡 **Key Point.** Use `void` for methods that act (print, change something), and a real return type for methods that compute. Reach for an early `return` to handle edge cases first and keep the main logic unindented.
 
 The catch with early returns is that too many scattered ones can hide a method's flow. A guard or two at the top reads clearly. A dozen sprinkled throughout is harder to follow than a single structured path.
 
@@ -286,7 +286,7 @@ Two *different* methods may each use `x`, and two loops one after the other may 
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Declare each variable in the smallest block that needs it, and pass values in through parameters and out through `return`.
+💡 **Key Point.** Declare each variable in the smallest block that needs it, and pass values in through parameters and out through `return`.
 
 The cost is that nothing leaks out of a method on its own. That's also the payoff: you can read each method on its own, because nothing outside can touch its locals.
 
@@ -376,7 +376,7 @@ Both are `f()` with no parameters. Their signatures are identical, so the second
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Overload a name only when the methods do the *same conceptual thing* to different input types (`print(int)`, `print(String)`). Distinguish them by parameter list, never by return type alone.
+💡 **Key Point.** Overload a name only when the methods do the *same conceptual thing* to different input types (`print(int)`, `print(String)`). Distinguish them by parameter list, never by return type alone.
 
 Overloading costs you resolution surprises. With mixed argument types, the compiler may pick an overload you didn't expect, or refuse an ambiguous call. So keep overloads few, and keep their parameter types clearly distinct.
 
@@ -443,7 +443,7 @@ Write `log(String label, int... codes)`. A method may have at most one varargs p
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Use varargs when callers naturally pass a short, variable list of values. Treat the parameter as an array inside, and handle the empty case, because a caller may pass nothing.
+💡 **Key Point.** Use varargs when callers naturally pass a short, variable list of values. Treat the parameter as an array inside, and handle the empty case, because a caller may pass nothing.
 
 The catch is that overload resolution tries varargs *last* <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.12.2">[6]</abbr></a>. A fixed-parameter overload with a fitting type always wins over it.
 
@@ -537,7 +537,7 @@ The first `addOne(x)` computed `6` and threw it away. Only `x = addOne(x);` put 
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Treat primitive parameters as inputs only. To communicate a result, return it, and assign it at the call.
+💡 **Key Point.** Treat primitive parameters as inputs only. To communicate a result, return it, and assign it at the call.
 
 The cost is that a method can't have a primitive "out-parameter" the way some languages allow. The payoff is that a call can never secretly change your local numbers. Reading `addOne(x)`, you know `x` is unchanged unless you assign the result.
 
@@ -620,7 +620,7 @@ hi
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** A method can change the *contents* of an object you pass, but it can't change *which* object your variable points to. To hand back a different object, `return` it.
+💡 **Key Point.** A method can change the *contents* of an object you pass, but it can't change *which* object your variable points to. To hand back a different object, `return` it.
 
 This model costs you the very confusion shown here ("I reassigned it and nothing happened"). The payoff is one consistent rule: everything is passed by value. The reference/object distinction it forces you to see is the heart of [References, Equality & the Object Model](/synapse/programming-languages/java/classes-and-objects/references-equality-and-the-object-model).
 

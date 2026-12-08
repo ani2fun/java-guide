@@ -34,7 +34,7 @@ This lesson builds on [sorting a `List`](/synapse/programming-languages/java/cor
 
 1. It explains what the library and the JVM *do*.
 2. **See it in action** shows a specific, runnable failure, so the trap is visible.
-3. 💡 **Earned rule** gives the decision heuristic, now justified rather than asserted, plus its cost.
+3. 💡 **Key Point** gives the decision heuristic, now justified rather than asserted, plus its cost.
 
 </div>
 
@@ -171,7 +171,7 @@ The first `plusDays(7)` built `2024-03-22`, but nothing kept it — and the comp
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Use the `Local` types for what a calendar or a clock shows: a birthday, a shop's opening time, the date and time printed on a ticket. And always keep the value that a `plus` or `minus` method returns.
+💡 **Key Point.** Use the `Local` types for what a calendar or a clock shows: a birthday, a shop's opening time, the date and time printed on a ticket. And always keep the value that a `plus` or `minus` method returns.
 
 The cost of immutability is that assignment, every single time. The payoff is that a date you pass to a method, or store in a list, can never change underneath you.
 
@@ -299,7 +299,7 @@ true 31
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** For a repeating date (a bill, a subscription, a monthly report), count each occurrence from a fixed start with `start.plusMonths(n)`. Never step the previous result forward.
+💡 **Key Point.** For a repeating date (a bill, a subscription, a monthly report), count each occurrence from a fixed start with `start.plusMonths(n)`. Never step the previous result forward.
 
 The cost is keeping the start date around. The payoff is that a 31st stays a 31st in every month that has one.
 
@@ -417,7 +417,7 @@ The message names the missing unit: a date has no seconds. Adding a `Duration` t
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Use `Period` for amounts a calendar measures (a notice period, an age, "3 months free"). Use `Duration` for amounts a stopwatch measures (a timeout, a shift, a video's length). For a total count of a single unit, use `ChronoUnit.X.between`, not a `Period` getter.
+💡 **Key Point.** Use `Period` for amounts a calendar measures (a notice period, an age, "3 months free"). Use `Duration` for amounts a stopwatch measures (a timeout, a shift, a video's length). For a total count of a single unit, use `ChronoUnit.X.between`, not a `Period` getter.
 
 The cost is having to choose before you compute. The payoff is that a mismatch fails loudly with `Unsupported unit`, instead of quietly returning a plausible but wrong number.
 
@@ -588,7 +588,7 @@ Calendar.DECEMBER = 11
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Store and compare moments as `Instant`. Attach a `ZoneId` only to show a moment to a person, or to do calendar arithmetic in their place. A `LocalDateTime` becomes a moment only once you say *where*.
+💡 **Key Point.** Store and compare moments as `Instant`. Attach a `ZoneId` only to show a moment to a person, or to do calendar arithmetic in their place. A `LocalDateTime` becomes a moment only once you say *where*.
 
 The cost is a conversion at each edge of the program. The payoff is that two servers in different countries agree on what happened when.
 
@@ -677,7 +677,7 @@ The amount types split the same way. Adding `Period.ofDays(1)` gives 09:00, like
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** "Same time tomorrow" means `plusDays(1)` or a `Period`. "Exactly 24 hours from now" means `plusHours(24)` or a `Duration`. Be explicit about which one you mean, because they differ on two days a year.
+💡 **Key Point.** "Same time tomorrow" means `plusDays(1)` or a `Period`. "Exactly 24 hours from now" means `plusHours(24)` or a `Duration`. Be explicit about which one you mean, because they differ on two days a year.
 
 The cost is making that choice on every addition. The payoff is a reminder that fires at 09:00, and a timeout that lasts 24 hours — even on the days the clocks change.
 
@@ -825,7 +825,7 @@ A user typed 31 February, and `SMART` quietly turned it into 29 February. For in
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Use ISO-8601 (`toString` and `parse`) for anything a program reads. Use a pattern only for text that a person reads or types, and when you do, use:
+💡 **Key Point.** Use ISO-8601 (`toString` and `parse`) for anything a program reads. Use a pattern only for text that a person reads or types, and when you do, use:
 
 - `MM` for months and `HH` for 24-hour time;
 - `uuuu` or `yyyy`, never `YYYY`;

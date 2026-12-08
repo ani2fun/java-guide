@@ -40,7 +40,7 @@ This is the deep pass of [primitives](/synapse/programming-languages/java/first-
 
 1. It explains what the compiler and the JVM *do*.
 2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
-3. 💡 **Earned rule** gives the decision heuristic, now justified rather than asserted, plus its cost.
+3. 💡 **Key Point** gives the decision heuristic, now justified rather than asserted, plus its cost.
 
 </div>
 
@@ -127,7 +127,7 @@ A variable stores a fixed-size slot of bits. For a primitive, those bits are the
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Always ask "is this a value or a reference?". The answer tells you whether `=` (or a method call) makes an independent copy or shares an object.
+💡 **Key Point.** Always ask "is this a value or a reference?". The answer tells you whether `=` (or a method call) makes an independent copy or shares an object.
 
 References cost you the sharing surprise. The payoff is efficiency: passing a million-element array copies one address, not a million `int`s. Every trap in the rest of this lesson follows from this one distinction.
 
@@ -204,7 +204,7 @@ Your own classes start out the same way: two `new Box(7)` objects aren't `.equal
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Use `==` for primitives and for deliberate "same object?" checks. Never use it to compare the *contents* of two objects. For contents, use `.equals` on classes that define it (`String`, `Integer`), and `Arrays.equals` on arrays.
+💡 **Key Point.** Use `==` for primitives and for deliberate "same object?" checks. Never use it to compare the *contents* of two objects. For contents, use `.equals` on classes that define it (`String`, `Integer`), and `Arrays.equals` on arrays.
 
 Forget, and you get a comparison that's `false` for objects that mean the same thing, or, as the next sections show, `true` by accident.
 
@@ -261,7 +261,7 @@ Mix an `Integer` with an `int`, and `==` unboxes the `Integer` and compares numb
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Compare wrapper objects with `.equals`, and save `==` for primitives and identity.
+💡 **Key Point.** Compare wrapper objects with `.equals`, and save `==` for primitives and identity.
 
 The cost is vigilance. Boxing hides the boundary, so a passing small-value `==` test proves nothing. For objects, `.equals` is the comparison that means "same value". The String pool, coming next, works the same way.
 
@@ -325,7 +325,7 @@ true
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Compare string contents with `.equals` (or `.equalsIgnoreCase`), never with `==`.
+💡 **Key Point.** Compare string contents with `.equals` (or `.equalsIgnoreCase`), never with `==`.
 
 The pool's cost is that `==` passes in quick literal tests and fails on real strings. It's the Integer cache's trap in a different form, with the same lesson: `==` is identity, and `.equals` is meaning.
 
@@ -390,7 +390,7 @@ Comparing with `.equals` has the same sharp edge. `"hi".equals(s)` returns `fals
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Guard a reference before dereferencing when it might be `null`: `if (s != null && s.length() > 0)`. The [short-circuit `&&`](/synapse/programming-languages/java/control-flow/booleans-and-logic) skips the right side when `s` is `null`.
+💡 **Key Point.** Guard a reference before dereferencing when it might be `null`: `if (s != null && s.length() > 0)`. The [short-circuit `&&`](/synapse/programming-languages/java/control-flow/booleans-and-logic) skips the right side when `s` is `null`.
 
 `null` costs you constant vigilance, and it's the most common crash in Java. The typed alternative, which makes "might be absent" visible in the type, is `Optional`, covered in [Modern Java Idioms](/synapse/programming-languages/java/advanced/modern-java-idioms).
 
@@ -457,7 +457,7 @@ Reachability is about references, not about variables going quiet. As long as on
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Let objects go by letting references go. Keep variables in the smallest scope, and remove entries from long-lived collections when you're done with them. Never rely on *when* an object is collected.
+💡 **Key Point.** Let objects go by letting references go. Keep variables in the smallest scope, and remove entries from long-lived collections when you're done with them. Never rely on *when* an object is collected.
 
 Automatic memory management costs you control over the timing. The payoff is that there's no "use after delete" bug: an object you can still reach is never reclaimed.
 

@@ -35,7 +35,7 @@ Every output below was produced by compiling and running the code on Java 25.
 
 1. It explains what the compiler and the JVM *do*.
 2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
-3. 💡 **Earned rule** gives the decision heuristic, now justified rather than asserted, plus its cost.
+3. 💡 **Key Point** gives the decision heuristic, now justified rather than asserted, plus its cost.
 
 </div>
 
@@ -154,7 +154,7 @@ Exception in thread "main" java.lang.IllegalArgumentException: No enum constant 
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Use an enum for any value that comes from a fixed, known set — states, directions, days, modes — instead of `int` codes or `String`s. The cost is declaring the type. The payoff is type safety (no invalid values), readable names, and a `switch` that flags a forgotten case at compile time.
+💡 **Key Point.** Use an enum for any value that comes from a fixed, known set — states, directions, days, modes — instead of `int` codes or `String`s. The cost is declaring the type. The payoff is type safety (no invalid values), readable names, and a `switch` that flags a forgotten case at compile time.
 
 </div>
 
@@ -223,7 +223,7 @@ Main.java:10: error: enum classes may not be instantiated
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Put per-constant data and behavior *in* the enum (fields, a constructor, methods), rather than in external `switch`es keyed on the constant. The cost is a richer enum declaration. The payoff is that each constant is self-contained: to add or change one, there's a single place to edit.
+💡 **Key Point.** Put per-constant data and behavior *in* the enum (fields, a constructor, methods), rather than in external `switch`es keyed on the constant. The cost is a richer enum declaration. The payoff is that each constant is self-contained: to add or change one, there's a single place to edit.
 
 </div>
 
@@ -393,7 +393,7 @@ Now the caller's later `add` no longer reaches the record, and the list from the
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Use a record for any group of values that shouldn't change: coordinates, a name-and-email pair, a `Map` key. Validate in a compact constructor, and copy any mutable components there too.
+💡 **Key Point.** Use a record for any group of values that shouldn't change: coordinates, a name-and-email pair, a `Map` key. Validate in a compact constructor, and copy any mutable components there too.
 
 The cost is that a record's fields can't change, and a record can't extend a class. The payoff is a correct, concise value type, where a hand-written class would take dozens of lines of boilerplate.
 
@@ -465,7 +465,7 @@ Main.java:3: error: class is not allowed to extend sealed class: Shape (as it is
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Seal an interface or class when its subtypes are meant to be *closed and known*: shapes, syntax-tree nodes, result variants. Use records for the individual cases.
+💡 **Key Point.** Seal an interface or class when its subtypes are meant to be *closed and known*: shapes, syntax-tree nodes, result variants. Use records for the individual cases.
 
 The cost is listing the permitted types, and updating that list whenever you add one. The payoff is a closed family the compiler can reason about. That's what enables an exhaustive `switch` over the subtypes with no `default`, as you'll see in [Sealed Classes & Pattern Matching](/synapse/programming-languages/java/robust-oop/sealed-classes-and-pattern-matching).
 

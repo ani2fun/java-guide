@@ -30,7 +30,7 @@ This is the deep pass of [the `static` you've used on methods](/synapse/programm
 
 1. It explains what the compiler and the JVM *do*.
 2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
-3. 💡 **Earned rule** gives the decision heuristic, now justified rather than asserted, plus its cost.
+3. 💡 **Key Point** gives the decision heuristic, now justified rather than asserted, plus its cost.
 
 </div>
 
@@ -133,7 +133,7 @@ public class Main {
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Use a `static` field for state that belongs to the class as a whole (a counter, a shared cache, a registry). Use an instance field for anything that differs per object.
+💡 **Key Point.** Use a `static` field for state that belongs to the class as a whole (a counter, a shared cache, a registry). Use an instance field for anything that differs per object.
 
 `static` mutable state costs you through its sharing, because it acts as a global variable. Changes from anywhere show up everywhere, which makes it hard to reason about. It's also unsafe when several threads change it at once, a theme that comes back in [Concurrency: the Basics](/synapse/programming-languages/java/advanced/concurrency-the-basics).
 
@@ -208,7 +208,7 @@ Main.java:6: error: non-static variable id cannot be referenced from a static co
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Make a method `static` when it doesn't depend on any one object's state, like a utility that works purely from its arguments. Make it an instance method when it operates on `this` object's fields.
+💡 **Key Point.** Make a method `static` when it doesn't depend on any one object's state, like a utility that works purely from its arguments. Make it an instance method when it operates on `this` object's fields.
 
 Guess wrong, and you get a compile error the moment a static method reaches for instance state. The payoff is a signature that tells the truth: a `static` method visibly needs no object, so you can call it without making one.
 
@@ -276,7 +276,7 @@ Main.java:3: error: cannot assign a value to static final variable MAX
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Use `static final` for fixed, shared values: limits, conversion factors, configuration that never changes at run time. Name them in `UPPER_SNAKE_CASE` so readers know they're constants.
+💡 **Key Point.** Use `static final` for fixed, shared values: limits, conversion factors, configuration that never changes at run time. Name them in `UPPER_SNAKE_CASE` so readers know they're constants.
 
 For values that are truly fixed, this costs you nothing. The discipline is saving it for things that never vary. A `static final` that you later need to vary forces a redesign.
 
@@ -402,7 +402,7 @@ The JVM now marks the class as failed. Any later use of it throws `NoClassDefFou
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Use a `static` block for class-level setup that needs more than a literal, such as building a lookup table, validating configuration, or registering something. You can rely on its run-once, lazy-on-first-use timing.
+💡 **Key Point.** Use a `static` block for class-level setup that needs more than a literal, such as building a lookup table, validating configuration, or registering something. You can rely on its run-once, lazy-on-first-use timing.
 
 The catch is that the *moment* it runs is subtle: first use, not program start. A `static` block with side effects or ordering dependencies can surprise you, and a failure inside it breaks the whole class. Keep them simple.
 
@@ -500,7 +500,7 @@ When `a`'s initializer runs, `b` hasn't been set to `5` yet. Swap the two lines,
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Put object setup in the constructor. Reach for an instance block only for code that every constructor must share, and read a class's initializers top to bottom, the way the JVM runs them.
+💡 **Key Point.** Put object setup in the constructor. Reach for an instance block only for code that every constructor must share, and read a class's initializers top to bottom, the way the JVM runs them.
 
 Spread initializers across a class, and you pay with an order that's textual, not logical. Move a line, and you change what runs first. One constructor that does the setup keeps the order in one place.
 

@@ -34,7 +34,7 @@ This lesson ties together [shared references](/synapse/programming-languages/jav
 
 1. It explains what the compiler and the JVM *do*.
 2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
-3. 💡 **Earned rule** gives the decision heuristic, now justified rather than asserted, plus its cost.
+3. 💡 **Key Point** gives the decision heuristic, now justified rather than asserted, plus its cost.
 
 </div>
 
@@ -168,7 +168,7 @@ To run the task again, create a new `Thread`.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Create threads with a `Runnable`, `start()` each one exactly once, and use `join()` to wait for them.
+💡 **Key Point.** Create threads with a `Runnable`, `start()` each one exactly once, and use `join()` to wait for them.
 
 The cost is that coordination is now your job: without it, order and visibility between threads are undefined. The payoff is genuine parallelism. In practice, you'll rarely manage raw `Thread`s, because the [executors](/synapse/programming-languages/java/advanced/concurrency-high-level-and-virtual-threads) do it better — but the model here underlies all of them.
 
@@ -280,7 +280,7 @@ after it ends:    TERMINATED
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** When a program hangs, check each thread's state. `BLOCKED` means it's waiting for a lock that someone else holds; `WAITING` means it's waiting for another thread to act.
+💡 **Key Point.** When a program hangs, check each thread's state. `BLOCKED` means it's waiting for a lock that someone else holds; `WAITING` means it's waiting for another thread to act.
 
 The cost: a state is only a snapshot, and it may change the moment you read it. That's why the program above waits in a loop for each state, instead of reading it once. The payoff is a precise vocabulary for "stuck" — which you'll need for the next lesson's deadlocks.
 
@@ -356,7 +356,7 @@ sequenceDiagram
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Treat *any* unsynchronized access to shared mutable state from several threads as a bug — even if it seems to work.
+💡 **Key Point.** Treat *any* unsynchronized access to shared mutable state from several threads as a bug — even if it seems to work.
 
 The cost is a healthy pessimism about shared state. The payoff is that, by coordinating access, you avoid the hardest category of bug: nondeterministic corruption that slips past your tests. The next section shows how.
 
@@ -469,7 +469,7 @@ The code *looks* synchronized, yet it still loses updates. Locking is a discipli
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Guard every read and write of shared mutable state with synchronization on a *consistent* lock: a `synchronized` method or block, or one of the [higher-level tools](/synapse/programming-languages/java/advanced/concurrency-high-level-and-virtual-threads).
+💡 **Key Point.** Guard every read and write of shared mutable state with synchronization on a *consistent* lock: a `synchronized` method or block, or one of the [higher-level tools](/synapse/programming-languages/java/advanced/concurrency-high-level-and-virtual-threads).
 
 The cost is contention and less parallelism, because threads queue up at the lock. Holding several locks carelessly also risks deadlock, the subject of the next lesson. The payoff is correctness: atomic critical sections instead of silent corruption.
 
@@ -530,7 +530,7 @@ It's also why a shared flag without `volatile` or a lock can loop forever:
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Establish a happens-before relationship for *every* piece of state that threads share: `synchronized`, `volatile`, `start`/`join`, or the `java.util.concurrent` tools. That prevents lost updates, and it also guarantees visibility.
+💡 **Key Point.** Establish a happens-before relationship for *every* piece of state that threads share: `synchronized`, `volatile`, `start`/`join`, or the `java.util.concurrent` tools. That prevents lost updates, and it also guarantees visibility.
 
 The cost is that you have to think in happens-before edges, rather than "the variable has a value." The payoff is that your reads see the writes you depend on, instead of an older value.
 

@@ -32,7 +32,7 @@ This builds on the [primitive types](/synapse/programming-languages/java/first-s
 
 1. It explains what the compiler and the JVM *do*.
 2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
-3. 💡 **Earned rule** gives the decision heuristic, now justified rather than asserted, plus its cost.
+3. 💡 **Key Point** gives the decision heuristic, now justified rather than asserted, plus its cost.
 
 </div>
 
@@ -127,7 +127,7 @@ Main.java:6: error: incomparable types: boolean and int
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Conditions in Java are genuine `boolean`s. To ask "is this non-zero?", write the comparison: `count != 0` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.2.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 4.2.5">[1]</abbr></a>.
+💡 **Key Point.** Conditions in Java are genuine `boolean`s. To ask "is this non-zero?", write the comparison: `count != 0` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.2.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 4.2.5">[1]</abbr></a>.
 
 It costs you a few more characters than the bare `count`. The payoff: a whole family of C bugs, where a stray integer gets read as a truth value, can't happen. The compiler forbids the mix-up.
 
@@ -246,7 +246,7 @@ The line meant to ask "is `done` true?". Instead it *set* `done` to `true`, and 
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Use `==` to compare and `=` to assign. With numbers, the compiler stops the slip wherever a `boolean` is required.
+💡 **Key Point.** Use `==` to compare and `=` to assign. With numbers, the compiler stops the slip wherever a `boolean` is required.
 
 With a `boolean` variable it can't, so never compare one with `true` or `false`. Use the variable itself: `done`, or `!done` for "not done". Then there's no `==` to mistype.
 
@@ -392,7 +392,7 @@ The two forms agree for both ages. The `||` became `&&`, and each comparison fli
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Build conditions from `&&`, `||` and `!`. Write a range as two comparisons joined by `&&`. When you negate a compound test, De Morgan applies: `!(a && b)` means `!a || !b`.
+💡 **Key Point.** Build conditions from `&&`, `||` and `!`. Write a range as two comparisons joined by `&&`. When you negate a compound test, De Morgan applies: `!(a && b)` means `!a || !b`.
 
 Forget De Morgan, and you get a condition that looks negated but tests the wrong thing. When in doubt, wrap the whole expression in `!( … )` instead of distributing the `!` by hand.
 
@@ -498,7 +498,7 @@ true
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Use `&&` and `||` (not `&`/`|`) for conditions, and put the cheap, protective test first: `x != 0 && 10 / x > 0`. Keep updates such as `++n` out of conditions, so whether they run never depends on the left side.
+💡 **Key Point.** Use `&&` and `||` (not `&`/`|`) for conditions, and put the cheap, protective test first: `x != 0 && 10 / x > 0`. Keep updates such as `++n` out of conditions, so whether they run never depends on the left side.
 
 The catch is that order now matters. Short-circuiting protects the right side only when the guard is on the left. Get the order wrong, and the condition loses its protection and can still crash.
 
@@ -659,7 +659,7 @@ To test for NaN, call `Double.isNaN` <a href="https://docs.oracle.com/en/java/ja
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Parenthesise whenever `&&` and `||` mix, whenever `!` negates a comparison, and whenever a comparison sits inside a `+` chain. Never compare `double`s with `==`. Test that the difference is within a small tolerance (`Math.abs(a - b) < 1e-9`) instead.
+💡 **Key Point.** Parenthesise whenever `&&` and `||` mix, whenever `!` negates a comparison, and whenever a comparison sits inside a `+` chain. Never compare `double`s with `==`. Test that the difference is within a small tolerance (`Math.abs(a - b) < 1e-9`) instead.
 
 Trust `==` on floating-point, and you get a comparison that's *false* for values you consider equal, with no error to flag it. It's the same "silent wrong answer" hazard as [integer overflow](/synapse/programming-languages/java/first-steps/numbers-and-arithmetic), in a different disguise.
 

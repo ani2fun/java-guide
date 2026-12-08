@@ -33,7 +33,7 @@ This uses the [loops](/synapse/programming-languages/java/control-flow/loops) th
 
 1. It explains what the compiler and the JVM *do*.
 2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
-3. 💡 **Earned rule** gives the decision heuristic, now justified rather than asserted, plus its cost.
+3. 💡 **Key Point** gives the decision heuristic, now justified rather than asserted, plus its cost.
 
 </div>
 
@@ -223,7 +223,7 @@ The first loop assigned to a copy, as in [Loops](/synapse/programming-languages/
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Choose the form by what you know. Use a literal when you have the values up front. Use `new T[n]` when you'll fill the slots later, relying on the `0`/`false`/`null` defaults until you do. Print an array with `Arrays.toString`.
+💡 **Key Point.** Choose the form by what you know. Use a literal when you have the values up front. Use `new T[n]` when you'll fill the slots later, relying on the `0`/`false`/`null` defaults until you do. Print an array with `Arrays.toString`.
 
 The defaults have a cost: a slot you *forgot* to fill is silently `0`, not an error. So a half-initialized array looks like one full of `0`s.
 
@@ -282,7 +282,7 @@ Exception in thread "main" java.lang.ArrayIndexOutOfBoundsException: Index 3 out
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Index from `0` to `length - 1`. The last element is `a[a.length - 1]`, never `a[a.length]`.
+💡 **Key Point.** Index from `0` to `length - 1`. The last element is `a[a.length - 1]`, never `a[a.length]`.
 
 The price of run-time checking is that you find an out-of-range index late: when that line runs, often with real data. So when the index comes from a calculation or input, check it against `length` before you use it.
 
@@ -333,7 +333,7 @@ Walking backwards needs the index too. Start at the last index, `length - 1`, an
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Use the enhanced `for` when you only read each value. Use the classic `for` when you need the index: to modify a slot, walk backwards, or compare an element to its neighbour.
+💡 **Key Point.** Use the enhanced `for` when you only read each value. Use the classic `for` when you need the index: to modify a slot, walk backwards, or compare an element to its neighbour.
 
 Each choice has a cost. Reach for the index when you don't need it, and you bring back the off-by-one risk that the enhanced `for` removes. Use the enhanced `for` when you *do* need the index, and you can't write back.
 
@@ -431,7 +431,7 @@ Row `0` has four elements but row `1` has only one, so `jagged[1][1]` is out of 
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Treat a 2D array as rows that each have their own `length`. Iterate with `grid[i].length` per row, not one shared width. Reach for `new int[rows][cols]` when you want a rectangle.
+💡 **Key Point.** Treat a 2D array as rows that each have their own `length`. Iterate with `grid[i].length` per row, not one shared width. Reach for `new int[rows][cols]` when you want a rectangle.
 
 Assume every row is the same length, and you pay with exactly this per-row `ArrayIndexOutOfBoundsException`. It shows up only when you index a short row past its end.
 
@@ -547,7 +547,7 @@ Two arrays with equal contents are still two arrays. `Arrays.equals` compares th
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Use an array when the size is known and fixed. Reach for an `ArrayList`, in [The Collections Framework](/synapse/programming-languages/java/core-libraries/the-collections-framework), the moment the collection needs to grow or shrink. Copy with `Arrays.copyOf`, compare with `Arrays.equals`, and never with `=` or `==`.
+💡 **Key Point.** Use an array when the size is known and fixed. Reach for an `ArrayList`, in [The Collections Framework](/synapse/programming-languages/java/core-libraries/the-collections-framework), the moment the collection needs to grow or shrink. Copy with `Arrays.copyOf`, compare with `Arrays.equals`, and never with `=` or `==`.
 
 Force a growable problem onto an array, and you pay for allocate-and-copy over and over. Choose an array only when the size is truly fixed, and you pay for its fixed size only once, when you pick it.
 

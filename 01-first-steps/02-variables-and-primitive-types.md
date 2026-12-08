@@ -36,7 +36,7 @@ That word "directly" will matter later. Java has a second family of variable, th
 
 1. It explains what the compiler and the JVM *do*.
 2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
-3. 💡 **Earned rule** gives the decision heuristic, now justified rather than asserted, plus its cost.
+3. 💡 **Key Point** gives the decision heuristic, now justified rather than asserted, plus its cost.
 
 </div>
 
@@ -118,7 +118,7 @@ Main.java:3: error: cannot find symbol
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Declare before you assign, and declare *with a type*: `int age = 25;`. The cost is a few more keystrokes than in a language that creates variables on first use. The payoff: the compiler now knows `age`'s type, and it catches every later line that misuses it, at compile time.
+💡 **Key Point.** Declare before you assign, and declare *with a type*: `int age = 25;`. The cost is a few more keystrokes than in a language that creates variables on first use. The payoff: the compiler now knows `age`'s type, and it catches every later line that misuses it, at compile time.
 
 </div>
 
@@ -250,7 +250,7 @@ Main.java:5: error: incompatible types: String cannot be converted to int
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** A variable holds exactly its declared type, checked on every assignment. That way, a whole class of "wrong type of value" bugs gets caught before the program runs. The cost is rigidity: to turn text into a number, you have to convert it deliberately, using a method you'll meet in [Input and output](/synapse/programming-languages/java/first-steps/input-and-output).
+💡 **Key Point.** A variable holds exactly its declared type, checked on every assignment. That way, a whole class of "wrong type of value" bugs gets caught before the program runs. The cost is rigidity: to turn text into a number, you have to convert it deliberately, using a method you'll meet in [Input and output](/synapse/programming-languages/java/first-steps/input-and-output).
 
 </div>
 
@@ -485,7 +485,7 @@ Both parts matter. Split it into `final int n;` and `n = 100;`, and `n` is no lo
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Choose the type based on the range you need:
+💡 **Key Point.** Choose the type based on the range you need:
 
 - `int` for ordinary whole numbers, and `long` when they can pass 2147483647;
 - `double` for decimals;
@@ -605,7 +605,7 @@ The fix is the suffix: `float ratio = 0.5f;`, as in [Section 3](#3-the-eight-pri
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Write the literal in the form of the type you want: `L` for `long`, `f` for `float`, single quotes for `char`, double quotes for `String`. A plain integer is an `int`, and a plain decimal is a `double`. The cost of forgetting is a compile error like "integer number too large". But it's an honest error: it catches, at compile time, a mismatch that would otherwise turn into a wrong number at run time.
+💡 **Key Point.** Write the literal in the form of the type you want: `L` for `long`, `f` for `float`, single quotes for `char`, double quotes for `String`. A plain integer is an `int`, and a plain decimal is a `double`. The cost of forgetting is a compile error like "integer number too large". But it's an honest error: it catches, at compile time, a mismatch that would otherwise turn into a wrong number at run time.
 
 </div>
 
@@ -667,7 +667,7 @@ The error names `int`, even though you wrote `var`. That's the proof: `x`'s type
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Use `var` when the initializer already makes the type obvious (`var total = 0;`, `var name = "Ada";`). Keep the explicit type wherever naming it helps the reader. Its boundaries are its cost <a href="https://openjdk.org/jeps/286" target="_blank" rel="noopener noreferrer"><abbr title="JEP 286: Local-Variable Type Inference (JDK 10)">[10]</abbr></a>:
+💡 **Key Point.** Use `var` when the initializer already makes the type obvious (`var total = 0;`, `var name = "Ada";`). Keep the explicit type wherever naming it helps the reader. Its boundaries are its cost <a href="https://openjdk.org/jeps/286" target="_blank" rel="noopener noreferrer"><abbr title="JEP 286: Local-Variable Type Inference (JDK 10)">[10]</abbr></a>:
 
 - `var` needs an initializer on the same line; otherwise, the compiler has nothing to infer from.
 - The initializer must have a type: `var n = null;` fails with `cannot infer type for local variable n`.

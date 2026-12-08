@@ -32,7 +32,7 @@ Every output below was produced by compiling and running the code on Java 25.
 
 1. It explains what the compiler and the JVM *do*.
 2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
-3. 💡 **Earned rule** gives the decision heuristic, now justified rather than asserted, plus its cost.
+3. 💡 **Key Point** gives the decision heuristic, now justified rather than asserted, plus its cost.
 
 </div>
 
@@ -96,7 +96,7 @@ When code in a `try` throws, the JVM abandons the rest of the `try` block. It lo
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Wrap exactly the operation that can fail in a `try`, and `catch` the *specific* exception you can handle.
+💡 **Key Point.** Wrap exactly the operation that can fail in a `try`, and `catch` the *specific* exception you can handle.
 
 - The cost is extra structure, plus the temptation to over-catch.
 - The payoff: anticipated failures become recoverable events instead of crashes. The `catch`'s scope even documents which line was expected to fail.
@@ -186,7 +186,7 @@ The rule cuts the other way, too. A `catch` for a checked exception that its `tr
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Use checked exceptions for recoverable, expected conditions that a caller should consciously handle (a missing file, a network timeout). Use unchecked ones (`RuntimeException`) for programming errors (null, a bad argument, a bad index): those are bugs to fix, not cases to handle.
+💡 **Key Point.** Use checked exceptions for recoverable, expected conditions that a caller should consciously handle (a missing file, a network timeout). Use unchecked ones (`RuntimeException`) for programming errors (null, a bad argument, a bad index): those are bugs to fix, not cases to handle.
 
 - The cost is the famous friction of checked exceptions: they propagate up through every signature.
 - The payoff is that the compiler guarantees anticipated failures aren't silently ignored.
@@ -287,7 +287,7 @@ The fix: put the specific clause first, and the general one last.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Order `catch` clauses from specific to general. When two unrelated exceptions need the same handling, write one multi-catch clause instead of two identical bodies.
+💡 **Key Point.** Order `catch` clauses from specific to general. When two unrelated exceptions need the same handling, write one multi-catch clause instead of two identical bodies.
 
 - The cost: inside a multi-catch, `e` offers only what the types share, and you can't reassign it.
 - The payoff: one handler, no duplicated code, and a compiler that rejects clauses that could never run.
@@ -391,7 +391,7 @@ Read it from the top down. The first `at` line is where the exception was thrown
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** `throw` a *specific* exception type (a custom one when no standard type fits), and declare checked ones with `throws`. Extend `Exception` for conditions callers should handle, and `RuntimeException` for misuse and bugs.
+💡 **Key Point.** `throw` a *specific* exception type (a custom one when no standard type fits), and declare checked ones with `throws`. Extend `Exception` for conditions callers should handle, and `RuntimeException` for misuse and bugs.
 
 - The cost is a class per condition, plus the `throws` plumbing.
 - The payoff: failures that are named, catchable by type, and self-documenting — far better than error codes or a bare boolean return.
@@ -585,7 +585,7 @@ Think of it this way: the `try` has something ready to leave with, a value or an
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Put must-always-run cleanup in `finally`, and never `return` (or `throw`) from inside it. For cleanup at program exit, use a shutdown hook, since `System.exit` skips `finally`.
+💡 **Key Point.** Put must-always-run cleanup in `finally`, and never `return` (or `throw`) from inside it. For cleanup at program exit, use a shutdown hook, since `System.exit` skips `finally`.
 
 - The cost: `finally` runs on every path, so a misused one can mask the `try`'s outcome.
 - The payoff: cleanup that's guaranteed no matter how the block exits. For *resources*, the next section's tool is even cleaner.
@@ -843,7 +843,7 @@ Use your own `catch` to handle the error, and your own `finally` for cleanup unr
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Use `try`-with-resources for anything you must close — files, streams, sockets, connections, locks. Save a bare `finally` for cleanup that isn't an `AutoCloseable`.
+💡 **Key Point.** Use `try`-with-resources for anything you must close — files, streams, sockets, connections, locks. Save a bare `finally` for cleanup that isn't an `AutoCloseable`.
 
 - The cost: your resource type must implement `AutoCloseable`.
 - The payoff: guaranteed, correctly ordered, exception-safe cleanup, with none of the manual `finally` boilerplate. [I/O, Files & NIO.2](/synapse/programming-languages/java/advanced/io-files-and-nio2) uses it for real file I/O.

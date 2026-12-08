@@ -36,7 +36,7 @@ This lesson builds directly on [the primitive types](/synapse/programming-langua
 
 1. It explains what the compiler and the JVM *do*.
 2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
-3. 💡 **Earned rule** gives the decision heuristic, now justified rather than asserted, plus its cost.
+3. 💡 **Key Point** gives the decision heuristic, now justified rather than asserted, plus its cost.
 
 </div>
 
@@ -134,7 +134,7 @@ The last line is a sneak preview of [Section 2](#2-integer-division-truncates): 
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Use `%` for remainders and divisibility. When you need an always-non-negative "wrap" of a possibly-negative number, use `Math.floorMod`, which returns a non-negative result for a positive divisor. The cost of assuming `%` is mathematical modulo is an off-by-a-sign bug — one that appears exactly when the input goes negative.
+💡 **Key Point.** Use `%` for remainders and divisibility. When you need an always-non-negative "wrap" of a possibly-negative number, use `Math.floorMod`, which returns a non-negative result for a positive divisor. The cost of assuming `%` is mathematical modulo is an off-by-a-sign bug — one that appears exactly when the input goes negative.
 
 </div>
 
@@ -255,7 +255,7 @@ public class Main {
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Integer `/` truncates. To get a real quotient, make sure at least one operand is floating-point *before* the division runs.
+💡 **Key Point.** Integer `/` truncates. To get a real quotient, make sure at least one operand is floating-point *before* the division runs.
 
 The cost of forgetting is a silent wrong answer, rather than an error. `3.0` looks perfectly reasonable, which is exactly what makes this Java's most common arithmetic bug. The fix is the next section's job.
 
@@ -318,7 +318,7 @@ The parentheses force `7 / 2` to happen first (integer division → `3`), and on
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** To divide as real numbers, get a floating-point operand into the expression *before* the division: `(double) total / count`, not `(double) (total / count)`. The cost of casting is that **narrowing** casts (`(int) 3.9`) silently truncate. They throw information away on purpose — you're telling the compiler, "I accept the loss." That same silent loss, when it happens uninvited, is the next trap.
+💡 **Key Point.** To divide as real numbers, get a floating-point operand into the expression *before* the division: `(double) total / count`, not `(double) (total / count)`. The cost of casting is that **narrowing** casts (`(int) 3.9`) silently truncate. They throw information away on purpose — you're telling the compiler, "I accept the loss." That same silent loss, when it happens uninvited, is the next trap.
 
 </div>
 
@@ -498,7 +498,7 @@ public class Main {
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** When a value can pass 2147483647, use `long` (64 bits, up to 9223372036854775807). Make at least one operand a `long`, so the operation runs in 64 bits: `100000L * 100000` gives the correct `10000000000`. The cost of ignoring overflow is the most dangerous class of bug there is: a wrong number with nothing to flag it. When you need to be certain, `Math.multiplyExact` and `Math.addExact` **throw** instead of wrapping <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Math.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.lang.Math">[2]</abbr></a>:
+💡 **Key Point.** When a value can pass 2147483647, use `long` (64 bits, up to 9223372036854775807). Make at least one operand a `long`, so the operation runs in 64 bits: `100000L * 100000` gives the correct `10000000000`. The cost of ignoring overflow is the most dangerous class of bug there is: a wrong number with nothing to flag it. When you need to be certain, `Math.multiplyExact` and `Math.addExact` **throw** instead of wrapping <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Math.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.lang.Math">[2]</abbr></a>:
 
 </div>
 
@@ -571,7 +571,7 @@ NaN
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Treat `double` results as close, not exact: expect `0.30000000000000004`, and never rely on a `double` landing on an exact decimal. For money, count in whole cents with `long`, or use `java.math.BigDecimal`, which stores decimal digits exactly <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/math/BigDecimal.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.math.BigDecimal">[10]</abbr></a>. The cost is ceremony: you add two `BigDecimal` values with a method call, not with `+`.
+💡 **Key Point.** Treat `double` results as close, not exact: expect `0.30000000000000004`, and never rely on a `double` landing on an exact decimal. For money, count in whole cents with `long`, or use `java.math.BigDecimal`, which stores decimal digits exactly <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/math/BigDecimal.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.math.BigDecimal">[10]</abbr></a>. The cost is ceremony: you add two `BigDecimal` values with a method call, not with `+`.
 
 </div>
 
@@ -662,7 +662,7 @@ Main.java:5: error: incompatible types: possible lossy conversion from double to
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Let precedence and `Math` do the arithmetic, but remember that `Math.pow` and `Math.sqrt` return `double`. Assign their results to a `double`, or cast deliberately when you want an `int`, accepting the truncation. And reach for parentheses whenever the grouping isn't obvious at a glance: they cost nothing, and they prevent precedence surprises.
+💡 **Key Point.** Let precedence and `Math` do the arithmetic, but remember that `Math.pow` and `Math.sqrt` return `double`. Assign their results to a `double`, or cast deliberately when you want an `int`, accepting the truncation. And reach for parentheses whenever the grouping isn't obvious at a glance: they cost nothing, and they prevent precedence surprises.
 
 </div>
 

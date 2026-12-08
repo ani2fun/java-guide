@@ -31,7 +31,7 @@ This is a first pass. The model underneath "object" gets its full treatment in [
 
 1. It explains what the compiler and the JVM *do*.
 2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
-3. 💡 **Earned rule** gives the decision heuristic, now justified rather than asserted, plus its cost.
+3. 💡 **Key Point** gives the decision heuristic, now justified rather than asserted, plus its cost.
 
 </div>
 
@@ -107,7 +107,7 @@ Exception in thread "main" java.lang.StringIndexOutOfBoundsException: Index 3 ou
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Index strings from `0` to `length − 1`; `charAt(length)` is always off the end. An out-of-range position fails at *run time*, with an exception, rather than at compile time, because the compiler can't know the position in advance. When the position comes from a calculation, check it against `length()` first.
+💡 **Key Point.** Index strings from `0` to `length − 1`; `charAt(length)` is always off the end. An out-of-range position fails at *run time*, with an exception, rather than at compile time, because the compiler can't know the position in advance. When the position comes from a calculation, check it against `length()` first.
 
 </div>
 
@@ -224,7 +224,7 @@ To keep the new value, assign it: `greeting = greeting.toUpperCase();`. That lin
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Treat every String method as handing back a new value you must capture: `s = s.strip();`, not `s.strip();`. Immutability costs you this gotcha (a call that seems to do nothing), plus extra objects when you transform text over and over.
+💡 **Key Point.** Treat every String method as handing back a new value you must capture: `s = s.strip();`, not `s.strip();`. Immutability costs you this gotcha (a call that seems to do nothing), plus extra objects when you transform text over and over.
 
 The payoff is safety. A String you pass to other code can never be changed behind your back. That's what makes Strings dependable as constants, and as keys in the maps of [Sets and maps](/synapse/programming-languages/java/core-libraries/sets-and-maps).
 
@@ -323,7 +323,7 @@ public class Main {
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Check `indexOf`'s result against `-1` before you use it as a position. A method that returns a sentinel instead of throwing costs you a *delayed* failure.
+💡 **Key Point.** Check `indexOf`'s result against `-1` before you use it as a position. A method that returns a sentinel instead of throwing costs you a *delayed* failure.
 
 Nothing looks wrong at the `indexOf` call. You find out only later, when `-1` reaches code that can't handle it. `Optional`, covered in [Modern Java idioms](/synapse/programming-languages/java/advanced/modern-java-idioms), is the typed alternative to sentinel values.
 
@@ -407,7 +407,7 @@ Java
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** When you mix text and arithmetic with `+`, wrap the arithmetic in parentheses: `"sum: " + (1 + 2)`. This ordering trap is the price of `+` having two meanings.
+💡 **Key Point.** When you mix text and arithmetic with `+`, wrap the arithmetic in parentheses: `"sum: " + (1 + 2)`. This ordering trap is the price of `+` having two meanings.
 
 There's a second cost. Every `+` that executes while the program runs creates a new String <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.18.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.18.1">[3]</abbr></a>. So building long text with `+` inside a loop copies the text again on every step: O(N²) work for N pieces. `StringBuilder`, covered in [Strings in depth](/synapse/programming-languages/java/core-libraries/strings-in-depth), is the linear-time fix.
 
@@ -504,7 +504,7 @@ true
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Compare String *contents* with `.equals`, or `.equalsIgnoreCase` when case shouldn't matter. Save `==` for primitives and deliberate identity checks. The pool's cost is that `==` *looks* right in quick tests with literals, then fails on real, non-literal strings. Never let a passing literal test convince you `==` is correct for text.
+💡 **Key Point.** Compare String *contents* with `.equals`, or `.equalsIgnoreCase` when case shouldn't matter. Save `==` for primitives and deliberate identity checks. The pool's cost is that `==` *looks* right in quick tests with literals, then fails on real, non-literal strings. Never let a passing literal test convince you `==` is correct for text.
 
 This is one face of a deeper rule about objects. [References, equality and the object model](/synapse/programming-languages/java/classes-and-objects/references-equality-and-the-object-model) gives it the full treatment, and [Equals and hashCode](/synapse/programming-languages/java/core-libraries/equals-and-hashcode) covers the contract behind hash-based collections.
 

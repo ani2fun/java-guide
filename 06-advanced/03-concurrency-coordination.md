@@ -37,7 +37,7 @@ Thread scheduling is nondeterministic, so several outputs below vary from run to
 
 1. It explains what the compiler and the JVM *do*.
 2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
-3. 💡 **Earned rule** gives the decision heuristic, now justified rather than asserted, plus its cost.
+3. 💡 **Key Point** gives the decision heuristic, now justified rather than asserted, plus its cost.
 
 </div>
 
@@ -277,7 +277,7 @@ took 2
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** The guarded-block idiom is fixed: `synchronized` + `while (!condition) wait();` + `notifyAll()` after every state change that could make someone's condition true.
+💡 **Key Point.** The guarded-block idiom is fixed: `synchronized` + `while (!condition) wait();` + `notifyAll()` after every state change that could make someone's condition true.
 
 The cost: it's verbose, and easy to get subtly wrong (`if` vs `while`, `notify` vs `notifyAll`). Every waiter also wakes up to re-check, even when the change doesn't concern it. That's why the rest of this lesson exists.
 
@@ -379,7 +379,7 @@ That's what makes deadlock the cruelest concurrency bug: it passes tests for mon
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Establish a global **lock ordering**: give every lock a fixed rank, and have all threads, everywhere, acquire locks in rank order. Or never hold two locks at once.
+💡 **Key Point.** Establish a global **lock ordering**: give every lock a fixed rank, and have all threads, everywhere, acquire locks in rank order. Or never hold two locks at once.
 
 The cost: lock ordering is an invisible convention that no compiler enforces, so you have to document it and defend it in code review. That discipline is why experienced designs let a thread hold at most one lock.
 
@@ -581,7 +581,7 @@ after main unlocks, a writer gets in: true
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Reach for `ReentrantLock` when you need something `synchronized` can't do: timed or interruptible acquisition, fairness, or several conditions per lock. Reach for `ReentrantReadWriteLock` when reads far outnumber writes. Otherwise, prefer `synchronized`: it's shorter, and it can't leak an unreleased lock.
+💡 **Key Point.** Reach for `ReentrantLock` when you need something `synchronized` can't do: timed or interruptible acquisition, fairness, or several conditions per lock. Reach for `ReentrantReadWriteLock` when reads far outnumber writes. Otherwise, prefer `synchronized`: it's shorter, and it can't leak an unreleased lock.
 
 The cost of an explicit lock is the discipline: every `lock()` needs a `finally { unlock(); }`, forever.
 
@@ -761,7 +761,7 @@ The semaphore now allows 4 threads, not 3, and it never complained. And if you n
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Before you write a guarded block, check the shelf:
+💡 **Key Point.** Before you write a guarded block, check the shelf:
 
 - waiting for N completions is a latch;
 - bounding concurrent access is a semaphore;
@@ -875,7 +875,7 @@ In OpenJDK 25, `ArrayBlockingQueue` is a fixed ring buffer guarded by one `Reent
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Design concurrent programs as **stages connected by blocking queues**. Each thread owns its own data, and ownership *transfers* through the queue, instead of threads sharing structures under locks. Reach for raw `wait`/`notify` only when no tool on the shelf fits.
+💡 **Key Point.** Design concurrent programs as **stages connected by blocking queues**. Each thread owns its own data, and ownership *transfers* through the queue, instead of threads sharing structures under locks. Reach for raw `wait`/`notify` only when no tool on the shelf fits.
 
 The cost: a queue per stage adds hand-off latency, plus a capacity to tune. Too small, and it throttles; too large, and it hides problems and hoards memory. Shutdown also needs a protocol: poison pills, or the interruption that the [executors in the next lesson](/synapse/programming-languages/java/advanced/concurrency-high-level-and-virtual-threads) give you.
 

@@ -37,7 +37,7 @@ It gets its full treatment in [Generics](/synapse/programming-languages/java/cor
 
 1. It explains what the compiler and the JVM *do*.
 2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
-3. 💡 **Earned rule** gives the decision heuristic, now justified rather than asserted, plus its cost.
+3. 💡 **Key Point** gives the decision heuristic, now justified rather than asserted, plus its cost.
 
 </div>
 
@@ -133,7 +133,7 @@ Exception in thread "main" java.lang.UnsupportedOperationException
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Reach for a `List` whenever the number of elements isn't fixed up front, which is most of the time. Keep a bare array only when the size is truly fixed and you need raw speed or primitives without boxing. Use `List.of` for values that never change, and `new ArrayList<>(…)` for a list you'll edit.
+💡 **Key Point.** Reach for a `List` whenever the number of elements isn't fixed up front, which is most of the time. Keep a bare array only when the size is truly fixed and you need raw speed or primitives without boxing. Use `List.of` for values that never change, and `new ArrayList<>(…)` for a list you'll edit.
 
 A `List` costs you the boxing of primitives (next section) and a little overhead per element. The payoff is growth, a rich API, and a real `toString`.
 
@@ -236,7 +236,7 @@ public class Main {
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Write `List<Integer>`, and let boxing do the conversions. With a `List<Integer>`, remove by value with `remove(Integer.valueOf(x))` or `remove((Integer) x)`, never a bare `remove(x)`, which means *index*. Keep `null` out of a list you'll unbox.
+💡 **Key Point.** Write `List<Integer>`, and let boxing do the conversions. With a `List<Integer>`, remove by value with `remove(Integer.valueOf(x))` or `remove((Integer) x)`, never a bare `remove(x)`, which means *index*. Keep `null` out of a list you'll unbox.
 
 The cost is one object per number and one overload to remember. The payoff is every collection in the library, for numbers too.
 
@@ -305,7 +305,7 @@ At run time, the actual implementation's methods run. [Inheritance & Polymorphis
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Declare variables, parameters, and return types with the **interface** (`List`, `Collection`), and name the implementation only at construction.
+💡 **Key Point.** Declare variables, parameters, and return types with the **interface** (`List`, `Collection`), and name the implementation only at construction.
 
 The cost is giving up implementation-specific methods, which you rarely need. The payoff is that the implementation becomes a decision you can revisit for performance without touching the code that uses it.
 
@@ -425,7 +425,7 @@ public class Main {
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Never `add` or `remove` on a collection while a for-each is walking it, even when no exception appears. To delete during a pass, use an explicit `Iterator` and its `remove()`. Once you have [lambdas](/synapse/programming-languages/java/robust-oop/nested-and-anonymous-classes-and-lambdas), `removeIf` does the same in one call.
+💡 **Key Point.** Never `add` or `remove` on a collection while a for-each is walking it, even when no exception appears. To delete during a pass, use an explicit `Iterator` and its `remove()`. Once you have [lambdas](/synapse/programming-languages/java/robust-oop/nested-and-anonymous-classes-and-lambdas), `removeIf` does the same in one call.
 
 The fail-fast check costs you a for-each that can't mutate. The payoff is that most "modified mid-iteration" bugs throw loudly instead of silently corrupting the traversal.
 
@@ -578,7 +578,7 @@ public class Main {
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Sort with `list.sort(…)` or `Collections.sort(…)`. Use natural order for numbers and strings, and a `Comparator` for any other order. Give a class a natural ordering with `Comparable` when it has one obvious order.
+💡 **Key Point.** Sort with `list.sort(…)` or `Collections.sort(…)`. Use natural order for numbers and strings, and a `Comparator` for any other order. Give a class a natural ordering with `Comparable` when it has one obvious order.
 
 The catch is that `String`'s natural order isn't dictionary order: capitals sort first. For orders built on the fly, such as "by name, then by score", [lambdas](/synapse/programming-languages/java/robust-oop/nested-and-anonymous-classes-and-lambdas) make a `Comparator` in one line.
 
@@ -663,7 +663,7 @@ Exception in thread "main" java.util.NoSuchElementException
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** For a stack or a queue, declare a `Deque` and create an `ArrayDeque`. Use `poll` and `peek` when empty is normal, and check for `null`. Use `pop` when empty is a bug that should throw.
+💡 **Key Point.** For a stack or a queue, declare a `Deque` and create an `ArrayDeque`. Use `poll` and `peek` when empty is normal, and check for `null`. Use `pop` when empty is a bug that should throw.
 
 You may run into the old `Stack` class. Its API says a `Deque` "should be used in preference to this class" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Stack.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Stack">[17]</abbr></a>.
 
@@ -693,7 +693,7 @@ The choice is about *cost*, not behavior.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Default to `ArrayList` for a list, and to `ArrayDeque` for a stack or a queue. Reach for `LinkedList` only when you insert and remove in the middle through an iterator, or need a queue that holds `null`.
+💡 **Key Point.** Default to `ArrayList` for a list, and to `ArrayDeque` for a stack or a queue. Reach for `LinkedList` only when you insert and remove in the middle through an iterator, or need a queue that holds `null`.
 
 A wrong choice costs you speed, never correctness: all three give the same results through their interfaces.
 

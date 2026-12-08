@@ -44,7 +44,7 @@ On your own machine, `Scanner(System.in)` pauses and waits for you to type.
 
 1. It explains what the compiler and the JVM *do*.
 2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
-3. 💡 **Earned rule** gives the decision heuristic, now justified rather than asserted, plus its cost.
+3. 💡 **Key Point** gives the decision heuristic, now justified rather than asserted, plus its cost.
 
 </div>
 
@@ -141,7 +141,7 @@ public class Main {
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Match each specifier to its value's type: `%d` for whole numbers, `%f` for decimals, `%s` for anything. Use `%.Nf` to fix the number of decimals, `%n` for line breaks, and `%%` for a percent sign. The price of `printf`'s power is that mismatches are *run-time* errors. The compiler doesn't check format strings against their arguments, so a wrong `%d`/`%s` shows up only when that line runs.
+💡 **Key Point.** Match each specifier to its value's type: `%d` for whole numbers, `%f` for decimals, `%s` for anything. Use `%.Nf` to fix the number of decimals, `%n` for line breaks, and `%%` for a percent sign. The price of `printf`'s power is that mismatches are *run-time* errors. The compiler doesn't check format strings against their arguments, so a wrong `%d`/`%s` shows up only when that line runs.
 
 </div>
 
@@ -255,7 +255,7 @@ The source is empty, so `nextLine()` has nothing to return, and it throws `NoSuc
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Create one Scanner over `System.in` for real input, and point one at a String only to demo or test. The catch is that a Scanner assumes input exists: read past the end, and it throws. A robust program checks `hasNextLine()` or `hasNextInt()` first. You'll write that guard once you have [conditionals](/synapse/programming-languages/java/control-flow/conditionals).
+💡 **Key Point.** Create one Scanner over `System.in` for real input, and point one at a String only to demo or test. The catch is that a Scanner assumes input exists: read past the end, and it throws. A robust program checks `hasNextLine()` or `hasNextInt()` first. You'll write that guard once you have [conditionals](/synapse/programming-languages/java/control-flow/conditionals).
 
 </div>
 
@@ -360,7 +360,7 @@ age=36 name=[Ada]
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** `nextInt` and `nextDouble` read a *token* and leave the rest of the line, line break included, unread. When you mix them with `nextLine`, consume that leftover line break first. This trap is the price of Scanner's token model. Whenever a `nextLine()` after a `nextInt()` comes back empty, this is why.
+💡 **Key Point.** `nextInt` and `nextDouble` read a *token* and leave the rest of the line, line break included, unread. When you mix them with `nextLine`, consume that leftover line break first. This trap is the price of Scanner's token model. Whenever a `nextLine()` after a `nextInt()` comes back empty, this is why.
 
 </div>
 
@@ -457,7 +457,7 @@ public class Main {
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Structure interactive programs as read → convert → compute → output. Read numbers *as numbers* (`nextInt`/`nextDouble`), or convert held text with `Integer.parseInt`, so `+` stays arithmetic. Keep numbers as text and convert late, and you pay with the concatenation bug. Convert at the boundary, where the text comes in.
+💡 **Key Point.** Structure interactive programs as read → convert → compute → output. Read numbers *as numbers* (`nextInt`/`nextDouble`), or convert held text with `Integer.parseInt`, so `+` stays arithmetic. Keep numbers as text and convert late, and you pay with the concatenation bug. Convert at the boundary, where the text comes in.
 
 </div>
 
@@ -520,7 +520,7 @@ Both `nextInt` and `Integer.parseInt` validate as they parse. If the characters 
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Convert at the boundary, and assume conversion *can* fail on real input. Unhandled bad input costs you a crash right at the parse, and everything after it gets skipped. Recovering gracefully, by asking again instead of crashing, takes `try`/`catch`, which [Exceptions](/synapse/programming-languages/java/robust-oop/exceptions) teaches. For now, know that it happens, and where.
+💡 **Key Point.** Convert at the boundary, and assume conversion *can* fail on real input. Unhandled bad input costs you a crash right at the parse, and everything after it gets skipped. Recovering gracefully, by asking again instead of crashing, takes `try`/`catch`, which [Exceptions](/synapse/programming-languages/java/robust-oop/exceptions) teaches. For now, know that it happens, and where.
 
 </div>
 

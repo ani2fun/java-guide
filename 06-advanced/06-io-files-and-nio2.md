@@ -36,7 +36,7 @@ This lesson uses [streams](/synapse/programming-languages/java/advanced/function
 
 1. It explains what the compiler and the JVM *do*.
 2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
-3. 💡 **Earned rule** gives the decision heuristic, now justified rather than asserted, plus its cost.
+3. 💡 **Key Point** gives the decision heuristic, now justified rather than asserted, plus its cost.
 
 </div>
 
@@ -158,7 +158,7 @@ Exception in thread "main" java.nio.file.NoSuchFileException: does-not-exist.txt
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Use NIO.2 (`Path` + `Files`) for file work: it's concise, it manages resources for you, and it gives precise exceptions. Reach for raw streams only when you need fine-grained control.
+💡 **Key Point.** Use NIO.2 (`Path` + `Files`) for file work: it's concise, it manages resources for you, and it gives precise exceptions. Reach for raw streams only when you need fine-grained control.
 
 The cost is handling `IOException`, since file I/O can fail — through missing files, permissions or full disks. The payoff is one-line reads and writes, instead of the open-read-close-in-`finally` boilerplate of the old `java.io` API.
 
@@ -202,7 +202,7 @@ banana
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Use `readAllLines`/`readString` for files that fit comfortably in memory (configuration, small data), and the streaming `Files.lines` for large ones.
+💡 **Key Point.** Use `readAllLines`/`readString` for files that fit comfortably in memory (configuration, small data), and the streaming `Files.lines` for large ones.
 
 The cost of the eager methods is memory in proportion to the file's size. The payoff is simplicity: a whole file as a `String` or a `List`, whenever you can afford to hold it.
 
@@ -255,7 +255,7 @@ Crucially, the stream sits in a `try`-with-resources. It's backed by an *open fi
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Read "stream" by its package. `java.util.stream.Stream` is the functional pipeline (`map`/`filter`/`collect`), while `java.io` streams are byte channels. Close `Files.lines`, and any other resource-backed stream, with `try`-with-resources.
+💡 **Key Point.** Read "stream" by its package. `java.util.stream.Stream` is the functional pipeline (`map`/`filter`/`collect`), while `java.io` streams are byte channels. Close `Files.lines`, and any other resource-backed stream, with `try`-with-resources.
 
 The cost is the terminology overhead. The payoff is that `Files.lines` brings the whole Stream API to a file, processing even huge files lazily without loading them.
 
@@ -334,7 +334,7 @@ Exception in thread "main" java.nio.charset.MalformedInputException: Input lengt
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** For text, use character I/O with an explicit charset — UTF-8, unless a file format says otherwise. For binary data, use byte I/O (`readAllBytes`, `InputStream`).
+💡 **Key Point.** For text, use character I/O with an explicit charset — UTF-8, unless a file format says otherwise. For binary data, use byte I/O (`readAllBytes`, `InputStream`).
 
 The cost is being deliberate about encoding at every boundary. The payoff is text that doesn't silently change when it crosses to another machine or file format.
 
@@ -492,7 +492,7 @@ It's the same two million `read()` calls, but about 50 times faster with a buffe
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Wrap raw file streams, readers and writers in their buffered forms, or use `Files.newBufferedReader`/`newBufferedWriter`. Read text line by line with `readLine()` until it returns `null`.
+💡 **Key Point.** Wrap raw file streams, readers and writers in their buffered forms, or use `Files.newBufferedReader`/`newBufferedWriter`. Read text line by line with `readLine()` until it returns `null`.
 
 The cost is one more wrapper, plus remembering that a `BufferedWriter` holds onto data until it's flushed or closed (`try`-with-resources closes it). The payoff is I/O that doesn't crawl along one system call at a time.
 
@@ -545,7 +545,7 @@ walk: src/app/Main.java
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Use `Files.list` for one level and `Files.walk` for a whole tree, always inside `try`-with-resources, and sort whenever order matters.
+💡 **Key Point.** Use `Files.list` for one level and `Files.walk` for a whole tree, always inside `try`-with-resources, and sort whenever order matters.
 
 The cost is that `walk` visits everything below the root, which could be millions of entries; pass a maximum depth, as in `Files.walk(dir, 2)`, to limit it. The payoff is a directory tree as an ordinary stream, ready for `filter` and `map`.
 
@@ -682,7 +682,7 @@ The constructor ran twice: once for `new Point(3, 4)`, and once during `readObje
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Use Java serialization only between programs you trust, for classes you control. Mark fields that must not be saved as `transient`, declare a `serialVersionUID`, and prefer records, whose constructor checks run again on the way in.
+💡 **Key Point.** Use Java serialization only between programs you trust, for classes you control. Mark fields that must not be saved as `transient`, declare a `serialVersionUID`, and prefer records, whose constructor checks run again on the way in.
 
 The cost of serialization is its security and versioning traps. The payoff is a whole object graph saved and restored in only two calls.
 

@@ -32,7 +32,7 @@ This builds on [classes and objects](/synapse/programming-languages/java/classes
 
 1. It explains what the compiler and the JVM *do*.
 2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
-3. 💡 **Earned rule** gives the decision heuristic, now justified rather than asserted, plus its cost.
+3. 💡 **Key Point** gives the decision heuristic, now justified rather than asserted, plus its cost.
 
 </div>
 
@@ -111,7 +111,7 @@ The compiler rejects `acct.balance` because `balance` is `private` to `Account`,
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Make fields `private` by default, and expose behavior, not data.
+💡 **Key Point.** Make fields `private` by default, and expose behavior, not data.
 
 The cost is the extra code for accessor methods on the data you *do* want to share. The payoff: the ways to touch a field shrink from "everywhere" to "the few methods in this class". That's what makes the next section's invariants enforceable.
 
@@ -223,7 +223,7 @@ The guard in `deposit` worked, yet the account is still invalid, because `new Ac
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Expose mutation through methods that validate, not through public fields, and validate in the constructor as well. Then the invariants get checked at the few places where state changes.
+💡 **Key Point.** Expose mutation through methods that validate, not through public fields, and validate in the constructor as well. Then the invariants get checked at the few places where state changes.
 
 The cost is more code than a public field: a getter and a guarded setter in place of a bare variable. The payoff is that "an account can't break its rules" is enforced by construction, not by hoping every caller behaves.
 
@@ -309,7 +309,7 @@ A top-level class itself can be only `public` or package-private. `private class
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Default to `private`, and widen only as far as a real collaborator needs:
+💡 **Key Point.** Default to `private`, and widen only as far as a real collaborator needs:
 
 - package-private for same-package helpers;
 - `protected` for what subclasses must reach;
@@ -470,7 +470,7 @@ Now the object owns an array that no one else can reach, and the caller's change
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Make a class immutable whenever you can, especially for values you'll share:
+💡 **Key Point.** Make a class immutable whenever you can, especially for values you'll share:
 
 - `private final` fields;
 - no setters;

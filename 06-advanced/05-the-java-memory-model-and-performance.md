@@ -34,7 +34,7 @@ This lesson takes a deeper pass at [happens-before](/synapse/programming-languag
 
 1. It explains what the compiler and the JVM *do*.
 2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
-3. 💡 **Earned rule** gives the decision heuristic, now justified rather than asserted, plus its cost.
+3. 💡 **Key Point** gives the decision heuristic, now justified rather than asserted, plus its cost.
 
 </div>
 
@@ -149,7 +149,7 @@ Even though `counter` is `volatile`, `counter++` is still a read-modify-write. `
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Use `volatile` for a single flag or reference that one thread writes and others read — a stop signal, say, or a published configuration. Use atomics or locks when you need *atomic* updates.
+💡 **Key Point.** Use `volatile` for a single flag or reference that one thread writes and others read — a stop signal, say, or a published configuration. Use atomics or locks when you need *atomic* updates.
 
 The cost of confusing the two is the bug above: a `volatile` counter that still races. Used correctly, the payoff is cheap visibility without a lock, for the common publish-a-value pattern.
 
@@ -233,7 +233,7 @@ This output is guaranteed, not lucky: the flag's edge carries the earlier writes
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Reason about concurrent correctness in terms of happens-before edges, not timing. For every shared read, name the write it must see, and the edge that guarantees it.
+💡 **Key Point.** Reason about concurrent correctness in terms of happens-before edges, not timing. For every shared read, name the write it must see, and the edge that guarantees it.
 
 The cost is a more formal mental model. The payoff is the only sound way to know that concurrent code is correct. It also explains *why* the synchronization tools work, instead of treating them as magic.
 
@@ -368,7 +368,7 @@ Unless something forbids it, the JIT and the processor may make the reference wr
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Publish objects through `final` fields, a `volatile` reference, a lock, class initialization, or a concurrent collection. Never publish through a plain field that another thread reads without a lock. Prefer immutable (`final`-field) objects, and prefer the holder idiom over hand-rolled double-checked locking.
+💡 **Key Point.** Publish objects through `final` fields, a `volatile` reference, a lock, class initialization, or a concurrent collection. Never publish through a plain field that another thread reads without a lock. Prefer immutable (`final`-field) objects, and prefer the holder idiom over hand-rolled double-checked locking.
 
 The cost is one more thing to check whenever a reference leaves a constructor or crosses between threads. The payoff: no thread, anywhere, can ever observe your object half-built.
 
@@ -430,7 +430,7 @@ Under the hood, the JVM counts calls and records how branches behave while it in
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Trust the JIT to optimize hot code, and warm up before measuring performance. Don't hand-optimize cold paths the JIT will never compile, and don't micro-optimize based on un-warmed timings.
+💡 **Key Point.** Trust the JIT to optimize hot code, and warm up before measuring performance. Don't hand-optimize cold paths the JIT will never compile, and don't micro-optimize based on un-warmed timings.
 
 The cost is that performance is dynamic, and hard to predict from the source alone. The payoff is that idiomatic, readable code usually runs fast once it's hot: the JIT rewards clarity over premature cleverness.
 
@@ -532,7 +532,7 @@ Compare it with the [Section 5](#5-garbage-collection-and-tuning) garbage progra
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Let the GC manage memory, and tune only when profiling shows a real problem. Size the heap (`-Xmx`), and choose a collector to match your latency and throughput goals. Use the JDK's profiling tools (JDK Flight Recorder, `jcmd`) to find the real allocation and pause hot spots.
+💡 **Key Point.** Let the GC manage memory, and tune only when profiling shows a real problem. Size the heap (`-Xmx`), and choose a collector to match your latency and throughput goals. Use the JDK's profiling tools (JDK Flight Recorder, `jcmd`) to find the real allocation and pause hot spots.
 
 The cost of premature GC tuning is wasted effort on a system that's usually fine by default. The payoff of knowing the model: when a leak or a pause problem *does* show up, you can read the logs and fix the cause.
 

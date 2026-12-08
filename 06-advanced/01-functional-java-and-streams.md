@@ -34,7 +34,7 @@ This lesson builds on [generics](/synapse/programming-languages/java/core-librar
 
 1. It explains what the compiler and the JVM *do*.
 2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
-3. 💡 **Earned rule** gives the decision heuristic, now justified rather than asserted, plus its cost.
+3. 💡 **Key Point** gives the decision heuristic, now justified rather than asserted, plus its cost.
 
 </div>
 
@@ -173,7 +173,7 @@ The first `count()` consumed the stream. A stream is a *view of a computation*, 
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Use a stream pipeline when you transform or query a sequence (`filter`/`map`/`collect`). Stick with an explicit loop for side-effecting iteration, or whenever a plain `for` is clearer.
+💡 **Key Point.** Use a stream pipeline when you transform or query a sequence (`filter`/`map`/`collect`). Stick with an explicit loop for side-effecting iteration, or whenever a plain `for` is clearer.
 
 The cost is learning a new mental model, plus the fact that streams are one-shot. The payoff is declarative, composable data processing that reads as intent, and that the library is free to optimize.
 
@@ -258,7 +258,7 @@ concat:  [a, b, c]
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Sort inside a pipeline with `sorted(Comparator.comparing(key))`. Flatten nested data with `flatMap`, not `map`. Join two streams with `Stream.concat`.
+💡 **Key Point.** Sort inside a pipeline with `sorted(Comparator.comparing(key))`. Flatten nested data with `flatMap`, not `map`. Join two streams with `Stream.concat`.
 
 The cost: `sorted` must see every element before it passes on the first one, as [Section 4](#4-lazy-evaluation) shows. The payoff is that ordering and flattening become steps in the pipeline, instead of loops wrapped around it.
 
@@ -420,7 +420,7 @@ The `sum()` of no elements is `0`, but an average of no elements has no value at
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Use `reduce` for a single folded value with a neutral identity. Use `Collectors` for structured results: `toList`, `joining`, `groupingBy`, `partitioningBy`. Use `toMap` only when the keys are unique. And use `mapToInt` and friends for arithmetic.
+💡 **Key Point.** Use `reduce` for a single folded value with a neutral identity. Use `Collectors` for structured results: `toList`, `joining`, `groupingBy`, `partitioningBy`. Use `toMap` only when the keys are unique. And use `mapToInt` and friends for arithmetic.
 
 The cost is learning the collector vocabulary. The payoff is that aggregation, grouping and joining — loops you'd otherwise write by hand — each become one declarative line.
 
@@ -625,7 +625,7 @@ The API says `peek` "exists mainly to support debugging" <a href="https://docs.o
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Lean on laziness for efficiency. Put cheap, selective `filter`s early, and end with a short-circuiting terminal (`findFirst`, `anyMatch`) or a `limit`, so the pipeline stops as soon as possible.
+💡 **Key Point.** Lean on laziness for efficiency. Put cheap, selective `filter`s early, and end with a short-circuiting terminal (`findFirst`, `anyMatch`) or a `limit`, so the pipeline stops as soon as possible.
 
 The cost: side effects inside a pipeline run in a non-obvious order, only as far as needed, and sometimes not at all. So `peek` is for debugging, not logic. And a stateful step such as `sorted` reads the whole source. The payoff is that only the necessary work runs.
 
@@ -734,7 +734,7 @@ Linus
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Return `Optional<T>` from methods that may find nothing, and consume it with `orElse`/`orElseGet`/`map`/`ifPresent` — never a naked `get()`.
+💡 **Key Point.** Return `Optional<T>` from methods that may find nothing, and consume it with `orElse`/`orElseGet`/`map`/`ifPresent` — never a naked `get()`.
 
 The cost is the wrapping and unwrapping. Also, `Optional` is meant "primarily … for use as a method return type" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Optional, API note">[6]</abbr></a>, not for fields or parameters. The payoff: "this might be absent" is visible right at the boundary, so a whole class of run-time `NullPointerException`s turns into handled cases.
 
@@ -848,7 +848,7 @@ public class Main {
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Parallelize only stateless pipelines that end in a reduction or collector, and only on data large enough to outweigh the cost of splitting it up. Never let a parallel stream write to shared mutable state.
+💡 **Key Point.** Parallelize only stateless pipelines that end in a reduction or collector, and only on data large enough to outweigh the cost of splitting it up. Never let a parallel stream write to shared mutable state.
 
 The cost is that parallelism is correct only under those conditions, and it can be *slower* on small data. The payoff, when the conditions hold, is a multi-core speedup from a one-word change: `stream()` becomes `parallelStream()`.
 

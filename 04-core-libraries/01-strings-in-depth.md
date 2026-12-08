@@ -33,7 +33,7 @@ This is the deep pass of [Strings, the Basics](/synapse/programming-languages/ja
 
 1. It explains what the compiler and the JVM *do*.
 2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
-3. 💡 **Earned rule** gives the decision heuristic, now justified rather than asserted, plus its cost.
+3. 💡 **Key Point** gives the decision heuristic, now justified rather than asserted, plus its cost.
 
 </div>
 
@@ -135,7 +135,7 @@ Each doubling of `N` made `+=` more than three times slower, heading for the fou
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** `+` is fine for a *fixed, small* number of pieces in one expression. It's readable, and Java may build the result in one step. Never build a string with `+=` inside a loop.
+💡 **Key Point.** `+` is fine for a *fixed, small* number of pieces in one expression. It's readable, and Java may build the result in one step. Never build a string with `+=` inside a loop.
 
 Ignore this rule, and you get a program that works in tests and crawls on large input. It's a performance bug with no error, and the next section fixes it.
 
@@ -245,7 +245,7 @@ Why a class compares by identity unless it overrides `equals` is the subject of 
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Use `StringBuilder` to assemble a string across many steps, and call `toString()` once to finish. Compare its contents through a `String`, never with `StringBuilder.equals`.
+💡 **Key Point.** Use `StringBuilder` to assemble a string across many steps, and call `toString()` once to finish. Compare its contents through a `String`, never with `StringBuilder.equals`.
 
 The cost is a little ceremony and a mutable object to manage. The payoff is linear-time building and a clear seam: the builder is "in progress", and the `String` you hand out is finished and immutable.
 
@@ -297,7 +297,7 @@ If it finds one, it returns that one. Otherwise, it adds this string and returns
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Compare string contents with `.equals`. Reach for `intern()` only as a deliberate memory optimization: many equal runtime strings, deduplicated into one.
+💡 **Key Point.** Compare string contents with `.equals`. Reach for `intern()` only as a deliberate memory optimization: many equal runtime strings, deduplicated into one.
 
 Never use `intern()` to make `==` "work". It costs a pool lookup on every call. Its payoff, in the rare right case, is one shared instance instead of thousands of duplicates.
 
@@ -378,7 +378,7 @@ public class Main {
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Treat `split`'s argument as a regex. Escape `. | * + ? ( ) [ ] { } ^ $ \` with `\\`, and pass `-1` as the limit when empty fields count.
+💡 **Key Point.** Treat `split`'s argument as a regex. Escape `. | * + ? ( ) [ ] { } ^ $ \` with `\\`, and pass `-1` as the limit when empty fields count.
 
 The cost is one more rule to remember. The payoff is that one call can split on patterns, such as `" +"` for "one or more spaces".
 
@@ -521,7 +521,7 @@ two]
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Use text blocks for any multi-line literal, and `formatted()` to fill them. Put the closing `"""` on its own line, aligned with the content, to strip the indentation and end with a newline.
+💡 **Key Point.** Use text blocks for any multi-line literal, and `formatted()` to fill them. Put the closing `"""` on its own line, aligned with the content, to strip the indentation and end with a newline.
 
 The cost is remembering that the closing delimiter's position controls the result. The payoff is multi-line strings you can read as the text they represent, without escape clutter.
 

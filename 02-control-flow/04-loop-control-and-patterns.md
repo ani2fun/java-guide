@@ -34,7 +34,7 @@ This builds on [loops](/synapse/programming-languages/java/control-flow/loops) a
 
 1. It explains what the compiler and the JVM *do*.
 2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
-3. 💡 **Earned rule** gives the decision heuristic, now justified rather than asserted, plus its cost.
+3. 💡 **Key Point** gives the decision heuristic, now justified rather than asserted, plus its cost.
 
 </div>
 
@@ -168,7 +168,7 @@ The search found `2` and kept going. The `break` belonged to the `switch`, so th
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Use `break` to stop a scan the moment its job is done. Remember that it leaves only the innermost loop or `switch`.
+💡 **Key Point.** Use `break` to stop a scan the moment its job is done. Remember that it leaves only the innermost loop or `switch`.
 
 That scoping has a cost. A `break` meant to abandon a *nested* search stops only the inner loop, and silently lets the outer one carry on. The labeled `break` in [Section 3](#3-labeled-break-and-continue-nested-loops) fixes exactly that.
 
@@ -309,7 +309,7 @@ The counter now advances on every pass, so the loop skips `3` and still ends.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Use `continue` to skip the passes that don't apply, and keep the body flat instead of wrapping it all in an `if`.
+💡 **Key Point.** Use `continue` to skip the passes that don't apply, and keep the body flat instead of wrapping it all in an `if`.
 
 The catch is the `for`-vs-`while` asymmetry. A `for` always runs its update. But a `while` whose increment sits below a `continue` skips the increment and spins forever. So in a `while`, advance the counter *before* any `continue`.
 
@@ -433,7 +433,7 @@ No enclosing loop carries the label `inner` (the only label is `outer`), so the 
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Reach for a labeled `break` or `continue` only to leave or skip genuinely nested loops in one move. Name the label for what it leaves (`search:`, `rows:`).
+💡 **Key Point.** Reach for a labeled `break` or `continue` only to leave or skip genuinely nested loops in one move. Name the label for what it leaves (`search:`, `rows:`).
 
 The catch is that labels are rare enough to surprise the next reader. Overuse them, and you recreate the tangled "goto" control flow that structured loops were meant to replace. Java has no `goto` statement at all <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.7" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.7">[3]</abbr></a>. So prefer extracting the nested search into its own [method](/synapse/programming-languages/java/control-flow/methods), and `return`ing from it once that tool is available.
 
@@ -583,7 +583,7 @@ Exception in thread "main" java.lang.ArithmeticException: / by zero
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Seed an accumulator with the right answer for "nothing seen yet":
+💡 **Key Point.** Seed an accumulator with the right answer for "nothing seen yet":
 
 - `0` for a sum or a count;
 - `Integer.MIN_VALUE` (or the first element) for a max, and `Integer.MAX_VALUE` for a min;

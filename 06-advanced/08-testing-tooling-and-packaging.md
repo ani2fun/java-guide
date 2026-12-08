@@ -34,7 +34,7 @@ Most examples here use multi-file projects and the `javac`/`mvn`/`gradle`/`jar` 
 
 1. It explains what the compiler and the JVM *do*.
 2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
-3. 💡 **Earned rule** gives the decision heuristic, now justified rather than asserted, plus its cost.
+3. 💡 **Key Point** gives the decision heuristic, now justified rather than asserted, plus its cost.
 
 </div>
 
@@ -128,7 +128,7 @@ The same program behaves differently depending on a launch flag. So keep every `
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Use `assert` only for optional internal invariant checks with side-effect-free conditions, and remember that it's off by default. For actual tests, use a real test framework.
+💡 **Key Point.** Use `assert` only for optional internal invariant checks with side-effect-free conditions, and remember that it's off by default. For actual tests, use a real test framework.
 
 - The cost of `assert` is exactly that default-off behavior.
 - The payoff of a framework, coming up next, is checks that always run, with rich assertions and reporting.
@@ -223,7 +223,7 @@ org.opentest4j.AssertionFailedError: expected: <4> but was: <5>
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Write JUnit tests for the behavior you care about: the happy path, the edge cases, and the exceptions. Run them as part of your build, so that failures block shipping.
+💡 **Key Point.** Write JUnit tests for the behavior you care about: the happy path, the edge cases, and the exceptions. Run them as part of your build, so that failures block shipping.
 
 - The cost: writing and maintaining tests, which are code too, and can rot.
 - The payoff: a machine-checked safety net that catches regressions immediately, and lets you refactor without fear.
@@ -328,7 +328,7 @@ A build tool models the project as a descriptor (`pom.xml` or `build.gradle.kts`
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Use a build tool (Maven or Gradle) for any real project. Declare dependencies by coordinates, give test libraries the test scope, and let the tool resolve, compile, test, and package.
+💡 **Key Point.** Use a build tool (Maven or Gradle) for any real project. Declare dependencies by coordinates, give test libraries the test scope, and let the tool resolve, compile, test, and package.
 
 - The cost: learning the tool's model and conventions, plus the occasional round of dependency-conflict debugging.
 - The payoff: reproducible builds with managed transitive dependencies — the baseline for collaborating and shipping.
@@ -435,7 +435,7 @@ In practice, a build tool produces the fat JAR for you, through a plugin such as
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Ship an executable JAR built by your build tool — a fat JAR, for an app with dependencies — and run it with `java -jar`.
+💡 **Key Point.** Ship an executable JAR built by your build tool — a fat JAR, for an app with dependencies — and run it with `java -jar`.
 
 - The cost: configuring the packaging plugin, and a larger artifact.
 - The payoff: one self-contained file that anyone with a JVM can run. That's the compile-once, run-anywhere promise of [What Java Is & Running Code](/synapse/programming-languages/java/first-steps/what-java-is-and-running-code), delivered as a single command.
@@ -599,7 +599,7 @@ A debugger pauses the JVM at a breakpoint, and lets you inspect variables and st
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Debug by reproducing the problem (ideally as a failing test), following the stack trace to the cause, and inspecting state with a debugger or logging — not by guessing.
+💡 **Key Point.** Debug by reproducing the problem (ideally as a failing test), following the stack trace to the cause, and inspecting state with a debugger or logging — not by guessing.
 
 - The cost: the discipline to understand before you edit.
 - The payoff: fixes that address the real cause, plus a regression test that keeps the bug dead.

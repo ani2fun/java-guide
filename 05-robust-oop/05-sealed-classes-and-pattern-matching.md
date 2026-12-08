@@ -35,7 +35,7 @@ Every output below was produced by compiling and running the code on Java 25.
 
 1. It explains what the compiler and the JVM *do*.
 2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
-3. 💡 **Earned rule** gives the decision heuristic, now justified rather than asserted, plus its cost.
+3. 💡 **Key Point** gives the decision heuristic, now justified rather than asserted, plus its cost.
 
 </div>
 
@@ -147,7 +147,7 @@ With `&&`, the same code compiles, because the right side runs only when the tes
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Wherever you check a type and then use it, write `o instanceof Type var` instead of a separate test and cast.
+💡 **Key Point.** Wherever you check a type and then use it, write `o instanceof Type var` instead of a separate test and cast.
 
 - The cost is close to nothing: it's strictly less code.
 - The payoff: no redundant cast, no chance of a mismatched one, and a binding scoped exactly to where it's valid. It's also the building block for the switch patterns coming up next.
@@ -296,7 +296,7 @@ The fix is to put `case String s` first. Note that a *guarded* case doesn't domi
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Whenever you'd otherwise write an `instanceof` chain to dispatch on a value's type, use a pattern `switch`. It's flatter, it binds each case, and it yields a value.
+💡 **Key Point.** Whenever you'd otherwise write an `instanceof` chain to dispatch on a value's type, use a pattern `switch`. It's flatter, it binds each case, and it yields a value.
 
 - The cost: a `default` for open types, a `case null` when `null` can arrive, and care with ordering (specific before general).
 - The payoff: readable type-based dispatch, which becomes exhaustive and `default`-free over a sealed hierarchy.
@@ -374,7 +374,7 @@ Main.java:7: error: the switch expression does not cover all possible input valu
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Model a closed set of cases as a `sealed` hierarchy, and dispatch with a `default`-free `switch`, so exhaustiveness gets checked.
+💡 **Key Point.** Model a closed set of cases as a `sealed` hierarchy, and dispatch with a `default`-free `switch`, so exhaustiveness gets checked.
 
 - The cost: keeping the `permits` list and the switches in step — though the compiler enforces that for you.
 - The payoff: a new case can't silently slip through. A `default`, by contrast, would quietly swallow the new type at run time.
@@ -509,7 +509,7 @@ Here, the behavior lives *outside* the data (in the `switch`) — the opposite o
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Combine `sealed` + `record` + record-pattern `switch` to model and process closed sets of structured data: results, expressions, events, shapes.
+💡 **Key Point.** Combine `sealed` + `record` + record-pattern `switch` to model and process closed sets of structured data: results, expressions, events, shapes.
 
 - The cost: you have to choose this style over class polymorphism. Use polymorphism when *behavior* travels with each type and the subtypes are open. Use sealed types and patterns when the type set is *closed* and operations get added from outside.
 - The payoff: concise, exhaustive, destructuring code that the compiler keeps complete.

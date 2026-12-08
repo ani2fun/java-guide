@@ -37,7 +37,7 @@ You don't need anything installed. Every block with a ▶ Run button compiles an
 
 1. It explains what the compiler and the JVM *do*.
 2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
-3. 💡 **Earned rule** gives the decision heuristic, now justified rather than asserted, plus its cost.
+3. 💡 **Key Point** gives the decision heuristic, now justified rather than asserted, plus its cost.
 
 </div>
 
@@ -139,7 +139,7 @@ This time, `before` *did* print. The program compiled, so the JVM started runnin
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Java checks first and runs second. So a program that doesn't compile produces **no** output — not even the lines before the mistake. A run-time failure is different: every line before it has already run.
+💡 **Key Point.** Java checks first and runs second. So a program that doesn't compile produces **no** output — not even the lines before the mistake. A run-time failure is different: every line before it has already run.
 
 The cost is up-front strictness: you have to satisfy the compiler before you see anything happen. But the payoff compounds with every chapter. A whole category of mistakes gets caught *before* your program touches real data — the compiler is a proof-checker you get to run for free.
 
@@ -223,7 +223,7 @@ There's no `Ghost.class`, so the JVM stops before running a single instruction. 
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Compiling and running are separate steps, with separate failures. `javac` rejects bad *source* (at compile time), and the JVM rejects missing or broken *bytecode* (at run time).
+💡 **Key Point.** Compiling and running are separate steps, with separate failures. `javac` rejects bad *source* (at compile time), and the JVM rejects missing or broken *bytecode* (at run time).
 
 The cost of two steps is the ceremony of compiling before running. The payoff is **portability**: `Main.class` is plain bytecode, so the same file runs on any machine with a JVM. That's why a program built on a developer's Mac runs unchanged on a Linux server.
 
@@ -342,7 +342,7 @@ This `main` isn't `static`, so it belongs to an *object*. The JVM made one by ca
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** The entry point is a method named `main` that returns `void`, and isn't `private`. The cost: a mistake in the *declaration* gives you no compile error, only a launch error, because the method you wrote is legal — it isn't one the JVM calls. When a program compiles but won't start, read the launch message, then check the name, the return type and the parameter.
+💡 **Key Point.** The entry point is a method named `main` that returns `void`, and isn't `private`. The cost: a mistake in the *declaration* gives you no compile error, only a launch error, because the method you wrote is legal — it isn't one the JVM calls. When a program compiles but won't start, read the launch message, then check the name, the return type and the parameter.
 
 </div>
 
@@ -422,7 +422,7 @@ The `a`, `b` and `c` all landed on one line (`abc`), because only the `println` 
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Use `println` when you want each piece on its own line, and `print` when you're building a line in parts. Mixing them up is cosmetic, but common. A row of `print` calls runs your output together (`abc`), and a stray `println` breaks a line you meant to keep whole. When in doubt, `println` is the safe default, since most output is line-at-a-time.
+💡 **Key Point.** Use `println` when you want each piece on its own line, and `print` when you're building a line in parts. Mixing them up is cosmetic, but common. A row of `print` calls runs your output together (`abc`), and a stray `println` breaks a line you meant to keep whole. When in doubt, `println` is the safe default, since most output is line-at-a-time.
 
 </div>
 
@@ -493,7 +493,7 @@ The comment that opened on line 6 closed at `old note */` on line 7. That left t
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Use comments to explain **why**, not to restate **what** the code plainly does. "Comment out" a line with `//` to disable it while you experiment.
+💡 **Key Point.** Use comments to explain **why**, not to restate **what** the code plainly does. "Comment out" a line with `//` to disable it while you experiment.
 
 The cost is that comments are never checked against the code. The compiler ignores them, so a comment that has gone stale states a falsehood with total confidence. Keep your comments honest, or delete them.
 

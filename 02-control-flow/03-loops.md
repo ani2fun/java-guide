@@ -35,7 +35,7 @@ This rests on [boolean conditions](/synapse/programming-languages/java/control-f
 
 1. It explains what the compiler and the JVM *do*.
 2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
-3. 💡 **Earned rule** gives the decision heuristic, now justified rather than asserted, plus its cost.
+3. 💡 **Key Point** gives the decision heuristic, now justified rather than asserted, plus its cost.
 
 </div>
 
@@ -136,7 +136,7 @@ The same loop with `<=` prints `0` through `5`: six numbers, not five. "Count fi
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Write the condition so the body advances toward making it false, and pin down the boundary deliberately: `i < n` counts `n` times from `0`.
+💡 **Key Point.** Write the condition so the body advances toward making it false, and pin down the boundary deliberately: `i < n` counts `n` times from `0`.
 
 A loose boundary costs you an off-by-one: one pass too many or too few. Forgetting the advance *entirely* costs you an infinite loop. You get no wrong output and no error, only a program that never returns.
 
@@ -209,7 +209,7 @@ A variable lives from its declaration to the end of the block that holds it <a h
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Use `do-while` only when the body *must* run once before any test makes sense, such as prompting for input you then validate.
+💡 **Key Point.** Use `do-while` only when the body *must* run once before any test makes sense, such as prompting for input you then validate.
 
 Reach for it out of habit, and you pay with a body that runs even when it shouldn't. `while` (or `for`) is the right default, because most loops should be able to run zero times.
 
@@ -402,7 +402,7 @@ public class Main {
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Use a `for` when you know the counting structure up front (a fixed range, a step), and let its declared variable stay scoped to the loop. Count with an `int`, never a `double`.
+💡 **Key Point.** Use a `for` when you know the counting structure up front (a fixed range, a step), and let its declared variable stay scoped to the loop. Count with an `int`, never a `double`.
 
 That tidy scoping costs you the counter, which vanishes at the loop's end. The payoff: you can't accidentally read a stale loop counter later, and two loops side by side can both use `i` without colliding.
 
@@ -516,7 +516,7 @@ The first loop "multiplied each element by 10", yet the second loop sums to `6` 
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Reach for the enhanced `for` whenever you need each element and nothing more. It removes the index, and the off-by-one bugs go with it.
+💡 **Key Point.** Reach for the enhanced `for` whenever you need each element and nothing more. It removes the index, and the off-by-one bugs go with it.
 
 The cost is exactly what it hides:
 

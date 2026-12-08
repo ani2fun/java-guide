@@ -35,7 +35,7 @@ This lesson builds on [methods](/synapse/programming-languages/java/control-flow
 
 1. It explains what the compiler and the JVM *do*.
 2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
-3. 💡 **Earned rule** gives the decision heuristic, now justified rather than asserted, plus its cost.
+3. 💡 **Key Point** gives the decision heuristic, now justified rather than asserted, plus its cost.
 
 </div>
 
@@ -177,7 +177,7 @@ Write `outer.new Inner()` instead, or make the class `static` if it never needs 
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Nest a helper class inside the class it serves, to keep it scoped and private. Make it `static` unless it must access the enclosing instance's state.
+💡 **Key Point.** Nest a helper class inside the class it serves, to keep it scoped and private. Make it `static` unless it must access the enclosing instance's state.
 
 - The cost of a non-static inner class: the hidden outer reference (in memory and in coupling).
 - The payoff of nesting: locality. The helper lives exactly where it's used, instead of as a separate top-level class.
@@ -229,7 +229,7 @@ Main.class
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Reach for an anonymous class when you need a one-off implementation that has *multiple* methods, or needs its own fields. Otherwise, prefer the lambda from the next section.
+💡 **Key Point.** Reach for an anonymous class when you need a one-off implementation that has *multiple* methods, or needs its own fields. Otherwise, prefer the lambda from the next section.
 
 - The cost: verbosity, plus a separate generated class.
 - The payoff: a complete inline implementation, for when a single-expression lambda isn't enough.
@@ -376,7 +376,7 @@ The lambda might run much later, long after `greeting` has changed. The JLS expl
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Use a lambda to implement a functional interface compactly — for example, when passing behavior to `sort`, `forEach`, a callback, or a strategy.
+💡 **Key Point.** Use a lambda to implement a functional interface compactly — for example, when passing behavior to `sort`, `forEach`, a callback, or a strategy.
 
 - The cost: it works only for single-method interfaces, and it captures only effectively final locals.
 - The payoff: logic becomes a value you can store and pass. That's the whole premise of the [Streams API](/synapse/programming-languages/java/advanced/functional-java-and-streams).
@@ -440,7 +440,7 @@ The package also has many variants of these four, such as `BiFunction<T, U, R>` 
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Before you declare a functional interface, look for one in `java.util.function`. Ask yourself two questions: how many arguments go in, and does a value come out?
+💡 **Key Point.** Before you declare a functional interface, look for one in `java.util.function`. Ask yourself two questions: how many arguments go in, and does a value come out?
 
 - The cost: the generic names (`apply`, `test`, `get`, `accept`) say less about your domain than `greet` does.
 - The payoff: every library method that takes a `Predicate` or a `Function`, streams included, accepts your lambda directly.
@@ -537,7 +537,7 @@ true
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Prefer a method reference when a lambda's whole body is one method call with matching arguments (`String::toUpperCase`, `System.out::println`, `Objects::nonNull`). Use a full lambda as soon as there's any additional logic.
+💡 **Key Point.** Prefer a method reference when a lambda's whole body is one method call with matching arguments (`String::toUpperCase`, `System.out::println`, `Objects::nonNull`). Use a full lambda as soon as there's any additional logic.
 
 - The cost: learning the four reference forms.
 - The payoff: concise, readable code that names the operation directly — especially in the stream pipelines ahead.

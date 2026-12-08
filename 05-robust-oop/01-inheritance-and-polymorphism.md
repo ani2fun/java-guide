@@ -37,7 +37,7 @@ This lesson takes a deeper pass at [classes & objects](/synapse/programming-lang
 
 1. It explains what the compiler and the JVM *do*.
 2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
-3. 💡 **Earned rule** gives the decision heuristic, now justified rather than asserted, plus its cost.
+3. 💡 **Key Point** gives the decision heuristic, now justified rather than asserted, plus its cost.
 
 </div>
 
@@ -254,7 +254,7 @@ The code before `super(...)` can assign fields, check arguments and compute valu
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Don't call an overridable method from a constructor: the subclass version runs before the subclass is set up. If you can't avoid it, assign the fields that method needs *before* `super(...)` (JDK 25+).
+💡 **Key Point.** Don't call an overridable method from a constructor: the subclass version runs before the subclass is set up. If you can't avoid it, assign the fields that method needs *before* `super(...)` (JDK 25+).
 
 </div>
 
@@ -321,7 +321,7 @@ In fact, `Stack`'s own API page recommends using the `Deque` interface instead <
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Use `extends` only for a true "is-a" specialization, and call `super(...)` to initialize the inherited state.
+💡 **Key Point.** Use `extends` only for a true "is-a" specialization, and call `super(...)` to initialize the inherited state.
 
 - The cost of inheritance is tight coupling: the subclass depends on the superclass's internals and inherits its entire API.
 - The payoff is genuine specialization, plus the polymorphism that comes with it.
@@ -426,7 +426,7 @@ The fix is to declare it `public String toString()`, as [Section 5](#5-final-and
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Always annotate overrides with `@Override`, and use `super.method()` when you need to build on the parent's behavior. The cost is a single annotation. The payoff: a misspelled or mis-signed "override" that would otherwise silently do nothing becomes a compile error you can fix right away.
+💡 **Key Point.** Always annotate overrides with `@Override`, and use `super.method()` when you need to build on the parent's behavior. The cost is a single annotation. The payoff: a misspelled or mis-signed "override" that would otherwise silently do nothing becomes a compile error you can fix right away.
 
 </div>
 
@@ -576,7 +576,7 @@ animal
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Program against the general (super)type, and let overridden *methods* dispatch to the right behavior. That's how polymorphic code stays open to new subclasses without having to change.
+💡 **Key Point.** Program against the general (super)type, and let overridden *methods* dispatch to the right behavior. That's how polymorphic code stays open to new subclasses without having to change.
 
 - The cost is an asymmetry: fields and `static` methods bind to the declared type, so never rely on "overriding" them.
 - The payoff is code that works with subclasses written long after it was — as long as they override the methods it calls.
@@ -698,7 +698,7 @@ A cast can't turn an object into a different class of object. If you want text f
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Before a downcast, test with `instanceof` — or know the object's class for certain. Better still, avoid the downcast entirely: move the behavior into an overridden method, and let dispatch pick it.
+💡 **Key Point.** Before a downcast, test with `instanceof` — or know the object's class for certain. Better still, avoid the downcast entirely: move the behavior into an overridden method, and let dispatch pick it.
 
 - The cost of a downcast is a run-time check that can fail far away from the bug that caused it.
 - `instanceof` turns that failure into an ordinary `if`.
@@ -790,7 +790,7 @@ To add behavior to text, write a class that *has* a `String` field (composition)
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Earned rule.** Override `Object`'s `toString` — plus `equals`/`hashCode` for value types — to give your objects meaning. Mark a method `final` when subclasses must not change its behavior, such as for a security or invariant guarantee.
+💡 **Key Point.** Override `Object`'s `toString` — plus `equals`/`hashCode` for value types — to give your objects meaning. Mark a method `final` when subclasses must not change its behavior, such as for a security or invariant guarantee.
 
 - The cost of `final` is lost flexibility: no subclass can specialize that method.
 - The payoff is behavior you can rely on across the whole hierarchy.
