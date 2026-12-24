@@ -6,21 +6,23 @@ prereqs: []
 
 # `static` vs Instance — the Class vs the Object
 
-You've used `static` since `main`, and you met it again on helper methods. Now it earns a precise definition. A **`static`** member belongs to the **class itself**, so there's exactly one copy, shared by everything. An **instance** member belongs to each **object**, with a fresh copy for every `new`.
+You've used `static` since `main`, and you met it again on helper methods. Now it's time to define it precisely. A **`static`** member (a field or method) belongs to the **class itself**, so there's exactly one copy, and everything shares it. An **instance** member belongs to each **object**, so every `new` gets a fresh copy.
 
-That one distinction decides where a value lives, who can see it, and what a method may touch. A `static` method has no object, so it has no `this`, so it can't reach instance fields. The same keyword also gives you class-wide **constants** (`static final`) and one-time class setup (a `static` block).
+That one distinction decides where a value lives, who can see it, and what a method can touch. A `static` method has no object. That means it has no `this`, so it can't reach instance fields.
+
+The same keyword also gives you **constants** for the whole class (`static final`), and class setup that runs once (a `static` block).
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
 💡 **The core idea.**
 
-- A **`static`** member belongs to the **class** — one shared copy — while an **instance** member belongs to each **object**.
-- A `static` method has no `this`, so it cannot touch instance fields.
-- The same keyword gives class-wide **constants** (`static final`) and one-time class setup.
+- A **`static`** member belongs to the **class**, as one shared copy, while an **instance** member belongs to each **object**.
+- A `static` method has no `this`, so it can't touch instance fields.
+- The same keyword gives you **constants** for the whole class (`static final`), and class setup that runs once.
 
 </div>
 
-This is the deep pass of [the `static` you've used on methods](/synapse/programming-languages/java/control-flow/methods), now set against the [instance state of objects](/synapse/programming-languages/java/classes-and-objects/classes-and-objects). Every output below was produced by compiling and running the code.
+This lesson takes a deeper look at [the `static` you've used on methods](/synapse/programming-languages/java/control-flow/methods), and compares it with the [instance state of objects](/synapse/programming-languages/java/classes-and-objects/classes-and-objects). Every output below came from compiling and running the code.
 
 **You'll be able to:** predict the value of a `static` field after several objects are built, and name which fields the objects share; fix `non-static variable … cannot be referenced from a static context`, and decide whether a method should be `static`; write a `static final` constant, and explain why reading it may leave its class uninitialized; predict the order in which static initializers, instance initializers and constructor bodies run.
 
@@ -29,8 +31,8 @@ This is the deep pass of [the `static` you've used on methods](/synapse/programm
 📘 **How each section is built.** After a program's output and its **Analysis**, a section makes three moves:
 
 1. It explains what the compiler and the JVM *do*.
-2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
-3. 💡 **Key Point** gives the decision heuristic, now justified rather than asserted, plus its cost.
+2. **See it in action** shows a specific failure that you can run, often a real compiler error. That way, you see the trap for yourself.
+3. 💡 **Key Point** gives you a rule of thumb for your own decisions, now backed by reasons, plus what the rule costs.
 
 </div>
 
@@ -55,7 +57,7 @@ This is the deep pass of [the `static` you've used on methods](/synapse/programm
 
 ## 1. `static` fields are shared
 
-A `static` field is stored on the **class**, so every object sees the same one. An instance field is stored on each **object**, so each object has its own. Here `count` is shared (how many widgets exist), and `id` belongs to each widget:
+Java stores a `static` field on the **class**, so every object sees the same one. It stores an instance field on each **object**, so each object has its own. Here, all the widgets share `count` (how many widgets exist), while each widget has its own `id`:
 
 ```java run
 import static java.lang.IO.println;
@@ -102,13 +104,15 @@ b -> cls
 c -> cls
 ```
 
-**Analysis.** Each constructor incremented the one shared `count` (`1`, `2`, `3`) and copied it into its own `id`. So the three widgets have distinct ids `1, 2, 3`, while `count` is a single value, `3`, that you reach through the class as `Widget.count`. The diagram shows three objects, each with its own `id`, all pointing at one class that holds the single `count`.
+**Analysis.** Each constructor increased the one shared `count` (`1`, `2`, `3`), and copied it into its own `id`. So the three widgets have different ids, `1, 2, 3`. But `count` is a single value, `3`, which you reach through the class as `Widget.count`.
 
-A `static` field has exactly one copy, however many objects exist, even zero <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.1.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.3.1.1">[1]</abbr></a>. It lives with the class. An instance field is created with each object, on that object. `Widget.count` names the class's copy, and `a.id` names that object's copy.
+The diagram shows three objects, each with its own `id`. All of them point at one class, which holds the single `count`.
 
-**See it in action.** Because the static field is shared, a change through *any* path shows up for *everyone*. `count` reached `3` because three different constructors all incremented the same variable. That's both the feature (a class-wide tally) and the hazard (shared mutable state that any instance can change).
+A `static` field has exactly one copy, however many objects exist, even if there are none <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.1.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.3.1.1">[1]</abbr></a>. It lives with the class. Java creates an instance field with each object, on that object. So `Widget.count` names the class's copy, and `a.id` names the copy in that object.
 
-**Watch out: a `static` field read through an object.** Java lets you write `a.count`, and it looks like `a`'s own field. It isn't:
+**See it in action.** All the objects share the static field, so a change through *any* path shows up for *everyone*. `count` reached `3` because three different constructor calls all increased the same variable. That's the useful part (one tally for the whole class). It's also the danger (shared state that any instance can change).
+
+**Watch out: a `static` field read through an object.** Java lets you write `a.count`, which looks like a field of `a`. It isn't:
 
 ```java run
 import static java.lang.IO.println;
@@ -132,13 +136,13 @@ public class Main {
 2 2 2
 ```
 
-`a.count`, `b.count` and `Widget.count` are all one variable. Compile with `javac -Xlint:static`, and javac warns: `static variable should be qualified by type name, Widget, instead of by an expression`. Write `Widget.count`, so the reader can see it's shared.
+`a.count`, `b.count` and `Widget.count` are all one variable. If you compile with `javac -Xlint:static`, javac warns: `static variable should be qualified by type name, Widget, instead of by an expression`. Write `Widget.count`, so that the reader can see it's shared.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Use a `static` field for state that belongs to the class as a whole (a counter, a shared cache, a registry). Use an instance field for anything that differs per object.
+💡 **Key Point.** Use a `static` field for state that belongs to the class as a whole, such as a counter, a shared cache or a registry. Use an instance field for anything that differs from object to object.
 
-`static` mutable state costs you through its sharing, because it acts as a global variable. Changes from anywhere show up everywhere, which makes it hard to reason about. It's also unsafe when several threads change it at once, a theme that comes back in [Concurrency: the Basics](/synapse/programming-languages/java/advanced/concurrency-the-basics).
+The cost of `static` state that can change comes from sharing it, because it acts as a global variable. A change from anywhere shows up everywhere, which makes the code hard to reason about. It's also unsafe when several threads change it at once. [Concurrency: the Basics](/synapse/programming-languages/java/advanced/concurrency-the-basics) comes back to that.
 
 </div>
 
@@ -146,7 +150,7 @@ public class Main {
 
 ## 2. `static` vs instance methods
 
-An instance method runs *on an object*, so it reaches that object's fields through the implicit `this`. A `static` method runs *on the class*. There's no object, no `this`, and so no instance fields to reach.
+An instance method runs *on an object*, so it reaches that object's fields through the implicit `this`. A `static` method runs *on the class*. It has no object and no `this`, so there are no instance fields for it to reach.
 
 ```java run
 import static java.lang.IO.println;
@@ -176,11 +180,16 @@ id 2 of 2
 2
 ```
 
-**Analysis.** `describe()` is an instance method called on `w`, so it sees both `w.id` (`2`) and the shared `count` (`2`). `total()` is `static`, called as `Widget.total()` with no object. It can read `count` because `count` is also `static`, but it has no `id` to read. Instance methods can touch everything, while static methods can touch only static members, unless someone hands them an object.
+**Analysis.** Compare the two methods:
 
-An instance method receives a hidden `this`, and an unqualified field name resolves against it. A `static` method has no `this` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.3.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.4.3.2">[2]</abbr></a>. A bare *instance* field name has nothing to resolve against, so the compiler rejects it.
+- `describe()` is an instance method, and we called it on `w`. So it sees both `w.id` (`2`) and the shared `count` (`2`).
+- `total()` is `static`, and we called it as `Widget.total()`, with no object. It can read `count`, because `count` is also `static`. But it has no `id` to read.
 
-**See it in action.** Reading an instance field from a static method is a compile error:
+Instance methods can touch everything. Static methods can touch only static members, unless someone hands them an object.
+
+An instance method receives a hidden `this`. When you write a field name on its own, Java looks for it on that `this`. A `static` method has no `this` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.3.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.4.3.2">[2]</abbr></a>, so there's nowhere to look for an *instance* field, and the compiler rejects the code.
+
+**See it in action.** If you read an instance field from a static method, you get a compile error:
 
 ```java run
 import static java.lang.IO.println;
@@ -207,13 +216,15 @@ Main.java:6: error: non-static variable id cannot be referenced from a static co
 1 error
 ```
 
-`show()` is `static`, so there's no `this`, and no particular widget whose `id` it could print. Writing `this.id` doesn't help either. javac says `non-static variable this cannot be referenced from a static context`. This is the rule that stopped `Rectangle.area()` in [Classes & Objects](/synapse/programming-languages/java/classes-and-objects/classes-and-objects): instance state needs an instance. A static method *can* read `w.id` when it gets a `Widget w` as a parameter.
+`show()` is `static`, so there's no `this`, and no particular widget whose `id` it could print. `this.id` doesn't help either. javac says `non-static variable this cannot be referenced from a static context`.
+
+You met the same rule when `Rectangle.area()` failed in [Classes & Objects](/synapse/programming-languages/java/classes-and-objects/classes-and-objects): instance state needs an instance. A static method *can* read `w.id` if it gets a `Widget w` as a parameter.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Make a method `static` when it doesn't depend on any one object's state, like a utility that works purely from its arguments. Make it an instance method when it operates on `this` object's fields.
+💡 **Key Point.** Make a method `static` when it doesn't depend on any one object's state, such as a utility that works only from its arguments. Make it an instance method when it works on the fields of `this` object.
 
-Guess wrong, and you get a compile error the moment a static method reaches for instance state. The payoff is a signature that tells the truth: a `static` method visibly needs no object, so you can call it without making one.
+If you choose wrong, the cost is a compile error as soon as a static method reaches for instance state. The payoff is a signature that tells the truth. A `static` method clearly needs no object, so you can call it without making one.
 
 </div>
 
@@ -221,7 +232,7 @@ Guess wrong, and you get a compile error the moment a static method reaches for 
 
 ## 3. `static final` constants
 
-Combine `static` (one shared copy) with `final` (assigned once, never changed), and you get a **constant**: a single, unchangeable, class-wide value. By convention, constants are named in `UPPER_SNAKE_CASE`.
+Combine `static` (one shared copy) with `final` (assigned once, and never reassigned), and you get a **constant**: a single value for the whole class that you can't replace. By convention, you name constants in `UPPER_SNAKE_CASE`.
 
 ```java run
 import static java.lang.IO.println;
@@ -248,13 +259,13 @@ public class Main {
 3.14159
 ```
 
-**Analysis.** `PI` is one shared value, since there's no point giving every circle its own copy of a constant. `final` means nothing can change it. `area()` reads it like any field, and `Circle.PI` reads it through the class. (The JDK already has a more precise one, `Math.PI`.)
+**Analysis.** `PI` is one shared value, because there's no point in giving every circle its own copy of a constant. `final` means that nothing can change it. `area()` reads it like any other field, and `Circle.PI` reads it through the class. (The JDK already has a more precise one, `Math.PI`.)
 
-Put the two keywords together: `static` means one copy, and `final` means it can't change after it's initialized. Some of these fields deserve a closer look.
+So `static` means one copy, and `final` means that you can't reassign it once it's initialized. Some of these fields need a closer look.
 
-Take a `static final` field of a primitive type or `String`, set to a compile-time constant such as `100`. That's a **constant variable** <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.12.4" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 4.12.4">[3]</abbr></a>. javac copies its value into every place that reads it <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-13.html#jls-13.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 13.1">[4]</abbr></a>. [Section 4](#4-static-initialization-blocks) shows a consequence.
+Take a `static final` field of a primitive type or `String`, and set it to a compile-time constant (a value that javac can work out by itself), such as `100`. That's called a **constant variable** <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.12.4" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 4.12.4">[3]</abbr></a>. javac copies its value into every place that reads it <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-13.html#jls-13.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 13.1">[4]</abbr></a>. [Section 4](#4-static-initialization-blocks) shows what follows from that.
 
-**See it in action.** Try to reassign a `static final`, and javac rejects it, as it does an instance `final`:
+**See it in action.** If you try to reassign a `static final` field, javac rejects it, as it does for an instance `final` field:
 
 ```java run
 class Config {
@@ -275,13 +286,13 @@ Main.java:3: error: cannot assign a value to static final variable MAX
 1 error
 ```
 
-`MAX` is `static final`, set once at declaration, so `raise()`'s attempt to change it won't compile. No method can move a constant.
+`MAX` is `static final`, and its declaration already set it, so `raise()` won't compile when it tries to change it. No method can move a constant.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Use `static final` for fixed, shared values: limits, conversion factors, configuration that never changes at run time. Name them in `UPPER_SNAKE_CASE` so readers know they're constants.
+💡 **Key Point.** Use `static final` for fixed, shared values: limits, conversion factors, and configuration that never changes at run time. Name them in `UPPER_SNAKE_CASE`, so readers know that they're constants.
 
-For values that are truly fixed, this costs you nothing. The discipline is saving it for things that never vary. A `static final` that you later need to vary forces a redesign.
+For values that are truly fixed, there's no cost. You do need the discipline to save it for things that never vary. If a `static final` value later needs to vary, you have to redesign.
 
 </div>
 
@@ -289,7 +300,7 @@ For values that are truly fixed, this costs you nothing. The discipline is savin
 
 ## 4. `static` initialization blocks
 
-You can set a field with a simple value inline. When a class's `static` state needs *computation* to set up, a **`static` block**, `static { … }`, does that work once, when the class is initialized <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.7" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.7">[5]</abbr></a>.
+You can set a field to a simple value on the line that declares it. But sometimes a class's `static` state needs *computation* to set up. For that, write a **`static` block**, `static { … }`. It does the work once, when Java initializes the class <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.7" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.7">[5]</abbr></a>.
 
 ```java run viz=array:SQUARES
 import static java.lang.IO.println;
@@ -321,22 +332,22 @@ static block ran
 16
 ```
 
-**Analysis.** Look at the order: `main start` printed *first*, and only then `static block ran`. The `Lookup` class isn't initialized until it's first *used*, the moment `main` reaches `Lookup.SQUARES`.
+**Analysis.** Look at the order: `main start` printed *first*, and only then `static block ran`. Java doesn't initialize the `Lookup` class until something first *uses* it, which happens when `main` reaches `Lookup.SQUARES`.
 
-At that point, the `static` block ran once and filled `SQUARES` (`0, 1, 4, 9, 16`). The reads that followed returned `9` and `16`. Think of a `static` block as the constructor for class-level state.
+At that point, the `static` block ran once and filled `SQUARES` (`0, 1, 4, 9, 16`). The reads that followed returned `9` and `16`. Think of a `static` block as a constructor for state that belongs to the class.
 
-A class is initialized **lazily**, immediately before the first of these <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 12.4.1">[6]</abbr></a>:
+Java initializes a class **lazily**, which means at the last moment: immediately before the first of these <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 12.4.1">[6]</abbr></a>:
 
-- an object of the class is created;
-- a `static` method of the class is called;
-- a `static` field of the class is assigned;
-- a `static` field of the class is read, and it is **not** a constant variable ([Section 3](#3-static-final-constants)).
+- Something creates an object of the class.
+- Something calls a `static` method of the class.
+- Something assigns a `static` field of the class.
+- Something reads a `static` field of the class that is **not** a constant variable ([Section 3](#3-static-final-constants)).
 
-During class initialization, Java sets up all `static` fields and runs any `static` blocks from top to bottom, in the exact order they appear in your code. Crucially, this happens **only once** per class <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 12.4.2">[7]</abbr></a>. Think of it this way: object construction happens every time you create a new instance, whereas class initialization is a one-time setup for the class itself. Because Java initializes the class holding `main` before actually starting `main` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.1.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 12.1.3">[8]</abbr></a>, any `static` block inside `Main` will execute—and print its output—before the very first line of `main` runs.
+During class initialization, Java sets up all `static` fields and runs any `static` blocks from top to bottom, in the exact order they appear in your code. Crucially, this happens **only once** per class <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 12.4.2">[7]</abbr></a>. Think of it this way: object construction happens every time you create a new instance, whereas class initialization is a one-time setup for the class itself. Because Java initializes the class holding `main` before starting `main` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.1.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 12.1.3">[8]</abbr></a>, any `static` block inside `Main` will execute—and print its output—before the very first line of `main` runs.
 
-**See it in action.** The single `static block ran` line proves the "once". `main` touched `Lookup` twice (`SQUARES[3]` and `SQUARES[4]`), yet the block ran only one time.
+**See it in action.** The single `static block ran` line proves that the block runs only once. `main` used `Lookup` twice (`SQUARES[3]` and `SQUARES[4]`), yet the block ran only one time.
 
-The last rule in the list has a visible edge. Reading a constant variable doesn't initialize its class, because javac already copied the value into the reader:
+You can see the effect of the last rule in the list. When you read a constant variable, Java doesn't initialize its class, because javac has already copied the value into the code that reads it:
 
 ```java run
 import static java.lang.IO.println;
@@ -366,9 +377,9 @@ Config initialized
 0
 ```
 
-`Config.MAX` printed `100` with no initialization, because the `100` was already compiled into `Main`. `Config.calls` isn't a constant, so reading it initialized `Config`, and the block printed first.
+`Config.MAX` printed `100` with no initialization, because javac had already compiled the `100` into `Main`. `Config.calls` isn't a constant. So reading it initialized `Config`, and the block printed first.
 
-**Watch out: a `static` block that throws.** A `static` block runs where the class is first used, so its failure lands there too, wrapped in a new error:
+**Watch out: a `static` block that throws.** A `static` block runs where something first uses the class, so if it fails, the failure shows up there too, wrapped in a new error:
 
 ```java run
 import static java.lang.IO.println;
@@ -399,15 +410,15 @@ Caused by: java.lang.ArrayIndexOutOfBoundsException: Index 5 out of bounds for l
 	at Table.<clinit>(Main.java:7)
 ```
 
-The real fault is the `Caused by` line: index `5` in an array of length `2`. The JVM reports it as an `ExceptionInInitializerError` at the line in `main` that first used `Table` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 12.4.2">[7]</abbr></a>. `<clinit>` is the JVM's name for a class's combined static initialization code <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.9.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Virtual Machine Specification, Java SE 25, Section 2.9.2">[9]</abbr></a>.
+The real fault is on the `Caused by` line: index `5` in an array of length `2`. The JVM reports it as an `ExceptionInInitializerError`, at the line in `main` that first used `Table` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 12.4.2">[7]</abbr></a>. `<clinit>` is the JVM's name for all of a class's static initialization code, combined <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.9.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Virtual Machine Specification, Java SE 25, Section 2.9.2">[9]</abbr></a>.
 
-The JVM now marks the class as failed. Any later use of it throws `NoClassDefFoundError: Could not initialize class Table`, and the block never runs again.
+The JVM now marks the class as failed. If anything uses it later, the JVM throws `NoClassDefFoundError: Could not initialize class Table`, and the block never runs again.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Use a `static` block for class-level setup that needs more than a literal, such as building a lookup table, validating configuration, or registering something. You can rely on its run-once, lazy-on-first-use timing.
+💡 **Key Point.** Use a `static` block for class setup that needs more than a simple value. Examples are building a lookup table, checking configuration, or registering something. You can rely on the timing: it runs once, on first use.
 
-The catch is that the *moment* it runs is subtle: first use, not program start. A `static` block with side effects or ordering dependencies can surprise you, and a failure inside it breaks the whole class. Keep them simple.
+The cost is that the *moment* it runs is easy to miss: at first use, not when the program starts. A `static` block can surprise you if it has side effects, or if it depends on other code running first. And if it fails, the whole class is broken. So keep these blocks simple.
 
 </div>
 
@@ -415,7 +426,7 @@ The catch is that the *moment* it runs is subtle: first use, not program start. 
 
 ## 5. Instance initializers and the order of construction
 
-The `static` block has a per-object twin. An **instance initializer** is a bare block, `{ … }`, in the class body, and it runs every time an object is created <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.6" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.6">[10]</abbr></a>. This program logs every step of the class and object setup:
+There's also a version of the `static` block for each object. An **instance initializer** is a plain block, `{ … }`, in the class body, and it runs every time you create an object <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.6" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.6">[10]</abbr></a>. This program logs every step of the class and object setup:
 
 ```java run
 import static java.lang.IO.println;
@@ -465,18 +476,20 @@ instance block
 constructor body
 ```
 
-**Analysis.** The first `new Order()` triggered class initialization: the static field initializer, then the static block, in source order. Then it built the object: the instance field initializer, then the instance block, again in source order, and finally the constructor body. The second `new` skipped the static part, since the class was already initialized, and repeated only the three instance steps.
+**Analysis.** The first `new Order()` made Java initialize the class: the static field initializer, and then the static block, in source order. Then it built the object. It ran the instance field initializer, then the instance block, again in source order, and finally the constructor body.
+
+The second `new` skipped the static part, because the class was already initialized. It repeated only the three instance steps.
 
 Mechanically, `new` works in a fixed order <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 12.5">[11]</abbr></a>:
 
-1. Initialize the class, if this is its first use: `static` initializers and `static` blocks, top to bottom, once.
-2. Allocate the object; every field holds its default (`0`, `false`, `null`).
+1. Initialize the class, if this is its first use. `static` initializers and `static` blocks run once, top to bottom.
+2. Set aside memory for the object. Every field holds its default (`0`, `false`, `null`).
 3. Run the instance field initializers and instance blocks, top to bottom.
 4. Run the rest of the constructor body.
 
-Both "top to bottom" steps follow **textual order**: the order of the lines in the file.
+In both steps, "top to bottom" means **textual order**: the order of the lines in the file.
 
-**Watch out: reading a field before its declaration.** Because static initializers run top to bottom, javac rejects an initializer that reads a field declared further down <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.3.3">[12]</abbr></a>:
+**Watch out: reading a field before its declaration.** Static initializers run from top to bottom. So if an initializer reads a field that you declare further down, javac rejects it <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.3.3">[12]</abbr></a>:
 
 ```java run
 import static java.lang.IO.println;
@@ -499,13 +512,13 @@ Main.java:4: error: illegal forward reference
 1 error
 ```
 
-When `a`'s initializer runs, `b` hasn't been set to `5` yet. Swap the two lines, and `a` becomes `6`.
+When the initializer of `a` runs, nothing has set `b` to `5` yet. If you swap the two lines, `a` becomes `6`.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Put object setup in the constructor. Reach for an instance block only for code that every constructor must share, and read a class's initializers top to bottom, the way the JVM runs them.
+💡 **Key Point.** Put object setup in the constructor. Use an instance block only for code that every constructor must share. Read a class's initializers from top to bottom, the way the JVM runs them.
 
-Spread initializers across a class, and you pay with an order that's textual, not logical. Move a line, and you change what runs first. One constructor that does the setup keeps the order in one place.
+If you spread initializers across a class, the cost is that their order depends on where the lines are, not on what makes sense. If you move a line, you change what runs first. One constructor that does the setup keeps the order in one place.
 
 </div>
 
@@ -560,14 +573,16 @@ One check per objective. Answer before you open anything.
 {"prompt": "main prints only Config.MAX. What appears?", "input": "class Config {\n    static final int MAX = 100;\n\n    static {\n        System.out.println(\"Config initialized\");\n    }\n}\n\n// in main:\nSystem.out.println(Config.MAX);", "lang": "java", "options": ["Config initialized, then 100", "100 only", "100, then Config initialized"], "answer": "100 only"}
 ```
 
-A class has, in this order: a static block printing `S`, an instance block printing `I`, and a constructor printing `C`. `main` calls `new` on it twice. What prints? And would `static block ran` print if `main` never mentioned `Lookup`?
+A class has, in this order: a static block that prints `S`, an instance block that prints `I`, and a constructor that prints `C`. `main` calls `new` on it twice. Two questions this time:
+
+1. What prints?
+2. In the [Section 4](#4-static-initialization-blocks) program, would `static block ran` print if `main` never mentioned `Lookup`?
 
 <details>
 <summary>Show the answer</summary>
 
-`S`, `I`, `C`, then `I`, `C`. The class initializes once, on the first `new`. Each object then runs its instance block, then its constructor body. The [Section 5](#5-instance-initializers-and-the-order-of-construction) proof shows the same order with field initializers added.
-
-No. `Lookup` is initialized only when it's first used. A class that `main` never touches is never initialized, so its `static` block never runs.
+1. `S`, `I`, `C`, and then `I`, `C`. Java initializes the class once, on the first `new`. Each object then runs its instance block, followed by its constructor body. The program in [Section 5](#5-instance-initializers-and-the-order-of-construction) shows the same order, with field initializers added.
+2. No. Java initializes `Lookup` only when something first uses it. If `main` never touches a class, Java never initializes it, so its `static` block never runs.
 
 </details>
 
@@ -595,7 +610,7 @@ No. `Lookup` is initialized only when it's first used. A class that `main` never
 🧪 **Predict, then check.**
 
 1. Predict the output of `new Widget(); new Widget(); System.out.println(Widget.count);` for the [Section 1](#1-static-fields-are-shared) class.
-2. Decide whether a method `static double areaOf(double r)` (using only `r` and `PI`) would compile inside `Circle`, and whether `static double area()` (using the instance field `radius`) would.
+2. Decide whether a method `static double areaOf(double r)` (which uses only `r` and `PI`) would compile inside `Circle`. Then decide the same for `static double area()` (which uses the instance field `radius`).
 3. Predict whether `static block ran` would print if `main` *never* mentioned `Lookup` at all, and explain why.
 
 </div>
@@ -605,7 +620,7 @@ No. `Lookup` is initialized only when it's first used. A class that `main` never
 
 **1. Two widgets, then `Widget.count`**
 
-It prints `2`. `count` is `static`, so both constructors increment the same single copy:
+It prints `2`. `count` is `static`, so both constructor calls increase the same single copy:
 
 ```java run
 import static java.lang.IO.println;
@@ -636,7 +651,7 @@ public class Main {
 
 **2. `static double areaOf(double r)` and `static double area()`**
 
-`areaOf` compiles, and `area` doesn't. `areaOf` uses only its parameter and the shared `PI`. `area` reads `radius`, which belongs to an object, and a `static` method has no object. Delete the first `//` on the marked line to see javac's rejection:
+`areaOf` compiles, and `area` doesn't. `areaOf` uses only its parameter and the shared `PI`. `area` reads `radius`, which belongs to an object, and a `static` method has no object. To see javac reject it, delete the first `//` on the marked line:
 
 ```java run
 import static java.lang.IO.println;
@@ -663,7 +678,7 @@ public class Main {
 
 **3. `main` never mentions `Lookup`**
 
-No, it doesn't print. A class is initialized when it's first used, not when the program starts. If nothing uses `Lookup`, its `static` block never runs:
+No, it doesn't print. Java initializes a class when something first uses it, not when the program starts. If nothing uses `Lookup`, its `static` block never runs:
 
 ```java run
 import static java.lang.IO.println;

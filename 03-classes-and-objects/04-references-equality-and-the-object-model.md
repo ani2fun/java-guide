@@ -6,31 +6,31 @@ prereqs: []
 
 # References, Equality & the Object Model
 
-The last several lessons have been building toward this one. Every variable in Java is one of exactly two things:
+The last several lessons have been leading up to this one. Every variable in Java is one of exactly two things:
 
-- a **primitive**, which holds its value directly;
-- a **reference**, which points at an object that lives in a memory area called the **heap**.
+- a **primitive**, which holds its value directly
+- a **reference**, which points at an object that lives in a memory area called the **heap**
 
-That single distinction explains nearly every Java surprise you've met:
+That one distinction explains nearly every Java surprise you've met:
 
-- assigning an array shares it, but assigning an `int` copies it;
-- `==` sometimes lies;
-- a method can change your object but not your variable;
-- `null` is the most common crash in the language.
+- When you assign an array, you share it. When you assign an `int`, you copy it.
+- `==` sometimes misleads you.
+- A method can change your object, but not your variable.
+- `null` causes the most common crash in the language.
 
-Get this picture right, and the rules stop feeling arbitrary. They become consequences.
+Once you have this picture right, the rules stop feeling arbitrary. You can work them out from the picture.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
 💡 **The core idea.**
 
-- Every variable is either a **primitive** that holds its value or a **reference** that holds a heap object's **address**.
-- That split governs assignment, aliasing, equality, and `null`.
-- Get the picture right and the rules stop being arbitrary — they become consequences.
+- Every variable is either a **primitive** that holds its value, or a **reference** that holds a heap object's **address**.
+- That split governs assignment, aliasing, equality and `null`.
+- Once you have this picture right, the rules stop feeling arbitrary. You can work them out from the picture.
 
 </div>
 
-This is the deep pass of [primitives](/synapse/programming-languages/java/first-steps/variables-and-primitive-types), [`==` vs `.equals` on strings](/synapse/programming-languages/java/first-steps/strings-the-basics), [pass-by-value](/synapse/programming-languages/java/control-flow/methods), and [aliasing](/synapse/programming-languages/java/classes-and-objects/classes-and-objects). Every output below was produced by compiling and running the code.
+This lesson takes a deeper look at four things you've met: [primitives](/synapse/programming-languages/java/first-steps/variables-and-primitive-types), [`==` vs `.equals` on strings](/synapse/programming-languages/java/first-steps/strings-the-basics), [pass-by-value](/synapse/programming-languages/java/control-flow/methods), and [aliasing](/synapse/programming-languages/java/classes-and-objects/classes-and-objects). Every output below came from compiling and running the code.
 
 **You'll be able to:** predict what `=` copies for a primitive and for a reference, and draw which variables share one object; predict `==` and `.equals` for arrays, `Integer`s and `String`s, and pick the comparison that means "same contents"; predict which line throws `NullPointerException`, including a `null` `Integer` stored into an `int`; name the moment an object becomes unreachable, and what the garbage collector may then do.
 
@@ -39,8 +39,8 @@ This is the deep pass of [primitives](/synapse/programming-languages/java/first-
 📘 **How each section is built.** After a program's output and its **Analysis**, a section makes three moves:
 
 1. It explains what the compiler and the JVM *do*.
-2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
-3. 💡 **Key Point** gives the decision heuristic, now justified rather than asserted, plus its cost.
+2. **See it in action** shows a specific failure that you can run, often a real compiler error. That way, you see the trap for yourself.
+3. 💡 **Key Point** gives you a rule of thumb for your own decisions, now backed by reasons, plus what the rule costs.
 
 </div>
 
@@ -63,13 +63,13 @@ This is the deep pass of [primitives](/synapse/programming-languages/java/first-
 
 ## 1. Two kinds of variable: values and references
 
-A primitive variable *is* its value: the bits sit right in the variable. A reference variable holds a **pointer** to an object stored elsewhere <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.3.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 4.3.1">[1]</abbr></a>, and the object itself isn't in the variable.
+A primitive variable *is* its value: the bits sit right in the variable. A reference variable holds a **pointer** to an object that's stored somewhere else <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.3.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 4.3.1">[1]</abbr></a>. The object itself isn't in the variable.
 
-So where do they live? Each running method has a **frame** on its thread's **stack**, which holds its local variables <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.5.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Virtual Machine Specification, Java SE 25, Section 2.5.2">[2]</abbr></a>.
+So where do they live? Each running method has a **frame** (its own block of memory) on its thread's **stack**. The frame holds the method's local variables <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.5.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Virtual Machine Specification, Java SE 25, Section 2.5.2">[2]</abbr></a>.
 
-Every object and array is allocated on the **heap**, one area shared by the whole program <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.5.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Virtual Machine Specification, Java SE 25, Section 2.5.3">[3]</abbr></a>. This lesson calls the pointer an **address**. The JVM doesn't pin down how it's stored <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.7" target="_blank" rel="noopener noreferrer"><abbr title="The Java Virtual Machine Specification, Java SE 25, Section 2.7">[4]</abbr></a>, but the picture holds.
+Java allocates every object and array on the **heap**, one area that the whole program shares <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.5.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Virtual Machine Specification, Java SE 25, Section 2.5.3">[3]</abbr></a>. This lesson calls the pointer an **address**. The specification doesn't say how the JVM must store it <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.7" target="_blank" rel="noopener noreferrer"><abbr title="The Java Virtual Machine Specification, Java SE 25, Section 2.7">[4]</abbr></a>, but the picture holds.
 
-Assignment copies whatever the variable holds — and that's the whole story:
+Assignment copies whatever the variable holds. That's the whole story:
 
 ```java run viz=array:a
 import static java.lang.IO.println;
@@ -115,21 +115,23 @@ stack.b -> heap.arr
 
 **Analysis.** `int y = x` copied the *value* `5` into `y`, so changing `y` to `99` left `x` at `5`. These are two independent values.
 
-`int[] b = a` copied the *reference*. `a` and `b` now hold the same address and point at the **one** array, so `b[0] = 99` changed the array they both see. Hence `99 99`.
+`int[] b = a` copied the *reference*. `a` and `b` now hold the same address, and they point at the **one** array. So `b[0] = 99` changed the array that they both see, and the program printed `99 99`.
 
-The diagram is the model. These local variables sit on the stack.
+The diagram is the model. These local variables sit on the stack. The primitives hold values, and the references hold addresses that point into the heap. Two references can point at the same object.
 
-The primitives hold values, and the references hold addresses that point into the heap. Two references can point at the same object. (A primitive *field* is different: it sits inside its object, on the heap.)
+(A primitive *field* is different. It sits inside its object, on the heap.)
 
-A variable stores a fixed-size slot of bits. For a primitive, those bits are the value. For a reference type (arrays, `String`, every class), they are the *address* of a heap object. `=` copies the slot (the value, or the address), never the heap object itself.
+A variable is a slot of bits with a fixed size. For a primitive, those bits are the value. For a reference type (arrays, `String`, every class), they're the *address* of a heap object. `=` copies the slot (the value or the address), never the heap object itself.
 
-**See it in action.** The two output lines show the contrast. Copy a primitive, and the copies are independent (`5 99`). Copy a reference, and both names share one object (`99 99`). The same fact explains [pass-by-value of references](/synapse/programming-languages/java/control-flow/methods): a method gets a copy of the *reference*, so it can change the shared object.
+**See it in action.** The two output lines show the contrast. When you copy a primitive, the copies are independent (`5 99`). When you copy a reference, both names share one object (`99 99`).
+
+The same fact explains [pass-by-value of references](/synapse/programming-languages/java/control-flow/methods). A method gets a copy of the *reference*, so it can change the shared object.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
 💡 **Key Point.** Always ask "is this a value or a reference?". The answer tells you whether `=` (or a method call) makes an independent copy or shares an object.
 
-References cost you the sharing surprise. The payoff is efficiency: passing a million-element array copies one address, not a million `int`s. Every trap in the rest of this lesson follows from this one distinction.
+The cost of references is that sharing can surprise you. The payoff is efficiency: when you pass an array of a million elements, Java copies one address, not a million `int`s. Every trap in the rest of this lesson follows from this one distinction.
 
 </div>
 
@@ -137,7 +139,7 @@ References cost you the sharing surprise. The payoff is efficiency: passing a mi
 
 ## 2. `==` compares what the variable holds
 
-`==` looks at the bits in the two variables. For primitives, those bits are values, so `==` compares values. For references, those bits are *addresses*, so `==` asks "same object?". That's **identity**, not contents <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.21.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.21.3">[5]</abbr></a>.
+`==` compares what the two variables hold. Primitives hold values, so `==` compares values. References hold *addresses*, so `==` asks "same object?". That's called **identity**, and it says nothing about contents <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.21.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.21.3">[5]</abbr></a>.
 
 ```java run
 import static java.lang.IO.println;
@@ -164,18 +166,18 @@ true
 **Analysis.**
 
 - `a == b` is `false`, even though both arrays hold `{1, 2, 3}`. They're *different objects* at different addresses, and `==` compares addresses.
-- `a == c` is `true` because `c` was assigned `a`, so they share one address.
-- `a[0] == b[0]` is `true` because those are `int`s, and `==` on primitives compares values.
+- `a == c` is `true`, because we assigned `a` to `c`, so they share one address.
+- `a[0] == b[0]` is `true`, because those are `int`s, and `==` on primitives compares values.
 
-Same operator, two meanings, and the operands decide which: references or primitives.
+The operator is the same, but it has two meanings. The operands (the things on either side) decide which one you get: references or primitives.
 
-`==` always asks "are the stored bits equal?". A primitive's bits are its value, and a reference's bits are an address. So `==` is value equality for primitives and identity (same object) for references. There's no third behavior.
+So `==` always asks "do these two hold the same thing?". For primitives, that means equal values. For references, it means identity (the same object). There's no third behavior.
 
-`==` between types that can never be the same object doesn't compile: `Integer == String` gives `incomparable types: Integer and String`.
+If two types can never be the same object, `==` between them doesn't compile. For example, `Integer == String` gives `incomparable types: Integer and String`.
 
-**See it in action.** The trap is `a == b` coming out `false` for two identical-looking arrays. On references, `==` can't see contents, only identity.
+**See it in action.** The trap is that `a == b` is `false` for two arrays that look identical. On references, `==` can't see contents, only identity.
 
-**Watch out: `.equals` on arrays.** The usual advice is "compare contents with `.equals`". For arrays, that advice fails:
+**Watch out: `.equals` on arrays.** The usual advice is "compare contents with `.equals`". For arrays, that advice doesn't work:
 
 ```java run
 import java.util.Arrays;
@@ -198,15 +200,15 @@ false
 true
 ```
 
-An array's `.equals` is the one every object starts with, inherited from the class `Object`. It returns `true` only when both sides are the same object <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#equals(java.lang.Object)" target="_blank" rel="noopener noreferrer"><abbr title="java.lang.Object.equals(Object), Java SE 25 API">[6]</abbr></a>.
+An array uses the `.equals` that every object starts with, which it inherits (gets automatically) from the class `Object`. That version returns `true` only when both sides are the same object <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#equals(java.lang.Object)" target="_blank" rel="noopener noreferrer"><abbr title="java.lang.Object.equals(Object), Java SE 25 API">[6]</abbr></a>.
 
-Your own classes start out the same way: two `new Box(7)` objects aren't `.equals` until the class defines what "equal" means. [equals & hashCode](/synapse/programming-languages/java/core-libraries/equals-and-hashcode) shows how. For arrays, compare contents with `Arrays.equals`.
+Your own classes start out the same way. Two `new Box(7)` objects aren't `.equals` until the class defines what "equal" means, and [equals & hashCode](/synapse/programming-languages/java/core-libraries/equals-and-hashcode) shows how. To compare the contents of arrays, use `Arrays.equals`.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Use `==` for primitives and for deliberate "same object?" checks. Never use it to compare the *contents* of two objects. For contents, use `.equals` on classes that define it (`String`, `Integer`), and `Arrays.equals` on arrays.
+💡 **Key Point.** Use `==` for primitives, and when you want to ask "same object?" on purpose. Never use it to compare the *contents* of two objects. For contents, use `.equals` on classes that define it (`String`, `Integer`), and `Arrays.equals` on arrays.
 
-Forget, and you get a comparison that's `false` for objects that mean the same thing, or, as the next sections show, `true` by accident.
+If you forget, the cost is a comparison that's `false` for objects that mean the same thing. Or, as the next sections show, it can be `true` by accident.
 
 </div>
 
@@ -214,12 +216,12 @@ Forget, and you get a comparison that's `false` for objects that mean the same t
 
 ## 3. `.equals` and the Integer cache trap
 
-Every primitive type has a matching **wrapper class**: an object that holds one value. `Integer` wraps an `int`, `Double` a `double`, `Boolean` a `boolean`. Java converts between them automatically:
+Every primitive type has a matching **wrapper class**. A wrapper object holds one value of that type. `Integer` wraps an `int`, `Double` wraps a `double`, and `Boolean` wraps a `boolean`. Java converts between them automatically:
 
-- **boxing** turns an `int` into an `Integer` (`Integer a = 127;`) <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.7" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 5.1.7">[7]</abbr></a>;
-- **unboxing** turns an `Integer` back into an `int` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.8" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 5.1.8">[8]</abbr></a>.
+- **Boxing** turns an `int` into an `Integer` (`Integer a = 127;`) <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.7" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 5.1.7">[7]</abbr></a>.
+- **Unboxing** turns an `Integer` back into an `int` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.8" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 5.1.8">[8]</abbr></a>.
 
-`.equals` is a *method* that an object defines to compare by **meaning**. For `Integer`, it compares the wrapped numbers. The danger is that boxing small numbers reuses cached objects, so `==` *accidentally* agrees with `.equals` — until it doesn't.
+`.equals` is a *method* that a class defines to compare objects by **meaning**. For `Integer`, it compares the wrapped numbers. The danger is that boxing small numbers reuses cached (stored) objects. So `==` agrees with `.equals` *by accident*, until it doesn't:
 
 ```java run
 import static java.lang.IO.println;
@@ -247,23 +249,23 @@ true
 
 **Analysis.**
 
-- `Integer a = 127` boxes through a cache of `Integer` objects for −128..127, so `a` and `b` are the *same* cached object, and `a == b` is `true`.
-- `128` is outside that cache. Here `c` and `d` boxed to *two distinct* objects, so `c == d` is `false`, while `c.equals(d)`, which compares the wrapped values, is `true`.
+- When Java boxes a number from −128 to 127, it takes the `Integer` from a cache. So `a` and `b` are the *same* cached object, and `a == b` is `true`.
+- `128` is outside that cache. Here, `c` and `d` became *two distinct* objects, so `c == d` is `false`. `c.equals(d)` compares the wrapped values, so it's `true`.
 - The primitives `e` and `f` hold `128` directly, so `e == f` compares values and gives `true`.
 
-The `Integer` `==` flipped from `true` to `false` between `127` and `128`.
+So `==` on the `Integer`s flipped from `true` to `false` between `127` and `128`.
 
-`Integer` is a reference type, so `==` compares object identity. Boxing a value in −128..127 always gives the same object <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.7" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 5.1.7">[7]</abbr></a> <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Integer.html#valueOf(int)" target="_blank" rel="noopener noreferrer"><abbr title="java.lang.Integer.valueOf(int), Java SE 25 API">[9]</abbr></a>. Beyond that range, the JVM *may* reuse objects, but by default it doesn't <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Integer.html#valueOf(int)" target="_blank" rel="noopener noreferrer"><abbr title="java.lang.Integer.valueOf(int), Java SE 25 API">[9]</abbr></a>. So `==` is *coincidentally* true for small values, and false for larger ones on this JVM.
+`Integer` is a reference type, so `==` compares object identity. When Java boxes a value from −128 to 127, it always gives you the same object <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.7" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 5.1.7">[7]</abbr></a> <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Integer.html#valueOf(int)" target="_blank" rel="noopener noreferrer"><abbr title="java.lang.Integer.valueOf(int), Java SE 25 API">[9]</abbr></a>. Beyond that range, the JVM *may* reuse objects, but by default it doesn't <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Integer.html#valueOf(int)" target="_blank" rel="noopener noreferrer"><abbr title="java.lang.Integer.valueOf(int), Java SE 25 API">[9]</abbr></a>. So on this JVM, `==` is true for small values *by coincidence*, and false for larger ones.
 
-Mix an `Integer` with an `int`, and `==` unboxes the `Integer` and compares numbers <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.21.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.21.1">[10]</abbr></a>: `Integer c = 128; int e = 128; c == e` is `true`.
+If you compare an `Integer` with an `int`, `==` unboxes the `Integer` and compares the numbers <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.21.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.21.1">[10]</abbr></a>. With `Integer c = 128; int e = 128;`, `c == e` is `true`.
 
-**See it in action.** A test that passes with `127` and fails with `128` is the telltale sign of code that used `==` for object equality. The cache hides the bug in small-number tests and lets it loose in production.
+**See it in action.** If a test passes with `127` and fails with `128`, that's a clear sign of code that used `==` for object equality. The cache hides the bug in tests with small numbers, and the bug then appears in production.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
 💡 **Key Point.** Compare wrapper objects with `.equals`, and save `==` for primitives and identity.
 
-The cost is vigilance. Boxing hides the boundary, so a passing small-value `==` test proves nothing. For objects, `.equals` is the comparison that means "same value". The String pool, coming next, works the same way.
+The cost is that you have to stay alert. Boxing happens out of sight, so an `==` test that passes with a small value proves nothing. For objects, `.equals` is the comparison that means "same value". The String pool, coming next, works the same way.
 
 </div>
 
@@ -271,7 +273,7 @@ The cost is vigilance. Boxing hides the boundary, so a passing small-value `==` 
 
 ## 4. The String pool
 
-`String` is a reference type too, so `==` on strings means identity. But Java **interns** string *literals*, so identical literals share one pooled object <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 3.10.5">[11]</abbr></a>. That makes `==` *look* right for literals and wrong for everything else.
+`String` is a reference type too, so `==` on strings means identity. But Java **interns** string *literals*, which means that identical literals share one object in a pool <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 3.10.5">[11]</abbr></a>. That makes `==` *look* right for literals and wrong for everything else.
 
 ```java run
 import static java.lang.IO.println;
@@ -295,11 +297,13 @@ false
 true
 ```
 
-**Analysis.** `a` and `b` are the same literal `"hello"`, which the pool stores once. So `a == b` is `true`, *by interning, not by content comparison*. `new String("hello")` forces a separate object, so `a == c` is `false`, even though `a.equals(c)` (comparing characters) is `true`. That's the mechanism behind the [Strings](/synapse/programming-languages/java/first-steps/strings-the-basics) teaser: `==` on strings is identity, and the pool makes literals share it.
+**Analysis.** `a` and `b` are the same literal, `"hello"`, and the pool stores it once. So `a == b` is `true` *because of interning, not because Java compared the contents*. `new String("hello")` forces a separate object, so `a == c` is `false`. `a.equals(c)` compares characters, so it's `true`.
 
-Literals, and more generally the values of compile-time **constant expressions**, are interned into a shared pool, so equal ones are the same object <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 3.10.5">[11]</abbr></a>. A string built at run time is a fresh object: `new String(…)`, user input, or `+` with a variable.
+That's how the example in [Strings](/synapse/programming-languages/java/first-steps/strings-the-basics) works. `==` on strings is identity, and the pool makes literals share it.
 
-**See it in action.** A string computed from a variable misses the pool, even when its characters match a literal:
+Java interns literals, and more generally the values of compile-time **constant expressions**, into a shared pool. So equal ones are the same object <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 3.10.5">[11]</abbr></a>. A string built at run time is a fresh object. Examples are `new String(…)`, user input, and `+` with a variable.
+
+**See it in action.** A string that you compute from a variable isn't in the pool, even when its characters match a literal:
 
 ```java run
 import static java.lang.IO.println;
@@ -321,13 +325,13 @@ false
 true
 ```
 
-`computed` spells `abc`, but it was built at run time from the variable `part`, so it's a new object. A program that compares typed-in or computed strings with `==` rejects correct matches.
+`computed` spells `abc`, but the program built it at run time from the variable `part`, so it's a new object. If a program compares typed-in or computed strings with `==`, it rejects correct matches.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
 💡 **Key Point.** Compare string contents with `.equals` (or `.equalsIgnoreCase`), never with `==`.
 
-The pool's cost is that `==` passes in quick literal tests and fails on real strings. It's the Integer cache's trap in a different form, with the same lesson: `==` is identity, and `.equals` is meaning.
+The cost of the pool is that `==` passes in quick tests with literals, and then fails on real strings. It's the trap of the Integer cache in a different form, and the lesson is the same: `==` is identity, and `.equals` is meaning.
 
 </div>
 
@@ -335,7 +339,7 @@ The pool's cost is that `==` passes in quick literal tests and fails on real str
 
 ## 5. `null` and `NullPointerException`
 
-A reference can point at *no object*: the value `null` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.3.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 4.3.1">[1]</abbr></a>. You can legally hold it and print it. But the moment you try to *use* the object it points to (call a method, read a field), there's no object, and the JVM throws `NullPointerException`.
+A reference can point at *no object*. That's the value `null` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.3.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 4.3.1">[1]</abbr></a>. You can legally hold it and print it. But if you try to *use* the object it points to (call a method, or read a field), there's no object, and the JVM throws `NullPointerException`.
 
 ```java run
 import static java.lang.IO.println;
@@ -355,15 +359,17 @@ null
 Exception in thread "main" java.lang.NullPointerException: Cannot invoke "String.length()" because "<local1>" is null
 ```
 
-**Analysis.** `System.out.println(s)` printed `null`, because `println` handles a null reference by writing the text "null". But `s.length()` tried to *follow* the reference to call a method, and there was no object to call it on. So the JVM threw `NullPointerException`.
+**Analysis.** `println(s)` printed `null`, because `println` handles a null reference by writing the text "null". But `s.length()` tried to *follow* the reference to call a method, and there was no object to call it on. So the JVM threw `NullPointerException`.
 
-Since Java 14, the message names what was null and what you tried to do <a href="https://openjdk.org/jeps/358" target="_blank" rel="noopener noreferrer"><abbr title="JEP 358: Helpful NullPointerExceptions (JDK 14)">[12]</abbr></a>. The variable shows as `<local1>` because the Run button compiles without local-variable names. Compile with `javac -g`, and the message says `because "s" is null`.
+Since Java 14, the message names what was null and what you tried to do <a href="https://openjdk.org/jeps/358" target="_blank" rel="noopener noreferrer"><abbr title="JEP 358: Helpful NullPointerExceptions (JDK 14)">[12]</abbr></a>. The variable appears as `<local1>` because the Run button compiles without the names of local variables. If you compile with `javac -g`, the message says `because "s" is null`.
 
-`null` is the absence of an object: a reference holding no address. Reading or printing the *reference* is fine. **Dereferencing** it (`.method()`, `.field`) needs an object that isn't there, and that's the `NullPointerException`.
+`null` is the absence of an object: a reference that holds no address. You can safely read or print the *reference*. **Dereferencing** it (following it with `.method()` or `.field`) needs an object that isn't there, and that's what causes the `NullPointerException`.
 
-**See it in action.** The `null` line works, and the `s.length()` line throws. The boundary is *use*. Fields of a reference type start as `null`, and so do the slots of a new object array and many "not found" results. So any object you didn't definitely set could be `null`, and the first method call on it crashes.
+**See it in action.** The `null` line works, and the `s.length()` line throws. The dividing line is *use*.
 
-**Watch out: an NPE with no dot in sight.** Unboxing is a hidden method call. Store a `null` `Integer` into an `int`, and the JVM must call `intValue()` on nothing <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.8" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 5.1.8">[8]</abbr></a>:
+Fields of a reference type start as `null`. So do the slots of a new array of objects, and many "not found" results are `null` too. Any object that you didn't definitely set could be `null`, and the first method call on it crashes.
+
+**Watch out: an NPE with no dot in sight.** (NPE is short for `NullPointerException`.) Unboxing is a hidden method call. If you store a `null` `Integer` into an `int`, the JVM must call `intValue()` on nothing <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.8" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 5.1.8">[8]</abbr></a>:
 
 ```java run
 import static java.lang.IO.println;
@@ -384,15 +390,15 @@ before
 Exception in thread "main" java.lang.NullPointerException: Cannot invoke "java.lang.Integer.intValue()" because "<local1>" is null
 ```
 
-Line 7, `int n = count;`, has no `.` in it, yet the message names `Integer.intValue()`. When an NPE points at a line with no method call, look for an `Integer`, `Double` or `Boolean` that's being used as a number or a `boolean`.
+Line 7, `int n = count;`, has no `.` in it, yet the message names `Integer.intValue()`. When an NPE points at a line with no method call, look for an `Integer`, `Double` or `Boolean` that the code uses as a number or a `boolean`.
 
-Comparing with `.equals` has the same sharp edge. `"hi".equals(s)` returns `false` when `s` is `null`, but `s.equals("hi")` throws. `java.util.Objects.equals(a, b)` is safe on either side <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Objects.html#equals(java.lang.Object,java.lang.Object)" target="_blank" rel="noopener noreferrer"><abbr title="java.util.Objects.equals(Object, Object), Java SE 25 API">[13]</abbr></a>.
+You can hit the same problem with `.equals`. `"hi".equals(s)` returns `false` when `s` is `null`, but `s.equals("hi")` throws. `java.util.Objects.equals(a, b)` is safe on either side <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Objects.html#equals(java.lang.Object,java.lang.Object)" target="_blank" rel="noopener noreferrer"><abbr title="java.util.Objects.equals(Object, Object), Java SE 25 API">[13]</abbr></a>.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Guard a reference before dereferencing when it might be `null`: `if (s != null && s.length() > 0)`. The [short-circuit `&&`](/synapse/programming-languages/java/control-flow/booleans-and-logic) skips the right side when `s` is `null`.
+💡 **Key Point.** If a reference might be `null`, guard it before you dereference it: `if (s != null && s.length() > 0)`. The [short-circuit `&&`](/synapse/programming-languages/java/control-flow/booleans-and-logic) skips the right side when `s` is `null`.
 
-`null` costs you constant vigilance, and it's the most common crash in Java. The typed alternative, which makes "might be absent" visible in the type, is `Optional`, covered in [Modern Java Idioms](/synapse/programming-languages/java/advanced/modern-java-idioms).
+The cost of `null` is that you always have to watch for it, and it's the most common crash in Java. There's an alternative, `Optional`, which makes "might be absent" visible in the type. [Modern Java Idioms](/synapse/programming-languages/java/advanced/modern-java-idioms) covers it.
 
 </div>
 
@@ -400,13 +406,13 @@ Comparing with `.equals` has the same sharp edge. `"hi".equals(s)` returns `fals
 
 ## 6. When an object becomes unreachable
 
-Java has no statement that deletes an object. Objects are "never explicitly deallocated" <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.5.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Virtual Machine Specification, Java SE 25, Section 2.5.3">[3]</abbr></a>. The **garbage collector** reclaims the heap memory of objects the program can no longer reach.
+Java has no statement that deletes an object. In the words of the specification, objects are "never explicitly deallocated" <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.5.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Virtual Machine Specification, Java SE 25, Section 2.5.3">[3]</abbr></a>. Instead, the **garbage collector** takes back the heap memory of objects that the program can no longer reach.
 
-An object is **reachable** as long as some running code can still get to it through a chain of references <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.6.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 12.6.1">[14]</abbr></a>. It becomes unreachable once the last such reference is gone:
+An object is **reachable** as long as some running code can still get to it through a chain of references <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.6.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 12.6.1">[14]</abbr></a>. It becomes unreachable once the last such reference is gone. That can happen in three ways:
 
-- the variable is pointed at another object (`a = new Counter();`);
-- the variable is set to `null`;
-- the method holding the only local reference returns.
+- You point the variable at another object (`a = new Counter();`).
+- You set the variable to `null`.
+- The method that holds the only local reference returns.
 
 ```java run
 import static java.lang.IO.println;
@@ -449,17 +455,19 @@ stack.a -> heap.second
 stack.keep -> heap.first
 ```
 
-**Analysis.** `a = new Counter()` pointed `a` at a second object, with `count` `0`. The first object survived, because `keep` still refers to it (`count` `1`). Delete the line `Counter keep = a;`, and after the reassignment nothing refers to the first counter. It becomes unreachable, and the program can never read it again.
+**Analysis.** `a = new Counter()` pointed `a` at a second object, whose `count` is `0`. The first object survived, because `keep` still refers to it (`count` is `1`).
 
-Reachability is about references, not about variables going quiet. As long as one live reference leads to an object, the object stays. When none does, the garbage collector *may* reclaim it. The specification sets no moment for that, and a small program may end before any collection runs <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.5.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Virtual Machine Specification, Java SE 25, Section 2.5.3">[3]</abbr></a>.
+If you delete the line `Counter keep = a;` (and the use of `keep` below it), nothing refers to the first counter after the reassignment. It becomes unreachable, and the program can never read it again.
 
-**See it in action.** The reverse is the real-world bug. An object stays alive as long as *anything* refers to it, such as a forgotten entry in a long-lived `static` list. That object is never collected, however useless it has become. It's a memory leak, in a language with a garbage collector.
+What counts is whether references lead to the object, not whether your code still uses a variable. As long as one live reference leads to an object, the object stays. When none does, the garbage collector *may* take back its memory. The specification doesn't say when, and a small program may end before any collection runs <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.5.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Virtual Machine Specification, Java SE 25, Section 2.5.3">[3]</abbr></a>.
+
+**See it in action.** The bug you meet in real programs is the reverse. An object stays alive as long as *anything* refers to it, such as a forgotten entry in a long-lived `static` list. Java never collects that object, however useless it has become. That's a memory leak, in a language with a garbage collector.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Let objects go by letting references go. Keep variables in the smallest scope, and remove entries from long-lived collections when you're done with them. Never rely on *when* an object is collected.
+💡 **Key Point.** To let an object go, let go of the references to it. Keep variables in the smallest scope, and remove entries from long-lived collections when you're done with them. Never rely on *when* Java collects an object.
 
-Automatic memory management costs you control over the timing. The payoff is that there's no "use after delete" bug: an object you can still reach is never reclaimed.
+The cost of automatic memory management is that you don't control the timing. The payoff is that there's no "use after delete" bug, because Java never takes back an object that you can still reach.
 
 </div>
 
@@ -471,7 +479,7 @@ Automatic memory management costs you control over the timing. The payoff is tha
 |---|---|
 | A variable holds a value (primitive) or an address (reference) | `=` copies the value or the address, never the heap object |
 | Locals live in stack frames; objects and arrays live on the heap | Two references can point at one heap object |
-| `==` compares the stored bits | Value equality for primitives; identity (same object) for references |
+| `==` compares what the variables hold | Value equality for primitives; identity (same object) for references |
 | `.equals` compares meaning, where the class defines it | Use it for `String` and wrappers; arrays and new classes start with identity — use `Arrays.equals` |
 | Boxing wraps a primitive in an object; unboxing unwraps it | `Integer == int` compares numbers; a `null` `Integer` unboxed throws |
 | The Integer cache (−128..127) and the String pool share objects | `==` is *accidentally* true for small Integers and pooled literals, false otherwise |
@@ -549,9 +557,9 @@ One check per objective. Answer before you open anything.
 
 🧪 **Predict, then check.**
 
-1. Predict each line: `Integer p = 100, q = 100; System.out.println(p == q);`, then `Integer r = 200, s = 200; System.out.println(r == s);`, then `System.out.println(r.equals(s));`.
+1. Predict each line: `Integer p = 100, q = 100; System.out.println(p == q);`, then `Integer r = 200, s = 200; System.out.println(r == s);`, and then `System.out.println(r.equals(s));`.
 2. For `String x = "ab" + "c";` and `String y = "abc";`, predict `x == y`. (Hint: is `"ab" + "c"` a compile-time constant?)
-3. Predict what `String z = null; System.out.println(z + "!");` prints, and what `z.toUpperCase()` would do instead.
+3. Predict what `String z = null; System.out.println(z + "!");` prints. Then predict what `z.toUpperCase()` would do instead.
 
 </div>
 
@@ -589,12 +597,12 @@ r.equals(s) true
 
 **2. `"ab" + "c" == "abc"`**
 
-It's `true`. `"ab" + "c"` joins two literals, so it's a constant expression, and it's pooled like a literal <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 3.10.5">[11]</abbr></a>. Built from a variable, as in [Section 4](#4-the-string-pool), it would be `false`.
+It's `true`. `"ab" + "c"` joins two literals, so it's a constant expression, and Java pools it like a literal <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 3.10.5">[11]</abbr></a>. If you built it from a variable, as in [Section 4](#4-the-string-pool), it would be `false`.
 
 **3. `null` in a concatenation, and `null` as a target**
 
-- `z + "!"` prints `null!`. String concatenation writes a `null` reference as the text `null`.
-- `z.toUpperCase()` throws a `NullPointerException`: there is no object to call the method on.
+- `z + "!"` prints `null!`. When Java joins strings, it writes a `null` reference as the text `null`.
+- `z.toUpperCase()` throws a `NullPointerException`, because there's no object to call the method on.
 
 ```java run
 // expects-exception: z is null, so z.toUpperCase() throws

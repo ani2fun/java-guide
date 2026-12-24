@@ -6,11 +6,13 @@ prereqs: []
 
 # Encapsulation & Access Modifiers — Controlling Access
 
-A class that exposes its raw fields can't defend itself. Anyone can set `balance` to `-999`, and the class is powerless to object.
+If a class exposes its raw fields, it can't defend itself. Anyone can set `balance` to `-999`, and the class has no way to object.
 
-**Encapsulation** is the fix. Hide the data (`private`), and expose only methods that *control* how it changes. The class can then enforce its own rules, its **invariants**: facts about its fields that must hold after every operation.
+**Encapsulation** is the fix. You hide the data (`private`), and expose only methods that *control* how it changes. The class can then enforce its own rules. These rules are called **invariants**: facts about its fields that must hold after every operation.
 
-The **access modifiers** `private`, `protected` and `public`, plus writing none at all (package-private), give you four levels of who can see each field and method. Push encapsulation to its limit, and you get **immutable** objects: data set once at construction and never changed. You can share such objects without the aliasing surprise from [Classes & Objects](/synapse/programming-languages/java/classes-and-objects/classes-and-objects).
+The **access modifiers** are `private`, `protected` and `public`. You can also write none at all, which is called package-private. Together, they give you four levels of who can see each field and method.
+
+If you push encapsulation to its limit, you get **immutable** objects: data that's set once at construction and never changes. You can share such objects without the aliasing surprise from [Classes & Objects](/synapse/programming-languages/java/classes-and-objects/classes-and-objects).
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
@@ -18,11 +20,11 @@ The **access modifiers** `private`, `protected` and `public`, plus writing none 
 
 - **Encapsulation** hides data (`private`) behind methods that control how it changes, so a class can enforce its **invariants**.
 - The **access modifiers** set four levels of who can see each field and method.
-- Pushed to its limit it gives **immutable** objects — set once, never changed, safe to share.
+- At its limit, encapsulation gives you **immutable** objects, which are set once, never change, and are safe to share.
 
 </div>
 
-This builds on [classes and objects](/synapse/programming-languages/java/classes-and-objects/classes-and-objects), especially the aliasing that immutability tames. Every output below was produced by compiling and running the code.
+This lesson builds on [classes and objects](/synapse/programming-languages/java/classes-and-objects/classes-and-objects), and especially on aliasing, the problem that immutability solves. Every output below came from compiling and running the code.
 
 **You'll be able to:** predict whether code that reads a `private` field compiles, from the class it sits in; write a method that guards an invariant, and name the path that still bypasses the guard; pick the narrowest access level for a member, from who needs it; explain why `final` fields alone may not make a class immutable, and fix a leaked array with a copy.
 
@@ -31,8 +33,8 @@ This builds on [classes and objects](/synapse/programming-languages/java/classes
 📘 **How each section is built.** After a program's output and its **Analysis**, a section makes three moves:
 
 1. It explains what the compiler and the JVM *do*.
-2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
-3. 💡 **Key Point** gives the decision heuristic, now justified rather than asserted, plus its cost.
+2. **See it in action** shows a specific failure that you can run, often a real compiler error. That way, you see the trap for yourself.
+3. 💡 **Key Point** gives you a rule of thumb for your own decisions, now backed by reasons, plus what the rule costs.
 
 </div>
 
@@ -53,7 +55,7 @@ This builds on [classes and objects](/synapse/programming-languages/java/classes
 
 ## 1. Hiding data with `private`
 
-Marking a field `private` means only code *inside* its own class can touch it. Code anywhere else has to go through the methods the class chooses to expose — a **getter** to read it, for instance.
+When you mark a field `private`, only code *inside* its own class can touch it. Code anywhere else has to go through the methods that the class chooses to expose. One example is a **getter**, a method that reads the field for you.
 
 ```java run
 import static java.lang.IO.println;
@@ -77,11 +79,11 @@ public class Main {
 100
 ```
 
-**Analysis.** `balance` is `private`, so `main` can't read it directly. Instead, it asks through `getBalance()`, a method the `Account` class deliberately provides. The class now stands between its data and the outside world, and every access goes through code the class controls.
+**Analysis.** `balance` is `private`, so `main` can't read it directly. Instead, it calls `getBalance()`, a method that the `Account` class provides on purpose. The class now stands between its data and the outside world, and every access goes through code that the class controls.
 
-The **compiler** enforces `private`. A `private` member can be used only inside the class that declares it <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.6.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 6.6.1">[1]</abbr></a>. The compiler rejects any use from elsewhere before the program ever runs.
+The **compiler** enforces `private`. You can use a `private` member (a field or method) only inside the top-level class that contains it, which means the outermost class <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.6.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 6.6.1">[1]</abbr></a>. If code anywhere else uses it, the compiler rejects that code before the program ever runs.
 
-**See it in action.** Reach for the field directly, and it won't compile:
+**See it in action.** If you use the field directly, the code won't compile:
 
 ```java run
 import static java.lang.IO.println;
@@ -107,13 +109,13 @@ Main.java:11: error: balance has private access in Account
 1 error
 ```
 
-The compiler rejects `acct.balance` because `balance` is `private` to `Account`, and `main` is outside that class. The wall is checked at compile time. It isn't a convention you can quietly ignore.
+The compiler rejects `acct.balance` because `balance` is `private` to `Account`, and `main` is outside that class. The compiler checks this wall for you. It isn't a convention that you can quietly ignore.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Make fields `private` by default, and expose behavior, not data.
+💡 **Key Point.** Make fields `private` by default. Expose what an object can do, not its data.
 
-The cost is the extra code for accessor methods on the data you *do* want to share. The payoff: the ways to touch a field shrink from "everywhere" to "the few methods in this class". That's what makes the next section's invariants enforceable.
+The cost is some extra code: accessor methods for the data that you *do* want to share. The payoff is that the ways to touch a field shrink from "everywhere" to "the few methods in this class". That's what lets you enforce the invariants in the next section.
 
 </div>
 
@@ -121,7 +123,7 @@ The cost is the extra code for accessor methods on the data you *do* want to sha
 
 ## 2. Getters, setters, and invariants
 
-Routing access through methods pays off because a method can **check**. A **setter** (a method that changes a field) can reject or adjust bad input, so the object never ends up in an invalid state. A bare field can never do that. This book names a getter `getX` and a setter `setX`.
+Sending access through methods pays off, because a method can **check**. A **setter** (a method that changes a field) can reject or adjust bad input, so the object never ends up in an invalid state. A field on its own can never do that. This book names a getter `getX` and a setter `setX`.
 
 ```java run
 import static java.lang.IO.println;
@@ -155,13 +157,13 @@ ignored invalid deposit: -30
 150
 ```
 
-**Analysis.** `deposit(50)` passed the check and raised the balance to `150`. The guard caught `deposit(-30)` and rejected it, leaving the balance untouched.
+**Analysis.** `deposit(50)` passed the check and raised the balance to `150`. The guard caught `deposit(-30)` and rejected it, so the balance didn't change.
 
-The method enforced the invariant "deposits must be positive". The class can guarantee it because `balance` is `private`, and `deposit` is the only way in. (Real code usually *throws an exception* here instead of printing. [Exceptions](/synapse/programming-languages/java/robust-oop/exceptions) shows how.)
+The method enforced the invariant "deposits must be positive". The class can guarantee it because `balance` is `private`, and `deposit` is the only way to add money. (Real code usually *throws an exception* here instead of printing. [Exceptions](/synapse/programming-languages/java/robust-oop/exceptions) shows how.)
 
-A mutating method is a gate. It validates before changing state, so the invariants hold after every call. With a `private` field, the class's own methods are the only paths to it. Guard every one of them, and no path leads to an invalid value.
+A method that changes state works like a gate. It checks the input before it changes anything, so the invariants hold after every call. When a field is `private`, the class's own methods and constructors are the only paths to it. If you guard every one of them, no path leads to an invalid value.
 
-**See it in action.** A `public` field has no gate — it accepts anything:
+**See it in action.** A `public` field has no gate, so it accepts anything:
 
 ```java run
 import static java.lang.IO.println;
@@ -184,9 +186,9 @@ public class Main {
 -999
 ```
 
-With `balance` public, `acct.balance = -999` succeeds. The class never gets a chance to object, and a "bank account" now holds `-999`. No method can enforce a rule, because the assignment skips methods entirely.
+With `balance` public, `acct.balance = -999` succeeds. The class never gets a chance to object, and a "bank account" now holds `-999`. No method can enforce a rule, because the assignment skips the methods entirely.
 
-**Watch out: a guard the constructor skips.** The constructor is a way in too. Here `deposit` has a guard, but the constructor stores whatever it's given:
+**Watch out: a guard the constructor skips.** The constructor is a way in too. Here, `deposit` has a guard, but the constructor stores whatever you give it:
 
 ```java run
 import static java.lang.IO.println;
@@ -219,13 +221,13 @@ ignored invalid deposit: -30
 -50
 ```
 
-The guard in `deposit` worked, yet the account is still invalid, because `new Account(-50)` never met it. Put the same check in the constructor. An invariant holds only if *every* way in checks it, construction included.
+The guard in `deposit` worked, yet the account is still invalid, because `new Account(-50)` never went through it. Put the same check in the constructor. An invariant holds only if *every* way in checks it, and that includes construction.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Expose mutation through methods that validate, not through public fields, and validate in the constructor as well. Then the invariants get checked at the few places where state changes.
+💡 **Key Point.** Let other code change your data only through methods that check it, not through public fields. Check in the constructor as well. Then the class checks its invariants at the few places where state changes.
 
-The cost is more code than a public field: a getter and a guarded setter in place of a bare variable. The payoff is that "an account can't break its rules" is enforced by construction, not by hoping every caller behaves.
+The cost is more code than a public field: a getter and a guarded setter, instead of a single variable. The payoff is that "an account can't break its rules" is built into the class. You don't have to hope that every caller behaves.
 
 </div>
 
@@ -233,9 +235,9 @@ The cost is more code than a public field: a getter and a guarded setter in plac
 
 ## 3. The four access levels
 
-A **package** is a named group of classes, such as `java.util`. A file with no `package` line, like every program in this book, belongs to the **unnamed package** <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.4.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 7.4.2">[2]</abbr></a>. [Packages, Modules & the Build](/synapse/programming-languages/java/robust-oop/packages-modules-and-the-build) covers naming your own.
+A **package** is a named group of classes, such as `java.util`. A file with no `package` line, like every program in this book, belongs to the **unnamed package** <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.4.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 7.4.2">[2]</abbr></a>. [Packages, Modules & the Build](/synapse/programming-languages/java/robust-oop/packages-modules-and-the-build) shows how to name your own.
 
-Every field, method, and constructor has one of four visibilities <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.6.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 6.6.1">[1]</abbr></a>. From most to least restrictive:
+Every field, method and constructor has one of four levels of visibility <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.6.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 6.6.1">[1]</abbr></a>. Here they are, from most to least restrictive:
 
 | Modifier | Visible to | Use for |
 |---|---|---|
@@ -244,9 +246,9 @@ Every field, method, and constructor has one of four visibilities <a href="https
 | `protected` | the same package, **and** subclasses | members subclasses need ([Inheritance & Polymorphism](/synapse/programming-languages/java/robust-oop/inheritance-and-polymorphism)) |
 | `public` | everyone (with modules, only if the package is exported) | the class's intended interface |
 
-A member with no modifier is package-private. All the classes in one Run-button program share the unnamed package, so they see each other's package-private members.
+A member with no modifier is package-private. All the classes in one Run-button program share the unnamed package, so they can see each other's package-private members.
 
-`private` works per **class**, not per file. Another top-level class in the same file can't see a `private` member.
+`private` works per **class**, not per file. Another top-level class in the same file can't see a `private` member:
 
 ```java run
 class Account {
@@ -270,11 +272,11 @@ Main.java:6: error: balance has private access in Account
 1 error
 ```
 
-**Analysis.** `Auditor` is a *different class*, so it can't read `Account`'s `private` `balance`, even from the same file. Privacy is scoped to the declaring class, and sitting nearby in the file grants no access.
+**Analysis.** `Auditor` is a *different class*, so it can't read the `private` `balance` of `Account`, even from the same file. Privacy belongs to the class that declares the member. Sitting nearby in the file gives you no access.
 
-For each access, the compiler checks the member's modifier against where the access sits: the same class, the same package, or a subclass. `protected` adds subclass access, which only matters once classes inherit from each other.
+For each access, the compiler compares the member's modifier with the place where the access happens: the same class, the same package, or a subclass. `protected` adds access for subclasses, which matters only once classes inherit from each other.
 
-**See it in action.** The check works per class, **not per object**. A method of `Account` may read the `private` field of *another* `Account`:
+**See it in action.** The check works per class, **not per object**. A method of `Account` can read the `private` field of *another* `Account`:
 
 ```java run
 import static java.lang.IO.println;
@@ -303,19 +305,19 @@ true
 false
 ```
 
-`other.balance` compiled, because the code sits inside `Account`. `private` protects a class's data from *other classes*, not one object from another of its kind.
+`other.balance` compiled, because the code sits inside `Account`. `private` protects a class's data from *other classes*. It doesn't protect one object from another object of the same class.
 
-A top-level class itself can be only `public` or package-private. `private class Helper` at the top of a file gives `modifier private not allowed here` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.1.1">[3]</abbr></a>.
+A top-level class itself can be only `public` or package-private. If you write `private class Helper` at the top of a file, you get `modifier private not allowed here` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.1.1">[3]</abbr></a>.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Default to `private`, and widen only as far as a real collaborator needs:
+💡 **Key Point.** Use `private` by default, and widen access only as far as other code needs:
 
-- package-private for same-package helpers;
-- `protected` for what subclasses must reach;
-- `public` only for the deliberate interface.
+- package-private for helpers in the same package
+- `protected` for what subclasses must reach
+- `public` only for what you want everyone to use
 
-Start narrow, and you may have to widen later. Start `public`, and every member becomes part of your contract. Once other code depends on it, you can't quietly take it back.
+If you start narrow, the cost is that you may have to widen later. If you start `public`, every member becomes part of your contract. Once other code depends on it, you can't quietly take it back.
 
 </div>
 
@@ -323,7 +325,9 @@ Start narrow, and you may have to widen later. Start `public`, and every member 
 
 ## 4. Immutability by design
 
-The strongest form of encapsulation allows no changes at all. You can assign a `final` field exactly once, at its declaration or in the constructor, and never again. A class whose fields are all `final`, with no setters, has its state fixed for life. Its objects are **immutable**, as long as the fields hold primitives or other immutable objects (the "Watch out" below shows why).
+The strongest form of encapsulation allows no changes at all. You can assign a `final` field exactly once, at its declaration or in the constructor, and never again. If all the fields of a class are `final`, and it has no setters, its state is fixed for life.
+
+Its objects are **immutable**, as long as the fields hold primitives or other immutable objects. (The "Watch out" below shows why.)
 
 ```java run
 import static java.lang.IO.println;
@@ -347,9 +351,9 @@ public class Main {
 3,4
 ```
 
-**Analysis.** `x` and `y` are `final`, set once in the constructor. After that, you can read a `Point` but never change it. There's no setter, and the `final` fields can't be reassigned. The object is frozen the moment construction finishes.
+**Analysis.** `x` and `y` are `final`, and the constructor sets each one once. After that, you can read a `Point` but never change it. There's no setter, and you can't reassign the `final` fields. The object is frozen as soon as construction finishes.
 
-`final` on a field is a compile-time guarantee of single assignment. The compiler checks that every constructor assigns the field <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.1.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.3.1.2">[4]</abbr></a>, and it rejects any later assignment. Forget one, and the error lands on the constructor's closing brace:
+When you mark a field `final`, the compiler guarantees that it's assigned only once. It checks that every constructor assigns the field <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.1.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.3.1.2">[4]</abbr></a>, and it rejects any later assignment. If you forget to assign one, the error points at the constructor's closing brace:
 
 ```java run
 import static java.lang.IO.println;
@@ -377,7 +381,7 @@ Main.java:8: error: variable y might not have been initialized
 1 error
 ```
 
-**See it in action.** Add a method that tries to change a `final` field, and it won't compile:
+**See it in action.** If you add a method that tries to change a `final` field, it won't compile:
 
 ```java run
 class Point {
@@ -399,7 +403,7 @@ Main.java:4: error: cannot assign a value to final variable x
 1 error
 ```
 
-`moveTo` tries to reassign `x`, but `x` is `final` and already assigned in the constructor, so the compiler refuses. To "move" an immutable point, you don't mutate it. You build a *new* `Point`.
+`moveTo` tries to reassign `x`. But `x` is `final`, and the constructor has already assigned it, so the compiler refuses. To "move" an immutable point, you don't change it. You build a *new* `Point`.
 
 **Watch out: a `final` field that holds an array.** `final` freezes the *reference*, not the object it points to <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.12.4" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 4.12.4">[5]</abbr></a>. This class has only `private final` fields and no setters, yet its data changes twice:
 
@@ -431,10 +435,10 @@ public class Main {
 -1
 ```
 
-- The constructor stored the caller's array, so `input[0] = 0` changed the `Scores` object too.
-- The getter handed out the same array, so `s.getValues()[0] = -1` changed it again.
+- The constructor stored the caller's own array, so `input[0] = 0` changed the `Scores` object too.
+- The getter handed out that same array, so `s.getValues()[0] = -1` changed it again.
 
-`values` still points at the same array, as `final` promised. But the array's contents changed underneath it. The fix is a **defensive copy**, made on the way in and on the way out:
+`values` still points at the same array, as `final` promised. But the contents of the array changed. The fix is a **defensive copy**: you copy the array on the way in, and again on the way out:
 
 ```java run
 import java.util.Arrays;
@@ -466,18 +470,20 @@ public class Main {
 90
 ```
 
-Now the object owns an array that no one else can reach, and the caller's changes land on copies.
+Now the object owns an array that no one else can reach, and the caller's changes affect only copies.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Make a class immutable whenever you can, especially for values you'll share:
+💡 **Key Point.** Make a class immutable whenever you can, especially for values that you'll share. That takes four things:
 
-- `private final` fields;
-- no setters;
-- everything set in the constructor;
-- a defensive copy of any mutable object the class takes in or hands out.
+- `private final` fields
+- no setters
+- everything set in the constructor
+- a defensive copy of any mutable (changeable) object that the class takes in or hands out
 
-The cost is that "changing" an immutable object means creating a new one (more allocations), and deep updates get wordy. The payoff is that you can alias an immutable object freely. The aliasing surprise from [Classes & Objects](/synapse/programming-languages/java/classes-and-objects/classes-and-objects) can't bite, because nothing can change behind your back. ([Enums & Records](/synapse/programming-languages/java/core-libraries/enums-and-records) shows `record`, which declares the private fields, the constructor and the accessor methods of such a class for you <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.10.1">[6]</abbr></a>.)
+The cost is that to "change" an immutable object, you create a new one. That means more allocations, and changes deep inside an object take a lot of code. The payoff is that you can alias an immutable object freely. The aliasing surprise from [Classes & Objects](/synapse/programming-languages/java/classes-and-objects/classes-and-objects) can't happen, because nothing can change without you knowing.
+
+([Enums & Records](/synapse/programming-languages/java/core-libraries/enums-and-records) shows `record`, which declares the private fields, the constructor and the accessor methods of such a class for you <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.10.1">[6]</abbr></a>.)
 
 </div>
 
@@ -532,14 +538,16 @@ One check per objective. Answer before you open anything.
 {"prompt": "A helper method is called only by other methods of its own class. Which access level fits it?", "options": ["public", "private", "protected"], "answer": "private"}
 ```
 
-A class has one field, `private final int[] values`, set from the constructor's argument, and a getter that returns it. Is the class immutable? What would you change?
+A class has one field, `private final int[] values`. It's set from the constructor's argument, and a getter returns it. Two questions this time:
+
+1. Is the class immutable?
+2. What would you change?
 
 <details>
 <summary>Show the answer</summary>
 
-No. `final` stops `values` from pointing at a different array, but the array's contents can still change. The caller kept its own reference to the array it passed in, and every caller of the getter receives the same array.
-
-Copy the array in the constructor and in the getter, for example with `Arrays.copyOf(values, values.length)`. The [Section 4](#4-immutability-by-design) proof shows the difference: `0` / `-1` without the copies, `90` / `90` with them.
+1. No. `final` stops `values` from pointing at a different array, but the contents of the array can still change. The caller kept its own reference to the array it passed in, and the getter gives that same array to everyone who calls it.
+2. Copy the array in the constructor and in the getter, for example with `Arrays.copyOf(values, values.length)`. The programs in [Section 4](#4-immutability-by-design) show the difference: `0` / `-1` without the copies, and `90` / `90` with them.
 
 </details>
 
@@ -561,8 +569,8 @@ Copy the array in the constructor and in the getter, for example with `Arrays.co
 🧪 **Predict, then check.**
 
 1. Give `Account` a `withdraw(int amount)` that refuses to let the balance go negative. Predict the output of `new Account(100)`, then `withdraw(150)`, then `getBalance()`.
-2. Predict the compiler's reaction to `acct.balance -= 10;` in `main` when `balance` is `private`.
-3. If `Point` were *not* immutable, and two variables aliased the same `Point`, what could go wrong that immutability prevents?
+2. Predict how the compiler reacts to `acct.balance -= 10;` in `main` when `balance` is `private`.
+3. Suppose `Point` were *not* immutable, and two variables were aliases for the same `Point`. What could go wrong that immutability prevents?
 
 </div>
 
@@ -571,7 +579,7 @@ Copy the array in the constructor and in the getter, for example with `Arrays.co
 
 **1. `withdraw(150)` on an account holding 100**
 
-The guard refuses the withdrawal, so the balance is untouched. With a guard that prints `refused: ` and the amount, the run prints `refused: 150`, then `100`:
+The guard refuses the withdrawal, so the balance doesn't change. If the guard prints `refused: ` and the amount, the run prints `refused: 150`, and then `100`:
 
 ```java run
 import static java.lang.IO.println;
@@ -607,7 +615,7 @@ refused: 150
 
 **2. `acct.balance -= 10;` from `main`**
 
-It doesn't compile. `balance` is `private`, and `main` is outside `Account`. Delete the first `//` on the marked line to see javac's rejection:
+It doesn't compile. `balance` is `private`, and `main` is outside `Account`. To see javac reject it, delete the first `//` on the marked line:
 
 ```java run
 import static java.lang.IO.println;
@@ -634,7 +642,7 @@ public class Main {
 
 **3. Two variables aliasing a mutable `Point`**
 
-A change made through one variable shows up through the other, where nobody expected it. With `final` fields, that change can't even be written:
+If you make a change through one variable, it shows up through the other, where nobody expected it. With `final` fields, you can't even write that change:
 
 ```java run
 import static java.lang.IO.println;

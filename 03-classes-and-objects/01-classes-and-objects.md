@@ -8,21 +8,21 @@ prereqs: []
 
 Until now, your programs have been `static` methods that pass primitives and arrays around. A **class** changes how you organize code. It bundles **data** (its *fields*) with the **operations** on that data (its *methods*) into one named blueprint.
 
-From that blueprint, `new` builds **objects** (also called *instances*). Each object is a self-contained bundle with its own copy of the fields. Code stops acting on loose data. Instead, the data carries the code that acts on it.
+From that blueprint, `new` builds **objects** (also called *instances*). Each object is self-contained and has its own copy of the fields. Your code no longer acts on loose data. Instead, the data carries the code that acts on it.
 
-All of this rests on one idea you've already met: an object variable holds a *reference*, so two variables can point at the same object.
+All of this rests on one idea that you've already met. An object variable holds a *reference*, so two variables can point at the same object.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
 💡 **The core idea.**
 
 - A **class** bundles **data** (fields) with the **operations** on it (methods) into one blueprint.
-- `new` builds **objects** from it, each with its own copy of the fields.
+- `new` builds **objects** from the blueprint, each with its own copy of the fields.
 - An object variable holds a **reference**, so two variables can point at the same object.
 
 </div>
 
-This builds directly on [methods](/synapse/programming-languages/java/control-flow/methods), especially pass-by-value of references, and on the [arrays](/synapse/programming-languages/java/control-flow/arrays) that were our first objects. Every output below was produced by compiling and running the code.
+This lesson builds directly on [methods](/synapse/programming-languages/java/control-flow/methods), especially on how Java passes references by value. It also builds on [arrays](/synapse/programming-languages/java/control-flow/arrays), which were our first objects. Every output below came from compiling and running the code.
 
 **You'll be able to:** write a class with fields, a constructor and an instance method, and build objects from it with `new`; predict the value of a field that nothing assigned, from its type; fix `constructor … cannot be applied to given types`, including the one a stray `void` causes; trace `this.width = width` against `width = width`, and predict what `area()` returns; predict which variables see a change after `c = a`, and after a second `new`.
 
@@ -31,8 +31,8 @@ This builds directly on [methods](/synapse/programming-languages/java/control-fl
 📘 **How each section is built.** After a program's output and its **Analysis**, a section makes three moves:
 
 1. It explains what the compiler and the JVM *do*.
-2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
-3. 💡 **Key Point** gives the decision heuristic, now justified rather than asserted, plus its cost.
+2. **See it in action** shows a specific failure that you can run, often a real compiler error. That way, you see the trap for yourself.
+3. 💡 **Key Point** gives you a rule of thumb for your own decisions, now backed by reasons, plus what the rule costs.
 
 </div>
 
@@ -53,7 +53,7 @@ This builds directly on [methods](/synapse/programming-languages/java/control-fl
 
 ## 1. A class bundles fields and methods
 
-A class declares **fields** (the data each object holds) and **methods** (what each object can do). `new ClassName()` builds an object, and you reach its fields and methods with a dot.
+A class declares **fields** (the data that each object holds) and **methods** (what each object can do). `new ClassName()` builds an object, and you reach its fields and methods with a dot.
 
 ```java run
 import static java.lang.IO.println;
@@ -90,21 +90,21 @@ classDiagram
   }
 ```
 
-**Analysis.** `new Rectangle()` created an object with two `int` fields, each starting at `0`. We set `r.width` and `r.height`, then called `r.area()`.
+**Analysis.** `new Rectangle()` created an object with two `int` fields, each starting at `0`. We set `r.width` and `r.height`, and then called `r.area()`.
 
-`area()` read `width` and `height` *without parameters*. It's an **instance method**, which means it works on the object it was called on. The data and the operation live together.
+`area()` read `width` and `height` *without parameters*. It's an **instance method**, which means that it works on the object you called it on. The data and the operation live together.
 
-The fields carry no access modifier, so any class in the same package can reach them. [Encapsulation & Access Modifiers](/synapse/programming-languages/java/classes-and-objects/encapsulation-and-access-modifiers) adds the control that usually hides them.
+The fields have no access modifier (a word such as `private` that says who can use them), so any class in the same package can reach them. [Encapsulation & Access Modifiers](/synapse/programming-languages/java/classes-and-objects/encapsulation-and-access-modifiers) adds the control that usually hides them.
 
-**Two classes, one file.** This file holds two top-level classes, `Rectangle` and `Main`. A file may hold several, but at most one of them may be `public` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.6" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 7.6">[1]</abbr></a>.
+**Two classes, one file.** This file holds two top-level classes, `Rectangle` and `Main`. A file can hold several, but at most one of them can be `public` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.6" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 7.6">[1]</abbr></a>.
 
-- Here the `public` one is `Main`, which matches the file name `Main.java`.
+- Here, the `public` one is `Main`, which matches the file name `Main.java`.
 - `javac` still writes one bytecode file per class: `Main.class` and `Rectangle.class`.
-- Mark `Rectangle` `public` too, and javac says `class Rectangle is public, should be declared in a file named Rectangle.java`.
+- If you mark `Rectangle` `public` too, javac says `class Rectangle is public, should be declared in a file named Rectangle.java`.
 
-An instance method has an implicit **receiver**: the object before the dot. Its unqualified field names (`width`, `height`) refer to *that object's* fields. A `static` method (like `main`) has no receiver. It belongs to the class, not to any object.
+An instance method has an implicit **receiver**: the object before the dot. When the method uses a field name on its own (`width`, `height`), it means *that object's* field. A `static` method (like `main`) has no receiver. It belongs to the class, not to any object.
 
-**See it in action.** So you can't call an instance method without an object — there's no implicit receiver to supply the fields:
+**See it in action.** So you can't call an instance method without an object, because there's no receiver to supply the fields:
 
 ```java run
 import static java.lang.IO.println;
@@ -129,11 +129,11 @@ Main.java:10: error: non-static method area() cannot be referenced from a static
 1 error
 ```
 
-`Rectangle.area()` tries to call `area` on the *class*. But `area` needs an object's `width` and `height`, and there isn't one. That's the difference between `r.area()` (an object) and `Rectangle.area()` (the class).
+`Rectangle.area()` tries to call `area` on the *class*. But `area` needs an object's `width` and `height`, and there's no object here. That's the difference between `r.area()` (an object) and `Rectangle.area()` (the class).
 
 ### Fields start at a default value
 
-A field that nothing assigns still holds a value. `new` sets every field to a **default value** that depends on its type <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.12.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 4.12.5">[2]</abbr></a>:
+A field still holds a value even if nothing assigns one. `new` sets every field to a **default value** that depends on its type <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.12.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 4.12.5">[2]</abbr></a>:
 
 ```java run
 import static java.lang.IO.println;
@@ -170,9 +170,9 @@ null
 null
 ```
 
-Number fields start at zero, `boolean` at `false`, and `char` at the character with code `0`. Every reference type (`String`, arrays, your own classes) starts at `null`, meaning no object at all. A field may also declare its own start value, as in `int width = 1;` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.3.2">[3]</abbr></a>.
+Number fields start at zero, `boolean` fields at `false`, and `char` fields at the character with code `0`. Every reference type (`String`, arrays, your own classes) starts at `null`, which means no object at all. A field can also declare its own start value, as in `int width = 1;` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.3.2">[3]</abbr></a>.
 
-**Watch out: a local variable gets no default.** The rule covers fields, not a method's local variables. An object variable declared without `new` isn't a usable object:
+**Watch out: a local variable gets no default.** The rule covers fields, not a method's local variables. If you declare an object variable without `new`, you don't have an object to use:
 
 ```java run
 import static java.lang.IO.println;
@@ -198,9 +198,9 @@ Main.java:11: error: variable r might not have been initialized
 1 error
 ```
 
-`r` is a local variable, and [Variables & Primitive Types](/synapse/programming-languages/java/first-steps/variables-and-primitive-types) showed that you must assign a local before you read it. Declaring `Rectangle r;` makes a variable, not an object. Only `new Rectangle()` makes the object.
+`r` is a local variable. [Variables & Primitive Types](/synapse/programming-languages/java/first-steps/variables-and-primitive-types) showed that you must assign a local variable before you read it. `Rectangle r;` makes a variable, not an object. Only `new Rectangle()` makes the object.
 
-**Printing an object.** `println(r)` doesn't print the fields. Unless the class says otherwise, it prints the class name, `@`, and a hexadecimal hash code <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#toString()" target="_blank" rel="noopener noreferrer"><abbr title="java.lang.Object.toString(), Java SE 25 API">[4]</abbr></a>:
+**Printing an object.** `println(r)` doesn't print the fields. Unless the class says otherwise, it prints the class name, `@`, and a hash code in hexadecimal (base 16) <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#toString()" target="_blank" rel="noopener noreferrer"><abbr title="java.lang.Object.toString(), Java SE 25 API">[4]</abbr></a>:
 
 ```java run
 import static java.lang.IO.println;
@@ -222,13 +222,13 @@ public class Main {
 Rectangle@15db9742
 ```
 
-To see the fields, print them: `r.width + " x " + r.height`. A later chapter shows how a class can supply its own text form.
+To see the fields, print them yourself: `r.width + " x " + r.height`. A later chapter shows how a class can supply its own text form.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Group a piece of data with the methods that operate on it into a class, and call instance methods through an object (`r.area()`).
+💡 **Key Point.** Put a piece of data and the methods that work on it into one class, and call instance methods through an object (`r.area()`).
 
-This bundling costs you the ceremony of creating objects before you can use their behavior. The payoff is that an object carries its own data, so nobody has to hand a method the state it works on.
+The cost is that you have to create an object before you can use what it does. The payoff is that an object carries its own data, so nobody has to hand a method the values it works on.
 
 </div>
 
@@ -236,7 +236,7 @@ This bundling costs you the ceremony of creating objects before you can use thei
 
 ## 2. Constructors: initializing a new object
 
-Setting fields one by one after `new` is wordy and easy to forget. A **constructor** runs at creation time to initialize the object, so you can build it fully formed in one step. It looks like a method with the class's name and no return type <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.8">[5]</abbr></a>.
+If you set fields one by one after `new`, the code is wordy, and it's easy to forget a field. A **constructor** runs when the object is created and initializes it, so you can build a complete object in one step. It looks like a method with the class's name and no return type <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.8">[5]</abbr></a>.
 
 ```java run
 import static java.lang.IO.println;
@@ -264,17 +264,17 @@ public class Main {
 12
 ```
 
-**Analysis.** `new Rectangle(3, 4)` called the constructor with `w = 3` and `h = 4`. The constructor set the fields before the object was handed back, so `r` arrives ready to use.
+**Analysis.** `new Rectangle(3, 4)` called the constructor with `w = 3` and `h = 4`. The constructor set the fields before `new` handed the object back, so `r` was ready to use.
 
 A constructor has no return type, not even `void`. Its job is to initialize, and `new` is what returns the object. A constructor isn't a method, so you can't call it by name. `new` runs it, and so can another constructor, as you'll see below.
 
-Here's how `new` works. It runs in a fixed order <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 12.5">[6]</abbr></a>:
+Here's how `new` works. It does three things, always in this order <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 12.5">[6]</abbr></a>:
 
-1. It allocates the object and sets every field to its default ([Section 1](#1-a-class-bundles-fields-and-methods)).
+1. It sets aside memory for the object, and sets every field to its default ([Section 1](#1-a-class-bundles-fields-and-methods)).
 2. It runs the field initializers, such as `int width = 1;`, and then the constructor body.
 3. It returns the reference.
 
-If you write **no** constructor, javac adds a **default constructor**: no parameters, and none of your code <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.9" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.8.9">[7]</abbr></a>. That's why `new Rectangle()` worked in [Section 1](#1-a-class-bundles-fields-and-methods). The moment you declare *any* constructor, javac stops adding it.
+If you write **no** constructor, javac adds a **default constructor**. It has no parameters, and it contains none of your code <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.9" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.8.9">[7]</abbr></a>. That's why `new Rectangle()` worked in [Section 1](#1-a-class-bundles-fields-and-methods). As soon as you declare *any* constructor, javac stops adding it.
 
 **See it in action.** So once you add a constructor that takes arguments, you can no longer call `new Rectangle()`:
 
@@ -302,7 +302,7 @@ Main.java:10: error: constructor Rectangle in class Rectangle cannot be applied 
   required: int,int
 ```
 
-Once `Rectangle(int, int)` exists, the default constructor is gone, so `new Rectangle()` has nothing to match. If you want both, declare both. Constructors overload like methods <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.8" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.8.8">[8]</abbr></a>. One constructor can hand its work to another with `this(…)`:
+Once `Rectangle(int, int)` exists, there's no default constructor, so `new Rectangle()` has nothing to match. If you want both, declare both. You can overload constructors in the same way as methods <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.8" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.8.8">[8]</abbr></a>. One constructor can also hand its work to another with `this(…)`:
 
 ```java run
 import static java.lang.IO.println;
@@ -333,9 +333,9 @@ public class Main {
 25
 ```
 
-`new Rectangle(5)` picked the one-parameter constructor. It called `this(5, 5)`, so the two-parameter constructor did the real work.
+`new Rectangle(5)` picked the constructor with one parameter. That constructor called `this(5, 5)`, so the one with two parameters did the real work.
 
-Before JDK 25, `this(…)` had to be the very first statement of the constructor. JDK 25 relaxed that rule <a href="https://openjdk.org/jeps/513" target="_blank" rel="noopener noreferrer"><abbr title="JEP 513: Flexible Constructor Bodies (JDK 25)">[10]</abbr></a>: statements may now come before `this(…)`, as long as they don't use the object that's being built <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.8.7">[9]</abbr></a>. A `println`, a check on a parameter, or a local variable is fine:
+Before JDK 25, `this(…)` had to be the very first statement of the constructor. JDK 25 relaxed that rule <a href="https://openjdk.org/jeps/513" target="_blank" rel="noopener noreferrer"><abbr title="JEP 513: Flexible Constructor Bodies (JDK 25)">[10]</abbr></a>. You can now put statements before `this(…)`, as long as they don't use the object that's being built <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.8.7">[9]</abbr></a>. For example, you can call `println`, check a parameter, or declare a local variable:
 
 ```java run
 import static java.lang.IO.println;
@@ -368,7 +368,7 @@ making a square of side 5
 5 x 5
 ```
 
-Reading a field before `this(…)` is still an error, because the fields haven't been set up yet:
+It's still an error to read a field before `this(…)`, because nothing has set the fields up yet:
 
 ```java run
 import static java.lang.IO.println;
@@ -402,9 +402,11 @@ Main.java:12: error: cannot reference width before supertype constructor has bee
 1 error
 ```
 
-The message says "supertype constructor" because `this(5, 5)` will, in turn, call the superclass constructor. Until that has happened, the object isn't ready to use. On older JDKs, both of these programs fail with `call to this must be first statement in constructor`, and you'll still see code written around that old rule.
+The message says "supertype constructor" because `this(5, 5)` will, in turn, call the constructor of the superclass (the class that this one builds on). Until that has happened, the object isn't ready to use.
 
-**Watch out: a constructor with a return type.** Write `void` in front of a constructor, and it becomes an ordinary method that happens to share the class's name:
+On older JDKs, a statement before `this(…)` fails with `call to this must be first statement in constructor`. You'll still see code that was written around that old rule.
+
+**Watch out: a constructor with a return type.** If you write `void` in front of a constructor, it becomes an ordinary method that happens to have the same name as the class:
 
 ```java run
 import static java.lang.IO.println;
@@ -436,13 +438,13 @@ Main.java:13: error: constructor Rectangle in class Rectangle cannot be applied 
 1 error
 ```
 
-The class now has no constructor of its own, so javac added the default one, hence `required: no arguments`. The error points at the call, not at the stray `void`. Delete the `void` to fix it.
+The class now has no constructor of its own, so javac added the default one. That's why the message says `required: no arguments`. The error points at the call, not at the stray `void`. To fix it, delete the `void`.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
 💡 **Key Point.** Use a constructor to guarantee that every new object starts in a valid state, with its required fields supplied at creation.
 
-The cost is that declaring one constructor removes the default one. If some callers still need `new T()`, declare that no-argument constructor yourself. The payoff is that you can't create "an object with `width` set but `height` forgotten".
+The cost is that when you declare one constructor, you lose the default one. If some callers still need `new T()`, declare that no-argument constructor yourself. The payoff is that nobody can create "an object with `width` set but `height` forgotten".
 
 </div>
 
@@ -450,7 +452,7 @@ The cost is that declaring one constructor removes the default one. If some call
 
 ## 3. `this` and per-instance state
 
-You'll often want constructor parameters to have the same names as the fields they set (`width`, `height`). When a parameter and a field share a name, the parameter **shadows** the field <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.4.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 6.4.1">[11]</abbr></a>. `this.field` says "the field of the current object", not the parameter.
+You'll often want constructor parameters to have the same names as the fields they set (`width`, `height`). When a parameter and a field share a name, the parameter **shadows** (hides) the field <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.4.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 6.4.1">[11]</abbr></a>. To reach the field, write `this.field`, which means "the field of the current object".
 
 ```java run
 import static java.lang.IO.println;
@@ -477,13 +479,13 @@ public class Main {
 12
 ```
 
-**Analysis.** Inside the constructor, the parameters are also named `width` and `height`, so a bare `width` means the *parameter*. `this.width` reaches past the parameter to the object's field, and `this.width = width` copies the parameter into the field.
+**Analysis.** Inside the constructor, the parameters are also named `width` and `height`, so `width` on its own means the *parameter*. `this.width` gets past the parameter to the object's field. So `this.width = width` copies the parameter into the field.
 
-`this` is the current object <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.8.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.8.3">[12]</abbr></a>. In a constructor, it's the object being built. In an instance method, it's the object the method was called on.
+`this` is the current object <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.8.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.8.3">[12]</abbr></a>. In a constructor, it's the object that's being built. In an instance method, it's the object you called the method on.
 
-`this` is an implicit reference to the receiver object. When a local variable or parameter shares a field's name, the nearer (local) name wins whenever you write the name on its own. `this.name` selects the field.
+`this` is an implicit reference to the receiver object. When a local variable or parameter shares a field's name, the nearer (local) name wins whenever you write the name on its own. To select the field, write `this.name`.
 
-**See it in action.** Forget the `this.`, and the assignment does nothing useful. It assigns the parameter to itself and leaves the field at its default:
+**See it in action.** If you forget the `this.`, the assignment does nothing useful. It assigns the parameter to itself, and leaves the field at its default:
 
 ```java run
 import static java.lang.IO.println;
@@ -510,13 +512,15 @@ public class Main {
 0
 ```
 
-`width = width` reads the parameter and assigns it right back to the parameter. The *field* `width` is never touched, so it keeps its default `0`. With both fields still `0`, `area()` returns `0`, not `12`. The code compiled, ran, and confidently gave the wrong answer. javac gives no warning, even with `-Xlint:all`.
+`width = width` reads the parameter and assigns it right back to the parameter. Nothing touches the *field* `width`, so it keeps its default, `0`. Both fields are still `0`, so `area()` returns `0`, not `12`.
+
+The code compiled, ran, and gave the wrong answer. javac gives no warning, even with `-Xlint:all` (the option that turns on every warning).
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** When a parameter shadows a field, qualify the field with `this.`: `this.width = width`.
+💡 **Key Point.** When a parameter shadows a field, put `this.` in front of the field: `this.width = width`.
 
-Reusing the field's name for the parameter costs you exactly this trap: a self-assignment that leaves fields at their defaults. The language allows it and javac stays silent, so make `this.` a habit in constructors and setters.
+The cost of reusing the field's name for the parameter is exactly this trap: an assignment to itself, which leaves the field at its default. The language allows it, and javac stays silent. So make `this.` a habit in constructors and setters (methods that set a field).
 
 </div>
 
@@ -524,7 +528,7 @@ Reusing the field's name for the parameter costs you exactly this trap: a self-a
 
 ## 4. Independent instances and aliasing
 
-Every `new` produces a **separate** object with its own fields. Two objects of the same class share their *class* (the blueprint and its methods) but never their *state*.
+Every `new` makes a **separate** object with its own fields. Two objects of the same class share their *class* (the blueprint and its methods), but never their *state* (the values in their fields).
 
 ```java run
 import static java.lang.IO.println;
@@ -568,11 +572,11 @@ a -> cls: "instance of"
 b -> cls: "instance of"
 ```
 
-**Analysis.** `a` and `b` are two distinct `Counter` objects. Incrementing `a` twice and `b` once left `a.count` at `2` and `b.count` at `1`. They never got in each other's way, because each one holds its own `count`. The diagram shows two separate objects, both described by the one `Counter` class.
+**Analysis.** `a` and `b` are two distinct `Counter` objects. We incremented `a` twice and `b` once, which left `a.count` at `2` and `b.count` at `1`. They never got in each other's way, because each one holds its own `count`. The diagram shows two separate objects, both described by the one `Counter` class.
 
-`new` allocates a fresh object with its own fields. An object variable holds a **reference** to one such object. Assigning one object variable to another (`c = a`) copies the *reference*, not the object, so both names point at the **same** object.
+`new` creates a fresh object with its own fields. An object variable holds a **reference** to one such object. When you assign one object variable to another (`c = a`), Java copies the *reference*, not the object. So both names point at the **same** object.
 
-**See it in action.** That's **aliasing**: two variables, one object. A change through either one shows up through both:
+**See it in action.** That's called **aliasing**: two variables, one object. A change through either variable shows up through both:
 
 ```java run
 import static java.lang.IO.println;
@@ -600,13 +604,13 @@ public class Main {
 
 `Counter c = a` did **not** make a second counter. It made `c` another name for `a`'s object.
 
-So `a.increment()` and `c.increment()` both ticked the *same* `count`, which ended at `2`. For a separate counter, call `new` again. `=` between object variables only copies the handle.
+So `a.increment()` and `c.increment()` both increased the *same* `count`, which ended at `2`. If you want a separate counter, call `new` again. `=` between object variables copies only the reference.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Reach for `new` whenever you need a distinct object. Assigning object variables aliases them. It doesn't copy the object.
+💡 **Key Point.** Use `new` whenever you need a distinct object. When you assign one object variable to another, you create an alias, not a copy of the object.
 
-References cost you exactly this aliasing surprise: "I changed `c`, and `a` changed too". It's the same pass-by-value-of-a-reference effect you saw in [Methods](/synapse/programming-languages/java/control-flow/methods). [References, Equality & the Object Model](/synapse/programming-languages/java/classes-and-objects/references-equality-and-the-object-model) draws the full picture.
+The cost of references is exactly this surprise: "I changed `c`, and `a` changed too". You saw the same effect in [Methods](/synapse/programming-languages/java/control-flow/methods), where Java passes a copy of the reference. [References, Equality & the Object Model](/synapse/programming-languages/java/classes-and-objects/references-equality-and-the-object-model) draws the full picture.
 
 </div>
 
@@ -650,7 +654,7 @@ References cost you exactly this aliasing surprise: "I changed `c`, and `a` chan
 
 One check per objective. Answer before you open anything.
 
-**Write a class.** Write a class `Circle` with a `double radius` field, a constructor that sets it, and an `area()` method that returns `3.0 * radius * radius`. Build circles of radius `1.0` and `2.0`, and print both areas.
+**Write a class.** Write a class `Circle` with a `double radius` field, a constructor that sets it, and an `area()` method that returns `3.0 * radius * radius`. Then build circles of radius `1.0` and `2.0`, and print both areas.
 
 <details>
 <summary>Show an answer (try it first)</summary>
@@ -686,7 +690,7 @@ public class Main {
 12.0
 ```
 
-`area()` takes no parameters, because it reads the `radius` of the object it was called on. The constructor uses `this.radius`, because the parameter shadows the field.
+`area()` takes no parameters, because it reads the `radius` of the object you called it on. The constructor uses `this.radius`, because the parameter shadows the field.
 
 </details>
 
@@ -730,8 +734,8 @@ public class Main {
 🧪 **Predict, then check.**
 
 1. Add a `String name` field and a constructor `Rectangle(int width, int height, String name)` to the [Section 3](#3-this-and-per-instance-state) class. Predict what `area()` returns if you write `width = width` but `this.name = name`.
-2. Predict the output of `Counter x = new Counter(); Counter y = new Counter(); Counter z = x; x.increment(); z.increment(); y.increment();`, then printing `x.count`, `y.count` and `z.count`.
-3. Explain why `area()` needs no parameters even though it uses `width` and `height`.
+2. Run `Counter x = new Counter(); Counter y = new Counter(); Counter z = x; x.increment(); z.increment(); y.increment();`, and then print `x.count`, `y.count` and `z.count`. Predict the output first.
+3. Explain why `area()` needs no parameters, even though it uses `width` and `height`.
 
 </div>
 
@@ -740,7 +744,7 @@ public class Main {
 
 **1. `width = width` but `this.name = name`**
 
-`area()` returns `0`, while `name` is set correctly. `width = width` and `height = height` assign each parameter to itself, so both fields keep their default `0`. Only `this.name = name` reaches a field:
+`area()` returns `0`, but `name` is correct. `width = width` and `height = height` assign each parameter to itself, so both fields keep their default, `0`. Only `this.name = name` reaches a field:
 
 ```java run
 import static java.lang.IO.println;
@@ -775,7 +779,7 @@ area = 0
 
 **2. Three counters, one alias**
 
-It prints `2`, `1`, `2`. `z = x` copies the reference, so `x` and `z` name one object, which is incremented twice. `y` is its own object, incremented once:
+It prints `2`, `1`, `2`. `z = x` copies the reference, so `x` and `z` name one object, and the code increments that object twice. `y` is its own object, incremented once:
 
 ```java run
 import static java.lang.IO.println;
@@ -809,7 +813,7 @@ z.count = 2
 
 **3. Why `area()` takes no parameters**
 
-`area()` is an instance method, so it always runs on one object: the one before the dot. A bare `width` inside it means `this.width`, the field of that object. The same method, called on two rectangles, reads two different pairs of fields:
+`area()` is an instance method, so it always runs on one object: the one before the dot. Inside it, `width` on its own means `this.width`, the field of that object. When you call the same method on two rectangles, it reads two different pairs of fields:
 
 ```java run
 import static java.lang.IO.println;
