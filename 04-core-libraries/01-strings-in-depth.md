@@ -6,24 +6,24 @@ prereqs: []
 
 # Strings in Depth — Immutability and Its Cost
 
-In [Strings, the Basics](/synapse/programming-languages/java/first-steps/strings-the-basics) you learned that a `String` is immutable: every method that seems to edit it returns a *new* object. That was a fact about correctness. Here it becomes a fact about *performance*:
+In [Strings, the Basics](/synapse/programming-languages/java/first-steps/strings-the-basics) you learned that a `String` is immutable: every method that seems to edit it returns a *new* object. That was a fact about correctness. Here, it becomes a fact about *performance*:
 
-- each concatenation that runs builds a brand-new String, so concatenating in a loop does O(N²) work;
-- `StringBuilder`, a mutable buffer of characters, is the O(N) fix.
+- Each concatenation (joining with `+`) that runs builds a brand-new String. So if you concatenate in a loop, the work grows as O(N²).
+- `StringBuilder`, a mutable (changeable) buffer of characters, is the O(N) fix.
 
-This lesson also adds `intern()` to the [String pool](/synapse/programming-languages/java/classes-and-objects/references-equality-and-the-object-model), shows why `StringBuilder` doesn't compare by contents, and covers splitting and joining. It wraps up with the modern tools for assembling text: `formatted()` and multi-line **text blocks**.
+This lesson also adds `intern()` to what you know about the [String pool](/synapse/programming-languages/java/classes-and-objects/references-equality-and-the-object-model), shows why `StringBuilder` doesn't compare by contents, and covers splitting and joining. It ends with the modern tools for building text: `formatted()` and multi-line **text blocks**.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
 💡 **The core idea.**
 
-- A `String` is **immutable**: every "edit" allocates a new object.
-- So `+=` in a loop is quietly **O(N²)**; `StringBuilder` is the O(N) fix.
-- Plus `intern()`, why `StringBuilder` doesn't compare by contents, `split` and `join`, and text blocks.
+- A `String` is **immutable**, so every "edit" creates a new object.
+- That makes `+=` in a loop quietly **O(N²)**. `StringBuilder` is the O(N) fix.
+- You'll also meet `intern()`, `split` and `join`, and text blocks, and see why `StringBuilder` doesn't compare by contents.
 
 </div>
 
-This is the deep pass of [Strings, the Basics](/synapse/programming-languages/java/first-steps/strings-the-basics). Every output below was produced by compiling and running the code on Java 25.
+This lesson takes a deeper look at [Strings, the Basics](/synapse/programming-languages/java/first-steps/strings-the-basics). Every output below came from compiling and running the code on Java 25.
 
 **You'll be able to:** explain why `+=` in a loop is O(N²), and rewrite it with a `StringBuilder`; predict `equals` for two builders with the same text, and compare their contents correctly; predict `==` before and after `intern()`; predict what `split` returns for a `.` separator, and fix it; place a text block's closing `"""` to get the indentation and final newline you want.
 
@@ -32,8 +32,8 @@ This is the deep pass of [Strings, the Basics](/synapse/programming-languages/ja
 📘 **How each section is built.** After a program's output and its **Analysis**, a section makes three moves:
 
 1. It explains what the compiler and the JVM *do*.
-2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
-3. 💡 **Key Point** gives the decision heuristic, now justified rather than asserted, plus its cost.
+2. **See it in action** shows a specific failure that you can run, often a real compiler error. That way, you see the trap for yourself.
+3. 💡 **Key Point** gives you a rule of thumb for your own decisions, now backed by reasons, plus what the rule costs.
 
 </div>
 
@@ -55,9 +55,9 @@ This is the deep pass of [Strings, the Basics](/synapse/programming-languages/ja
 
 ## 1. Immutability and the cost of `+`
 
-A `String` never changes, so `s = s + "b"` does **not** extend `s`. It builds a new String and points `s` at it <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.18.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.18.1">[1]</abbr></a>.
+A `String` never changes, so `s = s + "b"` does **not** extend `s`. It builds a new String, and points `s` at it <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.18.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.18.1">[1]</abbr></a>.
 
-You can see the new object with `System.identityHashCode`. It returns a number for an object, and the same object always gives the same number <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/System.html#identityHashCode(java.lang.Object)" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, Object.hashCode and System.identityHashCode">[2]</abbr></a>. So two different numbers mean two different objects:
+You can detect the new object with `System.identityHashCode`. It returns a number for an object, and the same object always gives the same number <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/System.html#identityHashCode(java.lang.Object)" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, Object.hashCode and System.identityHashCode">[2]</abbr></a>. So two different numbers mean two different objects:
 
 ```java run
 import static java.lang.IO.println;
@@ -80,18 +80,18 @@ ab
 false
 ```
 
-**Analysis.** After `s = s + "b"`, `s` reads `"ab"`, but `h1 == h2` is `false`, because `s` now refers to a *different* object. The `+` didn't modify the original `"a"`. It allocated a new `"ab"`.
+**Analysis.** After `s = s + "b"`, `s` reads `"ab"`. But `h1 == h2` is `false`, because `s` now refers to a *different* object. The `+` didn't modify the original `"a"`. It created a new `"ab"`.
 
-The numbers themselves vary from run to run, which is why we compare them instead of printing them. (The reverse doesn't hold. Distinct numbers for distinct objects are promised only "as far as is reasonably practical" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/System.html#identityHashCode(java.lang.Object)" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, Object.hashCode and System.identityHashCode">[2]</abbr></a>, so equal numbers prove nothing.)
+The numbers themselves vary from run to run, which is why we compare them instead of printing them. (It doesn't work the other way around. Java promises different numbers for different objects only "as far as is reasonably practical" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/System.html#identityHashCode(java.lang.Object)" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, Object.hashCode and System.identityHashCode">[2]</abbr></a>, so equal numbers prove nothing.)
 
-The JLS says the result of `+` on strings is a **newly created** String, unless the whole expression is a constant <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.18.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.18.1">[1]</abbr></a>.
+The Java Language Specification (JLS) says that the result of `+` on strings is a **newly created** String, unless the whole expression is a constant <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.18.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.18.1">[1]</abbr></a>.
 
-- Inside one expression such as `a + b + c`, Java may skip the in-between Strings and build the result in one step. Since JDK 9, javac hands that step to a library method chosen at run time <a href="https://openjdk.org/jeps/280" target="_blank" rel="noopener noreferrer"><abbr title="JEP 280: Indify String Concatenation">[3]</abbr></a>.
+- Inside one expression such as `a + b + c`, Java may skip the Strings in between and build the result in one step. Since JDK 9, javac hands that step to a library method that Java chooses at run time <a href="https://openjdk.org/jeps/280" target="_blank" rel="noopener noreferrer"><abbr title="JEP 280: Indify String Concatenation">[3]</abbr></a>.
 - A *loop* is different. Each pass runs the expression again, and each new String copies every character built so far.
 
-**See it in action.** Append one character `N` times with `out += "x"`. Pass `k` copies `k` characters, so the total is `1 + 2 + … + N`, about N²/2 copies. That's **quadratic**.
+**See it in action.** Suppose you append one character `N` times with `out += "x"`. Pass `k` copies `k` characters, so the total is `1 + 2 + … + N`, which is about N²/2 copies. That's **quadratic**: the work grows with the square of `N`.
 
-The result is correct, so nothing warns you. Only the time grows. Doubling `N` should roughly quadruple the `+=` time. Your times will differ from these:
+The result is correct, so nothing warns you. Only the time grows. If you double `N`, the `+=` time should become roughly four times as long. Your times will differ from these:
 
 ```java run
 import static java.lang.IO.println;
@@ -131,13 +131,13 @@ public class Main {
 200000 pieces: += 943 ms, StringBuilder 0 ms
 ```
 
-Each doubling of `N` made `+=` more than three times slower, heading for the four times that N² predicts. `StringBuilder` stayed near zero. Small sizes are noisy while the JVM warms up, so focus on the trend.
+Each time `N` doubled, `+=` took more than three times as long, getting closer to the four times that N² predicts. `StringBuilder` stayed near zero. Small sizes give noisy times while the JVM warms up, so look at the trend.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
 💡 **Key Point.** `+` is fine for a *fixed, small* number of pieces in one expression. It's readable, and Java may build the result in one step. Never build a string with `+=` inside a loop.
 
-Ignore this rule, and you get a program that works in tests and crawls on large input. It's a performance bug with no error, and the next section fixes it.
+If you ignore this rule, the cost is a program that works in tests and crawls on large input. It's a performance bug with no error message. The next section fixes it.
 
 </div>
 
@@ -145,7 +145,7 @@ Ignore this rule, and you get a program that works in tests and crawls on large 
 
 ## 2. `StringBuilder`: the O(n) fix
 
-`StringBuilder` is a *mutable* sequence of characters <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/StringBuilder.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.lang.StringBuilder">[4]</abbr></a>. `append` adds to it **in place**, with no new object per step. `toString()` produces the final `String` once, at the end. So the total work is linear.
+`StringBuilder` is a *mutable* sequence of characters <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/StringBuilder.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.lang.StringBuilder">[4]</abbr></a>. `append` adds to it **in place**, without a new object for each step. `toString()` produces the final `String` once, at the end. So the total work is linear: it grows in step with the number of characters.
 
 ```java run
 import static java.lang.IO.println;
@@ -169,9 +169,9 @@ public class Main {
 5
 ```
 
-**Analysis.** The loop appended `0` to `4` into one growing buffer, and `toString()` produced `"01234"` at the end. That's a single String allocation instead of one per step.
+**Analysis.** The loop appended `0` to `4` to one growing buffer, and `toString()` produced `"01234"` at the end. That creates one String, instead of one for every step.
 
-A builder can do more than append. Because it's mutable, its methods change it in place, and most of them return the same builder, so you can chain calls:
+A builder can do more than append. It's mutable, so its methods change it in place. Most of them return the same builder, so you can chain calls:
 
 ```java run
 import static java.lang.IO.println;
@@ -207,15 +207,17 @@ true
 **Analysis.**
 
 - `reverse`, `insert`, `deleteCharAt`, `setLength` and `setCharAt` all edited the one object `sb`.
-- `same == sb` is `true`, because `append` returned the builder it was called on. That's why `sb.append(x).append(y)` works.
-- `println(sb)` printed the text. `println` turns any object into text with `String.valueOf`, which calls its `toString()` <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/PrintStream.html#println(java.lang.Object)" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, PrintStream.println(Object)">[17]</abbr></a>.
+- `same == sb` is `true`, because `append` returned the builder that you called it on. That's why `sb.append(x).append(y)` works.
+- `println(sb)` printed the text. `println` turns any object into text with `String.valueOf`, which calls the object's `toString()` <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/PrintStream.html#println(java.lang.Object)" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, PrintStream.println(Object)">[17]</abbr></a>.
 - A new, empty builder has room for 16 characters before it must grow <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/StringBuilder.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.lang.StringBuilder">[4]</abbr></a>.
 
-A `StringBuilder` keeps its characters in an internal array with spare room, its **capacity**. `append` writes into that room.
+A `StringBuilder` keeps its characters in an internal array that has spare room. The size of that array is its **capacity**. `append` writes into the spare room.
 
-When the room runs out, the builder "is automatically made larger" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/StringBuilder.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.lang.StringBuilder">[4]</abbr></a>. OpenJDK grows it to twice its size plus 2 (16, 34, 70, 142 in a run), so the copies stay rare, and N appends cost O(N) in total. (Since JDK 9, that array holds bytes, not `char`s, to save memory on Latin-1 text <a href="https://openjdk.org/jeps/254" target="_blank" rel="noopener noreferrer"><abbr title="JEP 254: Compact Strings">[5]</abbr></a>. The API is the same.)
+When the room runs out, the builder "is automatically made larger" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/StringBuilder.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.lang.StringBuilder">[4]</abbr></a>. OpenJDK grows it to twice its size plus 2 (16, 34, 70, 142 in a run). So it rarely has to copy, and N appends cost O(N) in total.
 
-**See it in action.** `StringBuilder` does **not** override `equals` <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/StringBuilder.html#compareTo(java.lang.StringBuilder)" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, StringBuilder.compareTo, API Note">[6]</abbr></a>. It inherits `Object`'s `equals`, which is identity, the same trap as arrays in [References, Equality & the Object Model](/synapse/programming-languages/java/classes-and-objects/references-equality-and-the-object-model):
+(Since JDK 9, that array holds bytes, not `char`s, to save memory on Latin-1 text, such as English <a href="https://openjdk.org/jeps/254" target="_blank" rel="noopener noreferrer"><abbr title="JEP 254: Compact Strings">[5]</abbr></a>. The API is the same.)
+
+**See it in action.** `StringBuilder` does **not** override `equals` (it doesn't supply its own version) <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/StringBuilder.html#compareTo(java.lang.StringBuilder)" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, StringBuilder.compareTo, API Note">[6]</abbr></a>. It uses the `equals` it gets from `Object`, which checks identity. You saw arrays do the same in [References, Equality & the Object Model](/synapse/programming-languages/java/classes-and-objects/references-equality-and-the-object-model):
 
 ```java run
 import static java.lang.IO.println;
@@ -236,28 +238,28 @@ false
 true
 ```
 
-`a.equals(b)` is `false`, because two builders are never "equal" unless they're the same object. To compare *contents*, convert to `String` first. Two shortcuts let you skip the conversion:
+`a.equals(b)` is `false`, because two builders are never "equal" unless they're the same object. To compare *contents*, convert both to `String` first. There are also two shortcuts that skip the conversion:
 
-- `"hi".contentEquals(a)` compares a String with any sequence of characters <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html#contentEquals(java.lang.CharSequence)" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, String.contentEquals(CharSequence)">[7]</abbr></a>;
+- `"hi".contentEquals(a)` compares a String with any sequence of characters <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html#contentEquals(java.lang.CharSequence)" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, String.contentEquals(CharSequence)">[7]</abbr></a>.
 - `a.compareTo(b) == 0` compares two builders by their characters (since Java 11) <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/StringBuilder.html#compareTo(java.lang.StringBuilder)" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, StringBuilder.compareTo, API Note">[6]</abbr></a>.
 
-Why a class compares by identity unless it overrides `equals` is the subject of [equals & hashCode](/synapse/programming-languages/java/core-libraries/equals-and-hashcode).
+Why does a class compare by identity unless it overrides `equals`? [equals & hashCode](/synapse/programming-languages/java/core-libraries/equals-and-hashcode) explains that.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
 💡 **Key Point.** Use `StringBuilder` to assemble a string across many steps, and call `toString()` once to finish. Compare its contents through a `String`, never with `StringBuilder.equals`.
 
-The cost is a little ceremony and a mutable object to manage. The payoff is linear-time building and a clear seam: the builder is "in progress", and the `String` you hand out is finished and immutable.
+The cost is a little extra code, and a mutable object to manage. The payoff is that the time grows only in step with the length. There's also a clear dividing line: the builder is "in progress", and the `String` you hand out is finished and immutable.
 
 </div>
 
-You may run into `StringBuffer` in older code. It has the same methods, but they are synchronized, so several threads can share one buffer safely <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/StringBuffer.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.lang.StringBuffer">[16]</abbr></a>. The API recommends `StringBuilder` for single-threaded use, as "it will be faster under most implementations" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/StringBuilder.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.lang.StringBuilder">[4]</abbr></a>.
+You may run into `StringBuffer` in older code. It has the same methods, but they're synchronized (only one thread at a time can run them), so several threads can share one buffer safely <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/StringBuffer.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.lang.StringBuffer">[16]</abbr></a>. The API recommends `StringBuilder` when only one thread uses it, because "it will be faster under most implementations" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/StringBuilder.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.lang.StringBuilder">[4]</abbr></a>.
 
 ---
 
 ## 3. The pool and `intern()`
 
-Recall from [References, Equality & the Object Model](/synapse/programming-languages/java/classes-and-objects/references-equality-and-the-object-model): string literals and constant expressions are **interned**, so equal ones are the same object <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 3.10.5">[8]</abbr></a>. A string computed at run time is a fresh object. `intern()` takes a runtime string and hands back the shared instance from the pool.
+In [References, Equality & the Object Model](/synapse/programming-languages/java/classes-and-objects/references-equality-and-the-object-model), you saw that Java **interns** string literals and constant expressions, so equal ones are the same object <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 3.10.5">[8]</abbr></a>. A string computed at run time is a fresh object. `intern()` takes a string like that and hands back the shared one from the pool.
 
 ```java run
 import static java.lang.IO.println;
@@ -283,23 +285,23 @@ true
 
 **Analysis.**
 
-- `b` is built from the *variable* `a`, so it's a new object, and `b == c` is `false`, though both read `"hello"`.
-- `b.intern()` returns the pooled `"hello"`, the same object the literal `c` points at, so `b.intern() == c` is `true`.
+- `b` is built from the *variable* `a`, so it's a new object. That's why `b == c` is `false`, though both read `"hello"`.
+- `b.intern()` returns the pooled `"hello"`. The literal `c` points at the same object, so `b.intern() == c` is `true`.
 - `b.equals(c)` compares characters, so it's `true` either way.
 
-Written as two literals, `"he" + "llo"` is a constant expression, so it's pooled. The variable `a` is what makes `b` a runtime string.
+If you write it as two literals, `"he" + "llo"` is a constant expression, so Java pools it. The variable `a` is what makes `b` a run-time string.
 
-The class `String` keeps a private pool, "initially empty" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html#intern()" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, String.intern()">[9]</abbr></a>. `intern()` looks for an equal string there.
+The class `String` keeps a private pool, "initially empty" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html#intern()" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, String.intern()">[9]</abbr></a>. When you call `intern()`, it looks for an equal string there.
 
-If it finds one, it returns that one. Otherwise, it adds this string and returns it. Literals are interned "as if by execution of the method `String.intern`" <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 3.10.5">[8]</abbr></a>.
+If it finds one, it returns that one. Otherwise, it adds this string and returns it. Java interns literals "as if by execution of the method `String.intern`" <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 3.10.5">[8]</abbr></a>.
 
-**See it in action.** `b == c` coming out `false` is the identity trap again. Only pooled strings share identity, and a variable-built string isn't pooled. `intern()` *can* make `==` work, but if you need it to compare strings, that's a sign you should use `.equals`.
+**See it in action.** `b == c` is `false`, which is the identity trap again. Only pooled strings share identity, and a string built from a variable isn't pooled. `intern()` *can* make `==` work. But if you need it to compare strings, that's a sign that you should use `.equals`.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Compare string contents with `.equals`. Reach for `intern()` only as a deliberate memory optimization: many equal runtime strings, deduplicated into one.
+💡 **Key Point.** Compare string contents with `.equals`. Use `intern()` only as a deliberate way to save memory, when you have many equal run-time strings and want to keep only one of them.
 
-Never use `intern()` to make `==` "work". It costs a pool lookup on every call. Its payoff, in the rare right case, is one shared instance instead of thousands of duplicates.
+Never use `intern()` to make `==` "work". The cost is a pool lookup on every call. The payoff, in the rare case where it fits, is one shared object instead of thousands of duplicates.
 
 </div>
 
@@ -307,10 +309,10 @@ Never use `intern()` to make `==` "work". It costs a pool lookup on every call. 
 
 ## 4. Splitting and joining
 
-Two methods move between one string and many:
+Two methods take you from one string to many, and back:
 
-- `split(regex)` cuts a string into an array at each separator <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html#split(java.lang.String)" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, String.split(String)">[10]</abbr></a>;
-- `String.join(separator, parts…)` glues pieces together, with the separator between them <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html#join(java.lang.CharSequence,java.lang.CharSequence...)" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, String.join and String.repeat">[11]</abbr></a>.
+- `split(regex)` cuts a string into an array at each separator <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html#split(java.lang.String)" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, String.split(String)">[10]</abbr></a>.
+- `String.join(separator, parts…)` puts pieces together, with the separator between them <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html#join(java.lang.CharSequence,java.lang.CharSequence...)" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, String.join and String.repeat">[11]</abbr></a>.
 
 ```java run
 import java.util.Arrays;
@@ -340,11 +342,11 @@ red | green | blue
 ababab
 ```
 
-**Analysis.** `split(",")` produced three parts, and `Arrays.toString` printed the array (a plain `println` of an array prints only its type and hash). `String.join` accepts an array or a `List`. `repeat(3)` (Java 11) joins three copies <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html#join(java.lang.CharSequence,java.lang.CharSequence...)" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, String.join and String.repeat">[11]</abbr></a>.
+**Analysis.** `split(",")` produced three parts, and `Arrays.toString` printed the array. (A plain `println` of an array prints only its type and hash.) `String.join` accepts an array or a `List`. `repeat(3)` (Java 11) joins three copies <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html#join(java.lang.CharSequence,java.lang.CharSequence...)" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, String.join and String.repeat">[11]</abbr></a>.
 
-The argument to `split` isn't plain text. It's a **regular expression**, a small pattern language in which some characters have special meanings <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/regex/Pattern.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.regex.Pattern">[18]</abbr></a>. Letters and `,` match themselves. `.` means "any character", and `|` means "or".
+The argument to `split` isn't plain text. It's a **regular expression** (regex), a small pattern language in which some characters have special meanings <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/regex/Pattern.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.regex.Pattern">[18]</abbr></a>. Letters and `,` match themselves. But `.` means "any character", and `|` means "or".
 
-**See it in action.** Split a version number on `.`, and every character is a separator:
+**See it in action.** If you split a version number on `.`, every character counts as a separator:
 
 ```java run
 import java.util.Arrays;
@@ -373,12 +375,12 @@ public class Main {
 **Analysis.**
 
 - `split(".")` matched *every* character, so every part was empty. `split` drops trailing empty strings <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html#split(java.lang.String)" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, String.split(String)">[10]</abbr></a>, so the result has length `0`.
-- `"\\."` is the fix. The regex `\.` means "a literal dot", and a Java string writes the backslash as `\\`.
-- `"a,b,,"` split on `,` lost its two trailing empty fields. Pass a negative limit, `split(",", -1)`, to keep them.
+- `"\\."` is the fix. The regex `\.` means "a literal dot", and in a Java string you write the backslash as `\\`.
+- `"a,b,,"` split on `,` lost its two empty fields at the end. To keep them, pass a negative limit: `split(",", -1)`.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Treat `split`'s argument as a regex. Escape `. | * + ? ( ) [ ] { } ^ $ \` with `\\`, and pass `-1` as the limit when empty fields count.
+💡 **Key Point.** Treat the argument to `split` as a regex. Escape `. | * + ? ( ) [ ] { } ^ $ \` with `\\`, and pass `-1` as the limit when empty fields count.
 
 The cost is one more rule to remember. The payoff is that one call can split on patterns, such as `" +"` for "one or more spaces".
 
@@ -388,10 +390,10 @@ The cost is one more rule to remember. The payoff is that one call can split on 
 
 ## 5. Formatting and text blocks
 
-Two modern tools make assembling readable text easier:
+Two modern tools make it easier to build readable text:
 
-- `formatted(...)` (Java 15) is the instance-method twin of [`String.format`](/synapse/programming-languages/java/first-steps/input-and-output), with the same `%s` and `%d` placeholders <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html#formatted(java.lang.Object...)" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, String.formatted(Object...)">[12]</abbr></a>.
-- A **text block** (`"""…"""`, Java 15) is a multi-line string literal. It keeps line breaks and strips the common leading indentation <a href="https://openjdk.org/jeps/378" target="_blank" rel="noopener noreferrer"><abbr title="JEP 378: Text Blocks">[13]</abbr></a>.
+- `formatted(...)` (Java 15) does the same job as [`String.format`](/synapse/programming-languages/java/first-steps/input-and-output), with the same `%s` and `%d` placeholders <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html#formatted(java.lang.Object...)" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, String.formatted(Object...)">[12]</abbr></a>. The difference is that you call it on the string itself.
+- A **text block** (`"""…"""`, Java 15) is a string literal that spans several lines. It keeps the line breaks, and strips the indentation that the lines have in common <a href="https://openjdk.org/jeps/378" target="_blank" rel="noopener noreferrer"><abbr title="JEP 378: Text Blocks">[13]</abbr></a>.
 
 ```java run
 import static java.lang.IO.print;
@@ -420,20 +422,20 @@ Score: 95
 
 **Analysis.**
 
-- The text block spans the lines between the `"""` delimiters.
-- Java stripped the common 12-space indentation, measured against the content lines and the closing `"""`.
+- The text block covers the lines between the two `"""` delimiters.
+- Java stripped the 12 spaces of indentation that the content lines and the closing `"""` have in common.
 - The block ended with a newline, because the closing `"""` sits on its own line. So `[end]` printed on a line of its own.
-- `.formatted(name, score)` then filled the placeholders.
+- `.formatted(name, score)` then filled in the placeholders.
 
-Text blocks spare you the old pain of `"line1\n" + "line2\n"` for multi-line text such as SQL, JSON and HTML.
+With text blocks, you no longer have to write `"line1\n" + "line2\n"` for multi-line text such as SQL, JSON and HTML.
 
-A text block is an ordinary `String` with friendlier syntax <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.6" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 3.10.6">[14]</abbr></a>. The compiler processes its content in three steps:
+A text block is an ordinary `String`, written in a friendlier way <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.6" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 3.10.6">[14]</abbr></a>. The compiler processes its content in three steps:
 
 1. It turns every line ending into `\n`.
-2. It removes **incidental white space**: the common leading indentation, and the trailing spaces on every line.
+2. It removes **incidental white space**: the indentation that all lines have in common, and the trailing spaces on every line.
 3. It interprets escape sequences such as `\n` and `\t`.
 
-The opening `"""` must end its line <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.6" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 3.10.6">[14]</abbr></a>. A one-line text block doesn't compile:
+Nothing can follow the opening `"""` on its line <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.6" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 3.10.6">[14]</abbr></a>. So a text block on one line doesn't compile:
 
 ```java run
 import static java.lang.IO.println;
@@ -453,7 +455,7 @@ Main.java:5: error: illegal text block open delimiter sequence, missing line ter
                       ^
 ```
 
-**See it in action.** The compiler strips the *common minimum* indentation, and the closing `"""` counts when it sits on its own line. Move it to the far left, and nothing gets stripped:
+**See it in action.** The compiler strips the *smallest* indentation that all the lines share. The closing `"""` counts too, when it sits on its own line. If you move it to the far left, the compiler strips nothing:
 
 ```java run
 import static java.lang.IO.print;
@@ -480,7 +482,7 @@ public class Main {
 [end]
 ```
 
-The closing `"""` sat at column 0, so the common indentation was zero, and every line kept its 12 leading spaces. Two escapes give finer control <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.7" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 3.10.7">[15]</abbr></a>:
+The closing `"""` sat at column 0, so the shared indentation was zero, and every line kept its 12 leading spaces. Two escape sequences give you finer control <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.7" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 3.10.7">[15]</abbr></a>:
 
 ```java run
 import static java.lang.IO.print;
@@ -516,14 +518,14 @@ two]
 **Analysis.**
 
 - `two"""` put the closing delimiter on the last content line, so the block has no final newline.
-- A `\` at the end of a line joins it to the next: `one two` is one line.
-- `\s` is a space that is never stripped. `"tab\s"` plus its newline is 5 characters. Without the `\s`, a trailing space would be stripped.
+- A `\` at the end of a line joins it to the next one, so `one two` is one line.
+- `\s` is a space that the compiler never strips. `"tab\s"` plus its newline is 5 characters. Without the `\s`, the compiler would strip a space at the end of the line.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Use text blocks for any multi-line literal, and `formatted()` to fill them. Put the closing `"""` on its own line, aligned with the content, to strip the indentation and end with a newline.
+💡 **Key Point.** Use text blocks for any multi-line literal, and `formatted()` to fill them in. Put the closing `"""` on its own line, aligned with the content. That strips the indentation and ends the text with a newline.
 
-The cost is remembering that the closing delimiter's position controls the result. The payoff is multi-line strings you can read as the text they represent, without escape clutter.
+The cost is that you have to remember what the position of the closing delimiter does. The payoff is multi-line strings that look like the text they represent, without escape clutter.
 
 </div>
 
@@ -614,9 +616,9 @@ One check per objective. Answer before you open anything.
 
 🧪 **Predict, then check.**
 
-1. Build `"0123456789"` two ways, and print the length of each. First start from `String out = "";` and run `out += i;` for `i` from 0 to 9. Then build the same text with a `StringBuilder`.
+1. Build `"0123456789"` two ways, and print the length of each. First, start from `String out = "";` and run `out += i;` for `i` from 0 to 9. Then build the same text with a `StringBuilder`.
 2. Predict `new StringBuilder("x").equals(new StringBuilder("x"))`.
-3. Write a text block holding three lines of JSON: `{` on its own line, a `"key": 1` line, and `}` on its own line. Predict where the closing `"""` must go so that `{` and `}` sit at the left margin.
+3. Write a text block that holds three lines of JSON: `{` on its own line, a `"key": 1` line, and `}` on its own line. Predict where the closing `"""` must go so that `{` and `}` sit at the left margin.
 
 </div>
 
@@ -625,7 +627,7 @@ One check per objective. Answer before you open anything.
 
 **1. Building `"0123456789"` two ways**
 
-Both ways build the same string, so both lengths are `10`. They differ in cost, not in result: each `+=` copies the whole string into a new one, while the `StringBuilder` appends into one growing buffer.
+Both ways build the same string, so both lengths are `10`. They differ in cost, not in result. Each `+=` copies the whole string into a new one, while the `StringBuilder` appends to one growing buffer.
 
 ```java run
 import static java.lang.IO.println;
@@ -652,7 +654,7 @@ public class Main {
 
 **2. Two builders and `equals`**
 
-It's `false`. `StringBuilder` doesn't override `equals`, so it keeps `Object`'s identity check, and these are two separate objects. To compare contents, compare `sb1.toString()` with `sb2.toString()`.
+It's `false`. `StringBuilder` doesn't override `equals`, so it keeps the identity check from `Object`, and these are two separate objects. To compare contents, compare `sb1.toString()` with `sb2.toString()`.
 
 ```java run
 import static java.lang.IO.println;
@@ -677,7 +679,7 @@ true
 
 Put the closing `"""` on its own line, in the same column as `{` and `}`.
 
-The compiler strips the indentation that all lines share, and the closing `"""` line counts too. So the common indentation is that of `{`: then `{` and `}` print at the left margin, and `"key"` keeps its 2 extra spaces.
+The compiler strips the indentation that all lines share, and the closing `"""` line counts too. Here, that shared indentation is the indentation of `{`. So `{` and `}` print at the left margin, and `"key"` keeps its 2 extra spaces.
 
 ```java run
 import static java.lang.IO.print;

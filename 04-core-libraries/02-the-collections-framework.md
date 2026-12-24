@@ -6,28 +6,30 @@ prereqs: []
 
 # The Collections Framework — Program to the Interface
 
-[Arrays](/synapse/programming-languages/java/control-flow/arrays) were our first containers, but their fixed size is a real limit. The **Collections Framework** is Java's library of growable, feature-rich containers. Its central design idea is worth more than any single class in it:
+[Arrays](/synapse/programming-languages/java/control-flow/arrays) were our first containers, but their fixed size limits what you can do with them. The **Collections Framework** is Java's library of containers that can grow and that offer many more operations. Its central design idea is worth more than any single class in it:
 
-- you program to an **interface** (`List`), a named set of operations;
-- you *choose* an implementation (`ArrayList`, `LinkedList`) only at the moment you create the object.
+- You program to an **interface** (`List`), which is a named set of operations.
+- You *choose* an implementation (`ArrayList`, `LinkedList`) only when you create the object.
 
-Code written against `List` works with any list, so you can swap implementations for performance without changing a single line that uses them. This lesson covers `List` and why it holds `Integer` instead of `int`. After that come the `Iterator` behind every for-each, sorting, the `Deque` as a stack and a queue, and how to choose an implementation.
+If you write code against `List`, it works with any list. So you can swap implementations for performance without changing a single line that uses them.
+
+This lesson covers `List`, and why it holds `Integer` instead of `int`. After that come the `Iterator` behind every for-each, sorting, the `Deque` as a stack and a queue, and how to choose an implementation.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
 💡 **The core idea.**
 
 - Program to the **interface** (`List`), not the implementation (`ArrayList`/`LinkedList`).
-- Declaring the interface lets you **swap implementations** freely.
+- When you declare the interface, you can **swap implementations** freely.
 - Collections hold objects, so an `int` travels as an `Integer`.
-- The `Iterator` drives for-each and forbids modifying mid-loop.
-- Implementation choice is a **performance** trade-off, not a correctness one.
+- The `Iterator` drives for-each, and it doesn't let you modify the collection in the middle of the loop.
+- Your choice of implementation is a **performance** trade-off, not a correctness one.
 
 </div>
 
-This is the deep pass of [arrays](/synapse/programming-languages/java/control-flow/arrays). The `<Integer>` notation is a *generic* type, "a `List` of `Integer`".
+This lesson takes a deeper look at the ideas behind [arrays](/synapse/programming-languages/java/control-flow/arrays). The `<Integer>` notation is a *generic* type: "a `List` of `Integer`".
 
-It gets its full treatment in [Generics](/synapse/programming-languages/java/core-libraries/generics). For now, read it as "this list holds `Integer`s". Every output below was produced by compiling and running the code on Java 25.
+[Generics](/synapse/programming-languages/java/core-libraries/generics) covers it in full. For now, read it as "this list holds `Integer`s". Every output below came from compiling and running the code on Java 25.
 
 **You'll be able to:** add, read, replace and remove elements of a `List`, and predict what a `List.of` list allows; explain why a list holds `Integer`, not `int`, and predict what `remove(1)` removes from a `List<Integer>`; predict when changing a list inside a for-each throws, and remove safely with an `Iterator`; sort a list in natural, reverse and case-insensitive order, and make a class of your own sortable; use a `Deque` as a stack and as a queue, and pick between `ArrayList`, `LinkedList` and `ArrayDeque`.
 
@@ -36,8 +38,8 @@ It gets its full treatment in [Generics](/synapse/programming-languages/java/cor
 📘 **How each section is built.** After a program's output and its **Analysis**, a section makes three moves:
 
 1. It explains what the compiler and the JVM *do*.
-2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
-3. 💡 **Key Point** gives the decision heuristic, now justified rather than asserted, plus its cost.
+2. **See it in action** shows a specific failure that you can run, often a real compiler error. That way, you see the trap for yourself.
+3. 💡 **Key Point** gives you a rule of thumb for your own decisions, now backed by reasons, plus what the rule costs.
 
 </div>
 
@@ -63,12 +65,12 @@ It gets its full treatment in [Generics](/synapse/programming-languages/java/cor
 
 A `List` is an ordered, *resizable* sequence <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.List">[1]</abbr></a>:
 
-- `add` appends;
-- `get(i)` reads by index;
-- `set(i, v)` replaces;
-- `size()` reports the count.
+- `add` appends an element.
+- `get(i)` reads the element at an index.
+- `set(i, v)` replaces the element at an index.
+- `size()` tells you how many elements there are.
 
-Unlike an array, it grows as you add.
+Unlike an array, a `List` grows as you add to it.
 
 ```java run viz=array:scores
 import java.util.List;
@@ -97,17 +99,17 @@ public class Main {
 [90, 100, 95]
 ```
 
-**Analysis.** We never declared a size. `add` grew the list to three.
+**Analysis.** We never declared a size. `add` grew the list to three elements.
 
-- `get(1)` returned the element at index 1 (`85`). Indices start at `0`, as with arrays.
+- `get(1)` returned the element at index 1 (`85`). Indices start at `0`, as they do with arrays.
 - `set(1, 100)` replaced it.
-- Printing the list shows `[90, 100, 95]`. A `List` has a readable `toString`, unlike a bare array.
+- When you print the list, you see `[90, 100, 95]`. A `List` has a readable `toString`, unlike a bare array.
 
-The empty `<>` after `ArrayList` is the **diamond** form <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.9" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.9">[19]</abbr></a>, and the compiler fills in `Integer` from the variable's type.
+The empty `<>` after `ArrayList` is called the **diamond** <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.9" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.9">[19]</abbr></a>. The compiler fills in `Integer` from the variable's type.
 
-Under the hood, `ArrayList` keeps its elements in an array. When the array fills, it allocates a bigger one and copies the elements over. The API leaves the growth policy unspecified "beyond the fact that adding an element has constant amortized time cost" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ArrayList.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.ArrayList">[2]</abbr></a>. Underneath, `get` and `set` are direct array indexing.
+Under the hood, `ArrayList` keeps its elements in an array. When the array fills up, `ArrayList` creates a bigger one and copies the elements over. The API doesn't say how much bigger, only "that adding an element has constant amortized time cost" (constant on average, over many adds) <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ArrayList.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.ArrayList">[2]</abbr></a>. `get` and `set` index straight into the array.
 
-**See it in action.** Not every `List` grows. `List.of(...)` builds an **unmodifiable** list, and any `add`, `remove` or `set` throws <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.List, Unmodifiable Lists">[1]</abbr></a>:
+**See it in action.** Not every `List` grows. `List.of(...)` builds an **unmodifiable** list, and any `add`, `remove` or `set` on it throws an exception <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.List, Unmodifiable Lists">[1]</abbr></a>:
 
 ```java run
 import java.util.List;
@@ -129,13 +131,13 @@ public class Main {
 Exception in thread "main" java.lang.UnsupportedOperationException
 ```
 
-`List.of` is handy for a fixed list of values. To get a list you can change, copy it into an `ArrayList`: `new ArrayList<>(List.of("a", "b"))` accepts `add("c")` and prints `[a, b, c]`.
+`List.of` is handy for a fixed list of values. To get a list that you can change, copy it into an `ArrayList`. `new ArrayList<>(List.of("a", "b"))` accepts `add("c")` and prints `[a, b, c]`.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Reach for a `List` whenever the number of elements isn't fixed up front, which is most of the time. Keep a bare array only when the size is truly fixed and you need raw speed or primitives without boxing. Use `List.of` for values that never change, and `new ArrayList<>(…)` for a list you'll edit.
+💡 **Key Point.** Use a `List` whenever you don't know the number of elements up front, which is most of the time. Keep a bare array only when the size never changes, and you need raw speed or primitives without boxing. Use `List.of` for values that never change, and `new ArrayList<>(…)` for a list that you'll edit.
 
-A `List` costs you the boxing of primitives (next section) and a little overhead per element. The payoff is growth, a rich API, and a real `toString`.
+The cost of a `List` is that it boxes primitives (next section), and uses a little more memory per element. The payoff is that it grows, offers many operations, and prints properly.
 
 </div>
 
@@ -165,12 +167,12 @@ Main.java:6: error: unexpected type
   found:    int
 ```
 
-The fix is the **wrapper class** from [References, Equality & the Object Model](/synapse/programming-languages/java/classes-and-objects/references-equality-and-the-object-model): `List<Integer>`. Java converts in both directions for you:
+The fix is to use the **wrapper class** from [References, Equality & the Object Model](/synapse/programming-languages/java/classes-and-objects/references-equality-and-the-object-model): `List<Integer>`. Java converts in both directions for you:
 
-- **boxing** wraps an `int` into an `Integer` when you `add` it <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.7" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 5.1.7">[4]</abbr></a>;
-- **unboxing** unwraps an `Integer` into an `int` when you assign it to an `int` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.8" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 5.1.8">[5]</abbr></a>.
+- **Boxing** wraps an `int` in an `Integer` when you `add` it <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.7" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 5.1.7">[4]</abbr></a>.
+- **Unboxing** takes the `int` back out of the `Integer` when you assign it to an `int` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.8" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 5.1.8">[5]</abbr></a>.
 
-A list of `Integer` can also hold `null`, which no `int` can. Unbox that `null`, and it throws:
+A list of `Integer` can also hold `null`, which no `int` can. If you unbox that `null`, it throws:
 
 ```java run
 import java.util.List;
@@ -202,9 +204,11 @@ public class Main {
 Exception in thread "main" java.lang.NullPointerException: Cannot invoke "java.lang.Integer.intValue()" because the return value of "java.util.Iterator.next()" is null
 ```
 
-**Analysis.** `add(7)` boxed and `get(0)` unboxed, so `first + 1` is `8`. The list printed `null` without complaint. The crash came in the loop, because `for (int n : nums)` unboxes each element into `int n`, and the second element was `null`. The message names `Iterator.next()`, your first glimpse of the machinery in [Section 4](#4-iteration-the-iterator-and-the-modification-trap).
+**Analysis.** `add(7)` boxed and `get(0)` unboxed, so `first + 1` is `8`. The list printed `null` without complaint.
 
-Boxing is automatic, and so is its failure. A `List` method may take either an index (`int`) or an element (`Object`), and `List` declares both versions: `remove(int index)` and `remove(Object o)` <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.List">[1]</abbr></a>. The compiler first looks for a method that fits *without* boxing <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.12.2">[6]</abbr></a>. With an `int` argument, `remove(int)` fits, so it wins.
+The crash came in the loop. `for (int n : nums)` unboxes each element into `int n`, and the second element was `null`. The message names `Iterator.next()`, which you'll meet in [Section 4](#4-iteration-the-iterator-and-the-modification-trap).
+
+Boxing happens automatically, and so does the trouble it causes. `List` declares two versions of `remove`: `remove(int index)` takes an index, and `remove(Object o)` takes an element <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.List">[1]</abbr></a>. The compiler first looks for a method that fits *without* boxing <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.12.2">[6]</abbr></a>. With an `int` argument, `remove(int)` fits, so it wins.
 
 **See it in action.** `remove(1)` on a `List<Integer>` removes the element at **index** 1, not the value `1`:
 
@@ -232,13 +236,13 @@ public class Main {
 [30]
 ```
 
-**Analysis.** `remove(1)` did **not** remove a value `1`. It removed the element at index `1` (the `20`), leaving `[10, 30]`. To remove by *value*, pass an `Integer` object, as `remove(Integer.valueOf(10))` did to remove the value `10`.
+**Analysis.** `remove(1)` did **not** remove a value `1`. It removed the element at index `1` (the `20`), which left `[10, 30]`. To remove by *value*, pass an `Integer` object. That's how `remove(Integer.valueOf(10))` removed the value `10`.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Write `List<Integer>`, and let boxing do the conversions. With a `List<Integer>`, remove by value with `remove(Integer.valueOf(x))` or `remove((Integer) x)`, never a bare `remove(x)`, which means *index*. Keep `null` out of a list you'll unbox.
+💡 **Key Point.** Write `List<Integer>`, and let boxing do the conversions. To remove by value from a `List<Integer>`, write `remove(Integer.valueOf(x))` or `remove((Integer) x)`. Never write a bare `remove(x)`, which means *index*. Keep `null` out of a list that you'll unbox.
 
-The cost is one object per number and one overload to remember. The payoff is every collection in the library, for numbers too.
+The cost is one object per number, and two versions of `remove` to keep apart. The payoff is that you can use every collection in the library for numbers too.
 
 </div>
 
@@ -246,7 +250,7 @@ The cost is one object per number and one overload to remember. The payoff is ev
 
 ## 3. Program to the interface
 
-`List` is an *interface*, a contract of operations. `ArrayList` and `LinkedList` are two *implementations* of it. Declare your variables and parameters as `List`, and your code works with **any** implementation. The concrete class shows up only at `new`.
+`List` is an *interface*, a contract that lists operations. `ArrayList` and `LinkedList` are two *implementations* of it. If you declare your variables and parameters as `List`, your code works with **any** implementation. The concrete class appears only at `new`.
 
 ```java run
 import java.util.List;
@@ -290,24 +294,26 @@ classDiagram
   List <|.. LinkedList
 ```
 
-**Analysis.** `sum` is written against `List`, so it summed both an `ArrayList` and a `LinkedList` with no change, because they share the `List` contract. The diagram shows the relationship:
+**Analysis.** `sum` is written against `List`. So it added up both an `ArrayList` and a `LinkedList` with no change, because they share the `List` contract. The diagram shows how they relate:
 
-- `List` extends `Collection`, the root interface of the framework <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Collection">[7]</abbr></a>;
-- both concrete classes *implement* `List` (the dotted lines).
+- `List` extends `Collection`, the root interface of the framework <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Collection">[7]</abbr></a>.
+- Both concrete classes *implement* `List` (the dotted lines).
 
-The variable type (`List`) is the contract, and the `new` type is the implementation.
+The type of the variable (`List`) is the contract. The type after `new` is the implementation.
 
-The compiler checks a call on a `List` variable against `List`'s declared methods only. So any object whose class implements `List` will do.
+When you call a method on a `List` variable, the compiler checks the call only against the methods that `List` declares. So any object will do, as long as its class implements `List`.
 
-At run time, the actual implementation's methods run. [Inheritance & Polymorphism](/synapse/programming-languages/java/robust-oop/inheritance-and-polymorphism) calls this dynamic dispatch. Your code depends on the interface, not the class.
+At run time, the methods of the actual implementation run. [Inheritance & Polymorphism](/synapse/programming-languages/java/robust-oop/inheritance-and-polymorphism) calls this dynamic dispatch. Your code depends on the interface, not on the class.
 
-**See it in action.** The payoff is swap-ability. Change `new ArrayList<>()` to `new LinkedList<>()`, and nothing else breaks, because every caller spoke to `List`. Declare the variable as `ArrayList` instead, and the choice is welded in. Callers can now use `ArrayList`-only methods, and swapping becomes a refactor.
+**See it in action.** The payoff is that you can swap. If you change `new ArrayList<>()` to `new LinkedList<>()`, nothing else breaks, because every caller used only `List`.
+
+If you declare the variable as `ArrayList` instead, you're tied to that choice. Callers can now use methods that only `ArrayList` has, so to swap it, you'd have to rewrite them.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Declare variables, parameters, and return types with the **interface** (`List`, `Collection`), and name the implementation only at construction.
+💡 **Key Point.** Declare variables, parameters and return types with the **interface** (`List`, `Collection`). Name the implementation only when you create the object.
 
-The cost is giving up implementation-specific methods, which you rarely need. The payoff is that the implementation becomes a decision you can revisit for performance without touching the code that uses it.
+The cost is that you give up the methods that only one implementation has, and you rarely need those. The payoff is that you can change the implementation later, for performance, without touching the code that uses it.
 
 </div>
 
@@ -315,7 +321,7 @@ The cost is giving up implementation-specific methods, which you rarely need. Th
 
 ## 4. Iteration, the `Iterator`, and the modification trap
 
-An **`Iterator`** walks every collection. It's an object with `hasNext()` and `next()` <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Iterator.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Iterator">[8]</abbr></a>. The enhanced `for` over a collection is shorthand for a loop over its iterator <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.14.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.14.2">[9]</abbr></a>. That iterator enforces a rule: you may not structurally modify a collection while a for-each is walking it.
+An **`Iterator`** walks through a collection. It's an object with `hasNext()` and `next()` <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Iterator.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Iterator">[8]</abbr></a>. The enhanced `for` over a collection is shorthand for a loop over its iterator <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.14.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.14.2">[9]</abbr></a>. That iterator enforces a rule: while a for-each is walking a collection, you must not add or remove elements (a *structural* change).
 
 ```java run viz=array:nums
 import java.util.List;
@@ -339,13 +345,13 @@ public class Main {
 1 2 3 4 
 ```
 
-**Analysis.** The for-each obtained an `Iterator` from `nums` and called `hasNext()` and `next()` under the hood to visit each element. There's no index. The iterator tracks the position.
+**Analysis.** The for-each got an `Iterator` from `nums`, and then called `hasNext()` and `next()` behind the scenes to visit each element. There's no index. The iterator keeps track of the position.
 
-The list counts its structural changes. The iterator remembers the count it started with and checks it on each `next()`.
+The list counts its structural changes. The iterator remembers the count it started with, and checks it on each `next()`.
 
 Suppose something *other* than the iterator adds or removes an element. The counts then differ, and `next()` throws `ConcurrentModificationException`. This is called **fail-fast**, because it catches the bug instead of silently skipping or repeating elements <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ArrayList.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.ArrayList">[2]</abbr></a>.
 
-**See it in action.** Remove from the list inside a for-each, and it throws:
+**See it in action.** If you remove from the list inside a for-each, it throws:
 
 ```java run viz=array:nums
 import java.util.List;
@@ -370,7 +376,7 @@ public class Main {
 Exception in thread "main" java.util.ConcurrentModificationException
 ```
 
-`nums.remove(...)` changed the list behind the for-each's iterator, so the following `next()` spotted the mismatch and threw. The check is only "best-effort" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ArrayList.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.ArrayList">[2]</abbr></a>. Remove the second-to-last element, and the loop ends before the next `next()`, with no exception and one element never visited:
+`nums.remove(...)` changed the list behind the iterator's back, so the following `next()` spotted the mismatch and threw. But the check is only "best-effort" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ArrayList.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.ArrayList">[2]</abbr></a>. If you remove the second-to-last element, the loop ends before the next `next()`. You get no exception, and the loop never visits one element:
 
 ```java run
 import java.util.List;
@@ -395,7 +401,7 @@ public class Main {
 [1, 3]
 ```
 
-The result looks right, but the loop never visited `3`, because after the removal `hasNext()` saw no more elements. The API warns that "it would be wrong to write a program that depended on this exception for its correctness" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ArrayList.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.ArrayList">[2]</abbr></a>. The fix is to remove **through the iterator**, whose own `remove()` keeps the counts in sync:
+The result looks right, but the loop never visited `3`. After the removal, `hasNext()` saw no more elements. The API warns that "it would be wrong to write a program that depended on this exception for its correctness" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ArrayList.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.ArrayList">[2]</abbr></a>. The fix is to remove **through the iterator**, because its own `remove()` keeps the counts in sync:
 
 ```java run viz=array:nums
 import java.util.List;
@@ -425,9 +431,9 @@ public class Main {
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Never `add` or `remove` on a collection while a for-each is walking it, even when no exception appears. To delete during a pass, use an explicit `Iterator` and its `remove()`. Once you have [lambdas](/synapse/programming-languages/java/robust-oop/nested-and-anonymous-classes-and-lambdas), `removeIf` does the same in one call.
+💡 **Key Point.** Never `add` to or `remove` from a collection while a for-each is walking it, even when you see no exception. To delete during a pass, use an explicit `Iterator` and its `remove()`. Once you have [lambdas](/synapse/programming-languages/java/robust-oop/nested-and-anonymous-classes-and-lambdas), `removeIf` does the same in one call.
 
-The fail-fast check costs you a for-each that can't mutate. The payoff is that most "modified mid-iteration" bugs throw loudly instead of silently corrupting the traversal.
+The cost of the fail-fast check is that you can't change a collection inside a for-each. The payoff is that most of these bugs throw an exception that you can see, instead of quietly spoiling the loop.
 
 </div>
 
@@ -437,8 +443,8 @@ The fail-fast check costs you a for-each that can't mutate. The payoff is that m
 
 You sort a list in place with `Collections.sort(list)` or `list.sort(order)`:
 
-- with no order given, elements sort by their **natural ordering**: numbers ascending, strings by character code <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Comparable.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.lang.Comparable">[10]</abbr></a>;
-- a **`Comparator`** is an object that supplies another order. The library has ready-made ones, such as `Comparator.reverseOrder()` and `String.CASE_INSENSITIVE_ORDER` <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Comparator.html#reverseOrder()" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Comparator and String.CASE_INSENSITIVE_ORDER">[11]</abbr></a>.
+- If you give no order, elements sort by their **natural ordering**: numbers from low to high, and strings by character code <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Comparable.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.lang.Comparable">[10]</abbr></a>.
+- A **`Comparator`** is an object that supplies another order. The library has ready-made ones, such as `Comparator.reverseOrder()` and `String.CASE_INSENSITIVE_ORDER` <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Comparator.html#reverseOrder()" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Comparator and String.CASE_INSENSITIVE_ORDER">[11]</abbr></a>.
 
 Arrays have their own `Arrays.sort` <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Arrays.html#sort(int%5B%5D)" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Arrays.sort">[12]</abbr></a>.
 
@@ -483,16 +489,16 @@ public class Main {
 
 **Analysis.**
 
-- The numbers sorted ascending, then descending with `reverseOrder()`.
+- The numbers sorted from low to high, and then from high to low with `reverseOrder()`.
 - The natural order put `Cherry` first. `String` compares "the Unicode value of each character" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html#compareTo(java.lang.String)" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, String.compareTo">[13]</abbr></a>, and the capitals `A`–`Z` come before the lowercase `a`–`z`.
-- `CASE_INSENSITIVE_ORDER` ignored case and gave dictionary order.
+- `CASE_INSENSITIVE_ORDER` ignored case, and gave dictionary order.
 - `Arrays.sort` sorted the `int[]` in place.
 
-Natural ordering comes from the **`Comparable`** interface. A class that implements it has a `compareTo` method. It returns a negative number, zero, or a positive number, meaning `this` is less than, equal to, or greater than the other object <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Comparable.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.lang.Comparable">[10]</abbr></a>.
+Natural ordering comes from the **`Comparable`** interface. A class that implements it has a `compareTo` method. The method returns a negative number, zero, or a positive number. That tells you whether `this` is less than, equal to, or greater than the other object <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Comparable.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.lang.Comparable">[10]</abbr></a>.
 
-`Integer` and `String` implement it. A class you write doesn't, until you say so.
+`Integer` and `String` implement it. A class that you write doesn't, until you say so.
 
-**See it in action.** Sort a list of your own objects, and there's no order to use:
+**See it in action.** If you sort a list of your own objects, there's no order to use:
 
 ```java run
 import java.util.ArrayList;
@@ -526,7 +532,9 @@ Main.java:20: error: no suitable method found for sort(List<Player>)
                    ^
 ```
 
-`Collections.sort(list)` accepts only a list of `Comparable` elements, so javac rejects it (the rest of the message is about [generics](/synapse/programming-languages/java/core-libraries/generics)). `players.sort(null)` compiles, but it fails at run time with `ClassCastException: class Player cannot be cast to class java.lang.Comparable`. The fix is to give `Player` a natural ordering:
+`Collections.sort(list)` accepts only a list of `Comparable` elements, so javac rejects it. (The rest of the message is about [generics](/synapse/programming-languages/java/core-libraries/generics).)
+
+`players.sort(null)` compiles, but it fails at run time with `ClassCastException: class Player cannot be cast to class java.lang.Comparable`. The fix is to give `Player` a natural ordering:
 
 ```java run
 import java.util.ArrayList;
@@ -574,13 +582,13 @@ public class Main {
 - `implements Comparable<Player>` promises that `Player` has a `compareTo(Player)` method. Interfaces get their own lesson in [Abstract Classes & Interfaces](/synapse/programming-languages/java/robust-oop/abstract-classes-and-interfaces).
 - `Integer.compare` returns the negative, zero or positive result that `compareTo` needs.
 - `players.sort(null)` means "natural order" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html#sort(java.util.Comparator)" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, List.sort">[14]</abbr></a>, so the players sorted by score.
-- The class's own `toString` replaced the default `Player@…` text in the printout.
+- The class's own `toString` replaced the default `Player@…` text in the output.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Sort with `list.sort(…)` or `Collections.sort(…)`. Use natural order for numbers and strings, and a `Comparator` for any other order. Give a class a natural ordering with `Comparable` when it has one obvious order.
+💡 **Key Point.** Sort with `list.sort(…)` or `Collections.sort(…)`. Use natural order for numbers and strings, and a `Comparator` for any other order. When a class has one obvious order, make that its natural ordering with `Comparable`.
 
-The catch is that `String`'s natural order isn't dictionary order: capitals sort first. For orders built on the fly, such as "by name, then by score", [lambdas](/synapse/programming-languages/java/robust-oop/nested-and-anonymous-classes-and-lambdas) make a `Comparator` in one line.
+The cost is one surprise: the natural order of `String` isn't dictionary order, because capitals sort first. For an order such as "by name, then by score", [lambdas](/synapse/programming-languages/java/robust-oop/nested-and-anonymous-classes-and-lambdas) let you write a `Comparator` in one line.
 
 </div>
 
@@ -588,10 +596,10 @@ The catch is that `String`'s natural order isn't dictionary order: capitals sort
 
 ## 6. `Deque`: a stack and a queue
 
-A **`Deque`** ("deck", a double-ended queue) is a sequence you can add to and remove from at both ends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Deque.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Deque">[15]</abbr></a>. It serves two classic shapes:
+A **`Deque`** (say "deck", short for double-ended queue) is a sequence that you can add to and remove from at both ends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Deque.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Deque">[15]</abbr></a>. You can use it in two classic ways:
 
-- a **stack** is last-in, first-out (LIFO): `push` adds to the front, `pop` removes from the front;
-- a **queue** is first-in, first-out (FIFO): `offer` adds at the back, `poll` removes from the front.
+- A **stack** is last-in, first-out (LIFO). `push` adds to the front, and `pop` removes from the front.
+- A **queue** is first-in, first-out (FIFO). `offer` adds at the back, and `poll` removes from the front.
 
 `peek` looks at the front without removing it. `ArrayDeque` is the usual implementation.
 
@@ -632,7 +640,7 @@ a
 [b, c]
 ```
 
-**Analysis.** The stack gave back `c`, the last element pushed. The queue gave back `a`, the first element offered. Printing a deque lists it from the front.
+**Analysis.** The stack gave back `c`, the last element that we pushed. The queue gave back `a`, the first element that we offered. When you print a deque, it lists the elements from the front.
 
 Each end has two families of methods <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Deque.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Deque">[15]</abbr></a>. One family throws an exception when the deque is empty: `pop`, `removeFirst`, `getFirst`. The other returns `null`: `poll`, `peek`. `ArrayDeque` also rejects `null` elements, so a `null` from `poll` always means "empty" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ArrayDeque.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.ArrayDeque">[16]</abbr></a>.
 
@@ -663,9 +671,9 @@ Exception in thread "main" java.util.NoSuchElementException
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** For a stack or a queue, declare a `Deque` and create an `ArrayDeque`. Use `poll` and `peek` when empty is normal, and check for `null`. Use `pop` when empty is a bug that should throw.
+💡 **Key Point.** For a stack or a queue, declare a `Deque` and create an `ArrayDeque`. If it's normal for the deque to be empty, use `poll` and `peek`, and check for `null`. If an empty deque is a bug, use `pop`, which throws.
 
-You may run into the old `Stack` class. Its API says a `Deque` "should be used in preference to this class" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Stack.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Stack">[17]</abbr></a>.
+You may run into the old `Stack` class. Its API says that a `Deque` "should be used in preference to this class" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Stack.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Stack">[17]</abbr></a>.
 
 </div>
 
@@ -673,13 +681,13 @@ You may run into the old `Stack` class. Its API says a `Deque` "should be used i
 
 ## 7. Choosing an implementation
 
-`ArrayList`, `LinkedList` and `ArrayDeque` differ in performance, because each stores its elements differently:
+`ArrayList`, `LinkedList` and `ArrayDeque` differ in performance, because each one stores its elements differently:
 
-- `ArrayList` uses an array;
-- `LinkedList` uses a chain of nodes, each linked to the next and the previous <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/LinkedList.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.LinkedList">[18]</abbr></a>;
+- `ArrayList` uses an array.
+- `LinkedList` uses a chain of nodes, each linked to the next and the previous one <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/LinkedList.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.LinkedList">[18]</abbr></a>.
 - `ArrayDeque` uses a resizable array <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ArrayDeque.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.ArrayDeque">[16]</abbr></a>.
 
-The choice is about *cost*, not behavior.
+When you choose, you're choosing a *cost*, not a behavior.
 
 | Operation | `ArrayList` | `LinkedList` | `ArrayDeque` |
 |---|---|---|---|
@@ -689,13 +697,13 @@ The choice is about *cost*, not behavior.
 | add or remove in the middle | O(n): shift elements | O(1) *at a node you hold* | not offered |
 | memory per element | low (one array slot) | higher (a node and two links) | low (one array slot) |
 
-`LinkedList` "will traverse the list from the beginning or the end, whichever is closer" to reach an index <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/LinkedList.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.LinkedList">[18]</abbr></a>. That's why `get(i)` is O(n). `ArrayDeque` "is likely to be … faster than `LinkedList` when used as a queue" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ArrayDeque.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.ArrayDeque">[16]</abbr></a>.
+To reach an index, `LinkedList` "will traverse the list from the beginning or the end, whichever is closer" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/LinkedList.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.LinkedList">[18]</abbr></a>. That's why `get(i)` is O(n). `ArrayDeque` "is likely to be … faster than `LinkedList` when used as a queue" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ArrayDeque.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.ArrayDeque">[16]</abbr></a>.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Default to `ArrayList` for a list, and to `ArrayDeque` for a stack or a queue. Reach for `LinkedList` only when you insert and remove in the middle through an iterator, or need a queue that holds `null`.
+💡 **Key Point.** Use `ArrayList` for a list by default, and `ArrayDeque` for a stack or a queue. Choose `LinkedList` only when you insert and remove in the middle through an iterator, or when you need a queue that holds `null`.
 
-A wrong choice costs you speed, never correctness: all three give the same results through their interfaces.
+The cost of a wrong choice is speed, not correctness, because classes that share an interface give the same results through it. The one exception here is `null`: `LinkedList` accepts it, and `ArrayDeque` rejects it.
 
 </div>
 
@@ -792,9 +800,9 @@ One check per objective. Answer before you open anything.
 
 🧪 **Predict, then check.**
 
-1. Create a `List<String>`, `add("a")`, `add("b")`, `add("c")`, then `set(0, "z")`, and print it.
-2. Predict whether removing every `"b"` from `["a", "b", "b", "c"]` inside a for-each throws, then rewrite it with an `Iterator`.
-3. For `List<Integer> xs = new ArrayList<>(); xs.add(5); xs.add(7);`, predict what `xs.remove(1)` leaves, and what `xs.remove(Integer.valueOf(1))` would do instead.
+1. Create a `List<String>`, call `add("a")`, `add("b")`, `add("c")`, and then `set(0, "z")`. Predict what it prints.
+2. Predict whether removing every `"b"` from `["a", "b", "b", "c"]` inside a for-each throws. Then rewrite it with an `Iterator`.
+3. For `List<Integer> xs = new ArrayList<>(); xs.add(5); xs.add(7);`, predict what `xs.remove(1)` leaves. Then predict what `xs.remove(Integer.valueOf(1))` would do instead.
 
 </div>
 
@@ -803,7 +811,7 @@ One check per objective. Answer before you open anything.
 
 **1. `set(0, "z")`**
 
-It prints `[z, b, c]`. `set` replaces the element at an index; it doesn't insert, so the size stays 3.
+It prints `[z, b, c]`. `set` replaces the element at an index. It doesn't insert, so the size stays 3.
 
 ```java run
 import java.util.ArrayList;
@@ -830,7 +838,7 @@ public class Main {
 
 **2. Removing every `"b"` inside a for-each**
 
-It throws `ConcurrentModificationException`. The first `"b"` sits at index 1, not in the second-to-last position. So after the removal the loop calls `next()` again, and the iterator notices that the list changed behind its back:
+It throws `ConcurrentModificationException`. The first `"b"` sits at index 1, which isn't the second-to-last position. So after the removal, the loop calls `next()` again, and the iterator notices that the list changed behind its back:
 
 ```java run
 // expects-exception: list.remove inside a for-each over the same list

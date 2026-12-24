@@ -6,26 +6,26 @@ prereqs: []
 
 # Enums & Records — Modeling Data Precisely
 
-Three modern features let you model data so precisely that whole categories of bugs become impossible to write:
+Three modern features let you model data so precisely that you can't even write some kinds of bugs:
 
 - An **enum** is a fixed set of named constants. You list every value of the type up front, so an invalid one can't exist.
-- A **record** (Java 16) is a data carrier. You declare its *components*, and Java generates the constructor, the accessors, and a correct [`equals`/`hashCode`](/synapse/programming-languages/java/core-libraries/equals-and-hashcode)/`toString` for you <a href="https://openjdk.org/jeps/395" target="_blank" rel="noopener noreferrer"><abbr title="JEP 395: Records">[1]</abbr></a>.
+- A **record** (Java 16) is a class that carries data. You declare its *components*, and Java generates the constructor, the accessors (methods that read each value), and a correct [`equals`/`hashCode`](/synapse/programming-languages/java/core-libraries/equals-and-hashcode)/`toString` for you <a href="https://openjdk.org/jeps/395" target="_blank" rel="noopener noreferrer"><abbr title="JEP 395: Records">[1]</abbr></a>.
 - A **sealed** type (Java 17) names exactly which classes may implement it, so its set of subtypes is closed and known <a href="https://openjdk.org/jeps/409" target="_blank" rel="noopener noreferrer"><abbr title="JEP 409: Sealed Classes">[2]</abbr></a>.
 
-Together, they replace piles of hand-written boilerplate — along with the bugs that like to hide in it.
+Together, they replace a lot of repetitive hand-written code, and the bugs that hide in it.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
 💡 **The core idea.**
 
-- An **enum** is a fixed set of named constants — an invalid value can't exist.
+- An **enum** is a fixed set of named constants, so an invalid value can't exist.
 - A **record** generates its constructor, accessors and `equals`/`hashCode`/`toString` from its components.
-- A **sealed** type names exactly which subtypes may exist — a closed, known set.
-- Together, they replace hand-written boilerplate and the bugs hiding in it.
+- A **sealed** type names exactly which subtypes may exist, so they form a closed, known set.
+- Together, they replace hand-written code and the bugs that hide in it.
 
 </div>
 
-Every output below was produced by compiling and running the code on Java 25.
+Every output below came from compiling and running the code on Java 25.
 
 **You'll be able to:** declare an enum, and predict what `ordinal()`, `values()`, `valueOf` and an exhaustive `switch` over it do; give enum constants fields, a constructor and methods; declare a record, predict its `toString`, accessors and `equals`, and validate it in a compact constructor; explain why a record holding a `List` isn't fully immutable, and fix it; predict which classes may implement a sealed interface.
 
@@ -34,8 +34,8 @@ Every output below was produced by compiling and running the code on Java 25.
 📘 **How each section is built.** After a program's output and its **Analysis**, a section makes three moves:
 
 1. It explains what the compiler and the JVM *do*.
-2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
-3. 💡 **Key Point** gives the decision heuristic, now justified rather than asserted, plus its cost.
+2. **See it in action** shows a specific failure that you can run, often a real compiler error. That way, you see the trap for yourself.
+3. 💡 **Key Point** gives you a rule of thumb for your own decisions, now backed by reasons, plus what the rule costs.
 
 </div>
 
@@ -56,7 +56,7 @@ Every output below was produced by compiling and running the code on Java 25.
 
 ## 1. Enums: a fixed set of constants
 
-An `enum` declares a type whose only values are the named constants you list. Each constant is the one and only object of its kind. That makes the type safe (nobody can pass in a stray string), and it makes it a natural fit for a [`switch`](/synapse/programming-languages/java/control-flow/conditionals).
+An `enum` declares a type whose only values are the named constants that you list. Each constant is the one and only object of its kind. That makes the type safe, because nobody can pass in a stray string. It also makes an enum a natural fit for a [`switch`](/synapse/programming-languages/java/control-flow/conditionals).
 
 ```java run
 import static java.lang.IO.println;
@@ -93,13 +93,13 @@ weekday
 - The `switch` classified it as a `weekday`.
 - `Day.values()` returns all seven constants.
 
-A `Day` variable can hold *only* one of these seven, or `null`. There's no eighth day, and no way to assign a misspelled one, because the compiler checks every `Day` value against the declared set.
+A `Day` variable can hold *only* one of these seven, or `null`. There's no eighth day. You can't assign a misspelled one either, because the compiler checks every `Day` value against the declared set.
 
-Each constant becomes an implicitly declared `public static final` field that holds an instance of the enum type <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.9.3">[4]</abbr></a>. Those instances are created exactly once, when the enum class is initialized. A variable of the enum type can reference only those instances, so the set of valid values is closed at compile time.
+Java declares each constant for you as a `public static final` field that holds an instance of the enum type <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.9.3">[4]</abbr></a>. It creates those instances exactly once, when it initializes the enum class. A variable of the enum type can refer only to those instances, so the set of valid values is fixed at compile time.
 
-Since each constant is the only instance of its kind, `==` is safe for enums. In fact, the JLS explicitly permits it "in place of the `equals` method" <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.9.1">[5]</abbr></a>.
+Each constant is the only instance of its kind, so `==` is safe for enums. In fact, the JLS explicitly permits it "in place of the `equals` method" <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.9.1">[5]</abbr></a>.
 
-**See it in action.** Because the set is closed, the compiler can check a `switch` *expression* over an enum for exhaustiveness. Cover some constants but not all, with no `default`, and it won't compile:
+**See it in action.** The set is closed, so the compiler can check that a `switch` *expression* over an enum covers every constant. If you cover only some of them, and write no `default`, it won't compile:
 
 ```java run
 import static java.lang.IO.println;
@@ -125,9 +125,9 @@ Main.java:8: error: the switch expression does not cover all possible input valu
                    ^
 ```
 
-This `switch` handles only two of the seven days, yet it must produce a value, so the compiler demands the rest (or a `default`). With an enum, "I forgot a case" becomes a build error instead of a bug.
+This `switch` handles only two of the seven days, yet it must produce a value. So the compiler demands the rest (or a `default`). With an enum, "I forgot a case" becomes a build error instead of a bug.
 
-To turn text from outside the program into an enum constant, use `valueOf`. It matches the name exactly, including case:
+To turn text from outside the program into an enum constant, use `valueOf`. The text must match the name exactly, including upper and lower case:
 
 ```java run
 import static java.lang.IO.println;
@@ -150,11 +150,13 @@ true
 Exception in thread "main" java.lang.IllegalArgumentException: No enum constant Day.wed
 ```
 
-`valueOf("WED")` returned the existing constant, so `==` is `true`. But `"wed"` doesn't exactly match any name, so it throws. Normalize typed input first — for example, with `toUpperCase()` — and be ready to handle the exception anyway.
+`valueOf("WED")` returned the existing constant, so `==` is `true`. But `"wed"` doesn't exactly match any name, so it throws. If a person typed the text, clean it up first, for example with `toUpperCase()`. Be ready to handle the exception anyway.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Use an enum for any value that comes from a fixed, known set — states, directions, days, modes — instead of `int` codes or `String`s. The cost is declaring the type. The payoff is type safety (no invalid values), readable names, and a `switch` that flags a forgotten case at compile time.
+💡 **Key Point.** Use an enum, not `int` codes or `String`s, for any value that comes from a fixed, known set, such as states, directions, days or modes.
+
+The cost is that you have to declare the type. The payoff is type safety (no invalid values), readable names, and a `switch` that points out a forgotten case at compile time.
 
 </div>
 
@@ -162,7 +164,7 @@ Exception in thread "main" java.lang.IllegalArgumentException: No enum constant 
 
 ## 2. Rich enums: fields and methods
 
-Enum constants are real objects, which means they can carry both **data** and **behavior**. Give the enum a constructor and some fields, pass each constant its values in parentheses, and then add methods that use those values.
+Enum constants are real objects, so they can carry both **data** and **behavior**. Give the enum a constructor and some fields, and pass each constant its values in parentheses. Then add methods that use those values.
 
 ```java run
 enum Planet {
@@ -189,11 +191,11 @@ MARS: 37.1
 MOON: 16.2
 ```
 
-**Analysis.** Each constant passed a `gravity` value to the enum's constructor (`EARTH(9.81)`). The constructor stored it in a field, and `weightOf` used it. So `Planet` isn't only three names: it's three objects, each bundling a value with a method, and `values()` lets you loop over them.
+**Analysis.** Each constant passed a `gravity` value to the enum's constructor (`EARTH(9.81)`). The constructor stored it in a field, and `weightOf` used it. So `Planet` isn't only three names. It's three objects, each with a value and a method, and `values()` lets you loop over them.
 
-The field is `final` by choice, because nothing should change a planet's gravity. The JLS doesn't require it, though. An enum with a non-`final` field compiles fine, and then any code can change it. Keep enum fields `final`, since every part of the program shares the one instance.
+We chose to make the field `final`, because nothing should change a planet's gravity. The JLS doesn't require it, though. An enum with a field that isn't `final` compiles fine, and any code that can reach the field can then change it. Keep enum fields `final`, because every part of the program shares the one instance.
 
-`EARTH(9.81)` calls the enum's constructor when the constant is created — once, as the enum class is initialized <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.9.3">[4]</abbr></a>. The fields and methods turn each constant into a small, self-describing object. In other words, an enum is a class whose instances are fixed and named.
+`EARTH(9.81)` calls the enum's constructor when Java creates the constant. That happens once, when Java initializes the enum class <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.9.3">[4]</abbr></a>. The fields and methods turn each constant into a small object that describes itself. In other words, an enum is a class whose instances are fixed and named.
 
 The constructor is private even when you write no modifier <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.9.2">[6]</abbr></a>, so no other code can create a new constant:
 
@@ -219,11 +221,15 @@ Main.java:10: error: enum classes may not be instantiated
                    ^
 ```
 
-**See it in action.** This pattern replaces the fragile "parallel arrays" or `switch`-on-a-code style. Without it, you'd write something like a `double gravityFor(int planetCode)` with a `switch` that you have to keep in sync by hand. With it, the data lives *on* the constant. Adding a planet means adding one line, and nothing can fall out of step.
+**See it in action.** This pattern replaces code that breaks easily. Without it, you'd write something like `double gravityFor(int planetCode)`, with a `switch` on a code, or keep the values in separate arrays that must line up. You'd have to keep those in sync by hand.
+
+With it, the data lives *on* the constant. To add a planet, you add one line, and nothing can get out of step.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Put per-constant data and behavior *in* the enum (fields, a constructor, methods), rather than in external `switch`es keyed on the constant. The cost is a richer enum declaration. The payoff is that each constant is self-contained: to add or change one, there's a single place to edit.
+💡 **Key Point.** Put the data and behavior of each constant *in* the enum (fields, a constructor, methods). Don't put them in a `switch` somewhere else.
+
+The cost is a longer enum declaration. The payoff is that each constant is complete in itself. When you add or change one, you edit a single place.
 
 </div>
 
@@ -233,10 +239,10 @@ Main.java:10: error: enum classes may not be instantiated
 
 A **record** is a class whose whole job is to hold data. You declare its **components**, and Java generates the rest <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.10.3">[7]</abbr></a>:
 
-- a `private final` field per component;
-- a **canonical constructor** that takes every component, in order;
-- an accessor method per component, named after it;
-- `equals`, `hashCode` and `toString` over all the components.
+- a `private final` field for each component
+- a **canonical constructor** that takes every component, in order
+- an accessor method for each component, with the same name as the component
+- `equals`, `hashCode` and `toString`, over all the components
 
 ```java run
 import static java.lang.IO.println;
@@ -265,14 +271,16 @@ true
 
 **Analysis.** That single line, `record Point(int x, int y) {}`, gave us all of this:
 
-- a constructor: `new Point(1, 2)`;
-- accessors: `a.x()` and `a.y()`, with parentheses;
-- a readable `toString`: `Point[x=1, y=2]`;
-- a **correct** `equals`/`hashCode` pair: `a.equals(b)` is `true`, and their hash codes match.
+- a constructor: `new Point(1, 2)`
+- accessors: `a.x()` and `a.y()`, with parentheses
+- a readable `toString`: `Point[x=1, y=2]`
+- a **correct** `equals`/`hashCode` pair: `a.equals(b)` is `true`, and their hash codes match
 
-Remember from [equals & hashCode](/synapse/programming-languages/java/core-libraries/equals-and-hashcode) how much hand-written code that contract took? A record generates it from the components, the same way every time. (One caveat: the `toString` format is not a contract. The API says it "is subject to change" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Record.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.lang.Record">[8]</abbr></a>, so never parse it.)
+In [equals & hashCode](/synapse/programming-languages/java/core-libraries/equals-and-hashcode), you saw how much hand-written code that contract took. A record generates it from the components, the same way every time. (One warning: the format of `toString` is not a contract. The API says that it "is subject to change" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Record.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.lang.Record">[8]</abbr></a>, so never write code that parses it.)
 
-A record class is implicitly `final`, and its superclass is always `java.lang.Record`, so it can't `extend` another class <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.10">[9]</abbr></a>. The compiler derives the members from the component list. You can still add your own methods. You can also check the values in a **compact constructor**: a constructor with no parameter list, which runs before the fields are assigned <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.4.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.10.4.2">[10]</abbr></a>:
+A record class is `final` without you writing it. Its superclass is always `java.lang.Record`, so it can't `extend` another class <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.10">[9]</abbr></a>. The compiler derives the members from the component list, and you can still add your own methods.
+
+You can also check the values in a **compact constructor**. That's a constructor with no parameter list, which runs before Java assigns the fields <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.4.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.10.4.2">[10]</abbr></a>:
 
 ```java run
 import static java.lang.IO.println;
@@ -304,9 +312,9 @@ Range[low=2, high=5] has length 3
 Exception in thread "main" java.lang.IllegalArgumentException: low 5 > high 2
 ```
 
-The compact constructor rejected `(5, 2)`, so an invalid `Range` can never exist. Meanwhile, `length()` is only an ordinary method added to the record.
+The compact constructor rejected `(5, 2)`, so an invalid `Range` can never exist. `length()` is an ordinary method that we added to the record.
 
-**See it in action.** The immutability is real. Record components are `final` and come with no setters, so you can't change one after construction:
+**See it in action.** You can't change a record's fields. They're `final`, and there are no setters, so you can't assign one after construction:
 
 ```java run
 import static java.lang.IO.println;
@@ -330,9 +338,9 @@ Main.java:8: error: x has private access in Point
 1 error
 ```
 
-`p.x = 5` is rejected, because the component field is `private` and `final`. The only way to read it is through the accessor `p.x()`. To "change" a point, you build a new one.
+The compiler rejects `p.x = 5`, because the field is `private` and `final`. From outside the record, you can read it only through the accessor, `p.x()`. To "change" a point, you build a new one.
 
-**Watch out: a mutable component.** `final` protects the field, not the object the field refers to — like the `final` array in [Encapsulation & Access Modifiers](/synapse/programming-languages/java/classes-and-objects/encapsulation-and-access-modifiers). So a record that holds a `List` shares that list with whoever else has it:
+**Watch out: a mutable component.** `final` protects the field, not the object that the field refers to. You saw the same with the `final` array in [Encapsulation & Access Modifiers](/synapse/programming-languages/java/classes-and-objects/encapsulation-and-access-modifiers). So a record that holds a `List` shares that list with whoever else has it:
 
 ```java run
 import java.util.ArrayList;
@@ -358,7 +366,7 @@ public class Main {
 Team[name=core, members=[Ada, Linus, Grace]]
 ```
 
-The "immutable" `Team` changed twice: once through the caller's `people` list, and once through its own accessor. The fix is a defensive copy in the compact constructor, where `List.copyOf` makes an unmodifiable copy:
+The "immutable" `Team` changed twice: once through the caller's `people` list, and once through its own accessor. The fix is to make a defensive copy in the compact constructor. `List.copyOf` makes a copy that nobody can modify:
 
 ```java run
 import java.util.ArrayList;
@@ -389,13 +397,13 @@ Team[name=core, members=[Ada]]
 Exception in thread "main" java.lang.UnsupportedOperationException
 ```
 
-Now the caller's later `add` no longer reaches the record, and the list from the accessor refuses changes.
+Now the caller's later `add` no longer reaches the record, and the list that you get from the accessor refuses changes.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Use a record for any group of values that shouldn't change: coordinates, a name-and-email pair, a `Map` key. Validate in a compact constructor, and copy any mutable components there too.
+💡 **Key Point.** Use a record for any group of values that shouldn't change: coordinates, a name-and-email pair, or a `Map` key. Check the values in a compact constructor, and copy any mutable components there too.
 
-The cost is that a record's fields can't change, and a record can't extend a class. The payoff is a correct, concise value type, where a hand-written class would take dozens of lines of boilerplate.
+The cost is that you can't change a record's fields, and a record can't extend a class. The payoff is a correct, short value type. A hand-written class would take dozens of lines of repetitive code.
 
 </div>
 
@@ -403,7 +411,7 @@ The cost is that a record's fields can't change, and a record can't extend a cla
 
 ## 4. Sealed types: a first look
 
-A **sealed** interface or class uses a `permits` clause to name exactly which types may implement or extend it. Its set of subtypes is then *closed*: the compiler knows every possible implementation. That's the foundation for the exhaustive pattern matching you'll meet in [Sealed Classes & Pattern Matching](/synapse/programming-languages/java/robust-oop/sealed-classes-and-pattern-matching).
+A **sealed** interface or class uses a `permits` clause to name exactly which types may implement or extend it. Its set of subtypes is then *closed*, so the compiler knows every possible one. That's what makes exhaustive pattern matching possible (a `switch` that covers every type), as you'll see in [Sealed Classes & Pattern Matching](/synapse/programming-languages/java/robust-oop/sealed-classes-and-pattern-matching).
 
 ```java run
 import static java.lang.IO.println;
@@ -434,15 +442,15 @@ classDiagram
   Shape <|.. Square
 ```
 
-**Analysis.** `Shape` permits exactly `Circle` and `Square`, which are both records here — records and sealed types pair naturally. The diagram shows the closed family: a `Shape` is either a `Circle` or a `Square`, and nothing else can claim to be one. A plain interface can't make that promise, because any class anywhere may implement it.
+**Analysis.** `Shape` permits exactly `Circle` and `Square`. Both are records here, because records and sealed types work well together. The diagram shows the closed family: a `Shape` is either a `Circle` or a `Square`, and nothing else can claim to be one. A plain interface can't promise that, because any class anywhere may implement it.
 
-`sealed … permits A, B` writes the allowed subtypes into the type itself, and the compiler lets only those types extend or implement it. Each of them, in turn, must say whether the family stays closed below it <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.1.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.1.1.2">[11]</abbr></a>:
+With `sealed … permits A, B`, you write the allowed subtypes into the type itself, and the compiler lets only those types extend or implement it. Each of them must then say whether the family stays closed below it <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.1.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.1.1.2">[11]</abbr></a>:
 
-- `final`: no subclasses (a record is implicitly `final`);
-- `sealed`: its own `permits` list;
-- `non-sealed`: open again to any subclass.
+- `final`: it has no subclasses (a record is always `final`).
+- `sealed`: it has its own `permits` list.
+- `non-sealed`: it's open again, to any subclass.
 
-An interface can't be `final`, so a permitted interface must be `sealed` or `non-sealed`. A plain class that forgets to choose gets rejected: `class Square implements Shape {}` gives `error: sealed, non-sealed or final modifiers expected`.
+An interface can't be `final`, so a permitted interface must be `sealed` or `non-sealed`. If a plain class doesn't choose, the compiler rejects it: `class Square implements Shape {}` gives `error: sealed, non-sealed or final modifiers expected`.
 
 **See it in action.** A type that isn't in the `permits` clause can't join the family:
 
@@ -461,13 +469,13 @@ public class Main {
 Main.java:3: error: class is not allowed to extend sealed class: Shape (as it is not listed in its 'permits' clause)
 ```
 
-`Triangle` tried to implement `Shape` without being permitted, so the compiler rejected it. The family stays exactly `{Circle}` — the seal holds.
+`Triangle` tried to implement `Shape` without permission, so the compiler rejected it. The family stays exactly `{Circle}`.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Seal an interface or class when its subtypes are meant to be *closed and known*: shapes, syntax-tree nodes, result variants. Use records for the individual cases.
+💡 **Key Point.** Seal an interface or class when you want its subtypes to be *closed and known*. Examples are shapes, the nodes of a syntax tree, or the possible results of an operation. Use records for the individual cases.
 
-The cost is listing the permitted types, and updating that list whenever you add one. The payoff is a closed family the compiler can reason about. That's what enables an exhaustive `switch` over the subtypes with no `default`, as you'll see in [Sealed Classes & Pattern Matching](/synapse/programming-languages/java/robust-oop/sealed-classes-and-pattern-matching).
+The cost is that you have to list the permitted types, and update that list whenever you add one. The payoff is a closed family that the compiler can reason about. It lets you write an exhaustive `switch` over the subtypes with no `default`, as you'll see in [Sealed Classes & Pattern Matching](/synapse/programming-languages/java/robust-oop/sealed-classes-and-pattern-matching).
 
 </div>
 
@@ -552,8 +560,8 @@ One check per objective. Answer before you open anything.
 🧪 **Predict, then check.**
 
 1. Give `Day` a `boolean isWeekend()` method, and predict what `Day.SAT.isWeekend()` and `Day.MON.isWeekend()` return.
-2. For `record Money(int cents, String currency) {}`, predict the output of printing `new Money(100, "USD")`, and of comparing two equal `Money` values with `.equals`.
-3. Predict whether `record Rectangle(double w, double h) implements Shape {}` compiles, given `sealed interface Shape permits Circle, Square {}`, and what one change makes it compile.
+2. For `record Money(int cents, String currency) {}`, predict what printing `new Money(100, "USD")` shows. Then predict what you get when you compare two equal `Money` values with `.equals`.
+3. Given `sealed interface Shape permits Circle, Square {}`, predict whether `record Rectangle(double w, double h) implements Shape {}` compiles. What one change makes it compile?
 
 </div>
 
@@ -562,7 +570,7 @@ One check per objective. Answer before you open anything.
 
 **1. `isWeekend()`**
 
-`Day.SAT.isWeekend()` is `true`, and `Day.MON.isWeekend()` is `false`. Comparing with `==` is safe here: each enum constant exists exactly once.
+`Day.SAT.isWeekend()` is `true`, and `Day.MON.isWeekend()` is `false`. It's safe to compare with `==` here, because each enum constant exists exactly once.
 
 ```java run
 import static java.lang.IO.println;
@@ -592,7 +600,7 @@ false
 **2. Printing and comparing `Money`**
 
 - Printing shows the record's name and every component: `Money[cents=100, currency=USD]`.
-- Two `Money` values with equal components are `equals`: the record generated that method, and `hashCode` to match.
+- Two `Money` values with equal components are `equals`, because the record generated that method, and a `hashCode` to match.
 
 ```java run
 import static java.lang.IO.println;
@@ -619,9 +627,9 @@ false
 
 **3. `Rectangle` and the sealed `Shape`**
 
-It doesn't compile: `Shape` permits only `Circle` and `Square`. The one change that fixes it is to add `Rectangle` to the `permits` clause.
+It doesn't compile, because `Shape` permits only `Circle` and `Square`. To fix it, make one change: add `Rectangle` to the `permits` clause.
 
-Delete the first `//` on the marked line to see javac's rejection:
+To see javac reject it, delete the first `//` on the marked line:
 
 ```java run
 import static java.lang.IO.println;

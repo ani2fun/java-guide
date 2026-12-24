@@ -6,25 +6,25 @@ prereqs: []
 
 # Dates & Times — the `java.time` API
 
-A date looks like a simple value. It isn't. Months have anywhere from 28 to 31 days, and some years have a 29th of February. The time on the clock depends on where you're standing. And twice a year, in many places, an hour of the clock is either skipped or repeated.
+A date looks like a simple value, but it isn't. Months have anywhere from 28 to 31 days, and some years have a 29th of February. The time on the clock depends on where you are. And twice a year, in many places, the clock skips an hour or repeats one.
 
-Java's answer to all this is the **`java.time`** package, added in Java 8 <a href="https://openjdk.org/jeps/150" target="_blank" rel="noopener noreferrer"><abbr title="JEP 150: Date & Time API">[1]</abbr></a>. It gives you one type for each question you might ask about time:
+Java's answer is the **`java.time`** package, added in Java 8 <a href="https://openjdk.org/jeps/150" target="_blank" rel="noopener noreferrer"><abbr title="JEP 150: Date & Time API">[1]</abbr></a>. It gives you one type for each question that you might ask about time:
 
-- **What does the calendar or the clock say?** `LocalDate`, `LocalTime` and `LocalDateTime`. These hold no time zone.
-- **Which moment on Earth?** `Instant`, and `ZonedDateTime` for a moment seen from one place.
-- **How much time?** `Period` for years, months and days; `Duration` for hours, minutes and seconds.
+- **What does the calendar or the clock say?** Use `LocalDate`, `LocalTime` and `LocalDateTime`. These hold no time zone.
+- **Which moment on Earth?** Use `Instant`, or `ZonedDateTime` for a moment seen from one place.
+- **How much time?** Use `Period` for years, months and days, and `Duration` for hours, minutes and seconds.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
 💡 **The core idea.**
 
-- Pick the type by the question you're asking: a calendar date, a moment, or an amount of time.
-- Every `java.time` object is **immutable**: `plusDays` returns a *new* object and leaves the old one alone.
-- A calendar day isn't always 24 hours long. `java.time` keeps "one day later" and "24 hours later" apart — and so must you.
+- Pick the type by the question that you're asking: a calendar date, a moment, or an amount of time.
+- Every `java.time` object is **immutable**: `plusDays` returns a *new* object, and leaves the old one alone.
+- A calendar day isn't always 24 hours long. `java.time` keeps "one day later" and "24 hours later" apart, and you must too.
 
 </div>
 
-This lesson builds on [sorting a `List`](/synapse/programming-languages/java/core-libraries/the-collections-framework), [`equals`](/synapse/programming-languages/java/core-libraries/equals-and-hashcode) and [enums](/synapse/programming-languages/java/core-libraries/enums-and-records). A few examples deliberately stop with a thrown exception, because the failure is the whole point. You'll learn to catch exceptions in [the next chapter](/synapse/programming-languages/java/robust-oop/exceptions).
+This lesson builds on [sorting a `List`](/synapse/programming-languages/java/core-libraries/the-collections-framework), [`equals`](/synapse/programming-languages/java/core-libraries/equals-and-hashcode) and [enums](/synapse/programming-languages/java/core-libraries/enums-and-records). A few examples stop with a thrown exception on purpose, because the failure is what they're there to show. You'll learn to catch exceptions in [the next chapter](/synapse/programming-languages/java/robust-oop/exceptions).
 
 **You'll be able to:** predict which date month arithmetic lands on, including at the end of a month; choose `Period` or `Duration` for an amount of time, and `LocalDateTime` or `ZonedDateTime` for a moment; predict what a daylight saving gap or overlap does to a `ZonedDateTime`; write a `DateTimeFormatter` pattern, and name the letter traps in `mm`, `hh` and `YYYY`; explain why a `plusDays` call changes nothing when its result isn't assigned.
 
@@ -33,8 +33,8 @@ This lesson builds on [sorting a `List`](/synapse/programming-languages/java/cor
 📘 **How each section is built.** After a program's output and its **Analysis**, a section makes three moves:
 
 1. It explains what the library and the JVM *do*.
-2. **See it in action** shows a specific, runnable failure, so the trap is visible.
-3. 💡 **Key Point** gives the decision heuristic, now justified rather than asserted, plus its cost.
+2. **See it in action** shows a specific failure that you can run, often a real compiler error. That way, you see the trap for yourself.
+3. 💡 **Key Point** gives you a rule of thumb for your own decisions, now backed by reasons, plus what the rule costs.
 
 </div>
 
@@ -57,13 +57,13 @@ This lesson builds on [sorting a `List`](/synapse/programming-languages/java/cor
 
 ## 1. Local dates and times
 
-"Local" means *as read off a calendar or a clock, with no place attached*. A birthday is a good example of a local date: 15 March is 15 March wherever you happen to be. Three types cover this local view:
+"Local" means *what a calendar or a clock shows, with no place attached*. A birthday is a good example of a local date: 15 March is 15 March wherever you are. Three types cover this local view:
 
-- **`LocalDate`** — a date: year, month, day. No time and no zone <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDate.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.LocalDate">[2]</abbr></a>.
-- **`LocalTime`** — a time of day: hour, minute, second, nanosecond. No date.
-- **`LocalDateTime`** — both together. Still no zone.
+- **`LocalDate`** — a date: year, month, day. It has no time and no zone <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDate.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.LocalDate">[2]</abbr></a>.
+- **`LocalTime`** — a time of day: hour, minute, second, nanosecond. It has no date.
+- **`LocalDateTime`** — both together, still with no zone.
 
-None of these types has a public constructor. Instead, you create one with a **static factory method** named `of`, in the same style as `List.of`.
+None of these types has a public constructor. Instead, you create one with a **static factory method** (a `static` method that builds the object for you). It's named `of`, like `List.of`.
 
 ```java run
 import java.time.LocalDate;
@@ -96,9 +96,9 @@ public class Main {
 MARCH FRIDAY
 ```
 
-**Analysis.** Each type prints in the **ISO-8601** format: year-month-day, then a `T`, then the time. Months count from 1, so March is `3`. `getMonth()` and `getDayOfWeek()` return the enum constants `Month.MARCH` and `DayOfWeek.FRIDAY`. These are ordinary [enums](/synapse/programming-languages/java/core-libraries/enums-and-records), so `==` and `switch` work on them as you'd expect.
+**Analysis.** Each type prints in the **ISO-8601** format, the international standard: year-month-day, then a `T`, then the time. Months count from 1, so March is `3`. `getMonth()` and `getDayOfWeek()` return the enum constants `Month.MARCH` and `DayOfWeek.FRIDAY`. These are ordinary [enums](/synapse/programming-languages/java/core-libraries/enums-and-records), so `==` and `switch` work on them.
 
-`LocalDate.now()` reads today's date from the machine's clock, in the machine's default time zone. Because its output changes every day, no other example in this lesson uses it:
+`LocalDate.now()` reads today's date from the machine's clock, in the machine's default time zone. Its output changes every day, so no other example in this lesson uses it:
 
 ```java run
 import java.time.LocalDate;
@@ -119,7 +119,7 @@ Today is 2026-09-30
 
 Before it builds anything, `LocalDate.of` checks its arguments against the calendar. The month must be 1 to 12, and the day must exist in that month of that year <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDate.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.LocalDate.of">[2]</abbr></a>.
 
-**See it in action.** 2023 wasn't a leap year, so it had no 29 February. This program compiles fine, then stops at run time:
+**See it in action.** 2023 wasn't a leap year, so it had no 29 February. This program compiles fine, and then stops at run time:
 
 ```java run
 import java.time.LocalDate;
@@ -141,7 +141,7 @@ before
 Exception in thread "main" java.time.DateTimeException: Invalid date 'February 29' as '2023' is not a leap year
 ```
 
-**Watch out: throwing the result away.** Every `java.time` object is **immutable**: once built, it never changes <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDate.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.LocalDate: &quot;This class is immutable and thread-safe&quot;">[2]</abbr></a>. So `plusDays` can't move a date. Instead, it returns a *new* date, and the old one stays exactly where it was. It's the same trap you met with [`greeting.toUpperCase();`](/synapse/programming-languages/java/first-steps/strings-the-basics) on a String:
+**Watch out: throwing the result away.** Every `java.time` object is **immutable**: once it exists, it never changes <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDate.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.LocalDate: &quot;This class is immutable and thread-safe&quot;">[2]</abbr></a>. So `plusDays` can't move a date. Instead, it returns a *new* date, and the old one stays as it was. You met the same trap with [`greeting.toUpperCase();`](/synapse/programming-languages/java/first-steps/strings-the-basics) on a String:
 
 ```java run
 import java.time.LocalDate;
@@ -167,13 +167,13 @@ due 2024-03-15
 due 2024-03-22
 ```
 
-The first `plusDays(7)` built `2024-03-22`, but nothing kept it — and the compiler doesn't warn you. Only the second call, whose result is assigned back to `due`, changed what the variable refers to.
+The first `plusDays(7)` built `2024-03-22`, but nothing kept it, and the compiler doesn't warn you. In the second call, we assigned the result back to `due`, so `due` now refers to the new date.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Use the `Local` types for what a calendar or a clock shows: a birthday, a shop's opening time, the date and time printed on a ticket. And always keep the value that a `plus` or `minus` method returns.
+💡 **Key Point.** Use the `Local` types for what a calendar or a clock shows, such as a birthday, a shop's opening time, or the date and time on a ticket. Always keep the value that a `plus` or `minus` method returns.
 
-The cost of immutability is that assignment, every single time. The payoff is that a date you pass to a method, or store in a list, can never change underneath you.
+The cost of immutability is that you must assign the result, every single time. The payoff is that a date never changes behind your back, even after you pass it to a method or store it in a list.
 
 </div>
 
@@ -181,7 +181,7 @@ The cost of immutability is that assignment, every single time. The payoff is th
 
 ## 2. Date arithmetic: month ends, comparing, counting
 
-`plusDays`, `plusWeeks`, `plusMonths` and `plusYears` add to a date, and the matching `minus` methods subtract. Days and weeks are exact. Months and years aren't, because months come in different lengths.
+`plusDays`, `plusWeeks`, `plusMonths` and `plusYears` add to a date, and the matching `minus` methods subtract from it. Days and weeks are exact. Months and years aren't, because months have different lengths.
 
 ```java run
 import java.time.LocalDate;
@@ -212,11 +212,19 @@ public class Main {
 2025-02-28
 ```
 
-**Analysis.** 31 January plus one month would be 31 February, which doesn't exist. So `plusMonths` picks the **last valid day** of February instead: the 29th, since 2024 is a leap year. Adding two months at once gives 31 March. But adding one month, then another, gives 29 March, because the first step already lost the 31st.
+**Analysis.** 31 January plus one month would be 31 February, which doesn't exist. So `plusMonths` picks the **last valid day** of February instead. That's the 29th, because 2024 is a leap year.
 
-`plusMonths` works in three steps. It adds to the month, checks whether the day exists in the new month, and if it doesn't, moves the day back to that month's last day <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDate.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.LocalDate.plusMonths">[2]</abbr></a>. A missing day never makes it throw, and never spills over into the following month. `plusYears` does the same thing for 29 February.
+If you add two months at once, you get 31 March. But if you add one month and then another, you get 29 March, because the first step already lost the 31st.
 
-**See it in action: a billing date that drifts.** Say a customer signs up on 31 January and is billed monthly. If you step the date forward one month at a time, you lose the 31st for good. If you count each bill from the sign-up date, you keep it:
+`plusMonths` works in three steps <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDate.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.LocalDate.plusMonths">[2]</abbr></a>:
+
+1. It adds to the month.
+2. It checks whether the day exists in the new month.
+3. If the day doesn't exist, it moves back to the last day of that month.
+
+So a missing day never makes it throw, and never spills over into the following month. `plusYears` does the same for 29 February.
+
+**See it in action: a billing date that drifts.** Suppose a customer signs up on 31 January, and you bill them every month. If you step the date forward one month at a time, you lose the 31st for good. If you count each bill from the sign-up date, you keep it:
 
 ```java run
 import java.time.LocalDate;
@@ -251,9 +259,13 @@ from start: 2024-03-31
 from start: 2024-04-30
 ```
 
-After February, the stepped dates got stuck on the 29th. The dates counted from the start, on the other hand, return to the 31st whenever the month has one.
+After February, the stepped dates got stuck on the 29th. The dates counted from the start go back to the 31st whenever the month has one.
 
-**Comparing and counting.** You compare dates with `isBefore`, `isAfter` and `equals`. To count whole units between two dates, use a **`ChronoUnit`**: an enum of units such as `DAYS`, `WEEKS` and `MONTHS`, each with its own `between` method. `LocalDate` also has a **natural ordering**, earliest first, so you can sort a list of dates without a `Comparator`:
+**Comparing and counting.** Here's how to compare, count and sort dates:
+
+- To compare dates, use `isBefore`, `isAfter` and `equals`.
+- To count whole units between two dates, use a **`ChronoUnit`**. That's an enum of units such as `DAYS`, `WEEKS` and `MONTHS`, and each one has its own `between` method.
+- To sort dates, you don't need a `Comparator`, because `LocalDate` has a **natural ordering**, earliest first.
 
 ```java run
 import java.time.LocalDate;
@@ -295,13 +307,13 @@ true 31
 [2023-05-09, 2024-01-20, 2024-12-01]
 ```
 
-`between` counts only **complete** units <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDate.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.LocalDate.until">[2]</abbr></a>, so 74 days is 10 whole weeks, not 10.6. Swap the arguments, and the count turns negative. Note that the start date is counted but the end date isn't: 1 January to 2 January is 1 day.
+`between` counts only **complete** units <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDate.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.LocalDate.until">[2]</abbr></a>, so 74 days is 10 whole weeks, not 10.6. If you swap the arguments, the count is negative. Note that it counts the start date but not the end date, so 1 January to 2 January is 1 day.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** For a repeating date (a bill, a subscription, a monthly report), count each occurrence from a fixed start with `start.plusMonths(n)`. Never step the previous result forward.
+💡 **Key Point.** For a repeating date (a bill, a subscription, a monthly report), count each occurrence from a fixed start with `start.plusMonths(n)`. Never step forward from the previous result.
 
-The cost is keeping the start date around. The payoff is that a 31st stays a 31st in every month that has one.
+The cost is that you have to keep the start date. The payoff is that a 31st stays a 31st in every month that has one.
 
 </div>
 
@@ -309,12 +321,12 @@ The cost is keeping the start date around. The payoff is that a 31st stays a 31s
 
 ## 3. Amounts of time: `Period` and `Duration`
 
-A date tells you *when*. An **amount of time** tells you *how long*. `java.time` has two kinds of amount, and they don't mix:
+A date tells you *when*. An **amount of time** tells you *how long*. `java.time` has two types for amounts, and they don't mix:
 
-- **`Period`** is date-based: years, months and days, such as "2 months and 14 days" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Period.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.Period">[3]</abbr></a>. It prints as `P2M14D`.
-- **`Duration`** is time-based: an exact number of seconds and nanoseconds, such as "8 hours 45 minutes" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Duration.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.Duration">[4]</abbr></a>. It prints as `PT8H45M`.
+- **`Period`** is based on dates: years, months and days, such as "2 months and 14 days" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Period.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.Period">[3]</abbr></a>. It prints as `P2M14D`.
+- **`Duration`** is based on time: an exact number of seconds and nanoseconds, such as "8 hours 45 minutes" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Duration.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.Duration">[4]</abbr></a>. It prints as `PT8H45M`.
 
-Both print in ISO-8601 form: `P` starts the amount, and `T` separates the date part from the time part.
+Both print in ISO-8601 form. `P` starts the amount, and `T` separates the date part from the time part.
 
 ```java run
 import java.time.LocalDate;
@@ -351,9 +363,12 @@ age: 33
 P1Y2M3D P14D
 ```
 
-**Analysis.** `Period.between` takes out whole months first, then counts the days left over <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Period.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.Period.between">[3]</abbr></a>. That's why `getDays()` returns `14` — the leftover days — and not the `74` days between the two dates. When you want a total, use `ChronoUnit.DAYS.between`. When you want someone's age in years, `Period.between(born, today).getYears()` is exactly the right tool.
+**Analysis.** `Period.between` takes out whole months first, and then counts the days left over <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Period.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.Period.between">[3]</abbr></a>. That's why `getDays()` returns `14`, which is the days left over, and not `74`, which is all the days between the two dates.
 
-A `Duration`, by contrast, counts clock time:
+- When you want a total, use `ChronoUnit.DAYS.between`.
+- When you want someone's age in years, use `Period.between(born, today).getYears()`.
+
+A `Duration` counts clock time instead:
 
 ```java run
 import java.time.Duration;
@@ -387,11 +402,11 @@ PT48H
 PT-8H
 ```
 
-**Analysis.** A `Duration` never rolls over into days: 25 hours prints as `PT25H`, and `ofDays(2)` becomes `PT48H`, exactly 48 hours. `toMinutes()` gives you the total, while `toHoursPart()` and `toMinutesPart()` give you the pieces for display. And since a `LocalTime` has no date, 17:00 to 9:00 is 8 hours *backwards*, not an overnight shift.
+**Analysis.** A `Duration` never turns hours into days. 25 hours prints as `PT25H`, and `ofDays(2)` becomes `PT48H`, exactly 48 hours. `toMinutes()` gives you the total, while `toHoursPart()` and `toMinutesPart()` give you the pieces to display. A `LocalTime` has no date, so 17:00 to 9:00 is 8 hours *backwards*, not an overnight shift.
 
 `Duration.between` measures in seconds, so both ends need a time of day <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Duration.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.Duration.between">[4]</abbr></a>. A `LocalDate` has no seconds to measure.
 
-**See it in action.** Ask for the `Duration` between two dates, and the program compiles fine, then fails at run time:
+**See it in action.** If you ask for the `Duration` between two dates, the program compiles fine, and then fails at run time:
 
 ```java run
 import java.time.Duration;
@@ -413,13 +428,17 @@ public class Main {
 Exception in thread "main" java.time.temporal.UnsupportedTemporalTypeException: Unsupported unit: Seconds
 ```
 
-The message names the missing unit: a date has no seconds. Adding a `Duration` to a `LocalDate` fails the same way, and adding a `Period` to a `LocalTime` fails with `Unsupported unit: Days`.
+The message names the missing unit: a date has no seconds. If you add a `Duration` to a `LocalDate`, it fails in the same way. If you add a `Period` of days to a `LocalTime`, it fails with `Unsupported unit: Days`.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Use `Period` for amounts a calendar measures (a notice period, an age, "3 months free"). Use `Duration` for amounts a stopwatch measures (a timeout, a shift, a video's length). For a total count of a single unit, use `ChronoUnit.X.between`, not a `Period` getter.
+💡 **Key Point.** Pick the type by how you'd measure the amount:
 
-The cost is having to choose before you compute. The payoff is that a mismatch fails loudly with `Unsupported unit`, instead of quietly returning a plausible but wrong number.
+- Use `Period` for what a calendar measures, such as a notice period, an age, or "3 months free".
+- Use `Duration` for what a stopwatch measures, such as a timeout, a shift, or the length of a video.
+- Use `ChronoUnit.X.between` for a total count of a single unit, not a `Period` getter.
+
+The cost is that you have to choose before you compute. The payoff is that a mismatch fails with a clear `Unsupported unit`, instead of quietly returning a wrong number that looks right.
 
 </div>
 
@@ -427,11 +446,11 @@ The cost is having to choose before you compute. The payoff is that a mismatch f
 
 ## 4. Moments: `Instant`, `ZoneId` and `ZonedDateTime`
 
-A `LocalDateTime` of 09:00 on 3 June 2024 isn't a moment. It happens once in Tokyo, and then again 13 hours later in New York. To name a single moment, you need a place — or a universal clock:
+A `LocalDateTime` of 09:00 on 3 June 2024 isn't a single moment. It happens once in Tokyo, and then again 13 hours later in New York. To name a single moment, you need a place, or a clock that the whole world shares:
 
-- **`Instant`** — a point on the universal time-line, counted in seconds from the **epoch**, `1970-01-01T00:00:00Z` <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Instant.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.Instant">[5]</abbr></a>. The `Z` stands for UTC, the world's reference time.
-- **`ZoneId`** — a place's time-zone rules, with names like `Europe/Paris` or `America/New_York`. These names come from the IANA Time Zone Database <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/ZoneId.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.ZoneId">[6]</abbr></a>.
-- **`ZonedDateTime`** — a local date-time, plus the zone that pins it to one instant. It also stores the **offset**: how far that place's clock is from UTC at that moment, such as `-04:00`.
+- **`Instant`** — a point on the universal time-line, counted in seconds from the **epoch** (the starting point), `1970-01-01T00:00:00Z` <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Instant.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.Instant">[5]</abbr></a>. The `Z` stands for UTC, the world's reference time.
+- **`ZoneId`** — the time-zone rules of a place, with a name such as `Europe/Paris` or `America/New_York`. These names come from the IANA Time Zone Database <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/ZoneId.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.ZoneId">[6]</abbr></a>.
+- **`ZonedDateTime`** — a local date-time, plus the zone that ties it to one instant. It also stores the **offset**: how far that place's clock is from UTC at that moment, such as `-04:00`.
 
 ```java run
 import java.time.LocalDateTime;
@@ -462,9 +481,13 @@ public class Main {
 2024-06-03T13:00:00Z
 ```
 
-**Analysis.** A 09:00 call in New York happens at 22:00 in Tokyo: `withZoneSameInstant` keeps the moment and changes the clock reading. `withZoneSameLocal` does the opposite. It keeps the 09:00 and moves the moment — which makes it a different call altogether. Finally, `toInstant()` drops the place and gives you the moment in UTC, 13:00.
+**Analysis.** Each method keeps something different:
 
-An `Instant` is the form you should store and send between systems. Convert it to a zone only when you show it to a person:
+- `withZoneSameInstant` keeps the moment, and changes what the clock shows. A 09:00 call in New York happens at 22:00 in Tokyo.
+- `withZoneSameLocal` does the opposite. It keeps the 09:00 and moves the moment, so it's a different call altogether.
+- `toInstant()` drops the place, and gives you the moment in UTC, 13:00.
+
+When you store a moment, or send one between systems, use an `Instant`. Convert it to a zone only when you show it to a person:
 
 ```java run
 import java.time.Instant;
@@ -496,11 +519,11 @@ public class Main {
 2024-06-03T18:30+05:30[Asia/Kolkata]
 ```
 
-One instant, three clock readings. Notice that offsets aren't always whole hours: India is 5 hours 30 minutes ahead of UTC.
+That's one instant, and three ways a clock shows it. Notice that offsets aren't always whole hours: India is 5 hours 30 minutes ahead of UTC.
 
 A `ZonedDateTime` holds three things: the local date-time, the offset and the zone. Its `equals` compares all three <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/chrono/ChronoZonedDateTime.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.chrono.ChronoZonedDateTime.equals and isEqual">[8]</abbr></a>, while its `isEqual` compares only the instant.
 
-**Watch out: `equals` to ask "same moment?"** Take two objects for the same call, one per city. They describe the same moment, yet they aren't `equals`:
+**Watch out: `equals` to ask "same moment?"** Here are two objects for the same call, one for each city. They describe the same moment, yet they aren't `equals`:
 
 ```java run
 import java.time.LocalDateTime;
@@ -527,9 +550,9 @@ equals:  false
 isEqual: true
 ```
 
-That's the [equals contract](/synapse/programming-languages/java/core-libraries/equals-and-hashcode) at work. `equals` answers "same value?", and a New York reading and a Tokyo reading are different values. To ask "same moment?", use `isEqual`, or compare the two `toInstant()` results.
+That's the [equals contract](/synapse/programming-languages/java/core-libraries/equals-and-hashcode) at work. `equals` answers "same value?", and a time in New York and a time in Tokyo are different values. To ask "same moment?", use `isEqual`, or compare the two `toInstant()` results.
 
-**See it in action: a zone name must be exact.** `ZoneId.of` looks the name up, and even a near miss fails at run time <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/ZoneId.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.ZoneId.of">[6]</abbr></a>:
+**See it in action: a zone name must be exact.** `ZoneId.of` looks the name up, and even a small mistake fails at run time <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/ZoneId.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.ZoneId.of">[6]</abbr></a>:
 
 ```java run
 import java.time.ZoneId;
@@ -548,14 +571,14 @@ public class Main {
 Exception in thread "main" java.time.zone.ZoneRulesException: Unknown time-zone ID: America/NewYork
 ```
 
-The correct ID has an underscore: `America/New_York`. Steer clear of three-letter abbreviations such as `PST`, too. They're ambiguous, and `ZoneId.of` accepts them only through a separate compatibility map <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/ZoneId.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.ZoneId.SHORT_IDS">[6]</abbr></a>.
+The correct ID has an underscore: `America/New_York`. Avoid abbreviations such as `PST`, `EST` and `IST` too, because they're ambiguous. `ZoneId.of` rejects them unless you also pass it a separate compatibility map, `ZoneId.SHORT_IDS` <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/ZoneId.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.ZoneId.SHORT_IDS">[6]</abbr></a>.
 
-**The older classes.** Code written before Java 8 uses `java.util.Date` and `java.util.Calendar`. JEP 150 doesn't mince words, calling them "poor, mutable" <a href="https://openjdk.org/jeps/150" target="_blank" rel="noopener noreferrer"><abbr title="JEP 150: Date & Time API, Motivation">[1]</abbr></a>:
+**The older classes.** Code written before Java 8 uses `java.util.Date` and `java.util.Calendar`. JEP 150, the proposal that led to `java.time`, calls them "poor, mutable" <a href="https://openjdk.org/jeps/150" target="_blank" rel="noopener noreferrer"><abbr title="JEP 150: Date & Time API, Motivation">[1]</abbr></a>:
 
-- despite its name, a `Date` holds a moment (counted in milliseconds from the epoch), not a date, and its `setTime` changes it in place;
+- Despite its name, a `Date` holds a moment (counted in milliseconds from the epoch), not a date. Its `setTime` changes it in place.
 - `Calendar` counts months from 0 <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Calendar.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Calendar.MONTH">[11]</abbr></a>.
 
-When you run into them, convert at the boundary:
+When you meet these classes, convert them as soon as they enter your code, and convert back only when you hand them over:
 
 ```java run
 import java.time.Instant;
@@ -588,9 +611,9 @@ Calendar.DECEMBER = 11
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Store and compare moments as `Instant`. Attach a `ZoneId` only to show a moment to a person, or to do calendar arithmetic in their place. A `LocalDateTime` becomes a moment only once you say *where*.
+💡 **Key Point.** Store and compare moments as `Instant`. Attach a `ZoneId` only when you show a moment to a person, or when you do calendar arithmetic for the place where they are. A `LocalDateTime` becomes a moment only once you say *where*.
 
-The cost is a conversion at each edge of the program. The payoff is that two servers in different countries agree on what happened when.
+The cost is a conversion wherever times enter or leave the program. The payoff is that two servers in different countries agree on what happened when.
 
 </div>
 
@@ -598,12 +621,12 @@ The cost is a conversion at each edge of the program. The payoff is that two ser
 
 ## 5. Daylight saving time: gaps and overlaps
 
-In many zones, the offset changes twice a year. In New York in 2024, the clocks jumped from 02:00 to 03:00 on 10 March, and fell back from 02:00 to 01:00 on 3 November. That creates two kinds of local time that don't map to exactly one instant:
+In many zones, the offset changes twice a year. In New York in 2024, the clocks jumped from 02:00 to 03:00 on 10 March. They went back from 02:00 to 01:00 on 3 November. That creates two cases where a local time doesn't match exactly one instant:
 
-- a **gap**: a local time that never happened, such as 02:30 on 10 March;
-- an **overlap**: a local time that happened twice, such as 01:30 on 3 November.
+- a **gap**: a local time that never happened, such as 02:30 on 10 March
+- an **overlap**: a local time that happened twice, such as 01:30 on 3 November
 
-`ZonedDateTime` resolves both cases without throwing <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/ZonedDateTime.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.ZonedDateTime, class description">[7]</abbr></a>:
+`ZonedDateTime` handles both cases without throwing <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/ZonedDateTime.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.ZonedDateTime, class description">[7]</abbr></a>:
 
 ```java run
 import java.time.LocalDateTime;
@@ -635,14 +658,14 @@ overlap: 2024-11-03T01:30-04:00[America/New_York]
 later:   2024-11-03T01:30-05:00[America/New_York]
 ```
 
-**Analysis.** In the gap, 02:30 moved **forward by the length of the gap**, landing on 03:30. In the overlap, 01:30 took the **earlier** offset, `-04:00` (summer time). If you want the second 01:30, `withLaterOffsetAtOverlap()` picks it: `-05:00`, one hour later in real time.
+**Analysis.** In the gap, 02:30 moved **forward by the length of the gap**, to 03:30. In the overlap, 01:30 took the **earlier** offset, `-04:00` (summer time). If you want the second 01:30, call `withLaterOffsetAtOverlap()`. It picks `-05:00`, which is one hour later in real time.
 
-In practice, `ZonedDateTime` has two kinds of addition <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/ZonedDateTime.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.ZonedDateTime.plusDays and plusHours">[7]</abbr></a>:
+In practice, `ZonedDateTime` adds in two different ways <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/ZonedDateTime.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.ZonedDateTime.plusDays and plusHours">[7]</abbr></a>:
 
-- `plusDays`, `plusMonths` and `plusYears` work on the **local** time-line. They change the calendar, keep the clock reading, and then look up the offset again.
-- `plusHours`, `plusMinutes` and `plusSeconds` work on the **instant** time-line. They add exact elapsed time.
+- `plusDays`, `plusMonths` and `plusYears` work on the **local** time-line. They change the calendar date, keep the clock time, and then look up the offset again.
+- `plusHours`, `plusMinutes` and `plusSeconds` work on the **instant** time-line. They add the exact time that passes.
 
-**See it in action.** Picture an alarm set for 09:00 on 9 March. "Tomorrow" and "24 hours later" give different answers, because 10 March is only 23 hours long:
+**See it in action.** Imagine an alarm set for 09:00 on 9 March. "Tomorrow" and "24 hours later" give different answers, because 10 March is only 23 hours long:
 
 ```java run
 import java.time.Duration;
@@ -673,13 +696,13 @@ plusHours(24): 2024-03-10T10:00-04:00[America/New_York]
 elapsed:       PT23H
 ```
 
-The amount types split the same way. Adding `Period.ofDays(1)` gives 09:00, like `plusDays`. Adding `Duration.ofDays(1)` gives 10:00, because a `Duration` day is always exactly 24 hours <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Period.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.Period, class description">[3]</abbr></a>.
+The amount types split in the same way. If you add `Period.ofDays(1)`, you get 09:00, as you do with `plusDays`. If you add `Duration.ofDays(1)`, you get 10:00, because a day in a `Duration` is always exactly 24 hours <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Period.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.Period, class description">[3]</abbr></a>.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** "Same time tomorrow" means `plusDays(1)` or a `Period`. "Exactly 24 hours from now" means `plusHours(24)` or a `Duration`. Be explicit about which one you mean, because they differ on two days a year.
+💡 **Key Point.** "Same time tomorrow" means `plusDays(1)` or a `Period`. "Exactly 24 hours from now" means `plusHours(24)` or a `Duration`. Say explicitly which one you mean, because they differ on two days a year.
 
-The cost is making that choice on every addition. The payoff is a reminder that fires at 09:00, and a timeout that lasts 24 hours — even on the days the clocks change.
+The cost is that you make that choice every time you add. The payoff is a reminder that fires at 09:00, and a timeout that lasts 24 hours, even on the days when the clocks change.
 
 </div>
 
@@ -687,7 +710,7 @@ The cost is making that choice on every addition. The payoff is a reminder that 
 
 ## 6. Formatting and parsing
 
-`toString()` always gives you ISO-8601, and `LocalDate.parse` reads ISO-8601 back. For any other layout, you need a **`DateTimeFormatter`**, which turns a date into text (formatting) and text into a date (parsing). You build one from a **pattern**: a string of letters that each stand for a field <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/format/DateTimeFormatter.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.format.DateTimeFormatter, Patterns for Formatting and Parsing">[9]</abbr></a>.
+`toString()` always gives you ISO-8601, and `LocalDate.parse` reads ISO-8601 back. For any other layout, you need a **`DateTimeFormatter`**. It turns a date into text (formatting), and text into a date (parsing). You build one from a **pattern**: a string of letters, where each group of letters stands for a field <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/format/DateTimeFormatter.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.format.DateTimeFormatter, Patterns for Formatting and Parsing">[9]</abbr></a>.
 
 | Letter | Field | Example |
 |---|---|---|
@@ -700,7 +723,7 @@ The cost is making that choice on every addition. The payoff is a reminder that 
 | `mm` | **minute** | `07` |
 | `a` | AM or PM | `PM` |
 
-Watch the case: `MM` is the month, but `mm` is the minute.
+Watch upper and lower case: `MM` is the month, but `mm` is the minute.
 
 ```java run
 import java.time.LocalDate;
@@ -734,11 +757,13 @@ Tuesday, 5 March 2024, 2:07 PM
 2024-03-05 is a TUESDAY
 ```
 
-**Analysis.** One formatter handles both formatting and parsing. The second formatter also takes a **`Locale`**, `Locale.US`, which fixes the language of `Tuesday`, `March` and `PM`. Without one, a formatter falls back on the machine's default locale <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/format/DateTimeFormatter.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, DateTimeFormatter.ofPattern(String)">[9]</abbr></a>, and month names change from machine to machine. Since a formatter is immutable, you can safely share one instance.
+**Analysis.** One formatter can both format and parse. The second formatter also takes a **`Locale`** (a language and region), `Locale.US`, which fixes the language of `Tuesday`, `March` and `PM`.
 
-The formatter reads each letter as a field, without checking whether the combination makes sense. It has no way of knowing you meant the month when you wrote the minute.
+Without a `Locale`, a formatter uses the machine's default one <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/format/DateTimeFormatter.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, DateTimeFormatter.ofPattern(String)">[9]</abbr></a>, so the month names can change from machine to machine. A formatter is immutable, so you can safely share one.
 
-**See it in action: three wrong letters, no error.** Every line below compiles and runs, yet two of them print a wrong date without any warning:
+The formatter reads each group of letters as a field, and doesn't check whether the combination makes sense. If you write the minute, it can't know that you meant the month.
+
+**See it in action: wrong letters, no error.** Every line below compiles and runs, yet two of them print a wrong date without any warning:
 
 ```java run
 import java.time.LocalDate;
@@ -768,9 +793,9 @@ yyyy -> 2024-12-30
 YYYY -> 2025-12-30
 ```
 
-- `mm` printed the minute, `07`, where the month belonged, while `MM` printed the month, `03`, where the minute belonged.
-- `hh` printed `02`: that's 14:07 on a 12-hour clock, with no `a` to say PM.
-- `YYYY` is the **week-based year** <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/format/DateTimeFormatter.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, DateTimeFormatter pattern letter Y">[9]</abbr></a>. The week containing 30 December 2024 counts as week 1 of 2025, so the date printed a year late. The bug shows up only in the few days around New Year, which is exactly why it tends to survive testing.
+- `mm` printed the minute, `07`, where the month belonged. `MM` printed the month, `03`, where the minute belonged.
+- `hh` printed `02`. That's 14:07 on a 12-hour clock, with no `a` to say PM.
+- `YYYY` is the **week-based year** <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/format/DateTimeFormatter.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, DateTimeFormatter pattern letter Y">[9]</abbr></a>. The week that contains 30 December 2024 counts as week 1 of 2025, so the year is one too high. The bug shows up only in the few days around New Year, which is exactly why tests often miss it.
 
 **Watch out: parsing text that isn't ISO.** Without a formatter, `LocalDate.parse` accepts only ISO-8601:
 
@@ -793,9 +818,9 @@ public class Main {
 Exception in thread "main" java.time.format.DateTimeParseException: Text '15/03/2024' could not be parsed at index 0
 ```
 
-"At index 0" is the position where the text stopped matching — here, the very first character. The fix is to pass a formatter with a matching pattern, as in the first example of this section.
+"At index 0" is the position where the text stopped matching. Here, that's the very first character. The fix is to pass a formatter with a pattern that matches, as in the first example of this section.
 
-**Invalid dates in text.** A formatter's default **resolver style** is `SMART`. When a day-of-month is too large for its month, `SMART` moves the day back to the month's last valid day <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/format/ResolverStyle.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.format.ResolverStyle.SMART">[10]</abbr></a>. `STRICT`, by contrast, rejects it:
+**Invalid dates in text.** A formatter has a **resolver style**, which decides what happens to a date that doesn't exist. The default is `SMART`. If the day is 31 or lower, but too large for its month, `SMART` moves it back to the last valid day of the month <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/format/ResolverStyle.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.format.ResolverStyle.SMART">[10]</abbr></a>. `STRICT` rejects it:
 
 ```java run
 import java.time.LocalDate;
@@ -821,18 +846,20 @@ smart:  2024-02-29
 Exception in thread "main" java.time.format.DateTimeParseException: Text '31/02/2024' could not be parsed: Invalid date 'FEBRUARY 31'
 ```
 
-A user typed 31 February, and `SMART` quietly turned it into 29 February. For input that comes from people, use `STRICT` — and pair it with `uuuu` rather than `yyyy`. Under `STRICT`, `yyyy` means the year *of an era*, so without an era field in the pattern, every parse fails with `Unable to obtain LocalDate`.
+A user typed 31 February, and `SMART` quietly turned it into 29 February. For input that comes from people, use `STRICT`, and use `uuuu` with it, not `yyyy`.
+
+Under `STRICT`, `yyyy` means the year *of an era* (such as BC or AD). The pattern has no era field, so every parse fails with `Unable to obtain LocalDate`.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Use ISO-8601 (`toString` and `parse`) for anything a program reads. Use a pattern only for text that a person reads or types, and when you do, use:
+💡 **Key Point.** Use ISO-8601 (`toString` and `parse`) for anything that a program reads. Use a pattern only for text that a person reads or types. In that pattern, use:
 
-- `MM` for months and `HH` for 24-hour time;
-- `uuuu` or `yyyy`, never `YYYY`;
-- an explicit `Locale`;
-- `STRICT` for input.
+- `MM` for months, and `HH` for 24-hour time
+- `uuuu` or `yyyy`, never `YYYY`
+- an explicit `Locale`
+- `STRICT` for input
 
-The cost is five small decisions per pattern. The payoff is dates that are still right on 30 December, and a typo that fails loudly instead of storing a wrong date.
+The cost is a few small decisions for each pattern. The payoff is dates that are still right on 30 December, and a typo that causes a clear error instead of storing a wrong date.
 
 </div>
 
@@ -899,15 +926,15 @@ One check per objective. Answer before you open anything.
 {"prompt": "What does LocalDateTime.of(2024, 3, 5, 14, 7) print with the pattern \"dd/mm/yyyy\"?", "options": ["05/03/2024", "05/07/2024", "05/14/2024"], "answer": "05/07/2024"}
 ```
 
-After `LocalDate d = LocalDate.of(2024, 3, 15); d.plusDays(1);`, what does `System.out.println(d)` print, and why?
+Suppose you run `LocalDate d = LocalDate.of(2024, 3, 15); d.plusDays(1);`. What does `System.out.println(d)` print, and why?
 
 <details>
 <summary>Show the answer</summary>
 
 It prints `2024-03-15`. A `LocalDate` is immutable <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDate.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.LocalDate">[2]</abbr></a>:
 
-- `plusDays(1)` built a new date, `2024-03-16`, and returned it;
-- nothing stored the result, so it was discarded, and `d` still refers to the original date.
+- `plusDays(1)` built a new date, `2024-03-16`, and returned it.
+- Nothing stored the result, so it was lost, and `d` still refers to the original date.
 
 To keep the new date, write `d = d.plusDays(1);`.
 
@@ -933,7 +960,7 @@ To keep the new date, write `d = d.plusDays(1);`.
 
 <div style="border-left:4px solid #6d28d9;background:rgba(109,40,217,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-🧪 **Predict, then check.** Take the [Section 5](#5-daylight-saving-time-gaps-and-overlaps) alarm program, and change the start to 09:00 on **2 November** 2024 — the day before the clocks fall back. Before you run it, predict all three lines: `plusDays(1)`, `plusHours(24)`, and the elapsed `Duration`.
+🧪 **Predict, then check.** Take the [Section 5](#5-daylight-saving-time-gaps-and-overlaps) alarm program, and change the start to 09:00 on **2 November** 2024, the day before the clocks go back. Before you run it, predict all three lines: `plusDays(1)`, `plusHours(24)`, and the elapsed `Duration`.
 
 </div>
 
@@ -942,7 +969,9 @@ To keep the new date, write `d = d.plusDays(1);`.
 
 **1. The alarm on the day before the clocks fall back**
 
-`plusDays(1)` gives 09:00, `plusHours(24)` gives 08:00, and the elapsed time is `PT25H`. 3 November is 25 hours long, because 01:00 to 02:00 happens twice. `plusDays` keeps the clock reading at 09:00, so 25 real hours pass. `plusHours(24)` adds exactly 24 real hours, which ends one hour before 09:00:
+`plusDays(1)` gives 09:00, `plusHours(24)` gives 08:00, and the elapsed time is `PT25H`. 3 November is 25 hours long, because the hour from 01:00 to 02:00 happens twice.
+
+`plusDays` keeps the clock time at 09:00, so 25 real hours pass. `plusHours(24)` adds exactly 24 real hours, which ends one hour before 09:00:
 
 ```java run
 import java.time.Duration;
@@ -972,7 +1001,7 @@ plusHours(24): 2024-11-03T08:00-05:00[America/New_York]
 elapsed:       PT25H
 ```
 
-If you predicted 09:00, 08:00 and `PT25H`, you've got the lesson's hardest idea. **A day on the calendar and 24 hours on a stopwatch are different amounts, and `java.time` makes you say which one you mean.**
+If you predicted 09:00, 08:00 and `PT25H`, you've understood the hardest idea in this lesson. **A day on the calendar and 24 hours on a stopwatch are different amounts, and `java.time` makes you say which one you mean.**
 
 </details>
 
