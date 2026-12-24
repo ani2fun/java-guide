@@ -411,7 +411,9 @@ The cost is that you can't change a record's fields, and a record can't extend a
 
 ## 4. Sealed types: a first look
 
-A **sealed** interface or class uses a `permits` clause to name exactly which types may implement or extend it. Its set of subtypes is then *closed*, so the compiler knows every possible one. That's what makes exhaustive pattern matching possible (a `switch` that covers every type), as you'll see in [Sealed Classes & Pattern Matching](/synapse/programming-languages/java/robust-oop/sealed-classes-and-pattern-matching).
+A **sealed** interface or class limits which types may implement or extend it. Usually, a `permits` clause names them. You can leave the clause out when the subtypes are in the same file, and the compiler then works out the list itself <a href="https://openjdk.org/jeps/409" target="_blank" rel="noopener noreferrer"><abbr title="JEP 409: Sealed Classes">[2]</abbr></a>.
+
+Either way, the set of subtypes is *closed*, so the compiler knows every possible one. That's what makes exhaustive pattern matching possible (a `switch` that covers every type), as you'll see in [Sealed Classes & Pattern Matching](/synapse/programming-languages/java/robust-oop/sealed-classes-and-pattern-matching).
 
 ```java run
 import static java.lang.IO.println;
@@ -475,7 +477,7 @@ Main.java:3: error: class is not allowed to extend sealed class: Shape (as it is
 
 💡 **Key Point.** Seal an interface or class when you want its subtypes to be *closed and known*. Examples are shapes, the nodes of a syntax tree, or the possible results of an operation. Use records for the individual cases.
 
-The cost is that you have to list the permitted types, and update that list whenever you add one. The payoff is a closed family that the compiler can reason about. It lets you write an exhaustive `switch` over the subtypes with no `default`, as you'll see in [Sealed Classes & Pattern Matching](/synapse/programming-languages/java/robust-oop/sealed-classes-and-pattern-matching).
+The cost is that you have to list the permitted types, and update that list whenever you add one, or keep the whole family in one file. The payoff is a closed family that the compiler can reason about. It lets you write an exhaustive `switch` over the subtypes with no `default`, as you'll see in [Sealed Classes & Pattern Matching](/synapse/programming-languages/java/robust-oop/sealed-classes-and-pattern-matching).
 
 </div>
 

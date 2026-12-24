@@ -296,7 +296,7 @@ classDiagram
 
 **Analysis.** `sum` is written against `List`. So it added up both an `ArrayList` and a `LinkedList` with no change, because they share the `List` contract. The diagram shows how they relate:
 
-- `List` extends `Collection`, the root interface of the framework <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Collection">[7]</abbr></a>.
+- `List` extends `Collection`, the root interface of the framework <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Collection">[7]</abbr></a>. Since Java 21, it does so through `SequencedCollection`, which the diagram leaves out.
 - Both concrete classes *implement* `List` (the dotted lines).
 
 The type of the variable (`List`) is the contract. The type after `new` is the implementation.

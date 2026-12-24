@@ -840,7 +840,7 @@ The concurrent tasks start together and end together, and no thread is left runn
 |---|---|
 | An `ExecutorService` pools threads; `submit` returns a `Future` | Reuse threads, queue tasks, retrieve results; `get()` re-throws task exceptions wrapped in `ExecutionException` |
 | A `Callable` returns a value and may throw checked exceptions; a `Runnable` does neither | `submit(runnable).get()` is `null`; `Thread.sleep` in a `Runnable` needs a `try` |
-| Executor shutdown is three methods: `shutdown` / `awaitTermination` / `shutdownNow` | Close intake, wait with a deadline, then escalate; `close()` does the first two |
+| Executor shutdown is three methods: `shutdown` / `awaitTermination` / `shutdownNow` | Close intake, wait with a deadline, then escalate; `close()` calls `shutdown`, then waits with no deadline |
 | `AtomicInteger` makes a single update atomic, without a lock | Fixes the counter race; `set(get() + 1)` still races; use `compareAndSet`/`updateAndGet` |
 | `ConcurrentHashMap` is the shared map; `merge` is one atomic step | A shared `HashMap` must be synchronized externally |
 | `CompletableFuture` composes async steps without blocking | `thenCompose` for a step that returns a future; `thenApply` nests it |

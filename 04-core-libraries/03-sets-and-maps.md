@@ -420,7 +420,7 @@ The cost is a fallback value or an extra check. The payoff is that a failed look
 
 ## 4. The counting idiom
 
-The most common `Map` task is counting how often things occur. With `getOrDefault`, it takes one line: read the current count (`0` for a new key), add one, and put it back.
+A common `Map` task is counting how often things occur. With `getOrDefault`, it takes one line: read the current count (`0` for a new key), add one, and put it back.
 
 ```java run viz=hashmap:counts
 import java.util.Map;

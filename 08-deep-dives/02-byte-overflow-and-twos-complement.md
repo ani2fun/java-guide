@@ -835,7 +835,7 @@ final class Bytes {
     }
 }
 
-/** A colour whose channels are always 0..255, never negative. */
+/** A colour. fromBytes and fromInt keep every channel in 0..255, never negative. */
 record Rgb(int red, int green, int blue) {
     static Rgb fromBytes(byte r, byte g, byte b) {
         return new Rgb(Bytes.unsigned(r), Bytes.unsigned(g), Bytes.unsigned(b));
