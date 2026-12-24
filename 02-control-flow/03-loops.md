@@ -6,26 +6,28 @@ prereqs: []
 
 # Loops — Repeating Work
 
-Computers are great at doing the same thing over and over. A **loop** is how you ask for that: it repeats a block of code while a `boolean` condition stays true. Java gives you four loop shapes. They differ only in *when* they check the condition and *what* drives the repetition:
+Computers are great at doing the same thing over and over. A **loop** is how you ask for that: it repeats a block of code while a `boolean` condition stays true.
 
-- `while` checks before each pass;
-- `do-while` checks after each pass;
-- the classic `for` bundles a counter's setup, test and step onto one line;
-- the enhanced `for` walks a collection of values directly.
+Java gives you four kinds of loop. They differ only in *when* they check the condition and *what* drives the repetition:
 
-Master the counter and the boundary, and every loop you'll meet is a variation on these.
+- `while` checks before each pass.
+- `do-while` checks after each pass.
+- The classic `for` puts a counter's setup, test and step on one line.
+- The enhanced `for` goes through a collection of values directly.
+
+Once you've mastered the counter and the boundary (the point where the loop stops), every loop you'll meet is a variation on these.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
 💡 **The core idea.**
 
 - A **loop** repeats a block while a `boolean` condition stays true.
-- Java's four loop shapes differ only in *when* the condition is checked and *what* drives the repetition.
-- Master the **counter and the boundary** and every loop is a variation on these.
+- Java's four kinds of loop differ only in *when* they check the condition and *what* drives the repetition.
+- Once you've mastered the **counter and the boundary**, every loop is a variation on these.
 
 </div>
 
-This rests on [boolean conditions](/synapse/programming-languages/java/control-flow/booleans-and-logic): the same `<`, `==` and `&&` that drive an `if` drive a loop. Every output below was produced by compiling and running the code.
+This lesson builds on [boolean conditions](/synapse/programming-languages/java/control-flow/booleans-and-logic). The same `<`, `==` and `&&` that drive an `if` also drive a loop. Every output below came from compiling and running the code.
 
 **You'll be able to:** predict how many times a `while`, `do-while` or `for` loop runs, from its start value and its boundary; rewrite a counting `while` as a `for`, and name where the `for` variable stops existing; find why a loop never ends, or runs its body when it should not; walk every element with the enhanced `for`, and explain why assigning to its variable changes nothing; explain why a `double` counter from `0.0` to `1.0` in steps of `0.1` runs 11 times, and count with an `int` instead.
 
@@ -34,8 +36,8 @@ This rests on [boolean conditions](/synapse/programming-languages/java/control-f
 📘 **How each section is built.** After a program's output and its **Analysis**, a section makes three moves:
 
 1. It explains what the compiler and the JVM *do*.
-2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
-3. 💡 **Key Point** gives the decision heuristic, now justified rather than asserted, plus its cost.
+2. **See it in action** shows a specific failure that you can run, often a real compiler error. That way, you see the trap for yourself.
+3. 💡 **Key Point** gives you a rule of thumb for your own decisions, now backed by reasons, plus what the rule costs.
 
 </div>
 
@@ -56,7 +58,7 @@ This rests on [boolean conditions](/synapse/programming-languages/java/control-f
 
 ## 1. `while`: test before each pass
 
-A `while` loop checks its condition, and if it's `true`, runs the body. Then it checks again, and again, until the condition becomes `false` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.12" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.12">[1]</abbr></a>. Something inside the body has to move toward that end, or the loop never stops.
+A `while` loop checks its condition. If the condition is `true`, the loop runs the body and then checks again. It carries on like this until the condition becomes `false` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.12" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.12">[1]</abbr></a>. Something in the body has to move toward that end, or the loop never stops.
 
 ```java run
 import static java.lang.IO.print;
@@ -79,11 +81,11 @@ public class Main {
 0 1 2 3 4 
 ```
 
-**Analysis.** `i` starts at `0`. The loop printed `0`, incremented to `1`, checked `1 < 5` (true), and so on, printing `0 1 2 3 4`. When `i` reached `5`, the test `5 < 5` was `false`, so the loop stopped *before* printing `5`. The `i++` is what moved the counter toward the exit.
+**Analysis.** `i` starts at `0`. The loop printed `0`, added one to `i`, checked `1 < 5` (true), and carried on that way until it had printed `0 1 2 3 4`. When `i` reached `5`, the test `5 < 5` was `false`, so the loop stopped *before* printing `5`. The `i++` is what moved the counter toward the exit.
 
-`while (cond)` evaluates `cond` *before* each pass, and the body runs only while it's true. If the body never changes what `cond` depends on, the condition stays true forever. That's an **infinite loop**.
+`while (cond)` evaluates `cond` *before* each pass, and the body runs only if it's true. If the body never changes anything that `cond` depends on, the condition stays true forever. That's an **infinite loop**.
 
-**Watch out: the missing update.** Leave out the `i++`, and nothing ever makes `i < 3` false:
+**Watch out: the missing update.** If you leave out the `i++`, nothing ever makes `i < 3` false:
 
 ```java run
 // expects-hang: the body never changes i, so i < 3 stays true forever
@@ -107,9 +109,9 @@ public class Main {
 before the loop
 ```
 
-There's no error message. The program keeps running, and `after the loop` never prints. In a terminal, you stop a runaway program with Ctrl+C.
+There's no error message. The program keeps running, and `after the loop` never prints. To stop a runaway program in a terminal, press Ctrl+C.
 
-**See it in action.** The boundary is where loops go wrong. Change `<` to `<=`, and the loop runs one extra time:
+**See it in action.** The boundary is where loops go wrong. If you change `<` to `<=`, the loop runs one extra time:
 
 ```java run
 import static java.lang.IO.print;
@@ -132,13 +134,13 @@ public class Main {
 0 1 2 3 4 5 
 ```
 
-The same loop with `<=` prints `0` through `5`: six numbers, not five. "Count five things starting at zero" means `i < 5` (indices `0..4`). `i <= 5` is the **off-by-one** that does one too many.
+With `<=`, the same loop prints `0` through `5`. That's six numbers, not five. To count five things starting at zero, write `i < 5` (indices `0..4`). `i <= 5` is an **off-by-one** error: it runs one pass too many.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Write the condition so the body advances toward making it false, and pin down the boundary deliberately: `i < n` counts `n` times from `0`.
+💡 **Key Point.** Write the condition so that the body moves toward making it false, and choose the boundary deliberately: `i < n` counts `n` times from `0`.
 
-A loose boundary costs you an off-by-one: one pass too many or too few. Forgetting the advance *entirely* costs you an infinite loop. You get no wrong output and no error, only a program that never returns.
+The cost of a careless boundary is an off-by-one: one pass too many or too few. The cost of forgetting the update *entirely* is an infinite loop. You get no wrong output and no error, only a program that never returns.
 
 </div>
 
@@ -146,7 +148,7 @@ A loose boundary costs you an off-by-one: one pass too many or too few. Forgetti
 
 ## 2. `do-while`: test after each pass
 
-A `do-while` runs the body **first**, then checks the condition <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.13" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.13">[2]</abbr></a>. So the body always runs at least once, even when the condition is false from the start.
+A `do-while` runs the body **first**, and then checks the condition <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.13" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.13">[2]</abbr></a>. So the body always runs at least once, even when the condition is false from the start.
 
 ```java run
 import static java.lang.IO.println;
@@ -171,16 +173,19 @@ do body
 do done
 ```
 
-**Analysis.** Both loops start with their variable at `10` and a condition, `< 5`, that's already false.
+**Analysis.** Both loops start with their variable at `10`, and their condition, `< 5`, is already false.
 
-- The `while` checked first, found `10 < 5` false, and ran its body **zero** times: `while body` never printed.
-- The `do-while` ran its body **once** before checking, so `do body` printed. Then `11 < 5` was false and it stopped.
+- The `while` checked first, found that `10 < 5` was false, and ran its body **zero** times. So `while body` never printed.
+- The `do-while` ran its body **once** before it checked, so `do body` printed. Then `11 < 5` was false, and it stopped.
 
-Notice the `;` after `while (m < 5)`. A `do-while` ends with one, and javac reports `';' expected` if you leave it out.
+Notice the `;` after `while (m < 5)`. A `do-while` must end with one. If you leave it out, javac reports `';' expected`.
 
-The only difference is the order of test and body. `while` is test-then-body (zero or more passes), and `do-while` is body-then-test (one or more passes).
+The only difference is the order of the test and the body:
 
-**See it in action.** A variable declared *inside* the `do` body ends at the body's closing brace. The condition sits after that brace, so it can't see the variable:
+- `while` tests and then runs the body, so it makes zero or more passes.
+- `do-while` runs the body and then tests, so it makes one or more passes.
+
+**See it in action.** If you declare a variable *inside* the `do` body, it ends at the body's closing brace. The condition comes after that brace, so it can't see the variable:
 
 ```java run
 import static java.lang.IO.println;
@@ -205,13 +210,13 @@ Main.java:8: error: cannot find symbol
 1 error
 ```
 
-A variable lives from its declaration to the end of the block that holds it <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 6.3">[5]</abbr></a>. Declare `tries` before the `do`, and the condition can read it.
+A variable lives from its declaration to the end of the block that holds it <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 6.3">[5]</abbr></a>. If you declare `tries` before the `do`, the condition can read it.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Use `do-while` only when the body *must* run once before any test makes sense, such as prompting for input you then validate.
+💡 **Key Point.** Use `do-while` only when the body *must* run once before any test makes sense. One example is a prompt for input that you then validate.
 
-Reach for it out of habit, and you pay with a body that runs even when it shouldn't. `while` (or `for`) is the right default, because most loops should be able to run zero times.
+The cost of using it out of habit is a body that runs even when it shouldn't. `while` (or `for`) is the right default, because most loops should be able to run zero times.
 
 </div>
 
@@ -219,7 +224,7 @@ Reach for it out of habit, and you pay with a body that runs even when it should
 
 ## 3. The classic `for`
 
-Counting loops have three moving parts: a starting value, a continue-condition, and a step. The `for` loop puts all three on one line: `for (init; test; update)` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.14.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.14.1">[3]</abbr></a>. It's the same logic as the `while` in [Section 1](#1-while-test-before-each-pass), gathered in one place.
+A counting loop has three moving parts: a starting value, a condition for carrying on, and a step. The `for` loop puts all three on one line: `for (init; test; update)` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.14.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.14.1">[3]</abbr></a>. It's the same logic as the `while` in [Section 1](#1-while-test-before-each-pass), gathered in one place.
 
 ```java run
 import static java.lang.IO.print;
@@ -258,9 +263,9 @@ flowchart TD
   T -->|"false"| E["done"]
 ```
 
-**Analysis.** `int i = 1` ran once at the start. Then the cycle begins: test `i <= 5`, run the body if it's true, do `i++`, and test again. This time the boundary is `<= 5` *because* the count starts at `1`, so it prints `1 2 3 4 5`. The init, test and update sit side by side, so you can read the loop's intent at a glance.
+**Analysis.** `int i = 1` ran once, at the start. Then the cycle began: test `i <= 5`, run the body if it's true, do `i++`, and test again. This time the boundary is `<= 5` *because* the count starts at `1`, so the loop prints `1 2 3 4 5`. The init, test and update sit side by side, so you can see at a glance what the loop does.
 
-Each part can hold more than one thing, separated by commas. Here two counters walk toward each other:
+The first and last parts can each hold more than one thing, separated by commas. The test in the middle is always a single condition. Here, two counters move toward each other:
 
 ```java run
 import static java.lang.IO.println;
@@ -281,11 +286,13 @@ public class Main {
 2 3
 ```
 
-After the third pass, `i` is `3` and `j` is `2`, so `i < j` fails. Each part is optional, too. `for (;;)` has no test at all, and it runs until something inside it leaves the loop. [Loop Control & Patterns](/synapse/programming-languages/java/control-flow/loop-control-and-patterns) shows how.
+After the third pass, `i` is `3` and `j` is `2`, so `i < j` fails.
 
-The `init` runs once. Then comes `test`, `body`, `update`, `test`, … until `test` is false. The loop variable declared in `init` lives **only inside the loop**: its scope is the `for` and its body, and nothing after <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 6.3">[5]</abbr></a>.
+Each part is also optional. `for (;;)` has no test at all, so it runs until something inside it leaves the loop. [Loop Control & Patterns](/synapse/programming-languages/java/control-flow/loop-control-and-patterns) shows how.
 
-**See it in action.** Use the loop variable after the loop, and the compiler can't find it:
+The `init` runs once. After that, the loop repeats `test`, `body` and `update` until `test` is false. A variable that you declare in `init` lives **only inside the loop**. Its scope (the part of the program that can use it) is the `for` and its body, and nothing after that <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 6.3">[5]</abbr></a>.
+
+**See it in action.** If you use the loop variable after the loop, the compiler can't find it:
 
 ```java run
 import static java.lang.IO.println;
@@ -310,7 +317,7 @@ Main.java:8: error: cannot find symbol
 1 error
 ```
 
-`i` exists only within the `for`. After the closing brace it's gone, so referring to it is a compile error. If you need the final value afterward, declare the variable *before* the loop:
+`i` exists only within the `for`. After the closing brace it's gone, so using it is a compile error. If you need the final value afterward, declare the variable *before* the loop:
 
 ```java run
 import static java.lang.IO.println;
@@ -334,9 +341,9 @@ public class Main {
 after: 3
 ```
 
-The last value is `3`, not `2`. The loop stops only when the test fails, and it fails at `3`.
+The last value is `3`, not `2`. The loop stops only when the test fails, and that happens at `3`.
 
-**Watch out: a stray semicolon.** As with `if` in [Conditionals](/synapse/programming-languages/java/control-flow/conditionals), a `;` after the header becomes the whole body:
+**Watch out: a stray semicolon.** As with `if` in [Conditionals](/synapse/programming-languages/java/control-flow/conditionals), a `;` right after the header becomes the whole body:
 
 ```java run
 import static java.lang.IO.println;
@@ -355,9 +362,9 @@ public class Main {
 hi
 ```
 
-The loop ran three times with an empty body. Then the block after it ran once, on its own. (A `while (i < 3);` is even worse: its empty body never changes `i`, so it never ends.)
+The loop ran three times with an empty body. Then the block after it ran once, on its own. (A `while (i < 3);` is even worse. Its empty body never changes `i`, so it never ends.)
 
-**Watch out: a `double` counter.** A counter that steps by `0.1` inherits the rounding you saw in [Numbers & Arithmetic](/synapse/programming-languages/java/first-steps/numbers-and-arithmetic):
+**Watch out: a `double` counter.** A counter that goes up in steps of `0.1` has the same rounding problem that you saw in [Numbers & Arithmetic](/synapse/programming-languages/java/first-steps/numbers-and-arithmetic):
 
 ```java run
 import static java.lang.IO.println;
@@ -378,7 +385,7 @@ public class Main {
 11
 ```
 
-Ten steps of `0.1` should reach `1.0`. But the sum lands a hair below it, at `0.9999999999999999`, so `x < 1.0` passes an eleventh time. Count with an `int` instead, and compute the `double` from it:
+Ten steps of `0.1` should reach `1.0`. But the sum ends up slightly below it, at `0.9999999999999999`, so `x < 1.0` passes an eleventh time. Count with an `int` instead, and compute the `double` from it:
 
 ```java run
 import static java.lang.IO.println;
@@ -402,9 +409,9 @@ public class Main {
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Use a `for` when you know the counting structure up front (a fixed range, a step), and let its declared variable stay scoped to the loop. Count with an `int`, never a `double`.
+💡 **Key Point.** Use a `for` when you know up front how the counting works, such as a fixed range and a step. Declare its variable in the `for`, so that it exists only inside the loop. Count with an `int`, never a `double`.
 
-That tidy scoping costs you the counter, which vanishes at the loop's end. The payoff: you can't accidentally read a stale loop counter later, and two loops side by side can both use `i` without colliding.
+The cost is that the counter disappears when the loop ends. The payoff is that you can't read a leftover loop counter later by accident, and two loops side by side can both use `i` without clashing.
 
 </div>
 
@@ -412,9 +419,9 @@ That tidy scoping costs you the counter, which vanishes at the loop's end. The p
 
 ## 4. The enhanced `for` (for-each)
 
-When you want *each element* of a collection, use the enhanced `for` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.14.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.14.2">[4]</abbr></a>. Read `for (T x : items)` as "for each `x` in `items`". It hands you the elements one at a time, with no counter and no index to manage.
+When you want *each element* of a collection, use the enhanced `for` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.14.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.14.2">[4]</abbr></a>. Read `for (T x : items)` as "for each `x` in `items`". It gives you the elements one at a time, with no counter or index to manage.
 
-Here we iterate over an **array**, a fixed list of values. Arrays get their full treatment in [Arrays](/synapse/programming-languages/java/control-flow/arrays). For now, read `int[] nums = {2, 4, 6}` as "a list of numbers".
+Here we loop over an **array**, a fixed list of values. [Arrays](/synapse/programming-languages/java/control-flow/arrays) covers them fully. For now, read `int[] nums = {2, 4, 6}` as "a list of numbers".
 
 ```java run
 import static java.lang.IO.println;
@@ -436,9 +443,11 @@ public class Main {
 12
 ```
 
-**Analysis.** The loop ran once per element: `n` was `2`, then `4`, then `6`, adding each to `sum` (`0 → 2 → 6 → 12`). There's no index and no boundary to get wrong. The loop visits every element exactly once and stops. It's the safest loop when "every element, in order" is all you need.
+**Analysis.** The loop ran once per element. `n` was `2`, then `4`, then `6`, and the body added each one to `sum` (`0 → 2 → 6 → 12`).
 
-**Watch out: a `String` isn't a list here.** A `String` holds characters, but the enhanced `for` accepts only an array or an `Iterable`, the type behind Java's collections:
+There's no index and no boundary to get wrong. The loop visits every element exactly once, and then stops. It's the safest loop when "every element, in order" is all you need.
+
+**Watch out: a `String` isn't a list here.** A `String` holds characters, but the enhanced `for` can't go through them directly. It accepts only an array or an `Iterable`, the type behind Java's collections:
 
 ```java run
 import static java.lang.IO.println;
@@ -463,7 +472,7 @@ Main.java:6: error: for-each not applicable to expression type
 1 error
 ```
 
-`word.toCharArray()` gives the characters as an array, and the loop accepts that:
+`word.toCharArray()` gives you the characters as an array, and the loop accepts that:
 
 ```java run
 import static java.lang.IO.print;
@@ -485,9 +494,9 @@ public class Main {
 a-b-c-
 ```
 
-Each pass copies the next element into the loop variable <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.14.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.14.2">[4]</abbr></a>. That variable is a **copy** of the element, not the slot it came from. So assigning to it changes the copy, never the array.
+On each pass, the loop copies the next element into the loop variable <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.14.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.14.2">[4]</abbr></a>. That variable is a **copy** of the element, not the slot it came from. So when you assign to it, you change the copy, never the array.
 
-**See it in action.** Try to modify elements through the loop variable, and nothing happens:
+**See it in action.** If you try to change the elements through the loop variable, nothing happens:
 
 ```java run
 import static java.lang.IO.println;
@@ -512,18 +521,18 @@ public class Main {
 6
 ```
 
-The first loop "multiplied each element by 10", yet the second loop sums to `6` (`1 + 2 + 3`), not `60`. That proves the array was never touched. `n = n * 10` updated a throwaway copy on each pass.
+The first loop "multiplied each element by 10", yet the second loop adds up to `6` (`1 + 2 + 3`), not `60`. That proves the array never changed. On each pass, `n = n * 10` updated a copy that was then thrown away.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Reach for the enhanced `for` whenever you need each element and nothing more. It removes the index, and the off-by-one bugs go with it.
+💡 **Key Point.** Use the enhanced `for` whenever you need each element and nothing more. It removes the index, and the off-by-one bugs go with it.
 
 The cost is exactly what it hides:
 
-- you get no index, so you can't say "the 3rd element" or compare neighbours;
-- you can't write *back* into the array through the loop variable.
+- You get no index, so you can't say "the 3rd element" or compare neighbours.
+- You can't write *back* into the array through the loop variable.
 
-When you need the position, or want to modify elements in place, use the classic `for` with `nums[i]`.
+When you need the position, or want to change elements in place, use the classic `for` with `nums[i]`.
 
 </div>
 
@@ -602,9 +611,9 @@ One check per objective. Answer before you open anything.
 
 🧪 **Predict, then check.**
 
-1. Predict the exact output of `for (int i = 10; i > 0; i -= 2) System.out.print(i + " ");`: how many numbers, and which?
-2. Predict how many times each loop body runs when the variable starts at `3` and the condition is `< 3`: a `while`, then a `do-while`.
-3. Rewrite the [Section 1](#1-while-test-before-each-pass) `while` (printing `0 1 2 3 4`) as a `for` loop, and confirm it prints the same line.
+1. Predict the exact output of `for (int i = 10; i > 0; i -= 2) System.out.print(i + " ");`. How many numbers does it print, and which ones?
+2. Predict how many times each loop body runs when the variable starts at `3` and the condition is `< 3`. Do it for a `while`, then for a `do-while`.
+3. Rewrite the [Section 1](#1-while-test-before-each-pass) `while` (which prints `0 1 2 3 4`) as a `for` loop, and confirm that it prints the same line.
 
 </div>
 
@@ -613,7 +622,7 @@ One check per objective. Answer before you open anything.
 
 **1. The countdown by 2**
 
-It prints five numbers: `10 8 6 4 2`. After `2`, `i` becomes `0`, and the test `0 > 0` fails, so `0` never prints.
+It prints five numbers: `10 8 6 4 2`. After `2`, `i` becomes `0`. The test `0 > 0` fails, so `0` never prints.
 
 ```java run
 import static java.lang.IO.print;
@@ -671,7 +680,7 @@ do-while runs: 1
 
 **3. The Section 1 `while` as a `for`**
 
-The three parts of the `while` (start, test, step) move into the `for` header:
+The three parts of the `while` (start, test and step) move into the `for` header:
 
 ```java run
 import static java.lang.IO.print;

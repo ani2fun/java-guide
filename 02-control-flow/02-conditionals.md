@@ -6,36 +6,38 @@ prereqs: []
 
 # Conditionals — Choosing a Path
 
-A program that always does the same thing is a calculator with one button. **Conditionals** let it choose: run this code when a condition holds, and that code otherwise. Every choice rests on a `boolean`, the [yes/no type from the last chapter](/synapse/programming-languages/java/control-flow/booleans-and-logic). Java gives you four shapes for branching:
+A program that always does the same thing is like a calculator with one button. **Conditionals** let a program choose: run this code when a condition holds, and that code when it doesn't. Every choice depends on a `boolean`, the [yes/no type from the last chapter](/synapse/programming-languages/java/control-flow/booleans-and-logic).
 
-- `if`/`else` for one decision;
-- `else if` chains for many;
-- `switch` for selecting among constant values;
-- the ternary `?:` for a choice that *produces a value*.
+Java gives you four ways to branch:
 
-The newest shape, the `switch` **expression**, fixes the oldest `switch` trap by design.
+- `if`/`else` for one decision
+- `else if` chains for many
+- `switch` for selecting among constant values
+- the ternary `?:` for a choice that *produces a value*
+
+The newest form, the `switch` **expression**, is designed so that the oldest `switch` trap can't happen.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
 💡 **The core idea.**
 
 - **Conditionals** let a program choose which code to run.
-- Every choice rests on a `boolean`.
-- Java offers four shapes: `if`/`else`, `else if` chains, `switch`, and the ternary `?:`.
+- Every choice depends on a `boolean`.
+- Java gives you four forms: `if`/`else`, `else if` chains, `switch`, and the ternary `?:`.
 
 </div>
 
-Every output below was produced by compiling and running the code.
+Every output below came from compiling and running the code.
 
-**You'll be able to:** predict which branch of an `if`/`else if` chain runs, and order a chain so the narrow test comes first; name the statement that a braceless `if`, a stray semicolon or a dangling `else` controls, and fix it with braces; predict what a `switch` statement prints with and without `break`, and name the types a `switch` accepts; write a `switch` expression with several labels per case and a `yield`, and explain why it must cover every value; pick `?:` to choose a value, and predict its type when the two branches differ.
+**You'll be able to:** predict which branch of an `if`/`else if` chain runs, and order a chain so the narrow test comes first; name the statement that a braceless `if`, a stray semicolon or a dangling `else` controls, and fix it with braces; predict what a `switch` statement prints with and without `break`, and name the types a `switch` accepts; write a `switch` expression with several labels per case and a `yield`, and explain why it must cover every value; use `?:` to choose a value, and predict its type when the two branches differ.
 
 <div style="border-left:4px solid #15448e;background:rgba(21,68,142,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
 📘 **How each section is built.** After a program's output and its **Analysis**, a section makes three moves:
 
 1. It explains what the compiler and the JVM *do*.
-2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
-3. 💡 **Key Point** gives the decision heuristic, now justified rather than asserted, plus its cost.
+2. **See it in action** shows a specific failure that you can run, often a real compiler error. That way, you see the trap for yourself.
+3. 💡 **Key Point** gives you a rule of thumb for your own decisions, now backed by reasons, plus what the rule costs.
 
 </div>
 
@@ -57,7 +59,7 @@ Every output below was produced by compiling and running the code.
 
 ## 1. `if` and `else`
 
-An `if` runs its block only when a `boolean` condition is `true`. An optional `else` runs when it's `false`.
+An `if` runs its block only when a `boolean` condition is `true`. You can add an `else`, which runs when the condition is `false`.
 
 ```java run
 import static java.lang.IO.println;
@@ -79,7 +81,7 @@ public class Main {
 cold
 ```
 
-**Analysis.** `temp < 10` is `true`, so the `if` block ran and the `else` block was skipped. Exactly one of the two blocks runs, never both.
+**Analysis.** `temp < 10` is `true`, so the `if` block ran, and Java skipped the `else` block. Exactly one of the two blocks runs, never both.
 
 The condition must be a `boolean` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.9" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.9">[1]</abbr></a>. [Booleans & Logic](/synapse/programming-languages/java/control-flow/booleans-and-logic) promised that Java refuses a number, and here's the refusal:
 
@@ -104,11 +106,14 @@ Main.java:6: error: incompatible types: int cannot be converted to boolean
 1 error
 ```
 
-Write the question out: `if (count != 0)`.
+Write the full question instead: `if (count != 0)`.
 
-`if (cond) { … }` guards a **block**: everything inside the braces. Without braces, `if (cond) stmt;` guards only the *single statement* right after it. The next statement isn't part of the `if` at all, however it's indented.
+What an `if` controls depends on the braces:
 
-**See it in action.** That single-statement rule, combined with misleading indentation, is a classic trap:
+- `if (cond) { … }` guards a **block**, which is everything inside the braces.
+- `if (cond) stmt;`, without braces, guards only the *single statement* right after it. The statement after that isn't part of the `if` at all, however you indent it.
+
+**See it in action.** That single-statement rule becomes a classic trap when the indentation is misleading:
 
 ```java run
 import static java.lang.IO.println;
@@ -127,9 +132,9 @@ public class Main {
 leave the house
 ```
 
-`cold` is `false`, so `wear a coat` is correctly skipped, but `leave the house` printed anyway. The indentation suggests both lines are guarded, but only the first one is. The braceless `if` controls exactly one statement, and the second runs no matter what.
+`cold` is `false`, so Java correctly skipped `wear a coat`. But `leave the house` printed anyway. The indentation suggests that the `if` guards both lines, but it guards only the first one. An `if` without braces controls exactly one statement, so the second line runs no matter what.
 
-**Watch out: a stray semicolon.** A `;` on its own is a statement too. It's the **empty statement**, and it does nothing <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.6" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.6">[3]</abbr></a>. Put one after the condition, and the `if` guards that nothing:
+**Watch out: a stray semicolon.** A `;` on its own is a statement too. It's called the **empty statement**, and it does nothing <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.6" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.6">[3]</abbr></a>. If you put one right after the condition, that empty statement is all the `if` guards:
 
 ```java run
 import static java.lang.IO.println;
@@ -151,7 +156,7 @@ cold
 
 `25 < 10` is `false`, yet `cold` printed anyway. The `if` ended at the `;`, so the braces after it form an ordinary block that always runs.
 
-**The dangling `else`.** With two braceless `if`s, an `else` belongs to the **nearest** `if`, whatever the indentation claims <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.5">[2]</abbr></a>:
+**The dangling `else`.** When you write two `if`s without braces, an `else` belongs to the **nearest** `if`, whatever the indentation suggests <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.5">[2]</abbr></a>:
 
 ```java run
 import static java.lang.IO.println;
@@ -174,7 +179,7 @@ public class Main {
 done
 ```
 
-The indentation says a non-member pays `full price`. But the `else` belongs to `if (sale)`, and that inner `if` sits inside `if (member)`. `member` is `false`, so neither line ran. Braces put the `else` where the indentation meant it to be:
+The indentation says that a non-member pays `full price`. But the `else` belongs to `if (sale)`, and that inner `if` sits inside `if (member)`. `member` is `false`, so neither line ran. Braces put the `else` where the indentation meant it to go:
 
 ```java run
 import static java.lang.IO.println;
@@ -199,9 +204,9 @@ full price
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Always use braces, even for a one-line body: `if (cond) { … }`. It costs you two extra characters.
+💡 **Key Point.** Always use braces, even for a one-line body: `if (cond) { … }`. The cost is two extra characters.
 
-The payoff: "what does this `if` control?" has one answer, the block. Without braces, the answer depends on where the semicolons fall and which `if` is nearest. That's how a guarded line and an always-run line end up looking identical.
+The payoff is that "what does this `if` control?" has one answer: the block. Without braces, the answer depends on where the semicolons are and which `if` is nearest. That's how a guarded line and a line that always runs can end up looking the same.
 
 </div>
 
@@ -209,9 +214,9 @@ The payoff: "what does this `if` control?" has one answer, the block. Without br
 
 ## 2. `else if` chains
 
-To choose among more than two paths, chain `else if`. Java tests each condition in order, runs the **first** block whose condition is `true`, and skips the rest.
+To choose among more than two paths, chain them with `else if`. Java tests each condition in order. It runs the **first** block whose condition is `true`, and skips the rest.
 
-`else if` isn't a keyword of its own. It's an `else` whose one statement happens to be another `if` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.9" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.9">[1]</abbr></a>. So a chain is `if`s nested inside `else`s, written flat.
+`else if` isn't a keyword of its own. It's an `else` whose one statement happens to be another `if` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.9" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.9">[1]</abbr></a>. So a chain is a set of `if`s nested inside `else`s, written without the extra indentation.
 
 ```java run
 import static java.lang.IO.println;
@@ -254,11 +259,11 @@ flowchart TD
 
 **Analysis.** `score` is `85`. The chain checks `>= 90` (false), then `>= 80` (true), so it prints `B`. It skips the remaining tests, including `>= 70`, which would also have been true. The first match wins, and the rest never run.
 
-This chain leaves out the braces so each branch fits on one line. Every branch is a single statement, so nothing can dangle. Add a second statement to any branch, though, and you'll need the braces.
+This chain leaves out the braces so that each branch fits on one line. That's safe here, because every branch is a single statement. If you add a second statement to any branch, you'll need the braces.
 
-Java evaluates the chain top to bottom and runs the block of the first true condition. Once one matches, the whole chain is done. So Java reaches a later condition only when every earlier one was false. In other words, order encodes priority.
+Java works through the chain from top to bottom, and it's finished as soon as one condition matches. So it reaches a later condition only when every earlier one was false. In other words, the order sets the priority.
 
-**See it in action.** Put a broad condition before a narrow one, and the narrow one becomes unreachable:
+**See it in action.** If you put a broad condition before a narrow one, the narrow one never gets a chance to run:
 
 ```java run
 import static java.lang.IO.println;
@@ -278,9 +283,9 @@ public class Main {
 C
 ```
 
-`95` deserves an `A`, but `score >= 70` is checked first and matches. So it prints `C` and never reaches `>= 90`. The compiler sees nothing wrong. The logic is legal, but ordered backwards.
+`95` deserves an `A`, but Java checks `score >= 70` first, and that matches. So the program prints `C` and never reaches `>= 90`. The compiler sees nothing wrong. The code is legal, but the conditions are in the wrong order.
 
-**Watch out: a chain with no final `else`.** A chain often sets a variable. Without an `else`, some values set nothing, and the compiler spots that path <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-16.html" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Chapter 16">[10]</abbr></a>:
+**Watch out: a chain with no final `else`.** People often use a chain to set a variable. Without a final `else`, there may be a path that sets nothing, and the compiler spots it <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-16.html" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Chapter 16">[10]</abbr></a>:
 
 ```java run
 import static java.lang.IO.println;
@@ -307,15 +312,15 @@ Main.java:12: error: variable grade might not have been initialized
 1 error
 ```
 
-`score` is `85` here, so `grade` would be `"B"`. But the compiler doesn't run the program. It checks every path, and a score below `80` passes through both tests with `grade` unset.
+`score` is `85` here, so `grade` would be `"B"`. But the compiler doesn't run the program. It checks every path, and a score below `80` fails both tests and leaves `grade` unset.
 
-This is the rule from [Variables & Primitive Types](/synapse/programming-languages/java/first-steps/variables-and-primitive-types): a variable must have a value before you read it. A final `else { grade = "F"; }` closes the gap.
+You met this rule in [Variables & Primitive Types](/synapse/programming-languages/java/first-steps/variables-and-primitive-types): a variable must have a value before you read it. To close the gap, add a final `else { grade = "F"; }`.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** In an `else if` chain, order conditions from most specific (narrowest) to least, because the first match wins. End a chain that sets a variable with an `else`.
+💡 **Key Point.** In an `else if` chain, the first match wins, so put the conditions in order from narrowest to broadest. If a chain sets a variable, end it with an `else`.
 
-A misordered chain costs you a *silent* misclassification, not an error. When ranges overlap, read the chain as "first true wins", and put the tightest test on top.
+The cost of a wrong order is a *silent* wrong result, not an error. When ranges overlap, read the chain as "first true wins", and put the tightest test on top.
 
 </div>
 
@@ -323,7 +328,7 @@ A misordered chain costs you a *silent* misclassification, not an error. When ra
 
 ## 3. The `switch` statement
 
-When you're choosing by matching one value against several constants, a `switch` reads more clearly than a long chain.
+When you want to match one value against several constants, a `switch` is easier to read than a long chain.
 
 - Each `case` labels a constant.
 - `break` ends the chosen branch.
@@ -350,11 +355,11 @@ public class Main {
 Wed
 ```
 
-**Analysis.** `day` is `3`, so execution jumped to `case 3`, printed `Wed`, and `break` ended the switch. The other cases were skipped entirely.
+**Analysis.** `day` is `3`, so execution jumped to `case 3` and printed `Wed`, and then `break` ended the `switch`. Java skipped the other cases entirely.
 
-A `switch` statement *jumps* to the matching `case` label and then runs **straight down** until it hits a `break` (or the end) <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.11.3">[5]</abbr></a>. The `break` isn't decoration. Without it, execution "falls through" into the next case's code and ignores that case's label.
+A `switch` statement *jumps* to the matching `case` label, and then runs **straight down** until it reaches a `break` or the end <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.11.3">[5]</abbr></a>. So the `break` matters. Without it, execution "falls through": it runs into the next case's code and ignores that case's label.
 
-**See it in action.** Drop the `break`s, and one match runs several cases:
+**See it in action.** If you leave out the `break`s, one match runs several cases:
 
 ```java run
 import static java.lang.IO.println;
@@ -379,9 +384,9 @@ Tue
 Wed
 ```
 
-`day` is `1`, so it entered `case 1` and printed `Mon`. Then, with no `break`, it fell through into `case 2` (`Tue`) and `case 3` (`Wed`), stopping only at the `break`. One value, three lines printed.
+`day` is `1`, so execution entered at `case 1` and printed `Mon`. With no `break` there, it fell through into `case 2` (`Tue`) and `case 3` (`Wed`), and stopped only at the `break`. One value printed three lines.
 
-**What a `switch` can test.** The value in `switch ( … )` is the **selector**. It can be a `char`, `byte`, `short` or `int`, or an object such as a `String` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.11">[4]</abbr></a>. A `String` case matches with `.equals`, so upper and lower case matter:
+**What a `switch` can test.** The value in `switch ( … )` is called the **selector**. It can be a `char`, `byte`, `short` or `int`, or an object such as a `String` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.11">[4]</abbr></a>. Java matches a `String` case with `.equals`, so upper and lower case matter:
 
 ```java run
 import static java.lang.IO.println;
@@ -438,15 +443,17 @@ Main.java:7: error: constant label of type int is not compatible with switch sel
 2 errors
 ```
 
-The first message hints at where Java is heading. JDK 25 has a *preview* feature that would allow these selectors <a href="https://openjdk.org/jeps/507" target="_blank" rel="noopener noreferrer"><abbr title="JEP 507: Primitive Types in Patterns, instanceof, and switch (Third Preview) (JDK 25)">[12]</abbr></a>. A preview feature isn't part of the standard language yet: it only works with the `--enable-preview` flag, and it can still change. Without that flag, a `long` selector is an error.
+The first message hints at where Java is heading. JDK 25 has a *preview* feature that would allow these selectors <a href="https://openjdk.org/jeps/507" target="_blank" rel="noopener noreferrer"><abbr title="JEP 507: Primitive Types in Patterns, instanceof, and switch (Third Preview) (JDK 25)">[12]</abbr></a>.
 
-Each `case` label must also be a **constant**: a literal, or a `final` variable set from one <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.11">[4]</abbr></a>. Put an ordinary variable after `case`, and you get `constant expression required`.
+A preview feature isn't part of the standard language yet. It works only with the `--enable-preview` flag, and it can still change. Without that flag, a `long` selector is an error.
+
+Each `case` label must also be a **constant**: a literal, or a `final` variable set from one <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.11">[4]</abbr></a>. If you put an ordinary variable after `case`, you get `constant expression required`.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** End every `case` of a `switch` *statement* with `break` (or `return`) unless you deliberately want fall-through.
+💡 **Key Point.** End every `case` of a `switch` *statement* with `break` (or `return`), unless you want fall-through on purpose.
 
-This footgun is exactly what the colon-and-`break` form costs you. A forgotten `break` is silent and runs too much code. The arrow form in the next section gets rid of it.
+The cost of this older form, with its colons and `break`s, is exactly this trap. If you forget a `break`, you get no warning, and too much code runs. The arrow form in the next section removes the trap.
 
 </div>
 
@@ -454,7 +461,7 @@ This footgun is exactly what the colon-and-`break` form costs you. A forgotten `
 
 ## 4. `switch` expressions
 
-Since JDK 14, a `switch` can be an **expression** that produces a value, using `case … ->` arrows <a href="https://openjdk.org/jeps/361" target="_blank" rel="noopener noreferrer"><abbr title="JEP 361: Switch Expressions (JDK 14)">[8]</abbr></a>. There's no fall-through, and you can assign the whole thing to a variable.
+Since JDK 14, a `switch` can be an **expression** that produces a value. You write it with `case … ->` arrows <a href="https://openjdk.org/jeps/361" target="_blank" rel="noopener noreferrer"><abbr title="JEP 361: Switch Expressions (JDK 14)">[8]</abbr></a>. It has no fall-through, and you can assign the whole thing to a variable.
 
 ```java run
 import static java.lang.IO.println;
@@ -478,9 +485,9 @@ public class Main {
 Wed
 ```
 
-**Analysis.** The `switch (day) { … }` evaluated to `"Wed"`, and that went into `name`. Each arrow case yields a value, and *only* that case runs. No `break` needed, and no fall-through possible. The trailing `;` ends the assignment statement.
+**Analysis.** The `switch (day) { … }` produced `"Wed"`, and that value went into `name`. Each arrow case gives a value, and *only* the matching case runs. So you need no `break`, and fall-through can't happen. The `;` at the end finishes the assignment statement.
 
-One case can list several values, separated by commas. And the arrow form works in a plain `switch` statement too, one that produces no value:
+One case can list several values, separated by commas. The arrow form also works in a plain `switch` statement, one that produces no value:
 
 ```java run
 import static java.lang.IO.println;
@@ -508,7 +515,7 @@ weekend
 sleep in
 ```
 
-When a case needs more than one expression, give it a block in braces. The block hands back its value with **`yield`** <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.21" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.21">[7]</abbr></a>:
+When a case needs more than one expression, give it a block in braces. The block then hands back its value with **`yield`** <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.21" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.21">[7]</abbr></a>:
 
 ```java run
 import static java.lang.IO.println;
@@ -533,7 +540,7 @@ public class Main {
 rest (weekend)
 ```
 
-Forget the `yield`, and the block ends with no value to hand back:
+If you forget the `yield`, the block ends with no value to hand back:
 
 ```java run
 import static java.lang.IO.println;
@@ -561,9 +568,9 @@ Main.java:9: error: switch rule completes without providing a value
 1 error
 ```
 
-An arrow `case X -> value` runs only its right-hand side and produces a value for the whole `switch`. Because the result is *used* (assigned, returned, printed), the compiler insists that the `switch` is **exhaustive**. Every possible input must be covered, or it won't compile <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.28.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.28.1">[6]</abbr></a>.
+An arrow `case X -> value` runs only its right-hand side, and that gives the whole `switch` its value. Because the code *uses* that value (assigns it, returns it or prints it), the compiler insists that the `switch` is **exhaustive**. That means it must cover every possible input, or it won't compile <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.28.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.28.1">[6]</abbr></a>.
 
-**See it in action.** Leave a gap with no `default`, and the compiler refuses:
+**See it in action.** If you leave a gap and have no `default`, the compiler refuses:
 
 ```java run
 import static java.lang.IO.println;
@@ -588,13 +595,15 @@ Main.java:6: error: the switch expression does not cover all possible input valu
 1 error
 ```
 
-An `int` can be more than `1` or `2`, and a `switch` *expression* must always produce a value. So the missing cases are a compile error, not a run-time surprise. Add a `default ->`, and it compiles.
+An `int` can be many values besides `1` and `2`, and a `switch` *expression* must always produce a value. So the missing cases give you a compile error, not a surprise at run time. Add a `default ->`, and it compiles.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Prefer arrow `switch` expressions when you're computing a value from one of several cases. They can't fall through, and the compiler checks exhaustiveness for you.
+💡 **Key Point.** Use an arrow `switch` expression when you're computing a value from one of several cases. It can't fall through, and the compiler checks for you that it's exhaustive.
 
-The cost is that you must handle every case (or add a `default`). But that's the whole point: the compiler turns "I forgot a branch" from a run-time bug into a build error. Java 21 extends this to `sealed` types and pattern matching <a href="https://openjdk.org/jeps/441" target="_blank" rel="noopener noreferrer"><abbr title="JEP 441: Pattern Matching for switch (JDK 21)">[11]</abbr></a>, in [Sealed Classes & Pattern Matching](/synapse/programming-languages/java/robust-oop/sealed-classes-and-pattern-matching).
+The cost is that you must handle every case, or add a `default`. But that's the whole point: the compiler turns "I forgot a branch" from a run-time bug into a build error.
+
+Java 21 extends this to `sealed` types and pattern matching <a href="https://openjdk.org/jeps/441" target="_blank" rel="noopener noreferrer"><abbr title="JEP 441: Pattern Matching for switch (JDK 21)">[11]</abbr></a>. [Sealed Classes & Pattern Matching](/synapse/programming-languages/java/robust-oop/sealed-classes-and-pattern-matching) covers both.
 
 </div>
 
@@ -602,7 +611,7 @@ The cost is that you must handle every case (or add a `default`). But that's the
 
 ## 5. The ternary operator `?:`
 
-For the smallest choice, picking one of two *values* based on a condition, use the ternary operator `cond ? a : b`. It's a conditional that is itself an expression: it evaluates to `a` when `cond` is true, and to `b` otherwise <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.25" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.25">[9]</abbr></a>.
+The smallest choice is to pick one of two *values*, based on a condition. For that, use the ternary operator, `cond ? a : b`. It's a conditional that is itself an expression. It gives you `a` when `cond` is true, and `b` when it isn't <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.25" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.25">[9]</abbr></a>.
 
 ```java run
 import static java.lang.IO.println;
@@ -624,9 +633,9 @@ adult
 7
 ```
 
-**Analysis.** `age >= 18` is true, so the ternary produced `"adult"`. In the second, `a > b` is true, so it produced `a` (`7`), a one-line "max". Because the ternary *yields a value*, it can sit on the right of `=` or inside a `println`.
+**Analysis.** `age >= 18` is true, so the first ternary produced `"adult"`. In the second one, `a > b` is true, so it produced `a` (`7`). That's a one-line "max". Because a ternary *gives you a value*, it can sit on the right of `=` or inside a `println`.
 
-When the two values are different numeric types, the result takes the wider type, as in [arithmetic](/synapse/programming-languages/java/first-steps/numbers-and-arithmetic) <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.25" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.25.2">[9]</abbr></a>. Even the branch that was chosen changes type:
+When the two values have different numeric types, the result takes the wider type, as in [arithmetic](/synapse/programming-languages/java/first-steps/numbers-and-arithmetic) <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.25" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.25.2">[9]</abbr></a>. Even the value that was chosen changes type:
 
 ```java run
 import static java.lang.IO.println;
@@ -646,9 +655,9 @@ public class Main {
 
 The condition chose `1`, and `1` became `1.0`, because the whole expression has one type, `double`.
 
-`?:` is an **expression**, so it has a value. `if` is a **statement**, so it doesn't. That's why you can assign or print a ternary directly, but not an `if`.
+`?:` is an **expression**, so it has a value. `if` is a **statement**, so it doesn't. That's why you can assign or print a ternary directly, but you can't do that with an `if`.
 
-**See it in action.** Try to use `if` where a value is required, and it fails to compile, because a statement has no value to assign:
+**See it in action.** If you use `if` where Java needs a value, the code doesn't compile, because a statement has no value to assign:
 
 ```java run
 import static java.lang.IO.println;
@@ -669,9 +678,9 @@ Main.java:6: error: illegal start of expression
                    ^
 ```
 
-`if` can't start an expression, so Java rejects `String s = if …`. The ternary `String s = cond ? "yes" : "no";` is the expression form that works.
+An expression can't start with `if`, so Java rejects `String s = if …`. Use the ternary instead, because it's an expression: `String s = cond ? "yes" : "no";`.
 
-**Watch out: a ternary inside a `+` chain.** `?:` binds more loosely than `+` and every comparison. Without parentheses, the text joins the number first:
+**Watch out: a ternary inside a `+` chain.** `?:` binds more loosely than `+` and every comparison. So without parentheses, the text joins the number first:
 
 ```java run
 import static java.lang.IO.println;
@@ -694,13 +703,13 @@ Main.java:6: error: bad operand types for binary operator '>='
 1 error
 ```
 
-`"status: " + age` became the text `"status: 20"`, and `>=` can't compare text with `18`. Wrap the ternary: `"status: " + (age >= 18 ? "adult" : "minor")` prints `status: adult`.
+`"status: " + age` became the text `"status: 20"`, and `>=` can't compare text with `18`. Put the ternary in parentheses: `"status: " + (age >= 18 ? "adult" : "minor")` prints `status: adult`.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Reach for `?:` to choose between two *values* in one expression (`max = a > b ? a : b`), and `if` to choose between two *actions*. Put a ternary in parentheses whenever it sits inside a longer expression.
+💡 **Key Point.** Use `?:` to choose between two *values* in one expression (`max = a > b ? a : b`). Use `if` to choose between two *actions*. Put a ternary in parentheses whenever it sits inside a longer expression.
 
-`?:` costs you readability. Nested ternaries (`a ? b : c ? d : e`) get unreadable fast. Keep each one to a single, simple choice, and use `if`/`else` or a `switch` expression for anything branchier.
+The cost of `?:` is readability. Nested ternaries (`a ? b : c ? d : e`) quickly become unreadable. Keep each one to a single, simple choice, and use `if`/`else` or a `switch` expression for anything with more branches.
 
 </div>
 
@@ -733,7 +742,7 @@ Main.java:6: error: bad operand types for binary operator '>='
 | `cannot find symbol` for a variable set inside an `if` | it was declared inside the block, so it ends with the block | declare it before the `if` |
 | A `switch` prints several cases for one value | missing `break`s caused fall-through | add `break`, or use the arrow form |
 | A `String` case never matches | the text differs in letter case (`"Stop"` vs `"stop"`) | make the cases match the input exactly |
-| `selector type long is not allowed` | a `long`, `double`, `float` or `boolean` selector | an `if` chain, or an `int` selector |
+| `primitive patterns are a preview feature` on a `switch` | a `long`, `double`, `float` or `boolean` selector | an `if` chain, or an `int` selector |
 | `constant expression required` | a plain variable after `case` | a literal, or a `final` constant |
 | `the switch expression does not cover all possible input values` | an arrow `switch` used as a value isn't exhaustive | add the missing cases or a `default ->` |
 | `switch rule completes without providing a value` | a block case with no `yield` | end the block with `yield value;` |
@@ -793,7 +802,7 @@ One check per objective. Answer before you open anything.
 
 1. For the [Section 2](#2-else-if-chains) grade chain, predict the printed letter for `score = 90`, then `score = 70`, then `score = 69`.
 2. Take the [Section 3](#3-the-switch-statement) `switch` and predict the output for `day = 2` **with** the `break`s, and again **without** them.
-3. Rewrite the grade chain as a `switch` expression that assigns the letter to a `String` and prints it. Decide what its `default` should be. Build it and confirm.
+3. Rewrite the grade chain as a `switch` expression that assigns the letter to a `String` and prints it. Decide what its `default` should be. Build it, and confirm that it works.
 
 </div>
 
@@ -812,12 +821,12 @@ The chain checks from the top and stops at the first test that passes:
 
 **2. The `switch` with `day = 2`**
 
-- **With** every `break`: it prints `Tue`, then the `break` leaves the `switch`.
-- **Without** the `break`s: it enters at `case 2` and **falls through** every case below it. It prints `Tue`, `Wed`, `other`.
+- **With** every `break`: it prints `Tue`, and then the `break` leaves the `switch`.
+- **Without** the `break`s: it enters at `case 2` and **falls through** every case below it. It prints `Tue`, `Wed` and `other`.
 
 **3. The chain as a `switch` expression**
 
-A `case` needs a constant, not a range like `>= 90`. So switch on the tens digit instead: `score / 10` is integer division, which turns 85 into `8`.
+A `case` needs a constant, not a range like `>= 90`. So switch on the tens digit instead. `score / 10` is integer division, which turns 85 into `8`.
 
 ```java run
 import static java.lang.IO.println;
@@ -841,9 +850,9 @@ public class Main {
 85 -> B
 ```
 
-Change `score` and Run again. It gives `A` for 100 and 90, `C` for 70, and `F` for 69.
+Change `score` and click Run again. It gives `A` for 100 and 90, `C` for 70, and `F` for 69.
 
-The `default` is the fail grade. A `switch` expression must cover every value, and `default` does that. It also catches bad input: `-5` gives `F`.
+The `default` is the fail grade. A `switch` expression must cover every value, and `default` does that for you. It also catches bad input: `-5` gives `F`.
 
 </details>
 

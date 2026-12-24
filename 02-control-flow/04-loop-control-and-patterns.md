@@ -6,25 +6,27 @@ prereqs: []
 
 # Loop Control & Patterns — Steering the Repetition
 
-A plain loop runs its body from start to finish on every pass. Real loops need to *steer*. They stop as soon as they've found what they're looking for, skip the passes that don't apply, or break out of a nested search entirely. Java gives you three controls:
+A plain loop runs its body from start to finish on every pass. Real loops need to *steer*. They stop as soon as they've found what they're looking for, skip the passes that don't apply, or leave a nested search entirely.
 
-- `break` leaves the loop now;
-- `continue` skips to the next pass;
-- a **labeled** `break` or `continue` acts on an *outer* loop.
+Java gives you three controls:
 
-One quiet rule governs all of them: each affects only the **innermost** loop unless you name another. On top of these sits a handful of **accumulation patterns**, and almost every loop turns out to be one of them: sum, count, max, "found it?".
+- `break` leaves the loop now.
+- `continue` skips to the next pass.
+- A **labeled** `break` or `continue` acts on an *outer* loop.
+
+One rule governs all of them: each one affects only the **innermost** loop, unless you name another. This lesson also covers a few **accumulation patterns**, which build up a result pass by pass. Almost every loop turns out to be one of them: sum, count, max, or "found it?".
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
 💡 **The core idea.**
 
-- Real loops need to **steer**: `break` leaves now, `continue` skips to the next pass, a **labeled** `break` leaves an *outer* loop.
-- Each control affects only the **innermost** loop unless you name another.
-- Most loops are built from a few **accumulation patterns** — sum, count, max, "found it?".
+- Real loops need to **steer**. `break` leaves now, `continue` skips to the next pass, and a **labeled** `break` leaves an *outer* loop.
+- Each control affects only the **innermost** loop, unless you name another.
+- Most loops follow one of a few **accumulation patterns**: sum, count, max, or "found it?".
 
 </div>
 
-This builds on [loops](/synapse/programming-languages/java/control-flow/loops) and the [boolean conditions](/synapse/programming-languages/java/control-flow/booleans-and-logic) that gate them. Every output below was produced by compiling and running the code.
+This lesson builds on [loops](/synapse/programming-languages/java/control-flow/loops) and on the [boolean conditions](/synapse/programming-languages/java/control-flow/booleans-and-logic) that control them. Every output below came from compiling and running the code.
 
 **You'll be able to:** predict what a loop prints when `break` or `continue` runs inside it, with nested loops and a `switch` included; leave or skip an outer loop with a labeled `break` or `continue`; place a `while` loop's update so that a `continue` cannot skip it; write sum, count, max, min and found-it loops, each seeded with the right starting value; compute an average with a fraction, and guard it against empty input.
 
@@ -33,8 +35,8 @@ This builds on [loops](/synapse/programming-languages/java/control-flow/loops) a
 📘 **How each section is built.** After a program's output and its **Analysis**, a section makes three moves:
 
 1. It explains what the compiler and the JVM *do*.
-2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
-3. 💡 **Key Point** gives the decision heuristic, now justified rather than asserted, plus its cost.
+2. **See it in action** shows a specific failure that you can run, often a real compiler error. That way, you see the trap for yourself.
+3. 💡 **Key Point** gives you a rule of thumb for your own decisions, now backed by reasons, plus what the rule costs.
 
 </div>
 
@@ -55,7 +57,7 @@ This builds on [loops](/synapse/programming-languages/java/control-flow/loops) a
 
 ## 1. `break`: leave the loop now
 
-`break` stops a loop immediately and jumps to the code after it <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.15" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.15">[1]</abbr></a>. It's how you search: scan until you find a match, then stop. There's no point carrying on.
+`break` stops a loop immediately and jumps to the code after it <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.15" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.15">[1]</abbr></a>. That's how you write a search: look until you find a match, and then stop, because there's no point carrying on.
 
 ```java run
 import static java.lang.IO.println;
@@ -79,13 +81,13 @@ public class Main {
 21
 ```
 
-**Analysis.** The loop checked `21` first. `21 % 7 == 0` is true, so it stored `21` in `found`. `break` ended the loop on the spot, so it never tested `22`, `23`, or any later number. `break` turns "look at everything" into "look until you find it".
+**Analysis.** The loop checked `21` first. `21 % 7 == 0` is true, so it stored `21` in `found`. Then `break` ended the loop right there, so it never tested `22`, `23` or any later number. `break` turns "look at everything" into "look until you find it".
 
-`found` starts at `-1`, a value no search can produce. If the loop ends without a match, `-1` tells you so. A value used this way, to mean "nothing", is a **sentinel**.
+`found` starts at `-1`, a value that the search can never produce. If the loop ends without a match, `-1` tells you so. A value that you use this way, to mean "nothing", is called a **sentinel**.
 
-A statement right after `break`, in the same block, can never run, and javac rejects it with `unreachable statement` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.22" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.22">[5]</abbr></a>. A `break` outside any loop or `switch` fails too: `break outside switch or loop`.
+A statement right after `break`, in the same block, can never run, so javac rejects it with `unreachable statement` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.22" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.22">[5]</abbr></a>. A `break` outside any loop or `switch` fails too, with `break outside switch or loop`.
 
-A loop inside another loop is a **nested loop**. The inner loop runs all of its passes for *each* pass of the outer one:
+A loop inside another loop is called a **nested loop**. The inner loop runs all of its passes for *each* pass of the outer one:
 
 ```java run
 import static java.lang.IO.print;
@@ -109,11 +111,11 @@ public class Main {
 2,1  2,2  2,3  
 ```
 
-Two outer passes times three inner passes make six pairs. The `println` after the inner loop ends each row.
+Two outer passes times three inner passes makes six pairs. The `println` after the inner loop ends each row.
 
-`break` exits the **innermost** statement that encloses it and that it can leave: a loop, or a `switch` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.15" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.15">[1]</abbr></a>. It doesn't exit the method, and in nested loops it doesn't exit the outer loop.
+`break` leaves the **innermost** loop or `switch` that contains it <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.15" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.15">[1]</abbr></a>. It doesn't leave the method, and in nested loops it doesn't leave the outer loop.
 
-**See it in action.** Put a `break` in an inner loop, and the outer loop keeps right on going:
+**See it in action.** If you put a `break` in an inner loop, the outer loop carries on:
 
 ```java run
 import static java.lang.IO.println;
@@ -137,7 +139,7 @@ public class Main {
 3,1
 ```
 
-For each `i`, the inner loop printed `j = 1`, then hit `break` at `j == 2`. But that `break` ended only the *inner* loop. The outer loop dutifully moved on to the next `i` and started a fresh inner loop, three times over. `break` stopped the inner search, not the whole thing.
+For each `i`, the inner loop printed `j = 1`, and then reached the `break` at `j == 2`. But that `break` ended only the *inner* loop. The outer loop moved on to the next `i` and started a fresh inner loop, three times in all. So `break` stopped the inner search, not the whole thing.
 
 **Watch out: `break` inside a `switch`.** A colon-style `switch` from [Conditionals](/synapse/programming-languages/java/control-flow/conditionals) uses `break` to end each case. Inside a loop, that `break` leaves the `switch`, not the loop:
 
@@ -164,13 +166,13 @@ checked 3
 checked 4
 ```
 
-The search found `2` and kept going. The `break` belonged to the `switch`, so the loop never saw it. A labeled `break`, coming up in [Section 3](#3-labeled-break-and-continue-nested-loops), reaches the loop.
+The search found `2` and kept going. The `break` belonged to the `switch`, so it had no effect on the loop. To leave the loop from there, you need a labeled `break`, which comes up in [Section 3](#3-labeled-break-and-continue-nested-loops).
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Use `break` to stop a scan the moment its job is done. Remember that it leaves only the innermost loop or `switch`.
+💡 **Key Point.** Use `break` to stop a search as soon as its job is done. Remember that it leaves only the innermost loop or `switch`.
 
-That scoping has a cost. A `break` meant to abandon a *nested* search stops only the inner loop, and silently lets the outer one carry on. The labeled `break` in [Section 3](#3-labeled-break-and-continue-nested-loops) fixes exactly that.
+That limit has a cost. If you want a `break` to abandon a *nested* search, it stops only the inner loop, and the outer one carries on with no warning. The labeled `break` in [Section 3](#3-labeled-break-and-continue-nested-loops) fixes exactly that.
 
 </div>
 
@@ -178,7 +180,7 @@ That scoping has a cost. A `break` meant to abandon a *nested* search stops only
 
 ## 2. `continue`: skip to the next pass
 
-`continue` abandons the *rest of the current pass* and jumps straight to the loop's next step: the update and test <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.16" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.16">[2]</abbr></a>. It's how you filter: skip the elements that don't qualify, and keep looping for the ones that do.
+`continue` abandons the *rest of the current pass* and jumps straight to the loop's next step, the update and test <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.16" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.16">[2]</abbr></a>. That's how you filter. You skip the elements that don't qualify, and keep looping for the ones that do.
 
 ```java run
 import static java.lang.IO.print;
@@ -222,14 +224,16 @@ flowchart TD
   UPD --> T
 ```
 
-**Analysis.** When `i` was `2`, `continue` skipped the `print` and went to the next pass. So `2` is missing, but the loop did **not** stop: it printed `3` and `4` afterward. The diagram shows why. `continue` routes back to the update/test, while `break` routes out of the loop entirely.
+**Analysis.** When `i` was `2`, `continue` skipped the `print` and went to the next pass. So `2` is missing, but the loop did **not** stop. It went on to print `3` and `4`.
 
-`continue` jumps over everything *below* it in the body and proceeds to the loop's update-and-test.
+The diagram shows why. `continue` goes back to the update and test, while `break` leaves the loop entirely.
 
-- In a `for`, that update (`i++`) still runs, so the loop always advances.
-- In a `while`, the increment is part of the body, so a `continue` placed *before* it skips it.
+`continue` jumps over everything *below* it in the body, and goes on to the loop's update and test. So the position of the update matters:
 
-**See it in action.** "The rest of the body is skipped" is the whole story. The lines after `continue` run only on passes that don't `continue`:
+- In a `for`, the update (`i++`) still runs, so the loop always moves forward.
+- In a `while`, the update is part of the body. If a `continue` comes *before* it, the `continue` skips it.
+
+**See it in action.** All that `continue` does is skip the rest of the body. The lines after it run only on passes that don't `continue`:
 
 ```java run
 import static java.lang.IO.println;
@@ -255,9 +259,9 @@ checking 3
   3 is odd
 ```
 
-`checking i` prints on every pass, because it's *above* the `continue`. `i is odd` prints only for odd `i`, because for even `i` the `continue` skipped it. The `continue` cut the body short without ending the loop.
+`checking i` prints on every pass, because it's *above* the `continue`. `i is odd` prints only for odd `i`, because the `continue` skips it when `i` is even. The `continue` cut the body short without ending the loop.
 
-**Watch out: `continue` in a `while`, above the update.** Here the `i++` sits below the `continue`:
+**Watch out: `continue` in a `while`, above the update.** Here, the `i++` sits below the `continue`:
 
 ```java run
 // expects-hang: continue skips the i++, so i stays 2 and the loop never ends
@@ -281,7 +285,7 @@ public class Main {
 1
 ```
 
-At `i == 2`, `continue` jumped back to the test and skipped `i++`. `i` stayed `2`, so the same `continue` ran again, and again, forever. Move the update above the `continue`:
+At `i == 2`, `continue` jumped back to the test and skipped `i++`. So `i` stayed `2`, and the same `continue` ran again and again, forever. To fix it, move the update above the `continue`:
 
 ```java run
 import static java.lang.IO.print;
@@ -305,13 +309,13 @@ public class Main {
 1 2 4 5 
 ```
 
-The counter now advances on every pass, so the loop skips `3` and still ends.
+Now the counter goes up on every pass, so the loop skips `3` and still ends.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Use `continue` to skip the passes that don't apply, and keep the body flat instead of wrapping it all in an `if`.
+💡 **Key Point.** Use `continue` to skip the passes that don't apply. It keeps the body flat, so you don't have to wrap it all in an `if`.
 
-The catch is the `for`-vs-`while` asymmetry. A `for` always runs its update. But a `while` whose increment sits below a `continue` skips the increment and spins forever. So in a `while`, advance the counter *before* any `continue`.
+The cost is that `for` and `while` behave differently here. A `for` always runs its update. But if the update in a `while` sits below a `continue`, the loop skips it and runs forever. So in a `while`, advance the counter *before* any `continue`.
 
 </div>
 
@@ -319,7 +323,7 @@ The catch is the `for`-vs-`while` asymmetry. A `for` always runs its update. But
 
 ## 3. Labeled `break` and `continue`: nested loops
 
-When a `break` needs to leave more than the innermost loop, give the outer loop a **label**: a name followed by `:` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.7" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.7">[3]</abbr></a>. Then write `break label`, which exits the named loop and everything inside it.
+Sometimes a `break` needs to leave more than the innermost loop. For that, give the outer loop a **label**, which is a name followed by `:` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.7" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.7">[3]</abbr></a>. Then write `break label`, which leaves the named loop and everything inside it.
 
 ```java run
 import static java.lang.IO.println;
@@ -351,9 +355,9 @@ stop at 2,2
 done
 ```
 
-**Analysis.** The loops ran until `i * j == 4` (at `i = 2, j = 2`). Then `break outer` left **both** loops at once, and execution jumped past the outer loop to `done`. A plain `break` there would have ended only the inner loop and let the outer one carry on to `i = 3`. The label is what made it abandon the whole nested search.
+**Analysis.** The loops ran until `i * j == 4` (at `i = 2, j = 2`). Then `break outer` left **both** loops at once, and execution jumped past the outer loop to `done`. A plain `break` there would have ended only the inner loop, and the outer one would have carried on to `i = 3`. The label is what made it abandon the whole nested search.
 
-The same label fixes the `switch` trap from [Section 1](#1-break-leave-the-loop-now). Name the loop, and `break search` leaves the loop from inside the `switch`:
+A label also fixes the `switch` trap from [Section 1](#1-break-leave-the-loop-now). Name the loop, and `break search` leaves it from inside the `switch`:
 
 ```java run
 import static java.lang.IO.println;
@@ -377,7 +381,7 @@ checked 1
 found 2
 ```
 
-`continue` takes a label too. `continue rows` ends the current pass of the loop named `rows` and starts its next pass <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.16" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.16">[2]</abbr></a>. Here each row prints only the pairs where `j` is not bigger than `i`:
+`continue` takes a label too. `continue rows` ends the current pass of the loop named `rows` and starts its next pass <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.16" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.16">[2]</abbr></a>. Here, each row prints only the pairs where `j` is not bigger than `i`:
 
 ```java run
 import static java.lang.IO.print;
@@ -402,11 +406,11 @@ public class Main {
 1,1  2,1  2,2  3,1  3,2  3,3  
 ```
 
-For `i = 1`, the pair `1,2` fails the test, so `continue rows` abandoned the inner loop and moved `i` on to `2`. A plain `continue` would have skipped only `1,2`, then tried `1,3` for no reason.
+For `i = 1`, the pair `1,2` is the first one where `j` is bigger than `i`. So `continue rows` abandoned the inner loop and moved `i` on to `2`. A plain `continue` would have skipped only `1,2`, and then tried `1,3` for no reason.
 
-A label names a statement. `break label` exits *that* statement, and `continue label` starts that loop's next pass. The label must sit on an **enclosing** loop. You can't break to a label that isn't above you in the nesting.
+A label names a statement. `break label` leaves *that* statement, and `continue label` starts that loop's next pass. The label must be on an **enclosing** statement, one that contains the `break` or `continue`, and a `continue` needs that statement to be a loop. You can't break to a label that isn't above you in the nesting.
 
-**See it in action.** Refer to a label that doesn't enclose the `break`, and it won't compile:
+**See it in action.** If you use a label that doesn't enclose the `break`, the code won't compile:
 
 ```java run
 public class Main {
@@ -429,13 +433,15 @@ Main.java:6: error: undefined label: inner
 1 error
 ```
 
-No enclosing loop carries the label `inner` (the only label is `outer`), so the compiler rejects it. The compiler checks labels, so it catches a mistyped one right away.
+No enclosing loop has the label `inner` (the only label is `outer`), so the compiler rejects it. Because the compiler checks labels, it catches a mistyped one right away.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Reach for a labeled `break` or `continue` only to leave or skip genuinely nested loops in one move. Name the label for what it leaves (`search:`, `rows:`).
+💡 **Key Point.** Use a labeled `break` or `continue` only when you need to leave or skip nested loops in one move. Name the label for what it leaves (`search:`, `rows:`).
 
-The catch is that labels are rare enough to surprise the next reader. Overuse them, and you recreate the tangled "goto" control flow that structured loops were meant to replace. Java has no `goto` statement at all <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.7" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.7">[3]</abbr></a>. So prefer extracting the nested search into its own [method](/synapse/programming-languages/java/control-flow/methods), and `return`ing from it once that tool is available.
+The cost is that labels are rare enough to surprise the next reader. If you overuse them, you bring back the tangled "goto" control flow that structured loops were meant to replace. Java has no `goto` statement at all <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.7" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.7">[3]</abbr></a>.
+
+So once that tool is available, prefer to move the nested search into its own [method](/synapse/programming-languages/java/control-flow/methods) and `return` from it.
 
 </div>
 
@@ -443,7 +449,14 @@ The catch is that labels are rare enough to surprise the next reader. Overuse th
 
 ## 4. Accumulation patterns
 
-Most loops take one of a few shapes: build up a **sum**, keep a **count**, track a running **max** or **min**, or set a **flag** when something turns up. The skeleton is always the same. Initialize an **accumulator** (the variable that collects the result) before the loop, and update it on each pass.
+Most loops do one of a few jobs:
+
+- build up a **sum**
+- keep a **count**
+- track a running **max** or **min**
+- set a **flag** when something turns up
+
+The structure is always the same. Before the loop, you give an **accumulator** (the variable that collects the result) its starting value. Then you update it on each pass.
 
 ```java run viz=array:data
 import static java.lang.IO.println;
@@ -467,15 +480,15 @@ public class Main {
 sum=108 count=6 max=42
 ```
 
-**Analysis.** Three accumulators, one pass:
+**Analysis.** One run through the data fills three accumulators:
 
-- `sum` adds each value, ending at `108`;
-- `count` ticks up once per element, ending at `6`;
-- `max` keeps the largest seen so far, ending at `42`.
+- `sum` adds each value, and ends at `108`.
+- `count` goes up by one per element, and ends at `6`.
+- `max` keeps the largest value seen so far, and ends at `42`.
 
-Each one starts at a value that's correct for "nothing seen yet". `sum` and `count` start at `0`. `max` starts at `Integer.MIN_VALUE`, the smallest `int` <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Integer.html#MIN_VALUE" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.lang.Integer.MIN_VALUE">[4]</abbr></a>, so the very first element is guaranteed to beat it.
+Each one starts at a value that's correct for "nothing seen yet". `sum` and `count` start at `0`. `max` starts at `Integer.MIN_VALUE`, the smallest `int` <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Integer.html#MIN_VALUE" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.lang.Integer.MIN_VALUE">[4]</abbr></a>, so no element can be smaller than it.
 
-**An average** is `sum / count`, and both are `int`s. So the division truncates, as [Numbers & Arithmetic](/synapse/programming-languages/java/first-steps/numbers-and-arithmetic) showed. Cast one side to keep the fraction:
+**An average** is `sum / count`. Both are `int`s, so the division truncates (drops the fraction), as [Numbers & Arithmetic](/synapse/programming-languages/java/first-steps/numbers-and-arithmetic) showed. To keep the fraction, cast one side:
 
 ```java run
 import static java.lang.IO.println;
@@ -500,7 +513,7 @@ public class Main {
 7.5
 ```
 
-**A flag** answers "is there any …?". It starts out `false`, and the first match sets it and stops the scan:
+**A flag** answers "is there any …?". It starts as `false`. The first match sets it to `true` and stops the loop:
 
 ```java run
 import static java.lang.IO.println;
@@ -527,9 +540,9 @@ true
 
 `15` is the first odd value, so the loop never looked at `16`, `23` or `42`.
 
-An accumulator's **initial value** must be the right answer for an empty sequence. `0` adds nothing to a sum, and the smallest possible `int` loses to any real value in a `max`. The loop then folds each element into that running result.
+An accumulator's **initial value** must be the right answer for an empty sequence. `0` adds nothing to a sum, and the smallest possible `int` can never beat a real value in a `max`. The loop then combines each element with that running result.
 
-**See it in action.** Initialize a `max` to `0`, and any all-negative data defeats it:
+**See it in action.** If you start a `max` at `0`, data that's all negative gives you the wrong answer:
 
 ```java run viz=array:temps
 import static java.lang.IO.println;
@@ -551,9 +564,9 @@ public class Main {
 0
 ```
 
-The real maximum is `-1`, but `0` was never in the data. It was a bad starting value that no negative element could beat, so the loop reported `0`, a value that isn't even in `temps`. The logic is right. The *seed* was wrong.
+The real maximum is `-1`, but the loop reported `0`, a value that isn't even in `temps`. No negative element could beat that starting value. The logic is right. The *seed* (the starting value) was wrong.
 
-**Watch out: no data at all.** An empty list defeats the accumulators in a different way, because the loop body never runs:
+**Watch out: no data at all.** An empty list breaks the accumulators in a different way, because the loop body never runs:
 
 ```java run
 import static java.lang.IO.println;
@@ -579,17 +592,17 @@ count=0 max=-2147483648
 Exception in thread "main" java.lang.ArithmeticException: / by zero
 ```
 
-`max` kept its seed, a number that isn't in the data. `sum / count` divided by `0` and threw. Check `count > 0` before you report a max or divide by the count.
+`max` kept its seed, a number that isn't in the data. `sum / count` divided by `0` and threw an exception. Check `count > 0` before you report a max or divide by the count.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
 💡 **Key Point.** Seed an accumulator with the right answer for "nothing seen yet":
 
-- `0` for a sum or a count;
-- `Integer.MIN_VALUE` (or the first element) for a max, and `Integer.MAX_VALUE` for a min;
-- `false` for a found-it flag.
+- `0` for a sum or a count
+- `Integer.MIN_VALUE` (or the first element) for a max, and `Integer.MAX_VALUE` for a min
+- `false` for a found-it flag
 
-Never seed a max or min with a "convenient" `0` that happens to be a valid value. A wrong seed costs you a silent wrong answer. It survives every test with positive data, and breaks only on the negative or empty case you forgot.
+Never seed a max or min with a "convenient" `0` that happens to be a valid value. The cost of a wrong seed is a wrong answer with no warning. A max seeded with `0` survives every test with positive data, and breaks only on the negative or empty case you forgot.
 
 </div>
 
@@ -668,9 +681,9 @@ One check per objective. Answer before you open anything.
 
 🧪 **Predict, then check.**
 
-1. Take a nested loop where `i` and `j` each run from 1 to 3. The inner body runs `break` when `i + j == 3`, and otherwise prints `i + "," + j`. Predict the output with a plain `break`. Then label the outer loop `outer:`, and predict the output with `break outer` instead.
+1. Take a nested loop where `i` and `j` each run from 1 to 3. The inner body runs `break` when `i + j == 3`, and otherwise prints `i + "," + j`. First, predict the output with a plain `break`. Then label the outer loop `outer:`, and predict the output with `break outer` instead.
 2. Predict what `for (int i = 0; i < 6; i++) { if (i % 3 != 0) continue; System.out.print(i + " "); }` prints.
-3. Write a loop that finds the **minimum** of `{7, 3, 9, 2, 8}`. Decide what to seed the accumulator with, so it would still be correct for all-negative data.
+3. Write a loop that finds the **minimum** of `{7, 3, 9, 2, 8}`. Decide what to seed the accumulator with, so that it would still be correct for all-negative data.
 
 </div>
 
@@ -679,7 +692,7 @@ One check per objective. Answer before you open anything.
 
 **1. The nested loop: plain `break` vs `break outer`**
 
-The inner loop stops when `i + j == 3`. Trace the plain `break` one row at a time:
+The inner loop stops when `i + j == 3`. Here's what the plain `break` does, one row at a time:
 
 | `i` | What happens | Prints |
 |---|---|---|
@@ -687,7 +700,7 @@ The inner loop stops when `i + j == 3`. Trace the plain `break` one row at a tim
 | 2 | At `j = 1` the sum is already 3, so `break` runs before any print. | nothing |
 | 3 | No `j` makes the sum 3, so the inner loop runs to the end. | `3,1  3,2  3,3` |
 
-With `break outer`, the first `break` (at `i = 1`, `j = 2`) leaves **both** loops. Only `1,1` prints.
+With `break outer`, the first `break` (at `i = 1`, `j = 2`) leaves **both** loops, so only `1,1` prints.
 
 Run both versions side by side:
 
@@ -734,7 +747,7 @@ It prints `0 3`. The `continue` skips the print for every `i` that is not divisi
 
 **3. The minimum**
 
-Seed `min` with `Integer.MAX_VALUE`. Every real value is smaller, so the first element always replaces the seed. The same loop is then correct for any data, negative included:
+Seed `min` with `Integer.MAX_VALUE`. No `int` is bigger, so the first element either replaces the seed or equals it. The same loop is then correct for any data, including negative values:
 
 ```java run
 import static java.lang.IO.println;
