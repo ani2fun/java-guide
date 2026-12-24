@@ -7,11 +7,17 @@ prereqs: []
 
 # Why Does the Same Java Code Get Faster While It Runs? The Interpreter, the JIT and Lazy Class Loading
 
-Imagine you time a small job in Java: the same method, on the same input, eight times in a row. The answer is identical every time. The time is not. The first round takes about 700 microseconds, and by the eighth round the very same code takes about 130. Nothing in your program changed between rounds, so something *underneath* your program did.
+Imagine you time a small job in Java: the same method, on the same input, eight times in a row. The answer is identical every time. The time is not. The first round takes about 700 microseconds, and by the eighth round the very same code takes about 130.
 
-By the end of this deep dive you'll know exactly what changed: who wrote the machine code your CPU ran in round 1, who wrote different machine code for round 8, and why a missing class can hide in a running service for a week before it crashes.
+Nothing in your program changed between rounds, so something *underneath* your program did.
 
-This deep dive assumes [What Java Is & Running Code](/synapse/programming-languages/java/first-steps/what-java-is-and-running-code), where you met `javac`, `.class` files and the `java` launcher, and [Methods](/synapse/programming-languages/java/control-flow/methods). The [Java Memory Model & Performance](/synapse/programming-languages/java/advanced/the-java-memory-model-and-performance) lesson meets the JIT again later in the book, from the performance side; you don't need it first.
+By the end of this deep dive, you'll know exactly what changed:
+
+- who wrote the machine code your CPU ran in round 1
+- who wrote different machine code for round 8
+- why a missing class can hide in a running service for a week before it crashes
+
+This deep dive builds on [What Java Is & Running Code](/synapse/programming-languages/java/first-steps/what-java-is-and-running-code), where you met `javac`, `.class` files and the `java` launcher, and on [Methods](/synapse/programming-languages/java/control-flow/methods). The [Java Memory Model & Performance](/synapse/programming-languages/java/advanced/the-java-memory-model-and-performance) lesson meets the JIT again later in the book, from the performance side. You don't need it first.
 
 **You'll be able to:** say who writes the machine code the CPU runs at each moment of a Java program; read bytecode with `javap -c` and trace it on the operand stack; explain the difference between interpreting and compiling, and why the JVM does both; read a `-XX:+PrintCompilation` log, including `%` and `made not entrant`; explain deoptimization; predict when a class is loaded and when a missing one fails; and fix an `UnsupportedClassVersionError`.
 
@@ -29,7 +35,7 @@ This deep dive assumes [What Java Is & Running Code](/synapse/programming-langua
 
 ## Chapter 1: The Same Loop Gets Five Times Faster
 
-Here is the experiment. `work` does the same arithmetic every time it's called, and `main` calls it eight times and times each call:
+Here is the experiment. `work` does the same arithmetic every time it's called. `main` calls it eight times, and times each call:
 
 ```java run
 import static java.lang.IO.println;
@@ -82,11 +88,13 @@ round 7: 849 µs (result 300001)
 round 8: 816 µs (result 300001)
 ```
 
-With `-Xint`, every round stays as slow as round 1. So round 1 is what Java costs *without* help, and rounds 2 to 8 show the help arriving. That help is the **JIT compiler**, and to see what it does, we first need to know what the CPU is running before it arrives.
+With `-Xint`, every round stays as slow as round 1. So round 1 is what Java costs *without* help, and rounds 2 to 8 show the help arriving. That help is the **JIT compiler** (just-in-time compiler). To see what it does, we first need to know what the CPU is running before it arrives.
 
 <div style="border-left:4px solid #15448e;background:rgba(21,68,142,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-📘 **The story we'll use: a new cook in a busy kitchen.** On their first night, a new cook makes every dish by reading the recipe card, one step at a time. It works, but it's slow. After the same dish has been ordered a few hundred times, the cook stops reading the card and sets up a prepared station for it: everything chopped, measured and in reach. That dish now flies out. And the cook never fetches an ingredient from the storeroom until an order actually needs it. Keep this kitchen in mind: every part of the JVM in this deep dive has a place in it.
+📘 **The story we'll use: a new cook in a busy kitchen.** On their first night, a new cook makes every dish by reading the recipe card, one step at a time. It works, but it's slow. After a few hundred orders for the same dish, the cook stops reading the card and sets up a prepared station for it. Everything is chopped, measured and in reach.
+
+That dish now flies out. And the cook never fetches an ingredient from the storeroom until an order needs it. Keep this kitchen in mind: every part of the JVM in this deep dive has a place in it.
 
 </div>
 
@@ -96,7 +104,9 @@ With `-Xint`, every round stays as slow as round 1. So round 1 is what Java cost
 
 ### The CPU runs only one thing
 
-A CPU runs exactly one kind of thing: **machine code**, the bytes that encode instructions for one CPU family, such as x86-64 in most PCs or ARM in Apple Silicon and phones. It can't read Java source, and it can't read bytecode either. So the useful question at every moment of a Java program is: **who wrote the machine code the CPU is running right now?**
+A CPU runs exactly one thing: **machine code**. That's the bytes that encode instructions for one CPU family, such as x86-64 in most PCs, or ARM in Apple Silicon and phones. A CPU can't read Java source, and it can't read bytecode either.
+
+So the useful question at every moment of a Java program is: **who wrote the machine code the CPU is running right now?**
 
 When you installed "Java", you installed three things, nested inside each other:
 
@@ -125,15 +135,15 @@ When you installed "Java", you installed three things, nested inside each other:
   </g>
 </svg>
 
-- **The JVM (Java Virtual Machine)** is a native program, written mostly in C++, that runs bytecode on your real CPU. Inside it are the class loader, the verifier, the interpreter, the JIT compiler and the garbage collector. This deep dive is about the middle three.
+- **The JVM (Java Virtual Machine)** is a native program, written mostly in C++, that runs bytecode on your real CPU. Inside it are the class loader, the verifier, the interpreter, the JIT compiler and the garbage collector. This deep dive is about the class loader, the interpreter and the JIT compiler.
 - **The runtime**, often called the **JRE** (Java Runtime Environment), is the JVM plus the standard library. It can *run* Java programs, but not compile them.
 - **The JDK (Java Development Kit)** adds the developer tools, including the compiler, `javac`. If `java -version` works but `javac` is missing, you've installed only a runtime.
 
-The JVM you're almost certainly running is **HotSpot**, the JVM inside every OpenJDK build (Temurin, Oracle JDK, Corretto and the others). Everything in this deep dive describes HotSpot.
+The JVM you're almost certainly running is **HotSpot**, the JVM inside the usual OpenJDK builds (Temurin, Oracle JDK, Corretto and others). Everything in this deep dive describes HotSpot.
 
 ### Three authors of machine code
 
-There are three candidates for "who wrote the machine code", and they work at very different times:
+Three candidates could have written the machine code, and they work at very different times:
 
 ```mermaid
 flowchart LR
@@ -150,7 +160,7 @@ flowchart LR
 | `javac` | **never**: it writes only bytecode | nothing |
 | the JIT compiler, inside the JVM | during your run, after a method has run many times | your hot methods |
 
-The middle row surprises people who come from C, where `gcc` turns source straight into machine code. `javac` is not that kind of compiler. It writes **bytecode**: instructions for a CPU that doesn't exist in hardware.
+The middle row surprises people who come from C, where `gcc` turns source straight into machine code. `javac` is a different compiler. It writes **bytecode**: instructions for a CPU that doesn't exist in hardware.
 
 ### What `javac` really makes
 
@@ -181,7 +191,7 @@ class Main {
 total = 500000500000
 ```
 
-The JDK's disassembler, `javap`, shows what `javac` wrote into `Main.class`. With `-c` it prints the bytecode of each method <a href="https://docs.oracle.com/en/java/javase/25/docs/specs/man/javap.html" target="_blank" rel="noopener noreferrer"><abbr title="The javap command, JDK 25 documentation">[2]</abbr></a>. Here is `add`:
+The JDK's disassembler, `javap`, shows what `javac` wrote into `Main.class`. With `-c`, it prints the bytecode of each method <a href="https://docs.oracle.com/en/java/javase/25/docs/specs/man/javap.html" target="_blank" rel="noopener noreferrer"><abbr title="The javap command, JDK 25 documentation">[2]</abbr></a>. Here is `add`:
 
 ```text
 $ javac Main.java
@@ -196,7 +206,9 @@ $ javap -c Main
   ...
 ```
 
-Four instructions, one byte each. The JVM is a **stack machine**: instead of registers, its instructions push values onto and pop them off an **operand stack**, and each method call gets numbered **local-variable slots** for its parameters and locals <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.6" target="_blank" rel="noopener noreferrer"><abbr title="The Java Virtual Machine Specification, Java SE 25, Section 2.6 Frames">[3]</abbr></a>. Here is `add(2, 3)`, one instruction at a time:
+That's four instructions, one byte each. The JVM is a **stack machine**: instead of using registers, its instructions push values onto an **operand stack** and pop them off again. Each method call also gets numbered **local-variable slots** for its parameters and locals <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.6" target="_blank" rel="noopener noreferrer"><abbr title="The Java Virtual Machine Specification, Java SE 25, Section 2.6 Frames">[3]</abbr></a>.
+
+Here is `add(2, 3)`, one instruction at a time:
 
 | Instruction | Operand stack afterwards | What happened |
 | --- | --- | --- |
@@ -206,9 +218,9 @@ Four instructions, one byte each. The JVM is a **stack machine**: instead of reg
 | `iadd` | 5 | popped 2 and 3, pushed 5 |
 | `ireturn` | (returns 5) | returned the top of the stack |
 
-One line of source, `return a + b;`, became four instructions. The `i` in each name means `int`: there are matching `l`, `f`, `d` and `a` versions for `long`, `float`, `double` and object references <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.11.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Virtual Machine Specification, Java SE 25, Section 2.11.1 Types and the Java Virtual Machine">[4]</abbr></a>.
+One line of source, `return a + b;`, became four instructions. The `i` in each name means `int`. There are matching `l`, `f`, `d` and `a` versions for `long`, `float`, `double` and object references <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.11.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Virtual Machine Specification, Java SE 25, Section 2.11.1 Types and the Java Virtual Machine">[4]</abbr></a>.
 
-The `.class` file also records which Java version it was compiled for, in its first eight bytes. Every class file starts with the magic number `CAFEBABE`, then a minor and a major version number <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-4.html#jvms-4.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Virtual Machine Specification, Java SE 25, Section 4.1 The ClassFile Structure">[5]</abbr></a>. A program can read its own class file and show you:
+The first eight bytes of the `.class` file also record which Java version it was compiled for. Every class file starts with the magic number `CAFEBABE`, then a minor and a major version number <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-4.html#jvms-4.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Virtual Machine Specification, Java SE 25, Section 4.1 The ClassFile Structure">[5]</abbr></a>. A program can read its own class file and show you:
 
 ```java run
 import java.io.DataInputStream;
@@ -238,7 +250,7 @@ class-file version: 69.0
 compiled for Java 25
 ```
 
-Major version 69 means Java 25; Java 21 is 65, and Java 8 is 52. Each feature release adds one, which is why `major - 44` gives the Java version. That number will matter in production (Chapter 6).
+Major version 69 means Java 25, Java 21 is 65, and Java 8 is 52. Each feature release adds one, which is why `major - 44` gives the Java version. That number will matter in production (Chapter 6).
 
 ---
 
@@ -246,15 +258,15 @@ Major version 69 means Java 25; Java 21 is 65, and Java 8 is 52. Each feature re
 
 ### Interpreting means performing, not translating
 
-In everyday English, an interpreter translates. In computing, an **interpreter performs**: it reads each instruction and does what it says, and it produces no translation at all.
+In everyday English, an interpreter translates. In computing, an **interpreter performs**: it reads each instruction and does what it says. It produces no translation at all.
 
 You already use one. When you run `bash backup.sh`, bash reads each line of the script and runs it. Your script never becomes machine code: the CPU runs *bash's* machine code the whole time, and your script only steers it. The JVM's interpreter is bash, and your bytecode is the script.
 
-That's the new cook reading the recipe card. The card is not food, and reading it produces no food on its own. The cook's own skills (chop, stir, fry) do the work, and the card only says which skill comes next.
+That's the new cook reading the recipe card. The card is not food, and reading it produces no food on its own. The cook's own skills (chop, stir, fry) do the work, and the card says only which skill comes next.
 
 ### A toy interpreter you can run
 
-The best way to believe this is to build one. Here is a complete interpreter for the four instructions `add` needs. The opcode numbers are the real ones from the JVM specification <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-7.html" target="_blank" rel="noopener noreferrer"><abbr title="The Java Virtual Machine Specification, Java SE 25, Chapter 7 Opcode Mnemonics by Opcode">[6]</abbr></a>, and the input is the exact bytecode `javap` showed:
+The best way to believe this is to build one. Here is a complete interpreter for the four instructions `add` needs. The opcode numbers (each instruction's code) are the real ones from the JVM specification <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-7.html" target="_blank" rel="noopener noreferrer"><abbr title="The Java Virtual Machine Specification, Java SE 25, Chapter 7 Opcode Mnemonics by Opcode">[6]</abbr></a>, and the input is the exact bytecode `javap` showed:
 
 ```java run
 import java.util.Arrays;
@@ -320,17 +332,21 @@ acting out add(2, 3):
 result = 5
 ```
 
-Look at what *didn't* happen. Nothing in this program wrote any machine code for `add`. The CPU ran `ToyInterpreter`'s own code, the `switch`, and the four bytes of `add` only chose which `case` ran next. `add` got *performed*, never *translated*.
+Look at what *didn't* happen. Nothing in this program wrote any machine code for `add`. The CPU ran `ToyInterpreter`'s own code, the `switch`, and the four bytes of `add` only chose which `case` ran next. The program *performed* `add`, and never *translated* it.
 
 ### HotSpot's interpreter: a playlist of handlers
 
-HotSpot's real interpreter works the same way, only faster. It's called the **template interpreter**: when the JVM starts, it generates a small piece of real machine code, a **handler**, for each of the roughly 200 bytecode instructions, plus a table that maps each opcode to its handler. Running `add` then goes like this:
+HotSpot's real interpreter works the same way, only faster. It's called the **template interpreter**. When the JVM starts, it generates a small piece of real machine code, a **handler**, for each of the roughly 200 bytecode instructions. It also builds a table that maps each opcode to its handler.
+
+Running `add` then goes like this:
 
 1. Read the first bytecode, `iload_0`, and jump to its handler.
-2. The handler's machine code does the work (pushes `a`), then reads the next bytecode and jumps straight to *that* instruction's handler.
+2. The handler's machine code does the work (pushes `a`). Then it reads the next bytecode and jumps straight to *that* instruction's handler.
 3. Repeat until `ireturn`.
 
-Jumping straight from handler to handler skips the `switch`'s trip back to the top of the loop, which is why it beats our toy. But the idea is identical. Think of a **playlist**: the songs (the handlers) are already recorded, and the playlist (your bytecode) contains no music at all; it only says which song plays next. Pressing play records nothing new.
+Jumping straight from handler to handler skips the `switch`'s trip back to the top of the loop, which is why it beats our toy. But the idea is identical.
+
+Think of a **playlist**. The songs (the handlers) are already recorded, and the playlist (your bytecode) contains no music at all. It says only which song plays next. Pressing play records nothing new.
 
 <svg xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto" width="800" height="400" viewBox="0 0 800 400" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="The interpreter acts out bytecode with prebuilt handlers; the JIT translates hot bytecode into new machine code">
   <defs>
@@ -389,11 +405,15 @@ Jumping straight from handler to handler skips the `switch`'s trip back to the t
   <text x="400" y="390" font-size="12.5" text-anchor="middle" fill="#555">javac never makes machine code: it only writes bytecode (.class files).</text>
 </svg>
 
-The left half of this picture is round 1 of the experiment. The interpreter starts instantly, because the handlers already exist, but it pays for every instruction twice: once to do the work, and once to find the next handler. The right half is the JIT, which is next.
+The left half of this picture is round 1 of the experiment. The interpreter starts instantly, because the handlers already exist. But it pays for every instruction twice: once to do the work, and once to find the next handler. The right half is the JIT, which is next.
 
 <div style="border-left:4px solid #da5233;background:rgba(218,82,51,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-⚠️ **Common trap: "the interpreter converts bytecode into machine code."** It doesn't. It *executes* bytecode with handlers that already exist, and it produces no code at all. Only the JIT writes machine code. Keep three authors apart: a **C/C++ compiler** built the JVM, long ago; **`javac`** writes `.class` files to **disk**, before the run; the **JIT** writes machine code into **memory** during the run, and that code is gone when the program exits.
+⚠️ **Common trap: "the interpreter converts bytecode into machine code."** It doesn't. It *executes* bytecode with handlers that already exist, and it produces no code at all. Only the JIT writes machine code. Keep three authors apart:
+
+- A **C/C++ compiler** built the JVM, long ago.
+- **`javac`** writes `.class` files to **disk**, before the run.
+- The **JIT** writes machine code into **memory** during the run, and that code is gone when the program exits.
 
 </div>
 
@@ -403,17 +423,19 @@ The left half of this picture is round 1 of the experiment. The interpreter star
 
 ### Counting, then compiling
 
-While the interpreter runs, it keeps two kinds of count: how many times each method is **called**, and how many times each loop **jumps back** to its start (a *backedge*). When a count passes a threshold, the **JIT (just-in-time) compiler** writes brand-new machine code for that method into an area of memory called the **code cache**. From then on, calls jump straight to that code, and the handlers are out of the picture.
+While the interpreter runs, it keeps two counts: how many times each method is **called**, and how many times each loop **jumps back** to its start (a *backedge*). When a count passes a threshold, the **JIT (just-in-time) compiler** writes brand-new machine code for that method. It stores that code in an area of memory called the **code cache**.
 
-That's the cook setting up a prepared station after the same dish has been ordered a few hundred times. Setting up the station takes effort, so the cook only does it for dishes that keep coming.
+From then on, calls jump straight to that code, and the handlers are out of the picture.
 
-HotSpot has two JIT compilers, and by default it uses both in a scheme called **tiered compilation** <a href="https://docs.oracle.com/en/java/javase/25/gctuning/ergonomics1.html" target="_blank" rel="noopener noreferrer"><abbr title="HotSpot Virtual Machine Garbage Collection Tuning Guide, Release 25, Ergonomics">[7]</abbr></a>:
+That's the cook, who sets up a prepared station after a few hundred orders for the same dish. Setting up the station takes effort, so the cook does it only for dishes that keep coming.
 
-- **C1** compiles quickly with light optimization, and adds counters that record how the code behaves: which branches go which way, which types show up. Its profiling level is **tier 3**.
+HotSpot has two JIT compilers. By default, it uses both, in a scheme called **tiered compilation** <a href="https://docs.oracle.com/en/java/javase/25/gctuning/ergonomics1.html" target="_blank" rel="noopener noreferrer"><abbr title="HotSpot Virtual Machine Garbage Collection Tuning Guide, Release 25, Ergonomics">[7]</abbr></a>:
+
+- **C1** compiles quickly with light optimization. It adds counters that record how the code behaves: which branches go which way, and which types show up. Its profiling level is **tier 3**.
 - **C2** compiles slowly, uses that profile, and optimizes hard. It's **tier 4**.
 - The interpreter is **tier 0**.
 
-In HotSpot's source, tier 3 is described as "C1, invocation & backedge counters + mdo", where the *mdo* is the profile it records, and tier 4 as C2 <a href="https://github.com/openjdk/jdk25u/blob/master/src/hotspot/share/compiler/compilerDefinitions.hpp" target="_blank" rel="noopener noreferrer"><abbr title="OpenJDK 25 source, src/hotspot/share/compiler/compilerDefinitions.hpp, enum CompLevel">[8]</abbr></a>. Roughly, a method reaches C1 after a few hundred calls and C2 after a few thousand; the exact thresholds are tunable flags and vary with load.
+HotSpot's source describes tier 3 as "C1, invocation & backedge counters + mdo", where the *mdo* is the profile it records, and tier 4 as C2 <a href="https://github.com/openjdk/jdk25u/blob/master/src/hotspot/share/compiler/compilerDefinitions.hpp" target="_blank" rel="noopener noreferrer"><abbr title="OpenJDK 25 source, src/hotspot/share/compiler/compilerDefinitions.hpp, enum CompLevel">[8]</abbr></a>. Roughly, a method reaches C1 after a few hundred calls and C2 after a few thousand. The exact thresholds are tunable flags, and they vary with load.
 
 | | Interpreter | JIT |
 | --- | --- | --- |
@@ -427,8 +449,8 @@ In HotSpot's source, tier 3 is described as "C1, invocation & backedge counters 
 If the JIT's code is so much faster, why not compile the whole program before it starts, the way C does? Three reasons:
 
 - **Most code is cold.** In a real service, most methods run rarely or never. Compiling all of them would make start-up slow and fill memory with machine code nobody runs.
-- **The JIT knows the future better than `javac` does.** It compiles *while watching the program run*, so it knows which branches are taken, which concrete types appear behind an interface, and which methods are small enough to **inline** (copy into the caller, so the call costs nothing). `javac` sees only the source, so it can't make these bets.
-- **Bytecode stays portable.** The machine code is made on the machine that runs it, for that exact CPU, at the moment it's needed.
+- **The JIT knows more than `javac` does.** It compiles *while watching the program run*. So it knows which branches are taken, and which concrete types appear behind an interface. It also knows which methods are small enough to **inline** (copy into the caller, so the call costs nothing). `javac` sees only the source, so it can't make these bets.
+- **Bytecode stays portable.** The JIT makes the machine code on the machine that runs it, for that exact CPU, at the moment it's needed.
 
 ### Watching the JIT with your own eyes
 
@@ -446,7 +468,7 @@ $ java -XX:+PrintCompilation Main | grep 'Main::'
 22   12 %     4       Main::main @ 8 (40 bytes)   made not entrant: uncommon trap
 ```
 
-Change `n` to `10` and run it again, and the same command prints nothing at all: ten calls never make `add` hot, so the interpreter handles the whole run.
+Change `n` to `10` and run it again, and the same command prints nothing at all. Ten calls never make `add` hot, so the interpreter handles the whole run.
 
 **How to read one line,** using `19    8       3       Main::add (4 bytes)`:
 
@@ -460,7 +482,7 @@ Change `n` to `10` and run it again, and the same command prints nothing at all:
 | `@ 8` | the bytecode position where that loop starts |
 | `made not entrant` | this compiled version is retired: no new calls may enter it |
 
-The `@ 8` is worth checking. In `javap -c Main`, the loop inside `main` starts at instruction 8 (`iload 4`, which loads `i` for the test `i < n`), and the loop's last instruction is `27: goto 8`. That `goto` is the backedge the JVM was counting.
+The `@ 8` is worth checking. In `javap -c Main`, the loop inside `main` starts at instruction 8: `iload 4`, which loads `i` for the test `i < n`. The loop's last instruction is `27: goto 8`. That `goto` is the backedge the JVM was counting.
 
 ### What the run did, as a story
 
@@ -518,19 +540,23 @@ The `@ 8` is worth checking. In `javap -c Main`, the loop inside `main` starts a
 </svg>
 
 1. **Before 19 ms,** `add` ran thousands of times with no machine code of its own. The handlers acted it out.
-2. **At 19 ms,** C1 compiled `add` at tier 3, and almost at once C2 compiled an optimized version at tier 4. The tier-3 version was retired: `made not entrant: not used`.
-3. **At 20-21 ms,** the loop in `main` got hot. `main` is called only once, so it could never get hot by being *called*; its loop got hot by jumping back a million times. The JIT switched the running loop over to compiled code while it was still running, first C1 and then C2: those are the `%` lines. When the C2 version arrived, the C1 one was retired (`OSR invalidation of lower level`).
-4. **At 22 ms,** the C2 loop code was thrown away with `uncommon trap`. That's **deoptimization**, and it deserves its own section.
+2. **At 19 ms,** C1 compiled `add` at tier 3, and almost at once C2 compiled an optimized version at tier 4. The JVM then retired the tier-3 version: `made not entrant: not used`.
+3. **At 20-21 ms,** the loop in `main` got hot. `main` is called only once, so it could never get hot by being *called*. Its loop got hot by jumping back a million times. The JIT switched the running loop over to compiled code while it was still running, first C1 and then C2. Those are the `%` lines. When the C2 version arrived, the JVM retired the C1 one (`OSR invalidation of lower level`).
+4. **At 22 ms,** the JVM threw the C2 loop code away with `uncommon trap`. That's **deoptimization**, and it deserves its own section.
 
 ### Deoptimization: when a bet goes wrong
 
-When C2 compiled the loop, the profile said something striking: in all the iterations seen so far, the test `i < n` had never once been false. The loop had never ended. So C2 made a bet. It compiled only the path where the loop keeps going, and in place of the exit path it left a small check called an **uncommon trap**: "if this ever happens, stop running my code."
+When C2 compiled the loop, the profile said something striking. In all the iterations seen so far, the test `i < n` had never once been false. The loop had never ended.
 
-When `i` reached 1,000,000, the loop *did* end. The trap fired, the JVM threw that compiled code away, rebuilt the loop's state for the interpreter, and `main` finished its last few instructions there. Losing the bet cost a little time once. Winning it made the million iterations before it faster, because C2 didn't have to plan for an exit that never came.
+So C2 made a bet. It compiled only the path where the loop keeps going. In place of the exit path, it left a small check called an **uncommon trap**: "if this ever happens, stop running my code."
 
-That's the cook with a prepared station who gets an order they've never seen: "the burger, but without the bun." The station can't make it, so the cook goes back to the recipe card for that one order. Later, if the odd order keeps coming, the cook sets up a new station that handles it.
+When `i` reached 1,000,000, the loop *did* end. The trap fired, and the JVM threw that compiled code away. It rebuilt the loop's state for the interpreter, and `main` finished its last few instructions there.
 
-The life of a hot method, in general:
+Losing the bet cost a little time once. Winning it made the million iterations before it faster, because C2 didn't have to plan for an exit that never came.
+
+Now picture the cook with a prepared station who gets an order they've never seen: "the burger, but without the bun." The station can't make it, so the cook goes back to the recipe card for that one order. Later, if the odd order keeps coming, the cook sets up a new station that handles it.
+
+In general, the life of a hot method looks like this:
 
 ```mermaid
 stateDiagram-v2
@@ -546,7 +572,13 @@ stateDiagram-v2
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Insight.** Now the experiment in Chapter 1 makes sense. Add `-XX:+PrintCompilation` to it, and the log lines land between the rounds. During round 1, `work` started in the interpreter; then C1 switched its running loop to compiled code (OSR) and compiled the whole method, which is why round 1 took ~700 µs instead of the ~800 µs of a fully interpreted round. Rounds 2 to 4 ran a mix of C1's code and C2's loop-only (OSR) version. C2's compile of the whole `work` method arrived around round 4, and from round 5 on every call ran it. Under `-Xint`, every round stayed in the handlers.
+💡 **Insight.** Now the experiment in Chapter 1 makes sense. Add `-XX:+PrintCompilation` to it, and the log lines land between the rounds:
+
+- **Round 1:** `work` started in the interpreter. Then C1 switched its running loop to compiled code (OSR) and compiled the whole method. That's why round 1 took ~700 µs instead of the ~800 µs of a fully interpreted round.
+- **Rounds 2 to 4** ran a mix of C1's code and C2's loop-only (OSR) version.
+- **From round 5 on,** every call ran C2's compile of the whole `work` method, which arrived around round 4.
+
+Under `-Xint`, every round stayed in the handlers.
 
 </div>
 
@@ -566,7 +598,9 @@ flowchart TD
   I --> X["Execute<br/>tier 0 interpreter → tier 3 C1 → tier 4 C2"]
 ```
 
-The Java Language Specification pins down exactly when the last step happens: a class is initialized immediately before its first static method call, its first instance creation, or its first use of a non-constant static field <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 12.4.1 When Initialization Occurs">[10]</abbr></a>. A `static { }` block runs during initialization, so we can use one to watch the moment arrive. This service gets no refunds on days 1 and 2:
+The Java Language Specification pins down exactly when the last step happens. Java initializes a class immediately before its first static method call, its first instance creation, or its first use of a non-constant static field <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 12.4.1 When Initialization Occurs">[10]</abbr></a>.
+
+A `static { }` block runs during initialization, so we can use one to watch the moment arrive. This service gets no refunds on days 1 and 2:
 
 ```java run
 import static java.lang.IO.println;
@@ -610,9 +644,9 @@ day 4
 service stopped
 ```
 
-`RefundHandler` was compiled into the same file and sat on disk from the start, but nothing touched it until day 3. And it was initialized only once: day 4 reused it.
+`RefundHandler` was compiled into the same file and sat on disk from the start, but nothing touched it until day 3. And Java initialized it only once: day 4 reused it.
 
-A static block shows *initialization*. To see *loading* itself, HotSpot's unified logging can print every class it loads <a href="https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html" target="_blank" rel="noopener noreferrer"><abbr title="The java command, JDK 25 documentation, -Xlog">[1]</abbr></a>. Here is the same program in a terminal, with the JDK's own classes filtered out:
+A static block shows *initialization*. To see *loading* itself, use HotSpot's unified logging, which can print every class it loads <a href="https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html" target="_blank" rel="noopener noreferrer"><abbr title="The java command, JDK 25 documentation, -Xlog">[1]</abbr></a>. Here is the same program in a terminal, with the JDK's own classes filtered out:
 
 ```text
 $ java -Xlog:class+load Main | grep -v 'java\.\|jdk\.\|sun\.'
@@ -629,11 +663,11 @@ day 4
 service stopped
 ```
 
-`Main` loaded at 18 ms, before `main` could run. `RefundHandler` loaded 5 ms later, between "day 3" and the refund: the class loader went to disk for it only when the line that uses it ran. That's the cook fetching an ingredient from the storeroom only when the first order for that dish comes in.
+`Main` loaded at 18 ms, before `main` could run. `RefundHandler` loaded 5 ms later, between "day 3" and the refund. The class loader went to disk for it only when the line that uses it ran. That's the cook, who fetches an ingredient from the storeroom only when the first order for that dish comes in.
 
 ### The class that isn't there
 
-Lazy loading has a sharp edge. Here's a smaller version of the service that gets a refund only when you pass an argument, so you can choose:
+Lazy loading has a sharp edge. Here's a smaller version of the service. It gets a refund only when you pass an argument, so you can choose:
 
 ```java run
 import static java.lang.IO.println;
@@ -660,7 +694,7 @@ service started
 service stopped
 ```
 
-Run passes no arguments, so no refund arrives. Now take it to a terminal, compile it, and "forget" to deploy one of the two class files:
+Run passes no arguments, so no refund arrives. Now take the program to a terminal, compile it, and "forget" to deploy one of the two class files:
 
 ```text
 $ javac Main.java
@@ -678,14 +712,14 @@ Caused by: java.lang.ClassNotFoundException: RefundHandler
 	... 1 more
 ```
 
-The first run is completely healthy. A class that is never needed is never looked for, so its absence is invisible. The second run crashes at exactly line 12, the first line that needs `RefundHandler`.
+The first run is completely healthy. The JVM never looks for a class that is never needed, so its absence is invisible. The second run crashes at exactly line 12, the first line that needs `RefundHandler`.
 
 The error has two layers, and both carry information:
 
 - `ClassNotFoundException: RefundHandler` is the class loader saying, "I searched the classpath and found no `RefundHandler.class`."
 - `NoClassDefFoundError: RefundHandler` is what the JVM throws at your code: "this class existed when you compiled, but it can't be loaded now."
 
-The **Caused by** line says the first is the reason for the second. Reading layered traces like this one is the whole subject of the [stack traces deep dive](/synapse/programming-languages/java/deep-dives/stack-traces-and-the-debugger).
+The **Caused by** line says that the first is the reason for the second. The [stack traces deep dive](/synapse/programming-languages/java/deep-dives/stack-traces-and-the-debugger) is all about reading layered traces like this one.
 
 ```mermaid
 sequenceDiagram
@@ -711,11 +745,14 @@ If you know C, compare when each language discovers the missing piece:
 | C, dynamic linking: `librefund.so` is missing on the server | at **start-up**, before `main` runs: "error while loading shared libraries" |
 | Java: `RefundHandler.class` is missing at run time | at **first use**, which may be weeks after start-up, or never |
 
-**Why Java works this way.** Loading on demand, by name, buys fast start-up (only what's used gets loaded), plug-ins, and code that can arrive while the program runs. The price is that a missing piece surfaces late.
+**Why Java works this way.** Loading on demand, by name, buys three things: fast start-up (only what's used gets loaded), plug-ins, and code that can arrive while the program runs. The price is that a missing piece surfaces late.
 
 <div style="border-left:4px solid #da5233;background:rgba(218,82,51,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-⚠️ **Common trap: "it started fine, so every class is there."** Start-up proves only that the classes start-up needed are there. A refund handler that runs once a week, using a library nobody packaged with the service, passes every deploy and every health check, then crashes on the first refund. Package every dependency with the build (the [testing, tooling & packaging](/synapse/programming-languages/java/advanced/testing-tooling-and-packaging) lesson shows `NoClassDefFoundError` from a JAR), and make your tests exercise the rare paths, not only the common one.
+⚠️ **Common trap: "it started fine, so every class is there."** Start-up proves only that the classes start-up needed are there. Imagine a refund handler that runs once a week and uses a library nobody packaged with the service. It passes every deploy and every health check, then crashes on the first refund. Two habits prevent this:
+
+- Package every dependency with the build. The [testing, tooling & packaging](/synapse/programming-languages/java/advanced/testing-tooling-and-packaging) lesson shows `NoClassDefFoundError` from a JAR.
+- Make your tests exercise the rare paths, not only the common one.
 
 </div>
 
@@ -725,7 +762,7 @@ If you know C, compare when each language discovers the missing piece:
 
 ### The version mismatch
 
-CI builds your service with JDK 25, so every class file says major version 69. The server's container image still runs Java 21, which accepts versions up to 65. The service dies at start-up, before a single line of your code runs:
+CI (your build server) builds your service with JDK 25, so every class file says major version 69. The server's container image still runs Java 21, which accepts versions up to 65. The service dies at start-up, before a single line of your code runs:
 
 ```text
 $ java Main
@@ -735,8 +772,8 @@ Error: LinkageError occurred while loading main class Main
 
 The message hands you both numbers: 69.0 is Java 25, and 65.0 is Java 21. There are two fixes:
 
-- **Run the Java version you build with.** Usually the right answer: update the image.
-- **Compile for the older target with `javac --release 21`.** `--release` compiles "for the specified Java SE release" <a href="https://docs.oracle.com/en/java/javase/25/docs/specs/man/javac.html" target="_blank" rel="noopener noreferrer"><abbr title="The javac command, JDK 25 documentation, --release">[11]</abbr></a>: it writes version-65 class files *and* rejects any Java 25-only language feature or API. That second half matters. The class-file reader from Chapter 2 uses `java.lang.IO`, which arrived in Java 25, so `--release 21` refuses it at compile time instead of letting it fail on the server:
+- **Run the Java version you build with.** This is usually the right answer: update the image.
+- **Compile for the older target with `javac --release 21`.** `--release` compiles "for the specified Java SE release" <a href="https://docs.oracle.com/en/java/javase/25/docs/specs/man/javac.html" target="_blank" rel="noopener noreferrer"><abbr title="The javac command, JDK 25 documentation, --release">[11]</abbr></a>. It writes version-65 class files, *and* it rejects any language feature or API that only Java 25 has. That second half matters. The class-file reader from Chapter 2 uses `java.lang.IO`, which arrived in Java 25. So `--release 21` refuses it at compile time, instead of letting it fail on the server:
 
 ```text
 $ javac --release 21 Main.java
@@ -747,28 +784,36 @@ import static java.lang.IO.println;
   location: package java.lang
 ```
 
-Older advice says `-source 21 -target 21`. Prefer `--release`: the older flags change the class-file version but still compile against the newer JDK's library, so a Java 25-only method call slips through and fails at run time.
+Older advice says `-source 21 -target 21`. Prefer `--release`. The older flags change the class-file version, but they still compile against the newer JDK's library. So a method call that exists only in Java 25 slips through, and fails at run time.
 
 ### The cold JVM
 
-Right after a deploy, every server starts cold. The JVM boots, loads classes on first use, and interprets bytecode until the JIT has compiled the hot paths. The first requests are round 1 of Chapter 1's experiment, and **p99 latency** (the time within which 99% of requests finish) is bad for the first minute or so.
+Right after a deploy, every server starts cold. The JVM boots, loads classes on first use, and interprets bytecode until the JIT has compiled the hot paths. The first requests are round 1 of Chapter 1's experiment. So **p99 latency** (the time within which 99% of requests finish) is bad for the first minute or so.
 
 Teams handle this in three ways:
 
 - **Warm up before taking traffic.** Send synthetic requests through the hot paths, or hold real traffic back until a readiness check passes.
 - **Roll out gradually,** so only a fraction of traffic ever hits a cold instance.
-- **Save the warm-up work between runs.** Project Leyden's ahead-of-time cache does this: a training run records which classes were loaded and linked (JEP 483, JDK 24) <a href="https://openjdk.org/jeps/483" target="_blank" rel="noopener noreferrer"><abbr title="JEP 483: Ahead-of-Time Class Loading & Linking">[12]</abbr></a> and, from JDK 25, the method profiles the JIT needs (JEP 515) <a href="https://openjdk.org/jeps/515" target="_blank" rel="noopener noreferrer"><abbr title="JEP 515: Ahead-of-Time Method Profiling">[13]</abbr></a>, so production runs start closer to warm. JEP 514 made creating that cache a one-step command <a href="https://openjdk.org/jeps/514" target="_blank" rel="noopener noreferrer"><abbr title="JEP 514: Ahead-of-Time Command-Line Ergonomics">[14]</abbr></a>.
+- **Save the warm-up work between runs.** Project Leyden's ahead-of-time cache does this. A training run records which classes were loaded and linked (JEP 483, JDK 24) <a href="https://openjdk.org/jeps/483" target="_blank" rel="noopener noreferrer"><abbr title="JEP 483: Ahead-of-Time Class Loading & Linking">[12]</abbr></a>. From JDK 25, it also records the method profiles the JIT needs (JEP 515) <a href="https://openjdk.org/jeps/515" target="_blank" rel="noopener noreferrer"><abbr title="JEP 515: Ahead-of-Time Method Profiling">[13]</abbr></a>. Production runs then start closer to warm. JEP 514 made creating that cache a one-step command <a href="https://openjdk.org/jeps/514" target="_blank" rel="noopener noreferrer"><abbr title="JEP 514: Ahead-of-Time Command-Line Ergonomics">[14]</abbr></a>.
 
 ### Benchmarks that lie
 
-Every measurement you take of Java code includes the phases from Chapter 4: interpreted, then C1, then C2, sometimes with a deoptimization in the middle. A naive loop around `System.nanoTime()` averages all of those together, so it measures how long the JIT took to arrive as much as how fast your code is. That's why the standard tool for Java benchmarks, **JMH** <a href="https://github.com/openjdk/jmh" target="_blank" rel="noopener noreferrer"><abbr title="OpenJDK Code Tools: JMH, the Java Microbenchmark Harness">[15]</abbr></a>, runs explicit warm-up iterations, forks fresh JVMs, and guards against the JIT deleting work whose result nobody uses. (That's also why the `add` program adds every result into `total`: unused results invite the JIT to skip the work entirely.)
+Every measurement you take of Java code includes the phases from Chapter 4: interpreted, then C1, then C2, sometimes with a deoptimization in the middle. A naive loop around `System.nanoTime()` averages all of those together. So it measures how long the JIT took to arrive as much as how fast your code is.
+
+That's why the standard tool for Java benchmarks, **JMH** <a href="https://github.com/openjdk/jmh" target="_blank" rel="noopener noreferrer"><abbr title="OpenJDK Code Tools: JMH, the Java Microbenchmark Harness">[15]</abbr></a>, does three things:
+
+- It runs explicit warm-up iterations.
+- It forks fresh JVMs.
+- It guards against the JIT deleting work whose result nobody uses.
+
+(That last point is also why the `add` program adds every result into `total`. Unused results invite the JIT to skip the work entirely.)
 
 ### Making Java fast at work
 
-1. **Measure before changing anything.** Slowness is rarely where you'd guess. A profiler, such as the JDK's built-in Flight Recorder, shows where the time actually goes.
-2. **Write plain, idiomatic code.** The JIT is tuned for it. Small hot methods get inlined, so splitting code into small, well-named methods costs nothing once it's hot. Clever tricks aimed at the JIT usually gain less than you'd hope, and they cost readability.
+1. **Measure before changing anything.** Slowness is rarely where you'd guess. A profiler, such as the JDK's built-in Flight Recorder, shows where the time goes.
+2. **Write plain, idiomatic code.** The JIT is tuned for it. It inlines small hot methods, so splitting code into small, well-named methods costs nothing once it's hot. Clever tricks aimed at the JIT usually gain less than you'd hope, and they cost readability.
 3. **Don't optimize cold code.** The JIT never compiles it, and nobody waits for it.
-4. **Look for the big wins elsewhere.** In backend work they usually come from the right algorithm and data structure, fewer allocations, fewer database round trips, and correctly sized thread and connection pools, not from the JIT.
+4. **Look for the big wins elsewhere.** In backend work, they usually don't come from the JIT. They come from the right algorithm and data structure, fewer allocations, fewer database round trips, and correctly sized thread and connection pools.
 
 ### Common traps
 
@@ -811,7 +856,7 @@ Is Java compiled or interpreted?
 <details>
 <summary>Show the answer</summary>
 
-Both, and it's compiled twice. `javac` compiles source to bytecode before the run. During the run, the interpreter executes cold bytecode with the JVM's prebuilt handlers, and the JIT compiles hot methods into new machine code, which the CPU then runs directly.
+Both, and it's compiled twice. `javac` compiles source to bytecode before the run. During the run, the interpreter executes cold bytecode with the JVM's prebuilt handlers. The JIT compiles hot methods into new machine code, which the CPU then runs directly.
 
 </details>
 
@@ -820,7 +865,14 @@ What does the JIT know that `javac` doesn't?
 <details>
 <summary>Show the answer</summary>
 
-What actually happens at run time: which branches are taken, which concrete types appear behind an interface or a virtual call, which loops are hot, and which small methods are worth inlining. It optimizes for exactly that, and deoptimizes when one of its bets turns out wrong. `javac` sees only the source.
+What happens at run time:
+
+- which branches are taken
+- which concrete types appear behind an interface or a virtual call
+- which loops are hot
+- which small methods are worth inlining
+
+It optimizes for exactly that, and deoptimizes when one of its bets turns out wrong. `javac` sees only the source.
 
 </details>
 
@@ -829,7 +881,7 @@ Why is a Java service slow for the first minute after a deploy?
 <details>
 <summary>Show the answer</summary>
 
-The JVM starts cold. It loads classes on first use and interprets bytecode, and only later has the JIT compiled the hot paths. Until then, requests run slower, so p99 latency is high. Warm-up traffic, gradual rollout and Leyden's ahead-of-time cache all attack this.
+The JVM starts cold. It loads classes on first use and interprets bytecode, and the JIT compiles the hot paths only later. Until then, requests run slower, so p99 latency is high. Warm-up traffic, gradual rollout and Leyden's ahead-of-time cache all attack this.
 
 </details>
 
@@ -866,9 +918,13 @@ Its loop got hot, not the method. The JVM counts loop backedges as well as calls
 
 <div style="border-left:4px solid #6d28d9;background:rgba(109,40,217,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-🧪 **Predict, then check.** Before you run anything, predict: in the refund service, what prints if `refundsPerDay` is `{0, 0, 0, 0}`? What if it's `{1, 0, 0, 1}`: on which day does the bracketed line appear, and how many times? In the warm-up experiment, what happens to the gap between round 1 and round 8 if you change `work(100_000)` to `work(100)`?
+🧪 **Predict, then check.** Before you run anything, predict three things:
 
-Then run them, and explain each answer with the kitchen: which dish has a prepared station, and when did the cook first visit the storeroom?
+1. In the refund service, what prints if `refundsPerDay` is `{0, 0, 0, 0}`?
+2. What if it's `{1, 0, 0, 1}`? On which day does the bracketed line appear, and how many times?
+3. In the warm-up experiment, change `work(100_000)` to `work(100)`. What happens to the gap between round 1 and round 8?
+
+Then run them, and explain each answer with the kitchen. Which dish has a prepared station, and when did the cook first visit the storeroom?
 
 </div>
 
@@ -966,7 +1022,9 @@ service stopped
 
 **3. The warm-up experiment with `work(100)`**
 
-The gap mostly disappears: every round takes about 1 µs. Eight rounds of 100 steps is far too little work for the JIT to count `work` as hot, so it never compiles it, and every round runs in the interpreter. A dish ordered eight times never gets a prepared station. On JDK 25, `java -XX:+PrintCompilation Main` lists no compilation of `Main::work` at all:
+The gap mostly disappears: every round takes about 1 µs. Eight rounds of 100 steps is far too little work for the JIT to count `work` as hot. So it never compiles `work`, and every round runs in the interpreter. A dish ordered eight times never gets a prepared station.
+
+On JDK 25, `java -XX:+PrintCompilation Main` lists no compilation of `Main::work` at all:
 
 ```java run
 import static java.lang.IO.println;

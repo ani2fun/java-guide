@@ -7,11 +7,13 @@ prereqs: []
 
 # Why Does 0.1 + 0.2 = 0.30000000000000004 in Java?! And How Big Banks Actually Count Money
 
-Imagine it's your first day as the programmer for the school cafeteria. Your job is the cash register. A kid buys a 10-cent pencil and a 20-cent eraser, you add the two prices in Java, and the screen says the total is **$0.30000000000000004**.
+Imagine it's your first day as the programmer for the school cafeteria. Your job is the cash register. A kid buys a 10-cent pencil and a 20-cent eraser. You add the two prices in Java, and the screen says the total is **$0.30000000000000004**.
 
-Nobody can pay four hundred-quadrillionths of a cent. So is Java broken? Is your computer broken? Neither. By the end of this post you'll know exactly where that stray `4` comes from, bit by bit. You'll also know how the software at real banks and payment companies makes sure that kind of crumb never reaches anyone's account.
+Nobody can pay four hundred-quadrillionths of a dollar. So is Java broken? Is your computer broken? Neither.
 
-This deep dive assumes [Numbers & Arithmetic](/synapse/programming-languages/java/first-steps/numbers-and-arithmetic), which first showed you this bug. Here we open it up. Some code later uses a [record](/synapse/programming-languages/java/core-libraries/enums-and-records) and [catches an exception](/synapse/programming-languages/java/robust-oop/exceptions), but you can follow the story without them.
+By the end of this post, you'll know exactly where that stray `4` comes from, bit by bit. You'll also know how the software at real banks and payment companies makes sure that kind of crumb never reaches anyone's account.
+
+This deep dive builds on [Numbers & Arithmetic](/synapse/programming-languages/java/first-steps/numbers-and-arithmetic), which first showed you this bug. Here we open it up. Some of the later code uses a [record](/synapse/programming-languages/java/core-libraries/enums-and-records) and [catches an exception](/synapse/programming-languages/java/robust-oop/exceptions), but you can follow the story without knowing either.
 
 **You'll be able to:** explain why `0.5` is exact in a `double` but `0.1` is not; name the three parts of a `double`'s 64 bits; trace the three roundings that produce `0.30000000000000004`; choose between `long` cents and `BigDecimal` for money, and avoid the trap in each; and explain why banks round half-cents to the even neighbour.
 
@@ -55,16 +57,18 @@ Before we solve the mystery, let's give it its proper name.
 
 <div style="border-left:4px solid #15448e;background:rgba(21,68,142,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-📘 **Quick name check: floating-point, not pointer arithmetic.** People sometimes call decimal math "pointer arithmetic" because there's a decimal *point* in it. It's an easy mix-up, but those are two different things:
+📘 **Quick name check: floating-point, not pointer arithmetic.** People sometimes call decimal math "pointer arithmetic", because there's a decimal *point* in it. It's an easy mix-up, but they are two different things:
 
 - **Pointer arithmetic** is what languages like C and C++ do when they jump around the computer's memory. A *pointer* is a memory address, like a house number on a street. "Pointer + 1" means "go to the next house". Java does not let you do this at all.
-- **Floating-point arithmetic** is math with numbers like `0.1` and `3.14`. It's called *floating* point because the decimal point can float left or right, the way it does in scientific notation: `0.0001` is `1 × 10⁻⁴` and `10000` is `1 × 10⁴`. The rules for how computers do this are a world standard called **IEEE 754**, and Java's `double` follows it.
+- **Floating-point arithmetic** is math with numbers like `0.1` and `3.14`. The decimal point can *float* left or right, the way it does in scientific notation: `0.0001` is `1 × 10⁻⁴` and `10000` is `1 × 10⁴`. A world standard called **IEEE 754** sets the rules for how computers do this, and Java's `double` follows it.
 
 So the mystery in this post is a **floating-point** mystery.
 
 </div>
 
-One more clue before we start: **this isn't a Java bug**. JavaScript, Python, C#, C++, Go and Rust all print `0.30000000000000004` too, because they all use the same IEEE 754 numbers. The cause is in how *every* computer stores fractions. So let's go look.
+One more clue before we start: **this isn't a Java bug**. JavaScript, Python, C#, C++, Go and Rust all compute the same sum, because they all use the same IEEE 754 numbers. Most of them print `0.30000000000000004` too. (C++'s `cout` shows only 6 digits by default, so it prints `0.3` and hides the error.)
+
+The cause is how *every* computer stores fractions. So let's go and look.
 
 ---
 
@@ -72,19 +76,21 @@ One more clue before we start: **this isn't a Java bug**. JavaScript, Python, C#
 
 ### Humans have a number they can't write down either
 
-Try to write one-third as a decimal: `0.3333333…` The 3s never stop. However much paper you have, you can only write an *approximation* of one-third.
+Try to write one-third as a decimal: `0.3333333…` The 3s never stop. However much paper you have, you can write only an *approximation* of one-third.
 
-Why does `1/3` go on forever, while `1/4 = 0.25` stops? Our number system is **base 10**: every place is a tenth, a hundredth, a thousandth of the one before. A fraction stops only if you can build it out of tenths, hundredths and so on, and that works only when the bottom of the fraction is made of 2s and 5s, because 10 = 2 × 5. Four is 2 × 2, so `1/4` stops. Three isn't made of 2s and 5s, so `1/3` never stops.
+Why does `1/3` go on forever, while `1/4 = 0.25` stops? Our number system is **base 10**: every place is a tenth, a hundredth or a thousandth, each ten times smaller than the one before. A fraction stops only if you can build it out of those pieces.
+
+That works only when the bottom of the fraction is made of 2s and 5s, because 10 = 2 × 5. Four is 2 × 2, so `1/4` stops. Three isn't made of 2s and 5s, so `1/3` never stops.
 
 ### Computers only have halves
 
-A computer doesn't count in tens. Deep down it is billions of tiny switches, each one either off or on: `0` or `1`. That's **base 2**, also called **binary**.
+A computer doesn't count in tens. Deep down, it is billions of tiny switches, and each one is either off or on: `0` or `1`. That's **base 2**, also called **binary**.
 
-Think of it as a pizza slicer that can only cut in half. It can make a half, then half of that (a quarter), then half of *that* (an eighth), and so on. To make an amount, the computer picks which slices to put on the plate. Binary writes those choices down as digits after a point, and each digit's position is called a **binary place**.
+Think of it as a pizza slicer that can only cut in half. It can make a half, then half of that (a quarter), then half of *that* (an eighth), and so on. To make an amount, the computer picks which slices to put on the plate. Binary writes those choices down as digits after a point.
 
 ### What a binary place is
 
-A *place* is a digit's position after the point: the 1st digit, the 2nd digit, and so on. You already know places from ordinary decimals. In **base 10**, every step to the right divides the value by **10**:
+Each digit's position after the point is called a **place**: the 1st digit, the 2nd digit, and so on. In binary, it's a **binary place**. You already know places from ordinary decimals. In **base 10**, every step to the right divides the value by **10**:
 
 | Place after the point | Written as | Power of 10 | Fraction | Name |
 | --- | --- | --- | --- | --- |
@@ -92,7 +98,7 @@ A *place* is a digit's position after the point: the 1st digit, the 2nd digit, a
 | 2nd | `0.01` | 10⁻² | 1/100 | one-hundredth |
 | 3rd | `0.001` | 10⁻³ | 1/1000 | one-thousandth |
 
-Binary has only two digits, so every step to the right divides the value by **2**: the slicer cuts the slice in half again. Here are the first 8 binary places, the same 8 you'll switch on and off in Lab 1:
+Binary has only two digits, so every step to the right divides the value by **2**: the slicer cuts the slice in half again. Here are the first 8 binary places. They are the same 8 that you'll switch on and off in Lab 1:
 
 | Place after the point | Written as | Power of 2 | Slice | Decimal value |
 | --- | --- | --- | --- | --- |
@@ -107,7 +113,7 @@ Binary has only two digits, so every step to the right divides the value by **2*
 
 <div style="border-left:4px solid #da5233;background:rgba(218,82,51,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-⚠️ **The brain trap.** In binary, `0.01` does **not** mean one-hundredth. It means "no half, and one quarter": 1/4, which is 0.25. The digits look the same as in decimal, but every place is worth a different amount. Each binary place is just an on/off switch for one slice.
+⚠️ **The brain trap.** In binary, `0.01` does **not** mean one-hundredth. It means "no half, and one quarter": 1/4, which is 0.25. The digits look the same as in decimal, but every place is worth a different amount. Each binary place is an on/off switch for one slice.
 
 </div>
 
@@ -132,7 +138,7 @@ To turn a binary fraction into a normal number, look at each place. A `1` means 
 | 3rd | `1` | 1/8 | 0.125 |
 | | | **Total** | **0.625** |
 
-Both are **exact**: the slices add up perfectly. Here is the same reading done by Java. It starts with a slice worth a half and halves it at every place:
+Both are **exact**: the slices add up perfectly. Here, Java does the same reading. It starts with a slice worth a half, and halves the slice at every place:
 
 ```java run
 import static java.lang.IO.println;
@@ -183,7 +189,10 @@ That last one is suspiciously close to 0.1, but not equal. Let's see where it ca
 
 ### Building one-tenth, place by place
 
-Now try to make **one-tenth** (0.1) from slices. Go through the places from biggest to smallest. If a slice fits inside the amount still left to make, put it on the plate (`1`) and subtract it. If it's too big, skip it (`0`):
+Now try to make **one-tenth** (0.1) from slices. Go through the places from biggest to smallest, and look at each slice:
+
+- If it fits inside the amount that's still left to make, put it on the plate (`1`) and subtract it.
+- If it's too big, skip it (`0`).
 
 | Place | Slice | Fits in what's left? | Digit | Left to make |
 | --- | --- | --- | --- | --- |
@@ -197,19 +206,28 @@ Now try to make **one-tenth** (0.1) from slices. Go through the places from bigg
 | 7th | 0.0078125 | no | `0` | 0.00625 |
 | 8th | 0.00390625 | **yes** | `1` | 0.00234375 |
 
-After 8 places the plate holds `0.00011001`, which is 0.09765625: the number the Java program printed. There's still 0.00234375 left to make.
+After 8 places, the plate holds `0.00011001`, which is 0.09765625. That's the number the Java program printed. There's still 0.00234375 left to make.
 
-Look closely at what's left. After the 4th place it was 0.0375. After the 8th place it is 0.00234375, which is exactly 0.0375 ÷ 16. It's the *same problem*, just 16 times smaller, so the next four places repeat the last four (`1001`), then again, and again, forever. In binary, one-tenth is:
+Look closely at what's left. After the 4th place, it was 0.0375. After the 8th place, it is 0.00234375, which is exactly 0.0375 ÷ 16. It's the *same problem*, only 16 times smaller.
+
+So the next four places repeat the last four (`1001`), then the four after that do too, and so on forever. In binary, one-tenth is:
 
 ```text
 0.0001100110011001100110011001100110011…   (the 0011 repeats forever)
 ```
 
-It's exactly like `1/3 = 0.333…` for us. The number is perfectly ordinary, but this way of writing it never ends. The reason is the bottom of the fraction. Any pile of slices adds up to something over 2, 4, 8, 16, …, a number made only of 2s. One-tenth is 1/10, and 10 = 2 × 5. No pile of halves can ever build that 5.
+It's exactly like `1/3 = 0.333…` for us. The number is perfectly ordinary, but this way of writing it never ends. The reason is the bottom of the fraction.
+
+Any pile of slices adds up to something over 2, 4, 8, 16 and so on: a number made only of 2s. One-tenth is 1/10, and 10 = 2 × 5. No pile of halves can ever build that 5.
 
 ### The doubling game: watch the pattern repeat
 
-Testing slices by hand gets slow. There's a neater trick that finds the same digits: keep **doubling** the fraction. Each time the result reaches 1 or more, write down a `1` and keep only the part after the point. Otherwise write a `0`. To keep the game itself exact, this program counts in whole tenths, so `1` means `0.1`:
+Testing slices by hand gets slow. A neater trick finds the same digits: keep **doubling** the fraction.
+
+- Each time the result reaches 1 or more, write down a `1` and keep only the part after the point.
+- Otherwise, write a `0`.
+
+To keep the game itself exact, this program counts in whole tenths, so `1` means `0.1`:
 
 ```java run
 import static java.lang.IO.println;
@@ -239,7 +257,7 @@ class Main {
 left over after 24 bits: 6 tenths
 ```
 
-The leftover never reaches zero. After step 4 the leftover is 6 tenths, and after step 8 it's 6 tenths *again*, so the game loops forever and the `0011` pattern repeats forever. Try changing `tenths = 1` to `tenths = 5` (that's `0.5`): the game ends after one step, with `0.1` in binary.
+The leftover never reaches zero. After step 4, the leftover is 6 tenths, and after step 8 it's 6 tenths *again*. So the game loops forever, and the `0011` pattern repeats forever. Try changing `tenths = 1` to `tenths = 5` (that's `0.5`): the game ends after one step, with `0.1` in binary.
 
 So when you write `0.1` in Java, the computer *can't* store one-tenth. It stores the closest number it can build out of slices. You can see that number, digit for digit, with `new BigDecimal(d)`. That constructor copies the **exact** value a `double` holds:
 
@@ -267,16 +285,22 @@ class Main {
 0.2 is really 0.200000000000000011102230246251565404236316680908203125
 ```
 
-The prices made of halves come back perfect. The dime is a tiny bit *more* than a dime, and so is the 20-cent piece. Keep that in mind: both of them were rounded **up**.
+The prices made of halves come back perfect. The dime is a tiny bit *more* than a dime, and so is the 20-cent piece. Keep that in mind: Java rounded both of them **up**.
 
 ### Lab #1: the 8-bit binary pizza slicer
 
-Now you be the computer. This slicer has only 8 slice sizes, from 1/2 down to 1/256. Flip the switches to put slices on the plate. Hit the **$0.75** and **$0.625** targets exactly, then try the dime. The **Auto-Fill** button finds the closest you can possibly get. Then drag the **Any price** slider and look for the prices that turn green.
+Now you be the computer. This slicer has only 8 slice sizes, from 1/2 down to 1/256.
+
+1. Flip the switches to put slices on the plate. Hit the **$0.75** and **$0.625** targets exactly.
+2. Try the dime. The **Auto-Fill** button finds the closest you can possibly get.
+3. Drag the **Any price** slider, and look for the prices that turn green.
 
 ```simulator src=_assets/_simulators/floating-point/pizza-slicer.html height=840 title="Lab 1: The 8-Bit Binary Pizza Slicer"
 ```
 
-Did you find many green prices? There are only four. Of the 100 prices from $0.00 to $0.99, only **$0.00, $0.25, $0.50 and $0.75** can be made exactly from halves. That stays true with 8 slices, with a `double`'s 52, or with a million. Every other price on every menu is an approximation inside a `double`.
+Did you find many green prices? There are only four. Of the 100 prices from $0.00 to $0.99, halves can make only **$0.00, $0.25, $0.50 and $0.75** exactly.
+
+That stays true with 8 slices, with a `double`'s 52, or with a million. Every other price on every menu is an approximation inside a `double`.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
@@ -290,7 +314,7 @@ Did you find many green prices? There are only four. Of the 100 prices from $0.0
 
 ### Packing a number into 64 bits
 
-A Java `double` is a suitcase with room for exactly **64 bits**, never more. To fit huge numbers like `6.02 × 10²³` and tiny ones like `0.000001` into the same suitcase, it uses scientific notation, but in binary. Every `double` is stored as:
+A Java `double` is a suitcase with room for exactly **64 bits**, never more. It has to fit huge numbers like `6.02 × 10²³` and tiny ones like `0.000001` into the same suitcase. So it uses scientific notation, but in binary. A normal `double` is stored as:
 
 > ± 1.*something* × 2^*power*
 
@@ -302,9 +326,9 @@ The 64 bits are split into three compartments:
 | **Exponent** | 11 | the power of 2: the *magnifier* that slides the point left or right. It's stored with 1023 added, so it never needs its own minus sign. |
 | **Mantissa** (or *fraction*) | 52 | the digits after the "1." |
 
-You might wonder where the "1." itself is. Every binary number in scientific notation starts with a 1, because it can't start with anything else. So the standard doesn't waste a bit on it. That **hidden bit** gives a `double` 53 binary digits of precision while only storing 52.
+You might wonder where the "1." itself is. A binary number in scientific notation starts with a 1, because the only other digit is 0, and scientific notation never starts with 0. So the standard doesn't waste a bit on it. That **hidden bit** gives a `double` 53 binary digits of precision while it stores only 52.
 
-Here is `0.1` in scientific binary: `0.0001100110011…` becomes `1.100110011… × 2⁻⁴` (the point slides 4 places right). Let's X-ray the real suitcases:
+Here is `0.1` in scientific binary: `0.0001100110011…` becomes `1.100110011… × 2⁻⁴` (the point slides 4 places to the right). Let's X-ray the real suitcases:
 
 ```java run
 import static java.lang.IO.println;
@@ -339,21 +363,23 @@ Read the `0.1` line like a detective:
 
 - **Sign** `0`: the number is positive.
 - **Exponent** `01111111011` is 1019. Take away the 1023 that was added, and you get **−4**: "× 2⁻⁴".
-- **Mantissa**: `1001 1001 1001 …` is the repeating pattern from the pizza slicer. But look at the very end: `…1001 1010`. The pattern *should* continue `…1001 1001 1001…` forever, and the suitcase has run out of room. Java had to **chop it at bit 52**.
+- **Mantissa**: `1001 1001 1001 …` is the repeating pattern from the pizza slicer. But look at the very end: `…1001 1010`. The pattern *should* continue `…1001 1001 1001…` forever, but the suitcase ran out of room. Java had to **chop it at bit 52**.
 
-When it chops, Java doesn't just throw the rest away. It **rounds to the nearest** value it can store. The bits that didn't fit started with `1001…`, which is more than halfway, so the last kept bits were rounded **up**: `1001` became `1010`. That's why the dime is stored as slightly *more* than a dime.
+When it chops, Java doesn't throw the rest away. It **rounds to the nearest** value it can store. The bits that didn't fit started with `1001…`, which is more than halfway, so the last kept bits were rounded **up**: `1001` became `1010`. That's why the dime is stored as slightly *more* than a dime.
 
-`0.25` is a single slice (a quarter), so its mantissa is all zeros: "1.0 × 2⁻²". Nothing to chop, nothing to round.
+`0.25` is a single slice (a quarter), so its mantissa is all zeros: "1.0 × 2⁻²". There's nothing to chop and nothing to round.
 
 ### The rounding pile-up: three roundings, one wrong answer
 
-Now we can replay the crime in slow motion. `0.1 + 0.2` doesn't involve one rounding. It involves **three**:
+Now we can replay the crime in slow motion. `0.1 + 0.2` involves not one rounding, but **three**:
 
-1. **Rounding #1.** Typing `0.1` stores `0.1000000000000000055511…`. That's slightly **up**.
-2. **Rounding #2.** Typing `0.2` stores `0.2000000000000000111022…`. That's slightly **up** too.
-3. **Rounding #3.** The computer adds the two stored values perfectly, getting `0.3000000000000000166533…`. But that answer needs more than 52 bits, so **the result is rounded again** to fit the suitcase.
+1. **Rounding #1.** When you type `0.1`, Java stores `0.1000000000000000055511…`. That's slightly **up**.
+2. **Rounding #2.** When you type `0.2`, Java stores `0.2000000000000000111022…`. That's slightly **up** too.
+3. **Rounding #3.** The computer adds the two stored values perfectly, and gets `0.3000000000000000166533…`. But that answer needs more than 52 bits, so the computer **rounds the result again** to fit the suitcase.
 
-And here's the twist. The perfect sum lands **exactly halfway** between two doubles: the one for `0.3` just below it, and the next one up. When a value sits exactly on the halfway line, IEEE 754 has a tie-breaking rule: **round to the neighbour whose last bit is 0** (the "even" one). The neighbour above happens to be the even one. So the sum goes up, to `0.3000000000000000444…`, and that is what prints as `0.30000000000000004`.
+And here's the twist. The perfect sum lands **exactly halfway** between two doubles: the one for `0.3` just below it, and the next one up. For a value exactly on the halfway line, IEEE 754 has a tie-breaking rule: **round to the neighbour whose last bit is 0** (the "even" one).
+
+The neighbour above happens to be the even one. So the sum goes up, to `0.3000000000000000444…`, and that prints as `0.30000000000000004`.
 
 Let's prove every step with exact arithmetic:
 
@@ -398,15 +424,15 @@ The two gaps are **identical**, to all 55 decimal places: a perfect tie. And the
 
 <div style="border-left:4px solid #15448e;background:rgba(21,68,142,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-📘 **A name you may hear.** Some people call this the "double rounding trap". Strictly, *double rounding* is a different bug, where a value is rounded twice, to two different precisions, in a row. What happens here is that three ordinary roundings pile up: two small errors in the same direction, then a tie that breaks the same way.
+📘 **A name you may hear.** Some people call this the "double rounding trap". Strictly, *double rounding* is a different bug: a value is rounded twice in a row, to two different precisions. What happens here is that three ordinary roundings pile up. There are two small errors in the same direction, then a tie that breaks the same way.
 
 </div>
 
 ### Why does `println(0.1)` print `0.1`, then?
 
-If `0.1` is really `0.1000000000000000055511…`, why doesn't Java print all of that? Because `Double.toString`, which `println` uses, prints the **shortest** decimal that leads back to the very same suitcase. `0.1` is short, and when Java reads `0.1` it stores exactly that suitcase, so `0.1` is enough.
+If `0.1` is stored as `0.1000000000000000055511…`, why doesn't Java print all of that? Because `println` uses `Double.toString`, which prints the **shortest** decimal that leads back to the very same suitcase. `0.1` is short, and when Java reads `0.1`, it stores exactly that suitcase. So `0.1` is enough.
 
-The sum is a *different* suitcase: the one just above `0.3`'s. To point at it and not at its neighbour, Java needs 17 significant digits: `0.30000000000000004`. The hidden error was there all along. It only became visible at the **17th decimal place**, when it grew big enough to change which suitcase was chosen.
+The sum is a *different* suitcase: the one directly above `0.3`'s. To point at it and not at its neighbour, Java needs 17 significant digits: `0.30000000000000004`. The hidden error was there all along. It became visible, at the **17th decimal place**, only when it grew big enough to change which suitcase was chosen.
 
 ```java run
 import java.math.BigDecimal;
@@ -433,11 +459,16 @@ true
 true
 ```
 
-`0.1 + 0.1` prints `0.2` cleanly, because doubling a binary number only bumps the exponent by one. The `0.1` suitcase doubled *is* the `0.2` suitcase. `0.1 + 0.7` shows the error can go the other way: that sum rounds **down**, so it prints `0.7999999999999999`.
+`0.1 + 0.1` prints `0.2` cleanly, because doubling a binary number only raises the exponent by one. The `0.1` suitcase doubled *is* the `0.2` suitcase. `0.1 + 0.7` shows that the error can go the other way: that sum rounds **down**, so it prints `0.7999999999999999`.
 
 ### Lab #2: the 64-bit suitcase X-ray and the 55-digit microscope
 
-Pick an expression and X-ray it. The strips show all 64 bits of each number, colour-coded by compartment, with the red box at bit 52 where the scissors cut and the grey bits that didn't fit. The microscope shows the exact decimal value hiding inside each suitcase: **bold** for what `println` shows, **red** for the first wrong digit. Try `0.1 + 0.2` and look for the "exactly halfway" note, then type in your own numbers.
+Pick an expression and X-ray it. You'll see two things:
+
+- **The strips** show all 64 bits of each number, colour-coded by compartment. The red box at bit 52 marks where the scissors cut, and the grey bits are the ones that didn't fit.
+- **The microscope** shows the exact decimal value hiding inside each suitcase: **bold** for what `println` shows, **red** for the first wrong digit.
+
+Try `0.1 + 0.2` and look for the "exactly halfway" note. Then type in your own numbers.
 
 ```simulator src=_assets/_simulators/floating-point/bit-suitcase.html height=1600 title="Lab 2: The 64-Bit Suitcase X-Ray and 55-Digit Microscope"
 ```
@@ -452,7 +483,7 @@ Pick an expression and X-ray it. The strips show all 64 bits of each number, col
 
 ## Chapter 4: How Big Banks Actually Count Money
 
-A bank's books have to **balance**: every cent that goes in must be accounted for, to the cent, every single day. Auditors check. "Close enough" isn't good enough, and a `double` can only ever be close enough. Here is how that bites, even on a small sum:
+A bank's books have to **balance**: every cent that goes in must be accounted for, every single day. Auditors check. "Close enough" isn't good enough, and a `double` can only ever be close enough. Here is how that bites, even on a small sum:
 
 ```java run
 import java.math.BigDecimal;
@@ -477,13 +508,15 @@ class Main {
 1.01
 ```
 
-`1.005` is secretly stored as `1.00499999…`, a hair *below* the halfway point, so rounding it to cents goes **down** to `1.00` when it should go up to `1.01`. One cent gets lost on one sale. Multiply that by millions of sales a day, and somebody is going to ask where the money went.
+`1.005` is secretly stored as `1.00499999…`, a hair *below* the halfway point. So rounding it to cents goes **down** to `1.00`, when it should go up to `1.01`. You lose one cent on one sale. Multiply that by millions of sales a day, and somebody is going to ask where the money went.
 
-So real money software doesn't use `double` for amounts. There are two gold-standard strategies.
+So real money software doesn't use `double` for amounts. It uses one of two gold-standard strategies.
 
 ### Strategy A: count whole cents with `long`
 
-The simplest trick is to stop using fractions at all. Instead of `$1.99`, store `199` **cents**. Whole numbers (integers) are always exact in a computer: no slices, no rounding, no crumbs. Java's `long` holds whole numbers up to 9,223,372,036,854,775,807, which is about 92 quadrillion dollars in cents.
+The simplest trick is to stop using fractions at all. Instead of `$1.99`, store `199` **cents**. Whole numbers (integers) are always exact in a computer: no slices, no rounding, no crumbs.
+
+Java's `long` holds whole numbers up to 9,223,372,036,854,775,807. In cents, that's about 92 quadrillion dollars.
 
 This is how many payment companies work. Stripe's API, for example, takes every amount as a whole number in the currency's smallest unit: `199` means $1.99 <a href="https://docs.stripe.com/currencies" target="_blank" rel="noopener noreferrer"><abbr title="Stripe Docs, Supported currencies: zero-decimal currencies and minor units">[5]</abbr></a>. Some systems count even smaller units, like hundredths of a cent, when they need extra precision for interest. The idea is the same.
 
@@ -579,11 +612,13 @@ person 3 pays $33.33
 total paid $100.00
 ```
 
-The bill is split so that the shares add back up to exactly $100.00. No cent is created, none is lost.
+The program splits the bill so that the shares add back up to exactly $100.00. It creates no cent and loses none.
 
 ### Strategy B: `BigDecimal`, built from a `String`
 
-Java's `java.math.BigDecimal` is a number that thinks in **base 10**, just like you do. Inside, it keeps a whole number of digits plus a *scale*: how many of those digits come after the decimal point. `0.10` is stored as the digits `10` with a scale of 2. No binary slices are involved, so `0.10` is exactly ten cents <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/math/BigDecimal.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.math.BigDecimal">[2]</abbr></a>. Many banking and accounting systems written in Java use it for their ledgers.
+Java's `java.math.BigDecimal` is a number that thinks in **base 10**, like you do. Inside, it keeps a whole number of digits plus a *scale*, which says how many of those digits come after the decimal point. It stores `0.10` as the digits `10` with a scale of 2.
+
+No binary slices are involved, so `0.10` is exactly ten cents <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/math/BigDecimal.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.math.BigDecimal">[2]</abbr></a>. Many banking and accounting systems written in Java use it for their ledgers.
 
 But there's a trap at the front door, and it's easy to walk straight into it.
 
@@ -610,11 +645,13 @@ class Main {
 
 <div style="border-left:4px solid #da5233;background:rgba(218,82,51,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-⚠️ **The constructor trap.** By the time `new BigDecimal(0.1)` runs, the `0.1` has *already* been squashed into a `double` suitcase. The constructor faithfully copies every digit of that broken value, all 55 of them. `BigDecimal` can't undo damage that happened before it was called. Always build money from a `String`, `new BigDecimal("0.10")`, or from whole cents, `BigDecimal.valueOf(10, 2)`. The Java documentation itself warns that `new BigDecimal(double)` "can be somewhat unpredictable" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/math/BigDecimal.html#%3Cinit%3E(double)" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.math.BigDecimal, constructor BigDecimal(double)">[3]</abbr></a>.
+⚠️ **The constructor trap.** By the time `new BigDecimal(0.1)` runs, the `0.1` has *already* been squashed into a `double` suitcase. The constructor faithfully copies every digit of that broken value, all 55 of them. `BigDecimal` can't undo damage that happened before it was called.
+
+Always build money from a `String`, `new BigDecimal("0.10")`, or from whole cents, `BigDecimal.valueOf(10, 2)`. The Java documentation itself warns that `new BigDecimal(double)` "can be somewhat unpredictable" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/math/BigDecimal.html#%3Cinit%3E(double)" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.math.BigDecimal, constructor BigDecimal(double)">[3]</abbr></a>.
 
 </div>
 
-Now let's run a real stress test: a million customers, each depositing a dime and then 20 cents, into all three kinds of vault.
+Now let's run a real stress test. A million customers each deposit a dime and then 20 cents, into all three kinds of vault:
 
 ```java run
 import java.math.BigDecimal;
@@ -652,9 +689,9 @@ long cents : 30000000 cents
 BigDecimal : 300000.00
 ```
 
-The `double` vault has invented six-millionths of a dollar out of nothing. At 1,000 transactions it was *short* instead (`299.99999999999426`): the drift wanders up and down, so you can't even fix it by subtracting a constant. The other two vaults are exact to the cent.
+The `double` vault has invented six-millionths of a dollar out of nothing. At 1,000 transactions it was *short* instead (`299.99999999999426`). The drift wanders up and down, so you can't even fix it by subtracting a constant. The other two vaults are exact to the cent.
 
-`BigDecimal` has two more traps worth knowing before you use it for real:
+`BigDecimal` has two more traps to know before you use it for real:
 
 ```java run
 import java.math.BigDecimal;
@@ -689,14 +726,16 @@ with a rule: 33.33
 no rule:   Non-terminating decimal expansion; no exact representable decimal result.
 ```
 
-1. **`equals` checks the scale too.** `2.0` and `2.00` are the same amount of money but not `equals`. To compare amounts, use `compareTo(…) == 0`.
-2. **Division needs a rounding rule.** `100 ÷ 3` never ends in decimal either, so `BigDecimal` refuses to guess and throws. You must say how many decimal places to keep and how to round. Which brings us to the most famous rounding rule in banking.
+1. **`equals` checks the scale too.** `2.0` and `2.00` are the same amount of money, but they are not `equals`. To compare amounts, use `compareTo(…) == 0`.
+2. **Division needs a rounding rule.** `100 ÷ 3` never ends in decimal either, so `BigDecimal` refuses to guess, and throws. You must say how many decimal places to keep and how to round. That brings us to the most famous rounding rule in banking.
 
 ### Banker's rounding: `HALF_EVEN`
 
-At school you learned to round `.5` **up**: `2.5 → 3`, `3.5 → 4`. Java calls that `RoundingMode.HALF_UP`. It looks fair, but it has a hidden lean. Halfway values *always* go up, never down. Round a million half-cent interest payments that way, and the bank's books creep upward by thousands of dollars that nobody actually earned.
+At school, you learned to round `.5` **up**: `2.5 → 3`, `3.5 → 4`. Java calls that `RoundingMode.HALF_UP`. It looks fair, but it has a hidden lean: for amounts above zero, halfway values *always* go up, never down.
 
-**Banker's rounding**, `RoundingMode.HALF_EVEN`, fixes the lean: a value that is exactly halfway goes to whichever neighbour is **even** <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/math/RoundingMode.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.math.RoundingMode.HALF_EVEN">[4]</abbr></a>. So `2.5 → 2` (down) but `3.5 → 4` (up). About half the ties go down and half go up, and the errors cancel out over many payments, as long as the amounts aren't biased toward odd or even.
+Round a million half-cent interest payments that way, and the bank's books creep upward by thousands of dollars that nobody earned.
+
+**Banker's rounding**, `RoundingMode.HALF_EVEN`, fixes the lean. A value that is exactly halfway goes to whichever neighbour is **even** <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/math/RoundingMode.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.math.RoundingMode.HALF_EVEN">[4]</abbr></a>. So `2.5 → 2` (down) but `3.5 → 4` (up). About half the ties go down and half go up, so the errors cancel out over many payments, as long as the amounts don't favour odd or even.
 
 ```java run
 import java.math.BigDecimal;
@@ -738,13 +777,15 @@ School rounding turned $16.00 into $18: two dollars that never existed. Banker's
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **You've met this rule before.** Remember the perfect tie in Chapter 3, where `0.1 + 0.2` landed exactly halfway between two doubles? The rule IEEE 754 used to break that tie, "go to the neighbour ending in 0", *is* round-half-to-even. The same idea that keeps bank books honest is built into every floating-point chip. It's also the reason the cash register said `0.30000000000000004` and not `0.29999999999999998`.
+💡 **You've met this rule before.** Remember the perfect tie in Chapter 3, where `0.1 + 0.2` landed exactly halfway between two doubles? IEEE 754 broke that tie with the rule "go to the neighbour ending in 0". That rule *is* round-half-to-even.
+
+So the same idea that keeps bank books honest is built into every floating-point chip. It's also the reason the cash register said `0.30000000000000004` and not `0.29999999999999998`.
 
 </div>
 
 ### Lab #3: the big bank vault simulator and banker's rounding tester
 
-Run the three vaults side by side, from 1 transaction to 1,000,000. Then flip the **constructor trap** switch on the `BigDecimal` vault and watch 55 digits of `double` crumbs pour in. In Part B, put the half-dollar amounts on the books and compare the two rounding rules, then round 10,000 half-cent interest payments at once.
+Run the three vaults side by side, from 1 transaction to 1,000,000. Then flip the **constructor trap** switch on the `BigDecimal` vault, and watch 55 digits of `double` crumbs pour in. In Part B, put the half-dollar amounts on the books and compare the two rounding rules. Then round 10,000 half-cent interest payments at once.
 
 ```simulator src=_assets/_simulators/floating-point/bank-vault.html height=1240 title="Lab 3: The Big Bank Vault Simulator and Banker's Rounding Tester"
 ```
@@ -766,7 +807,12 @@ Run the three vaults side by side, from 1 transaction to 1,000,000. Then flip th
 
 ### Production code: a `Money` type that can't go wrong quietly
 
-Real systems usually combine both strategies. They **store** money as whole minor units in a `long`, because that's small and fast, and they switch to `BigDecimal` for the moments that need decimal math, like tax or interest, rounding with `HALF_EVEN` at the end. Here's a compact version of that idea, followed by a driver that shows the bug and both fixes:
+Real systems usually combine both strategies:
+
+- They **store** money as whole minor units (cents, for dollars) in a `long`, because that's small and fast.
+- They switch to `BigDecimal` for the moments that need decimal math, like tax or interest, and round with `HALF_EVEN` at the end.
+
+Here's a compact version of that idea, followed by a driver that shows the bug and both fixes:
 
 ```java run
 import java.math.BigDecimal;
@@ -865,9 +911,9 @@ Notice what the design does for you:
 
 - **No `double` ever enters.** `Money.of` takes a `String`, so the constructor trap can't happen.
 - **Rounding happens in one place**, in `percent`, with one rule: `HALF_EVEN`.
-- **Mistakes are loud.** Too many decimals, an overflowing total, and mixing currencies all throw an exception instead of quietly producing a wrong balance.
+- **Mistakes are loud.** Too many decimals, an overflowing total and mixed currencies all throw an exception. None of them quietly produces a wrong balance.
 
-In a real system you'd also want subtraction, allocation (the bill-splitting trick from Strategy A), and formatting for each country's style. Libraries such as JavaMoney (the JSR 354 reference implementation) and Joda-Money provide those ready-made.
+In a real system, you'd also want subtraction, allocation (the bill-splitting trick from Strategy A), and formatting for each country's style. Libraries such as JavaMoney (the JSR 354 reference implementation) and Joda-Money provide those ready-made.
 
 ---
 
@@ -898,7 +944,7 @@ Why is `0.1 + 0.2` slightly *more* than 0.3, and not slightly less?
 <details>
 <summary>Show the answer</summary>
 
-Both `0.1` and `0.2` are stored rounded **up**, so their perfect sum is already a hair above 0.3. That perfect sum then lands exactly halfway between two doubles, and IEEE 754 breaks ties toward the neighbour whose last bit is 0. That's the neighbour above, so the result rounds up once more, to the double just after `0.3`.
+Java stores both `0.1` and `0.2` rounded **up**, so their perfect sum is already a hair above 0.3. That perfect sum then lands exactly halfway between two doubles, and IEEE 754 breaks ties toward the neighbour whose last bit is 0. That's the neighbour above. So the result rounds up once more, to the double just after `0.3`.
 
 </details>
 
@@ -907,7 +953,12 @@ A teammate writes `new BigDecimal(price)` where `price` is a `double` read from 
 <details>
 <summary>Show the answer</summary>
 
-The `double` already holds a rounded binary value, and the constructor copies every digit of it, crumbs included. Fix 1: read the form field as a `String` and call `new BigDecimal(text)`. Fix 2: if you only have the `double`, use `BigDecimal.valueOf(price)`, which goes through `Double.toString` and gives the short decimal (`0.1`, not 55 digits). The first fix is better, because the value never passes through a `double` at all.
+The `double` already holds a rounded binary value, and the constructor copies every digit of it, crumbs included.
+
+- **Fix 1:** read the form field as a `String` and call `new BigDecimal(text)`.
+- **Fix 2:** if you have only the `double`, use `BigDecimal.valueOf(price)`. It goes through `Double.toString` and gives the short decimal (`0.1`, not 55 digits).
+
+The first fix is better, because the value never passes through a `double` at all.
 
 </details>
 
@@ -930,7 +981,7 @@ The `double` already holds a rounded binary value, and the constructor copies ev
 
 🧪 **Predict, then check.** Before you run anything, predict what each line prints: `System.out.println(0.5 + 0.25);` · `System.out.println(0.1 * 3);` · `System.out.println(new BigDecimal("0.1").multiply(new BigDecimal("3")));` · `System.out.println(new BigDecimal("0.5").setScale(0, RoundingMode.HALF_EVEN));`.
 
-Then explain each answer using the pizza slicer: which numbers are made of halves, and which ones had to be rounded?
+Then explain each answer with the pizza slicer. Which numbers are made of halves, and which ones had to be rounded?
 
 </div>
 

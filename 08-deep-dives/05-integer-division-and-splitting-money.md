@@ -7,13 +7,17 @@ prereqs: []
 
 # Why Does Splitting $115 Three Ways Lose a Cent? Integer Division, Remainders and Rounding for Money
 
-Three friends finish dinner. The bill is $100.00, they add a 15% tip, and the app splits the $115.00 three ways: $38.33 each. Everyone taps Pay, and the restaurant receives $114.99.
+Three friends finish dinner. The bill is $100.00, and they add a 15% tip. The app splits the $115.00 three ways: $38.33 each. Everyone taps Pay, and the restaurant receives $114.99.
 
-Nobody notices one cent. But the app runs this code a million times a day, and every one of those cents is real money that belongs to somebody. Worse, nothing on the screen says anything went wrong: each share looks right on its own. The missing cent only appears when you multiply it back out.
+Nobody notices one cent. But the app runs this code a million times a day, and every one of those cents is real money that belongs to somebody. Worse, nothing on the screen says that anything went wrong: each share looks right on its own. The missing cent appears only when you multiply it back out.
 
-This deep dive is about the arithmetic underneath: what `/` and `%` really hand you, how to deal out what's left over like cards at a table, and how to make a program **prove** that its parts add back up to the whole.
+This deep dive is about the arithmetic underneath:
 
-This deep dive assumes [Numbers and arithmetic](/synapse/programming-languages/java/first-steps/numbers-and-arithmetic), [Loops](/synapse/programming-languages/java/control-flow/loops) and Strategy A of [the floating-point and money deep dive](/synapse/programming-languages/java/deep-dives/floating-point-and-money), where money became whole cents in a `long` and you first saw a bill split.
+- what `/` and `%` hand you
+- how to deal out what's left over, like cards at a table
+- how to make a program **prove** that its parts add back up to the whole
+
+This deep dive builds on [Numbers and arithmetic](/synapse/programming-languages/java/first-steps/numbers-and-arithmetic) and [Loops](/synapse/programming-languages/java/control-flow/loops). It also builds on Strategy A of [the floating-point and money deep dive](/synapse/programming-languages/java/deep-dives/floating-point-and-money), where money became whole cents in a `long` and you first saw a bill split.
 
 **You'll be able to:** order a calculation so no fraction is lost before the end; round a division half up with integers alone; split any total into parts that sum exactly, and explain why nobody ever needs two extra cents; pick the first *k* or the last *k* of *n* positions, counting from 1 or from 0, without an off-by-one; write a check line that proves a split; and handle negative amounts and banker's rounding in `long` arithmetic, or know when to hand the job to `BigDecimal`.
 
@@ -33,7 +37,7 @@ This deep dive assumes [Numbers and arithmetic](/synapse/programming-languages/j
 
 ### Integer division rounds toward zero
 
-When both sides of `/` are integers, Java keeps the whole part and throws the fraction away: "integer division rounds toward 0" <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.17.2 Division Operator /">[1]</abbr></a>. So `7 / 2` is `3`, and `-7 / 2` is `-3`. That's fine as long as you choose *when* the fraction disappears. Divide too early, and every step after it works on a number that's already wrong.
+When both sides of `/` are integers, Java keeps the whole part and throws the fraction away: "integer division rounds toward 0" <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.17.2 Division Operator /">[1]</abbr></a>. So `7 / 2` is `3`, and `-7 / 2` is `-3`. That's fine as long as you choose *when* the fraction disappears. If you divide too early, every step after it works on a number that's already wrong.
 
 A worker did three shifts and is paid $25.50 an hour. The minutes are `int`s, and the rate is a `long` in cents:
 
@@ -71,13 +75,17 @@ pay, divide last:   63197 cents
 pay, rounded:       63198 cents
 ```
 
-**Dividing first cost the worker $19.97.** `1487 / 60` is 24 whole hours, so the leftover 47 minutes vanish before the multiply ever sees them. Those 47 minutes are worth 47 × 2,550 / 60 = 1,997.5 cents, which is exactly the gap between 61,200 and 63,197 (and 63,197 is itself 63,197.5 with its half cut off). Multiplying first keeps the fraction alive until the very last step.
+**Dividing first cost the worker $19.97.** `1487 / 60` is 24 whole hours, so the leftover 47 minutes vanish before the multiply ever sees them. Those 47 minutes are worth 47 × 2,550 / 60 = 1,997.5 cents.
 
-Think of a baker cutting a cake for a party. If they cut it into slices before the guests arrive, then find out how many came, the crumbs from the first cut are gone for good. Cut once, at the end, when you know everything.
+The two results, 61,200 and 63,197, are 1,997 cents apart. The missing half cent is there too: the true pay is 63,197.5, and the last division cut its half off. Multiplying first keeps the fraction alive until the very last step.
+
+Think of a baker cutting a cake for a party. Suppose they cut it into slices before the guests arrive, then find out how many came. The crumbs from the first cut are gone for good. Cut once, at the end, when you know everything.
 
 ### Rounding half up with integers alone
 
-The last line is the **half-up trick**: multiply first, add half the divisor, then divide. Adding 30 to a count of sixtieths pushes anything of .5 or more over the next whole number, and leaves anything less than .5 below it. The true pay is 63,197.5 cents, so it rounds up to 63,198. In general, for a non-negative `a` and a positive `b`:
+The last line is the **half-up trick**: multiply first, add half the divisor, then divide. Here the divisor is 60, so you add 30. That pushes anything of .5 or more over the next whole number, and leaves anything less than .5 below it.
+
+The true pay is 63,197.5 cents, so it rounds up to 63,198. In general, for a non-negative `a` and a positive `b`:
 
 ```text
 a / b rounded half up  =  (a + b / 2) / b
@@ -85,7 +93,11 @@ a / b rounded half up  =  (a + b / 2) / b
 
 ### The type of the multiply matters
 
-`totalMinutes * rateCents` is an `int` times a `long`, so Java promotes the multiply to `long` before it runs. If `rateCents` had been an `int`, the multiply would have run in 32 bits. With these numbers, 3,791,850 would still fit, but with a year of minutes and a higher rate it wouldn't, and the multiply would wrap to a negative number before anything was divided. Multiplying first buys precision at the price of bigger intermediate values, which is why money code multiplies with `Math.multiplyExact`: it throws on overflow instead of wrapping <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Math.html" target="_blank" rel="noopener noreferrer"><abbr title="java.lang.Math, Java SE 25 API: multiplyExact, addExact, divideExact, floorDiv, absExact, round">[3]</abbr></a>. [The byte overflow deep dive](/synapse/programming-languages/java/deep-dives/byte-overflow-and-twos-complement) shows what that wrap looks like in the bits.
+`totalMinutes * rateCents` is an `int` times a `long`, so Java promotes the multiply to `long` before it runs. If `rateCents` had been an `int`, the multiply would have run in 32 bits.
+
+With these numbers, the result, 3,791,850, would still fit. With a year of minutes and a higher rate, it wouldn't. The multiply would wrap to a wrong number, often a negative one, before you divided anything.
+
+So multiplying first buys precision, and the price is bigger intermediate values. That's why money code multiplies with `Math.multiplyExact`: it throws on overflow instead of wrapping <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Math.html" target="_blank" rel="noopener noreferrer"><abbr title="java.lang.Math, Java SE 25 API: multiplyExact, addExact, divideExact, floorDiv, absExact, round">[3]</abbr></a>. [The byte overflow deep dive](/synapse/programming-languages/java/deep-dives/byte-overflow-and-twos-complement) shows what that wrap looks like in the bits.
 
 ---
 
@@ -93,7 +105,7 @@ a / b rounded half up  =  (a + b / 2) / b
 
 ### A natural first attempt
 
-Here's the restaurant's split, written the obvious way. Every multiply and add is checked, and the tip rounds half up with the trick from Chapter 1:
+Here's the restaurant's split, written the obvious way. Every multiply and add is checked for overflow, and the tip rounds half up with the trick from Chapter 1:
 
 ```java run
 // ⚠️ ANTI-PATTERN — every share is total / people, so the remainder is silently dropped.  Do not copy it.
@@ -128,9 +140,9 @@ tip 150, total 1149, each of 1 pays 1149
 3 shares of 3833 pay 11499: one cent short of the 11500 total
 ```
 
-A lot of this is right. The tip rounds half up: for the $9.99 bill, the true tip is 149.85 cents, and it becomes 150. But `shareOf` never notices the lost cent; only the driver's last line, which does the multiplication the method never does, shows it.
+A lot of this is right. The tip rounds half up: for the $9.99 bill, the true tip is 149.85 cents, and it becomes 150. But `shareOf` never notices the lost cent. Only the driver's last line shows it, because that line does the multiplication the method never does.
 
-`Math.divideExact` doesn't help either. In `Math`, "exact" means *no overflow*: it truncates exactly like `/`, and throws only for `Long.MIN_VALUE / -1`, whose true answer doesn't fit in a `long` <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Math.html" target="_blank" rel="noopener noreferrer"><abbr title="java.lang.Math, Java SE 25 API: multiplyExact, addExact, divideExact, floorDiv, absExact, round">[3]</abbr></a>.
+`Math.divideExact` doesn't help either. In `Math`, "exact" means *no overflow*. It truncates exactly like `/`, and like `/` it throws when you divide by zero. The only other time it throws is for `Long.MIN_VALUE / -1`, whose true answer doesn't fit in a `long` <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Math.html" target="_blank" rel="noopener noreferrer"><abbr title="java.lang.Math, Java SE 25 API: multiplyExact, addExact, divideExact, floorDiv, absExact, round">[3]</abbr></a>.
 
 ### Quotient and remainder
 
@@ -143,9 +155,9 @@ base  = total / people     (the quotient)
 extra = total % people     (the remainder)
 ```
 
-`/` on its own gives only `base`, and `base × people` comes up short by exactly `extra` cents. That's the missing cent. The remainder operator `%` is defined so that this equation always holds <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.17.3 Remainder Operator %">[2]</abbr></a>: `/` and `%` are the two halves of one division, and money code needs both.
+`/` on its own gives only `base`, and `base × people` comes up short by exactly `extra` cents. That's the missing cent. Java defines the remainder operator `%` so that this equation always holds <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.17.3 Remainder Operator %">[2]</abbr></a>. So `/` and `%` are the two halves of one division, and money code needs both.
 
-**Think of dealing cards.** Deal 11,500 cards to 3 players, one round at a time, each round giving every player one card. After 3,833 rounds, one card is left: not enough for another full round. So the first player takes it.
+**Think of dealing cards.** Deal 11,500 cards to 3 players, one round at a time, so that each round gives every player one card. After 3,833 rounds, one card is left: not enough for another full round. So the first player takes it.
 
 <svg width="100%" style="max-width:100%;height:auto" viewBox="0 0 680 250" xmlns="http://www.w3.org/2000/svg" role="img" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
 <title>Splitting 11,500 cents among 3 people</title>
@@ -171,11 +183,11 @@ extra = total % people     (the remainder)
 <text x="640" y="222" font-size="13" font-weight="500" fill="#2C2C2A" text-anchor="end" font-family="ui-monospace, Menlo, Consolas, monospace">3,833 × 3 + 1 = 11,500</text>
 </svg>
 
-Nothing is rounded anywhere. Everyone pays `base`, the `extra` leftover cents are handed out one each, and the sum is `base × people + extra`, which is the total by definition.
+Nothing is rounded anywhere. Everyone pays `base`, and the `extra` leftover cents are handed out one each. The sum is `base × people + extra`, which is the total by definition.
 
 ### Why the remainder is always less than the divisor
 
-Could `extra` ever equal `people`, so that someone would need *two* extra cents? It can't. The remainder is what's left after everyone has received as much as possible: dealing continues while at least `people` cards remain, because that's enough for one more full round. It stops only when fewer than `people` are left.
+Could `extra` ever equal `people`, so that someone would need *two* extra cents? It can't. The remainder is what's left after everyone has received as much as possible. Dealing continues while at least `people` cards remain, because that's enough for one more full round. It stops only when fewer than `people` are left.
 
 Watch the remainder as the total grows, split among 4 people:
 
@@ -190,7 +202,9 @@ Watch the remainder as the total grows, split among 4 people:
 
 The remainder never reaches 4. At the moment it would, `base` steps up from 2 to 3 and the remainder starts again at 0. It cycles through 0, 1, 2, 3, which is 0 to `people - 1`. So there are always enough people to take one leftover cent each.
 
-That holds for a non-negative total. For a negative one, `%` takes the sign of the left operand <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.17.3 Remainder Operator %">[2]</abbr></a>, so the remainder runs from `-(people - 1)` to 0: `-11 % 4` is `-3`. A bill is never negative, but a refund split would be; Chapter 5 deals with it.
+That holds for a non-negative total. For a negative one, `%` takes the sign of the left operand <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.17.3 Remainder Operator %">[2]</abbr></a>. So the remainder runs from `-(people - 1)` to 0: `-11 % 4` is `-3`.
+
+A bill is never negative, but a refund split would be. Chapter 5 deals with it.
 
 ---
 
@@ -198,7 +212,7 @@ That holds for a non-negative total. For a negative one, `%` takes the sign of t
 
 ### The first *k* people
 
-The first `extra` people pay `base + 1`, and everyone else pays `base`. If the loop numbers people from 1, then "the first `extra` people" are persons 1, 2, …, `extra`: every person with `person <= extra`. Those are exactly `extra` numbers, so exactly `extra` people pay one more cent.
+The first `extra` people pay `base + 1`, and everyone else pays `base`. If the loop numbers people from 1, then "the first `extra` people" are persons 1, 2, …, `extra`. That's every person with `person <= extra`. Those are exactly `extra` numbers, so exactly `extra` people pay one more cent.
 
 Two traces make it concrete. First, the restaurant: 11,500 cents among 3, so `base = 3833` and `extra = 1`.
 
@@ -219,9 +233,9 @@ Then a case with more leftovers: 11 cents among 4, so `base = 2` and `extra = 3`
 
 When `extra` is 0, as with 11,000 cents among 4, `person <= 0` is never true for a person numbered from 1, so everyone pays `base`.
 
-The `<=` depends on counting from 1. A loop that counts from 0 numbers the first `extra` people `0` to `extra - 1`, so the condition becomes `person < extra`; that's the form [the floating-point and money deep dive](/synapse/programming-languages/java/deep-dives/floating-point-and-money) used. Mixing the two, a 0-based loop with `<=`, gives one person too many an extra cent.
+The `<=` depends on counting from 1. A loop that counts from 0 numbers the first `extra` people `0` to `extra - 1`, so the condition becomes `person < extra`. That's the form [the floating-point and money deep dive](/synapse/programming-languages/java/deep-dives/floating-point-and-money) used. If you mix the two, and use `<=` in a loop that starts at 0, one person too many pays an extra cent.
 
-Who pays the extra cent is a **business rule**, not arithmetic. "The first people" is one choice; payment systems also give it to the last person, or to whoever owns the bill. The arithmetic only guarantees that the sum is right.
+Who pays the extra cent is a **business rule**, not arithmetic. "The first people" is one choice. Payment systems also give it to the last person, or to whoever owns the bill. The arithmetic guarantees only that the sum is right.
 
 ### The working version, with a check line
 
@@ -291,15 +305,20 @@ tip $0.00, total $0.11, 4 people
 refused: long overflow
 ```
 
-**Why re-add `sum` at all,** when you could just print `total`? Because the point of the check line is **proof**. Re-adding the shares and comparing them with the total makes the output show that the split is exact, instead of asking the reader to trust it. If someone later breaks the `if`, the check line prints `!= total` straight away. (`sum` can't actually overflow, since it never exceeds `total`; the `addExact` is a defensive habit.)
+**Why re-add `sum` at all,** when you could print `total`? Because the point of the check line is **proof**. The program re-adds the shares and compares them with the total. So the output shows that the split is exact, instead of asking the reader to trust it. If someone later breaks the `if`, the check line prints `!= total` straight away.
 
-The last call shows the other rule of money code: overflow is an error, never a wrap. A bill near `Long.MAX_VALUE / 10` makes the tip's multiply too big for a `long`, and `multiplyExact` refuses instead of producing a negative tip.
+(`sum` can't overflow here, since it never exceeds `total`. The `addExact` is a defensive habit.)
+
+The last call shows the other rule of money code: overflow is an error, never a wrap. A bill near `Long.MAX_VALUE / 10` makes the tip's multiply too big for a `long`. `multiplyExact` refuses, instead of producing a negative tip.
 
 ---
 
 ## Chapter 4: The Last *k*: a Payment Plan
 
-A shop sells items on a payment plan. The rules are the bill split's, with two changes: a `months` value below 1 must print `months must be at least 1` instead of dividing, and when the total doesn't divide evenly, the **last** months each pay one extra cent.
+A shop sells items on a payment plan. The rules are the same as for the bill split, with two changes:
+
+- A `months` value below 1 must print `months must be at least 1` instead of dividing.
+- When the total doesn't divide evenly, the **last** months each pay one extra cent.
 
 ### A first attempt
 
@@ -358,7 +377,7 @@ months must be at least 1
 violation: the loop bound is extra, so most months are never printed
 ```
 
-The guard works, and the fee is right: `$34.34` is `base + 1`, so the total was 20,600 cents, exactly 20,000 + 600. And the check line earns its place immediately: both plans print `!= total`, so the program reports its own bug. The first plan had `base = 3433` and `extra = 2`:
+The guard works, and the fee is right: `$34.34` is `base + 1`, so the total was 20,600 cents, exactly 20,000 + 600. And the check line earns its place immediately. Both plans print `!= total`, so the program reports its own bug. The first plan had `base = 3433` and `extra = 2`:
 
 | `month` | loop test `month <= extra` | `if` test `month <= extra` | `share` |
 | --- | --- | --- | --- |
@@ -369,19 +388,19 @@ The guard works, and the fee is right: `$34.34` is `base + 1`, so the total was 
 Two separate things went wrong:
 
 1. **The loop runs only `extra` times, not once per month.** Its test compares `month` with `extra` instead of `months`. That's why there are 2 lines instead of 6, and 3 instead of 4.
-2. **Even with every month printed, the wrong months would pay extra.** `month <= extra` picks months 1 and 2, the *first* ones, and the task asks for the *last* ones.
+2. **Even with every month printed, the wrong months would pay extra.** `month <= extra` picks months 1 and 2, the *first* ones, but the task asks for the *last* ones.
 
-The two bugs share a root: one variable was doing two jobs. Keep them apart. **The loop counts the months; the `if` picks the months that pay extra.**
+The two bugs share a root: one variable was doing two jobs. Keep them apart. **The loop counts the months, and the `if` picks the months that pay extra.**
 
-It's also worth asking what would have caught this sooner. A full prediction written down *before* running, "six lines, the last two at $34.34", makes a two-line output look wrong at a glance. Without a written prediction, almost any output looks plausible.
+What would have caught this sooner? A full prediction, written down *before* running: "six lines, the last two at $34.34". It makes a two-line output look wrong at a glance. Without a written prediction, almost any output looks plausible.
 
 ### Seats in a cinema row
 
-Picking "the last *k*" out of a numbered row is a counting question, not a money question. Picture a cinema row with seats 1 to 6, where the last 2 are reserved. They're seats 5 and 6, not 1 and 2. To find the first reserved seat, count the free ones: 6 − 2 = 4 seats are free, so the reserved block starts right after them, at seat 4 + 1 = 5.
+Picking "the last *k*" out of a numbered row is a counting question, not a money question. Picture a cinema row with seats 1 to 6, where the last 2 are reserved. They're seats 5 and 6, not 1 and 2. To find the first reserved seat, count the free ones. 6 − 2 = 4 seats are free, so the reserved block starts right after them, at seat 4 + 1 = 5.
 
-In general, the last *k* of positions 1 to *n* are *n* − *k* + 1, …, *n*. That's exactly *k* numbers, so the test is `position >= n - k + 1`, or equivalently `position > n - k`.
+In general, the last *k* of positions 1 to *n* are *n* − *k* + 1, …, *n*. That's exactly *k* numbers. So the test is `position >= n - k + 1`, or equivalently `position > n - k`.
 
-Count from 0 instead, and every position moves down by one, and so does the start of the block. The last *k* of positions 0 to *n* − 1 start at *n* − *k*:
+If you count from 0 instead, every position moves down by one, and so does the start of the block. The last *k* of positions 0 to *n* − 1 start at *n* − *k*:
 
 <svg width="100%" style="max-width:100%;height:auto" viewBox="0 0 680 220" xmlns="http://www.w3.org/2000/svg" role="img" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
 <title>The last k of n positions, counting from 1 and from 0</title>
@@ -419,7 +438,7 @@ Count from 0 instead, and every position moves down by one, and so does the star
 <text x="436" y="178" font-size="12" fill="#5F5E5A" font-family="ui-monospace, Menlo, Consolas, monospace">month &gt;= months - extra</text>
 </svg>
 
-The highlighted block is the same two seats in both rows; only the labels moved. Counting from 0 drops the `+ 1`, just as the loop test changes from `<=` to `<`: the familiar pair `for (i = 1; i <= n; i++)` and `for (i = 0; i < n; i++)`.
+The highlighted block is the same two seats in both rows. Only the labels moved. Counting from 0 drops the `+ 1`, in the same way that the loop test changes from `<=` to `<`. You know that pair already: `for (i = 1; i <= n; i++)` and `for (i = 0; i < n; i++)`.
 
 Applied to the payment plan, *n* is `months` and *k* is `extra`:
 
@@ -447,7 +466,7 @@ flowchart TD
     L -- "no, all done" --> K["print the check: sum == total?"]
 ```
 
-The guard comes first, so nothing below it can ever divide by zero; and the loop's question ("next month?") is separate from the `if`'s question ("does this one pay extra?").
+The guard comes first, so nothing below it can ever divide by zero. The loop's question ("next month?") is separate from the `if`'s question ("does this one pay extra?").
 
 ```java run
 import static java.lang.IO.println;
@@ -539,11 +558,11 @@ Exactly two positions, the last two of 0 to 4.
 
 ## Chapter 5: Negative Amounts and Banker's Rounding
 
-Everything so far assumed non-negative amounts and half-up rounding. Refunds break the first assumption, and accounting rules often break the second.
+Everything so far assumed amounts that aren't negative, and half-up rounding. Refunds break the first assumption, and accounting rules often break the second.
 
 ### Formatting and rounding break on negatives
 
-`/` and `%` both truncate toward zero, and the remainder takes the sign of the left operand <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.17.3 Remainder Operator %">[2]</abbr></a>. The `dollars` helper and the half-up trick were both written for amounts of zero or more:
+`/` truncates toward zero, and the remainder takes the sign of the left operand <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.17.3 Remainder Operator %">[2]</abbr></a>. But the `dollars` helper and the half-up trick were both written for amounts of zero or more:
 
 ```java run
 import static java.lang.IO.println;
@@ -588,8 +607,8 @@ true value in cents:          -1575.75
 Math.floorDiv(raw + 50, 100): -1576
 ```
 
-- **Formatting:** `-105 / 100` is `-1` and `-105 % 100` is `-5`, and `%02d` prints `-5` as `-5`. For `-5`, the dollar part is `0`, which has no sign to print. The fix is to print the sign yourself and format the absolute value. `Math.absExact` throws for `Long.MIN_VALUE` instead of returning it unchanged, as `Math.abs` would, because that value has no positive partner in a `long` <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Math.html" target="_blank" rel="noopener noreferrer"><abbr title="java.lang.Math, Java SE 25 API: multiplyExact, addExact, divideExact, floorDiv, absExact, round">[3]</abbr></a>.
-- **Rounding:** the true value is −1,575.75 cents, which rounds to −1,576. The half-up trick adds 50 and divides, and `/` truncates −1,525.75 toward zero, to −1,575. `Math.floorDiv` rounds down, toward minus infinity, so it lands on the correct −1,576.
+- **Formatting:** `-105 / 100` is `-1` and `-105 % 100` is `-5`, and `%02d` prints `-5` as `-5`. For an amount of `-5`, the dollar part is `0`, which has no sign to print. The fix is to print the sign yourself and format the absolute value. `Math.absExact` throws for `Long.MIN_VALUE`, because that value has no positive partner in a `long` <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Math.html" target="_blank" rel="noopener noreferrer"><abbr title="java.lang.Math, Java SE 25 API: multiplyExact, addExact, divideExact, floorDiv, absExact, round">[3]</abbr></a>. `Math.abs` would return it unchanged.
+- **Rounding:** the true value is −1,575.75 cents, which rounds to −1,576. The half-up trick adds 50 and divides, and `/` truncates −1,575.25 toward zero, to −1,575. `Math.floorDiv` rounds down, toward minus infinity, so it lands on the correct −1,576.
 
 ### What "half up" means for a negative number
 
@@ -631,7 +650,7 @@ value  HALF_UP  HALF_DOWN  HALF_EVEN  Math.round
  -2.5       -3         -2         -2          -2
 ```
 
-Only exact halves differ. `HALF_EVEN`, banker's rounding, sends 2.5 down and 3.5 up: always to the even neighbour, so that over many payments the ties cancel out. [The floating-point and money deep dive](/synapse/programming-languages/java/deep-dives/floating-point-and-money) shows why banks want that.
+Only exact halves differ. `HALF_EVEN`, banker's rounding, sends 2.5 down and 3.5 up, always to the even neighbour. Over many payments, the ties cancel out. [The floating-point and money deep dive](/synapse/programming-languages/java/deep-dives/floating-point-and-money) shows why banks want that.
 
 For negative amounts in `long` arithmetic, pick the rule first, then the tool:
 
@@ -640,7 +659,7 @@ For negative amounts in `long` arithmetic, pick the rule first, then the tool:
 
 ### Banker's rounding with `long`s
 
-`HALF_EVEN` needs both halves of the division again. For a non-negative `a` and a positive `b`, take `q = a / b` and `r = a % b`. The value `a / b` sits `r / b` of the way from `q` to `q + 1`, so compare the distance below, `r`, with the distance above, `b - r`:
+`HALF_EVEN` needs both halves of the division again. For a non-negative `a` and a positive `b`, take `q = a / b` and `r = a % b`. The value `a / b` sits `r / b` of the way from `q` to `q + 1`. So compare the distance below, `r`, with the distance above, `b - r`:
 
 ```java run
 import java.math.BigDecimal;
@@ -688,7 +707,9 @@ class Main {
 9 / 2 -> 4   BigDecimal HALF_EVEN: 4
 ```
 
-Comparing `r` with `b - r` is the same test as comparing `2 × r` with `b`, but it can't overflow: `2 × r` would wrap once `r` passed half of `Long.MAX_VALUE`, and `b - r` never leaves the range. The driver checks every answer against `BigDecimal`, which is how you'd test a hand-written rounding rule in real code: against a reference you already trust.
+Comparing `r` with `b - r` is the same test as comparing `2 × r` with `b`, but it can't overflow. `2 × r` would wrap once `r` passed half of `Long.MAX_VALUE`, while `b - r` never leaves the range.
+
+The driver checks every answer against `BigDecimal`. Test a hand-written rounding rule in real code the same way: against a reference you already trust.
 
 ---
 
@@ -696,12 +717,14 @@ Comparing `r` with `b - r` is the same test as comparing `2 × r` with `b`, but 
 
 ### What production code does
 
-Hand-written `long` tricks are exactly right for one rounding step on non-negative amounts. Once negatives, banker's rounding or several rounding steps pile up, they become a source of bugs of their own. Production money code usually does the calculation in `BigDecimal` with an explicit `RoundingMode`, and **stores** the result as whole minor units in a `long` <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/math/BigDecimal.html" target="_blank" rel="noopener noreferrer"><abbr title="java.math.BigDecimal, Java SE 25 API">[5]</abbr></a>. The split itself, base plus leftover cents dealt one at a time, stays integer arithmetic either way, because no rounding mode can make three equal shares of an amount that isn't divisible by three.
+Hand-written `long` tricks are exactly right for one rounding step on non-negative amounts. Once negatives, banker's rounding or several rounding steps pile up, they become a source of bugs of their own. So production money code usually does the calculation in `BigDecimal` with an explicit `RoundingMode`, and **stores** the result as whole minor units in a `long` <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/math/BigDecimal.html" target="_blank" rel="noopener noreferrer"><abbr title="java.math.BigDecimal, Java SE 25 API">[5]</abbr></a>.
 
-Before shipping a split like the ones above, ask what happens at the edges:
+The split itself, base plus leftover cents dealt one at a time, stays integer arithmetic either way. No rounding mode can make three equal shares of an amount that isn't divisible by three.
+
+Before you ship a split like the ones above, ask what happens at the edges:
 
 - **Nobody at the table.** With `people == 0`, `total / people` throws `ArithmeticException: / by zero`. Guard the input before any division, as the payment plan does.
-- **A negative number of people.** The loop never runs, `sum` stays 0, and the check line prints `!= total`: wrong, but caught, which is the check line's whole job.
+- **A negative number of people.** The loop never runs, `sum` stays 0, and the check line prints `!= total`. That's wrong, but it's caught, which is the check line's whole job.
 - **Negative totals.** A refund split needs Chapter 5: the remainder can be negative, and the formatting must handle the sign.
 
 ### Common traps
@@ -709,7 +732,7 @@ Before shipping a split like the ones above, ask what happens at the edges:
 | Trap | What happens | The habit that avoids it |
 | --- | --- | --- |
 | Dividing before multiplying | the fraction is lost early (1,997 cents in the payroll) | Multiply first, divide last |
-| Multiplying first with no overflow check | a big enough intermediate wraps to a negative number | Use `Math.multiplyExact` and `Math.addExact` for money |
+| Multiplying first with no overflow check | a big enough intermediate wraps to a wrong number, often a negative one | Use `Math.multiplyExact` and `Math.addExact` for money |
 | Giving everyone `total / n` | the remainder disappears and the shares come up short | Pair `/` with `%`, and deal the remainder out one cent at a time |
 | Expecting `Math.divideExact` to keep the remainder | it truncates exactly like `/` | Read "exact" as "no overflow"; take the remainder with `%` |
 | Using the "how many get extra" number as the loop bound | the loop runs `extra` times instead of once per position | The loop counts all *n*; the `if` picks the *k* |
@@ -749,7 +772,7 @@ Why can the remainder `total % n` never equal `n`, for a non-negative total?
 <details>
 <summary>Show the answer</summary>
 
-The remainder is what's left after as many full rounds as possible. If `n` cents were left, there'd be enough for one more round: `base` would go up by 1 and the remainder would drop to 0. So the remainder is always between 0 and `n - 1`, and nobody ever needs more than one extra cent.
+The remainder is what's left after as many full rounds as possible. If `n` cents were left, there would be enough for one more round: `base` would go up by 1 and the remainder would drop to 0. So the remainder is always between 0 and `n - 1`, and nobody ever needs more than one extra cent.
 
 </details>
 
@@ -758,7 +781,7 @@ The payroll divided total minutes by 60 before multiplying by the rate. Why did 
 <details>
 <summary>Show the answer</summary>
 
-`1487 / 60` truncates to 24 whole hours, so the leftover 47 minutes were thrown away before the multiply. Multiply first, `totalMinutes * rateCents / 60`, so the fraction survives until the last step; to round instead of truncate, add half the divisor before dividing.
+`1487 / 60` truncates to 24 whole hours, so the leftover 47 minutes were thrown away before the multiply. Multiply first, `totalMinutes * rateCents / 60`, so the fraction survives until the last step. To round instead of truncate, add half the divisor before you divide.
 
 </details>
 
@@ -767,7 +790,7 @@ Why does the bill split re-add the shares into `sum` instead of just printing `t
 <details>
 <summary>Show the answer</summary>
 
-So the output proves the split. If the shares were wrong, `sum` would differ from `total` and the check line would say `!= total`, which is exactly how the first payment-plan attempt reported its own bug.
+So that the output proves the split. If the shares were wrong, `sum` would differ from `total`, and the check line would say `!= total`. That's exactly how the first payment-plan attempt reported its own bug.
 
 </details>
 
@@ -794,9 +817,12 @@ The two tests mean the same thing, but `2 * r` can overflow when `r` is more tha
 
 <div style="border-left:4px solid #6d28d9;background:rgba(109,40,217,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-🧪 **Predict, then check.** Write down the full output before you run each one. Add `BillSplit.split(10_001, 0, 4);` to the bill-split driver: who pays what, and what does the check line say? Then add `Installments.plan(1_000, 0, 3);` to the payment plan: which month pays the extra cent?
+🧪 **Predict, then check.** Write down the full output before you run each one:
 
-Then change the bill split so the **last** people pay the extra cents, using the cinema-row rule, and predict the restaurant's three shares again.
+1. Add `BillSplit.split(10_001, 0, 4);` to the bill-split driver. Who pays what, and what does the check line say?
+2. Add `Installments.plan(1_000, 0, 3);` to the payment plan. Which month pays the extra cent?
+
+Then change the bill split so the **last** people pay the extra cents, using the cinema-row rule. Predict the restaurant's three shares again.
 
 </div>
 
@@ -805,7 +831,9 @@ Then change the bill split so the **last** people pay the extra cents, using the
 
 **1. `BillSplit.split(10_001, 0, 4)`**
 
-Person 1 pays $25.01, and persons 2 to 4 pay $25.00. The check line says `$100.01 = total`. A 0% tip is `(0 + 50) / 100 = 0` cents, so the total stays 10,001 cents. That gives `base = 10_001 / 4 = 2500` and `extra = 10_001 % 4 = 1`, so only person 1 pays the extra cent. The driver below runs only the new call:
+Person 1 pays $25.01, and persons 2 to 4 pay $25.00. The check line says `$100.01 = total`. A 0% tip is `(0 + 50) / 100 = 0` cents, so the total stays 10,001 cents.
+
+That gives `base = 10_001 / 4 = 2500` and `extra = 10_001 % 4 = 1`, so only person 1 pays the extra cent. The driver below runs only the new call:
 
 ```java run
 import static java.lang.IO.println;
