@@ -6,26 +6,26 @@ prereqs: []
 
 # Sealed Classes & Pattern Matching — A Closed Set of Cases
 
-[Enums & Records](/synapse/programming-languages/java/core-libraries/enums-and-records) introduced `sealed` (a closed set of subtypes) and `record` (a data carrier). This lesson is where they finally pay off:
+[Enums & Records](/synapse/programming-languages/java/core-libraries/enums-and-records) introduced `sealed` (a closed set of subtypes) and `record` (a class that carries data). In this lesson, you see what they can do together:
 
-- **Pattern matching** tests a value's type *and* binds it to a variable, all in one move. `o instanceof Circle c` replaces the test-then-cast you wrote for [`equals`](/synapse/programming-languages/java/core-libraries/equals-and-hashcode) and in [Inheritance & Polymorphism](/synapse/programming-languages/java/robust-oop/inheritance-and-polymorphism).
-- **Switch pattern matching** (JDK 21) extends the [`switch`](/synapse/programming-languages/java/control-flow/conditionals) so it can dispatch on type. **Record patterns** let you deconstruct a record's components inline.
-- Here's the keystone: over a **sealed** hierarchy, the compiler knows every possible subtype. So a `switch` that covers them all needs **no `default`**. Add a subtype the `switch` doesn't handle, and you get a compile error, not a silent fall-through.
+- **Pattern matching** tests a value's type *and* binds it to a variable, in one step. `o instanceof Circle c` replaces the test-then-cast that you wrote for [`equals`](/synapse/programming-languages/java/core-libraries/equals-and-hashcode) and in [Inheritance & Polymorphism](/synapse/programming-languages/java/robust-oop/inheritance-and-polymorphism).
+- **Switch pattern matching** (JDK 21) extends the [`switch`](/synapse/programming-languages/java/control-flow/conditionals), so that it can choose a case by type. With **record patterns**, you can take a record apart into its components right in the `case`.
+- Over a **sealed** hierarchy, the compiler knows every possible subtype. So a `switch` that covers them all needs **no `default`**. If you add a subtype that the `switch` doesn't handle, you get a compile error, not a silent mistake.
 
-That combination — `sealed` + `record` + pattern `switch` — is Java's answer to data-oriented programming.
+Together, `sealed`, `record` and pattern `switch` are Java's answer to data-oriented programming: you model the data as plain types, and keep the operations separate.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
 💡 **The core idea.**
 
-- **Pattern matching** tests a type and binds it in one move — `o instanceof Circle c`.
-- **Switch pattern matching** dispatches on type; **record patterns** deconstruct components inline.
-- Over a **sealed** hierarchy, the `switch` is **exhaustive with no `default`** — a forgotten case is a compile error.
+- **Pattern matching** tests a type and binds it in one step: `o instanceof Circle c`.
+- **Switch pattern matching** chooses a case by type, and **record patterns** take components apart in the `case` itself.
+- Over a **sealed** hierarchy, the `switch` is **exhaustive with no `default`**. It covers every case, and if you forget one, you get a compile error.
 - Together, `sealed` + `record` + pattern `switch` make up Java's data-oriented design.
 
 </div>
 
-Every output below was produced by compiling and running the code on Java 25.
+Every output below came from compiling and running the code on Java 25.
 
 **You'll be able to:** rewrite a test-then-cast as an `instanceof` with a binding, and predict where the binding is in scope; write a pattern `switch` with a `when` guard and a `case null`, and predict which case runs; predict whether a `switch` over a sealed type compiles without a `default`, and name the error when a case is missing or dominated; deconstruct a nested record with record patterns, and replace the parts you don't need with `_`.
 
@@ -34,8 +34,8 @@ Every output below was produced by compiling and running the code on Java 25.
 📘 **How each section is built.** After a program's output and its **Analysis**, a section makes three moves:
 
 1. It explains what the compiler and the JVM *do*.
-2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
-3. 💡 **Key Point** gives the decision heuristic, now justified rather than asserted, plus its cost.
+2. **See it in action** shows a specific failure that you can run, often a real compiler error. That way, you see the trap for yourself.
+3. 💡 **Key Point** gives you a rule of thumb for your own decisions, now backed by reasons, plus what the rule costs.
 
 </div>
 
@@ -56,7 +56,7 @@ Every output below was produced by compiling and running the code on Java 25.
 
 ## 1. Pattern matching for `instanceof`
 
-A **type pattern** — `o instanceof Type var` — tests whether `o` is a `Type`, and if it is, binds it to `var`, already cast. It's been standard since Java 16 <a href="https://openjdk.org/jeps/394" target="_blank" rel="noopener noreferrer"><abbr title="JEP 394: Pattern Matching for instanceof (JDK 16)">[1]</abbr></a>. The binding is in scope wherever the test is known to be true, so test-and-cast becomes a single step.
+A **type pattern**, `o instanceof Type var`, tests whether `o` is a `Type`. If it is, Java binds it to `var`, already cast. It's been standard since Java 16 <a href="https://openjdk.org/jeps/394" target="_blank" rel="noopener noreferrer"><abbr title="JEP 394: Pattern Matching for instanceof (JDK 16)">[1]</abbr></a>. You can use the variable wherever Java knows that the test is true, so the test and the cast become a single step.
 
 ```java run
 import static java.lang.IO.println;
@@ -85,11 +85,13 @@ int doubled = 42
 unknown
 ```
 
-**Analysis.** `o instanceof String s` did three things at once: it checked the type, cast the value, and bound `s`. That's why the branch could call `s.length()` without an explicit `(String) o`. Likewise, `i` was a ready-to-use `Integer`. Compare that with the old style from [`equals`](/synapse/programming-languages/java/core-libraries/equals-and-hashcode): `if (!(o instanceof Point)) return false; Point p = (Point) o;` The pattern collapses the redundant cast away.
+**Analysis.** `o instanceof String s` did three things at once: it checked the type, cast the value, and bound `s`. That's why the branch could call `s.length()` without an explicit `(String) o`. In the same way, `i` was a ready-to-use `Integer`.
 
-The compiler introduces the binding variable only where the pattern is provably true <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 6.3.1">[5]</abbr></a>. The cast is implicit and guaranteed safe, so you can't get a `ClassCastException` from a mismatched manual cast.
+Compare that with the old style from [`equals`](/synapse/programming-languages/java/core-libraries/equals-and-hashcode): `if (!(o instanceof Point)) return false; Point p = (Point) o;` With the pattern, you no longer write the extra cast.
 
-"Provably true" also covers the code *after* a negated test that returns. So the early-exit style works too:
+The compiler lets you use the new variable only where the pattern is certain to match <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 6.3.1">[5]</abbr></a>. You don't write the cast, and it's always safe. So you can't get a `ClassCastException` from a cast that doesn't match the test.
+
+That includes the code *after* a negated test that returns. So the early-exit style works too:
 
 ```java run
 import static java.lang.IO.println;
@@ -114,11 +116,11 @@ public class Main {
 -1
 ```
 
-The `if` returns whenever `o` isn't a `String`. So on the line after it, `o` must be a `String`, and `s` is in scope there <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3.2.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 6.3.2.2">[10]</abbr></a>.
+The `if` returns whenever `o` isn't a `String`. So on the line after it, `o` must be a `String`, and you can use `s` there <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3.2.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 6.3.2.2">[10]</abbr></a>.
 
-**See it in action.** The redundancy this removes is real. The classic `instanceof` + cast names the type twice, and the two can drift apart. The pattern names the type once and binds the result, so there's no second cast to get wrong.
+**See it in action.** The old way has a real problem. `instanceof` plus a cast names the type twice, and one day somebody may change only one of the two. The pattern names the type once and binds the result, so there's no second cast to get wrong.
 
-**Watch out: a binding where the test may have failed.** With `||`, the right side runs only when the left side is `false` — which is exactly when `s` was never bound:
+**Watch out: a binding where the test may have failed.** With `||`, the right side runs only when the left side is `false`. That's exactly when `s` has no value:
 
 ```java run
 import static java.lang.IO.println;
@@ -149,8 +151,8 @@ With `&&`, the same code compiles, because the right side runs only when the tes
 
 💡 **Key Point.** Wherever you check a type and then use it, write `o instanceof Type var` instead of a separate test and cast.
 
-- The cost is close to nothing: it's strictly less code.
-- The payoff: no redundant cast, no chance of a mismatched one, and a binding scoped exactly to where it's valid. It's also the building block for the switch patterns coming up next.
+- The cost is almost nothing, because it's less code.
+- The payoff is that there's no extra cast, and so none that can be wrong. You can use the variable exactly where it's valid. The switch patterns in the next section build on this.
 
 </div>
 
@@ -158,7 +160,7 @@ With `&&`, the same code compiles, because the right side runs only when the tes
 
 ## 2. Switch pattern matching
 
-Since JDK 21, a `switch` can match on **type patterns** <a href="https://openjdk.org/jeps/441" target="_blank" rel="noopener noreferrer"><abbr title="JEP 441: Pattern Matching for switch (JDK 21)">[3]</abbr></a>: each `case Type var ->` handles values of that type and binds the variable. This turns a chain of `instanceof`/`else if` into a clean multi-way dispatch.
+Since JDK 21, a `switch` can match on **type patterns** <a href="https://openjdk.org/jeps/441" target="_blank" rel="noopener noreferrer"><abbr title="JEP 441: Pattern Matching for switch (JDK 21)">[3]</abbr></a>. Each `case Type var ->` handles values of that type, and binds the variable. So a chain of `instanceof`/`else if` becomes one flat list of cases.
 
 ```java run
 import static java.lang.IO.println;
@@ -186,11 +188,15 @@ int: 42
 other
 ```
 
-**Analysis.** The `switch` matched each value against the type patterns: a `String` took the first case (binding `s`), an `Integer` took the second, and the `Double` fell through to `default`. This is the [arrow `switch` expression](/synapse/programming-languages/java/control-flow/conditionals), generalized from constants to *types*. Each case both tests the type and binds a usable variable, and the whole thing produces a value.
+**Analysis.** The `switch` matched each value against the type patterns. A `String` took the first case (and bound `s`), an `Integer` took the second, and the `Double` went to `default`.
 
-The `switch` evaluates the selector once, then tries each `case` pattern from top to bottom, running the first one that matches and binding its variable. A pattern `switch` must be **exhaustive**: some case has to match every possible value <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.11.1.1">[7]</abbr></a>. That's true for a `switch` *statement* with patterns too, not only for an expression. With `Object` as the selector type, there are unboundedly many possible types, so you need a `default`.
+This is the [arrow `switch` expression](/synapse/programming-languages/java/control-flow/conditionals), extended from constants to *types*. Each case tests the type and gives you a variable to use, and the whole `switch` produces a value.
 
-Two more tools let you refine the cases <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.11.1">[6]</abbr></a>:
+The `switch` evaluates the selector (the value in the parentheses) once. Then it tries each `case` pattern from top to bottom, runs the first one that matches, and binds its variable.
+
+A pattern `switch` must be **exhaustive**, which means that some case has to match every possible value <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.11.1.1">[7]</abbr></a>. That's true for a `switch` *statement* with patterns too, not only for an expression. If the selector's type is `Object`, there's no limit to the possible types, so you need a `default`.
+
+You can refine the cases with two more tools <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.11.1">[6]</abbr></a>:
 
 - A **guard**, `when condition`, adds a test after the type matches.
 - `case null` handles a `null` selector, which otherwise matches no case.
@@ -233,9 +239,9 @@ nothing
 other: 2.5
 ```
 
-**Analysis.** `"hi"` matched `String s` three times, but the first two guards were `false`, so it reached the unguarded `case String s`. `null` went to `case null`. And `2.5` is a `Double`, which no case names, so it fell through to `default`.
+**Analysis.** `"hi"` is a `String`, so all three `String` patterns fit it. But the first two guards were `false`, so it reached the `case String s` with no guard. `null` went to `case null`. And `2.5` is a `Double`, which no case names, so it went to `default`.
 
-**See it in action.** This replaces the verbose `if (o instanceof A a) … else if (o instanceof B b) …` ladder with a flat, value-producing form. The `default` is required *only* because the selector type (`Object`) is open. Close the type set with `sealed`, and the next section removes even that.
+**See it in action.** This replaces the long `if (o instanceof A a) … else if (o instanceof B b) …` chain with a flat form that produces a value. You need the `default` *only* because the selector's type (`Object`) is open. If you close the set of types with `sealed`, you don't need even that, as the next section shows.
 
 **Watch out: a `null` selector without `case null`.** `default` doesn't match `null`. Without a `case null`, a `null` selector throws a `NullPointerException` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.11.3">[8]</abbr></a>:
 
@@ -265,7 +271,7 @@ Exception in thread "main" java.lang.NullPointerException
 
 To fix it, add `case null ->`, or check for `null` before the `switch`.
 
-**Watch out: a general case before a specific one.** Cases are tried in order. Put `case CharSequence cs` first, and it takes every `String`, so a later `case String s` could never run. javac calls that later case **dominated**, and rejects it <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.11.1">[6]</abbr></a>:
+**Watch out: a general case before a specific one.** Java tries the cases in order. If you put `case CharSequence cs` first, it takes every `String`. A later `case String s` could never run. javac calls the later case **dominated**, and rejects it <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.11.1">[6]</abbr></a>:
 
 ```java run
 import static java.lang.IO.println;
@@ -292,14 +298,14 @@ Main.java:7: error: this case label is dominated by a preceding case label
 1 error
 ```
 
-The fix is to put `case String s` first. Note that a *guarded* case doesn't dominate, which is why `classify` could list `case String s when …` before `case String s`.
+The fix is to put `case String s` first. A case with a *guard* like the ones above doesn't dominate, because the guard can be `false`. That's why `classify` could list `case String s when …` before `case String s`.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Whenever you'd otherwise write an `instanceof` chain to dispatch on a value's type, use a pattern `switch`. It's flatter, it binds each case, and it yields a value.
+💡 **Key Point.** When you would write an `instanceof` chain to choose code by a value's type, use a pattern `switch` instead. It's flatter, it binds a variable for each case, and it produces a value.
 
-- The cost: a `default` for open types, a `case null` when `null` can arrive, and care with ordering (specific before general).
-- The payoff: readable type-based dispatch, which becomes exhaustive and `default`-free over a sealed hierarchy.
+- The cost is a `default` for open types, a `case null` when `null` can arrive, and care with the order (specific before general).
+- The payoff is readable code that chooses by type. Over a sealed hierarchy, it's also exhaustive without a `default`.
 
 </div>
 
@@ -307,7 +313,7 @@ The fix is to put `case String s` first. Note that a *guarded* case doesn't domi
 
 ## 3. Exhaustiveness over a sealed hierarchy
 
-When the selector is a [`sealed`](/synapse/programming-languages/java/core-libraries/enums-and-records) type, the compiler knows *every* permitted subtype. So a `switch` that covers them all is **exhaustive with no `default`** — and if it misses one, you get a compile error.
+When the selector is a [`sealed`](/synapse/programming-languages/java/core-libraries/enums-and-records) type, the compiler knows *every* permitted subtype. So a `switch` that covers them all is **exhaustive with no `default`**. If it misses one, you get a compile error.
 
 ```java run
 sealed interface Shape permits Circle, Square {}
@@ -343,11 +349,11 @@ classDiagram
   Shape <|.. Square
 ```
 
-**Analysis.** `Shape` permits exactly `Circle` and `Square`, so a `switch` that handles both is *complete*. No `default` was needed, and the compiler accepted it. Each case bound the matched shape and computed its area. This is the payoff of the whole design: the type system guarantees that the `switch` covers every case.
+**Analysis.** `Shape` permits exactly `Circle` and `Square`, so a `switch` that handles both is *complete*. It needed no `default`, and the compiler accepted it. Each case bound the matching shape and computed its area. This is what the whole design is for: the type system guarantees that the `switch` covers every case.
 
-Because `sealed` closes the subtype set <a href="https://openjdk.org/jeps/409" target="_blank" rel="noopener noreferrer"><abbr title="JEP 409: Sealed Classes (JDK 17)">[4]</abbr></a>, the compiler can verify that a `switch` handles every one of them <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.11.1.1">[7]</abbr></a>. Exhaustiveness is checked at compile time, so completeness is *proven*, not assumed.
+`sealed` closes the set of subtypes <a href="https://openjdk.org/jeps/409" target="_blank" rel="noopener noreferrer"><abbr title="JEP 409: Sealed Classes (JDK 17)">[4]</abbr></a>, so the compiler can check that a `switch` handles every one of them <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.11.1.1">[7]</abbr></a>. It does that at compile time, so you don't have to assume that the `switch` is complete. The compiler has proved it.
 
-**See it in action.** Leave out a permitted case, and it won't compile:
+**See it in action.** If you leave out a permitted case, the code won't compile:
 
 ```java run
 sealed interface Shape permits Circle, Square {}
@@ -370,14 +376,16 @@ Main.java:7: error: the switch expression does not cover all possible input valu
         return switch (s) {
 ```
 
-`Square` is missing, so the `switch` isn't exhaustive over `Shape`, and that's a compile error. Now here's the real win. Add a *third* permitted shape later, and *every* such `switch` stops compiling until you handle it. The compiler becomes your checklist of "places to update when the data model grows."
+`Square` is missing, so the `switch` isn't exhaustive over `Shape`, and that's a compile error.
+
+This helps you most later on. If you add a *third* permitted shape, *every* such `switch` stops compiling until you handle it. The compiler gives you a checklist of "places to update when the data model grows."
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Model a closed set of cases as a `sealed` hierarchy, and dispatch with a `default`-free `switch`, so exhaustiveness gets checked.
+💡 **Key Point.** Model a closed set of cases as a `sealed` hierarchy, and use a `switch` without a `default`, so that the compiler checks that it's exhaustive.
 
-- The cost: keeping the `permits` list and the switches in step — though the compiler enforces that for you.
-- The payoff: a new case can't silently slip through. A `default`, by contrast, would quietly swallow the new type at run time.
+- The cost is that you have to keep the `permits` list and the switches in step, though the compiler enforces that for you.
+- The payoff is that nobody can miss a new case. A `default` would quietly accept the new type at run time.
 
 </div>
 
@@ -385,7 +393,7 @@ Main.java:7: error: the switch expression does not cover all possible input valu
 
 ## 4. Record patterns
 
-When the cases are [records](/synapse/programming-languages/java/core-libraries/enums-and-records), a **record pattern** can deconstruct them <a href="https://openjdk.org/jeps/440" target="_blank" rel="noopener noreferrer"><abbr title="JEP 440: Record Patterns (JDK 21)">[2]</abbr></a>. `case Circle(double r) ->` matches a `Circle` *and* binds its component `r` directly, so you skip the accessor call.
+When the cases are [records](/synapse/programming-languages/java/core-libraries/enums-and-records), you can take them apart with a **record pattern** <a href="https://openjdk.org/jeps/440" target="_blank" rel="noopener noreferrer"><abbr title="JEP 440: Record Patterns (JDK 21)">[2]</abbr></a>. `case Circle(double r) ->` matches a `Circle` *and* binds its component to `r` directly, so you don't call the accessor yourself.
 
 ```java run
 sealed interface Shape permits Circle, Rect {}
@@ -412,9 +420,9 @@ public class Main {
 12.00
 ```
 
-**Analysis.** `case Circle(double r)` matched a `Circle` and bound its `radius` component to `r` in one step, with no `c.radius()` call. `Rect(double w, double h)` bound both components at once. The pattern mirrors the record's *shape*: you read its data by destructuring it, which is the inverse of constructing it.
+**Analysis.** `case Circle(double r)` matched a `Circle` and bound its `radius` component to `r` in one step, with no `c.radius()` call. `Rect(double w, double h)` bound both components at once. The pattern has the same *shape* as the record. You build a record from its parts, and the pattern gives you the parts back.
 
-A record pattern matches the record type, then gets each component by invoking its accessor method <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.30.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.30.2">[9]</abbr></a>. Record patterns can nest, and `var` lets the compiler infer a component's type. So a single case can match and destructure nested data, and a guard can test the parts:
+A record pattern matches the record type, and then gets each component by calling its accessor method <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.30.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.30.2">[9]</abbr></a>. You can put record patterns inside each other, and with `var`, the compiler works out the type of a component. So a single case can match nested data and take it apart, and a guard can test the parts:
 
 ```java run
 import static java.lang.IO.println;
@@ -447,9 +455,9 @@ line from (0, 0) to (3, 4)
 not a line
 ```
 
-**Analysis.** The first `Line` has `x1 == x2`, so the guarded case took it. The second one failed the guard and fell through to the unguarded `Line` case. Four coordinates were bound in a single `case`, with no accessor calls and no casts.
+**Analysis.** The first `Line` has `x1 == x2`, so the case with the guard took it. The second one failed the guard, and went on to the `Line` case without one. A single `case` bound four coordinates, with no accessor calls in our code and no casts.
 
-**Unnamed patterns and variables.** The vertical-line case binds `y1` and `y2`, then never reads them. Since JDK 22, you can write an underscore, `_`, for any pattern or variable that you have to declare but never use <a href="https://openjdk.org/jeps/456" target="_blank" rel="noopener noreferrer"><abbr title="JEP 456: Unnamed Variables &amp; Patterns (JDK 22)">[11]</abbr></a>:
+**Unnamed patterns and variables.** The vertical-line case binds `y1` and `y2`, and then never reads them. Since JDK 22, you can write an underscore, `_`, for a part that you have to declare but never use <a href="https://openjdk.org/jeps/456" target="_blank" rel="noopener noreferrer"><abbr title="JEP 456: Unnamed Variables &amp; Patterns (JDK 22)">[11]</abbr></a>. It works in patterns, and for local variables, `catch` parameters and lambda parameters, but not for fields or method parameters:
 
 ```java run
 import java.util.List;
@@ -497,22 +505,22 @@ not a number
 
 **Analysis.** `Point(var x1, _)` matched a `Point` with any `y`, without naming it. `case Line _` matched every other `Line` and bound nothing.
 
-Outside patterns, `_` stood in for a loop variable and a `catch` parameter that the code never reads. `_` isn't a name, so you can't read it back: `System.out.println(_)` gives `error: underscore not allowed here`. What you gain is a declaration that says "unused" and that the compiler holds you to.
+Outside patterns, `_` stood in for a loop variable and a `catch` parameter that the code never reads. `_` isn't a name, so you can't read it back: `System.out.println(_)` gives `error: underscore not allowed here`. The benefit is that your declaration says "unused", and the compiler makes sure that it stays that way.
 
-**See it in action.** This is the heart of data-oriented programming:
+**See it in action.** This is the center of data-oriented programming:
 
-- `sealed` defines the set of shapes data can take.
-- `record`s define each shape's fields.
-- A pattern `switch` consumes them by destructuring, exhaustively.
+- `sealed` defines the set of shapes that the data can have.
+- `record`s define the fields of each shape.
+- A pattern `switch` takes them apart, and covers every case.
 
-Here, the behavior lives *outside* the data (in the `switch`) — the opposite of the polymorphism you saw in [inheritance](/synapse/programming-languages/java/robust-oop/inheritance-and-polymorphism). It's a better fit when the operations vary more than the data does.
+Here, the behavior lives *outside* the data (in the `switch`). That's the opposite of the polymorphism that you saw in [inheritance](/synapse/programming-languages/java/robust-oop/inheritance-and-polymorphism). It's a better fit when the operations change more often than the data does.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Combine `sealed` + `record` + record-pattern `switch` to model and process closed sets of structured data: results, expressions, events, shapes.
+💡 **Key Point.** Combine `sealed` + `record` + record-pattern `switch` to model and process closed sets of structured data, such as results, expressions, events or shapes.
 
-- The cost: you have to choose this style over class polymorphism. Use polymorphism when *behavior* travels with each type and the subtypes are open. Use sealed types and patterns when the type set is *closed* and operations get added from outside.
-- The payoff: concise, exhaustive, destructuring code that the compiler keeps complete.
+- The cost is that you have to choose between this style and polymorphism with classes. Use polymorphism when each type carries its own *behavior*, and new subtypes can appear. Use sealed types and patterns when the set of types is *closed*, and you add operations from outside.
+- The payoff is short, exhaustive code that takes data apart, and that the compiler keeps complete.
 
 </div>
 
@@ -530,7 +538,7 @@ Here, the behavior lives *outside* the data (in the `switch`) — the opposite o
 | A case that an earlier unguarded case covers is dominated | Specific cases before general ones, or javac rejects the switch |
 | Over a `sealed` type, a covering `switch` needs no `default` | The compiler proves exhaustiveness; a missing case won't compile |
 | Record patterns deconstruct components, and nest | `case Line(Point(var x1, var y1), Point p2)` binds parts directly |
-| `_` declares a pattern or variable you never use (JDK 22) | `case Line(Point(var x, _), _)`; `catch (Exception _)`; `_` can't be read |
+| `_` stands for a pattern, or a local, `catch` or lambda variable, that you never use (JDK 22) | `case Line(Point(var x, _), _)`; `catch (Exception _)`; `_` can't be read |
 
 ## 6. Gotcha checklist
 
@@ -594,8 +602,8 @@ One check per objective. Answer before you open anything.
 🧪 **Predict, then check.**
 
 1. Rewrite the [Section 1](#1-pattern-matching-for-instanceof) `describe` as a pattern `switch`, and predict its three outputs.
-2. Take `sealed interface Json permits JNull, JNum, JStr {}`, with records `JNull()`, `JNum(double v)` and `JStr(String s)`. Predict whether a `switch` handling only `JNum` and `JStr` compiles, and the error if not.
-3. Predict the area printed by `area(new Rect(2, 5))` using the [Section 4](#4-record-patterns) record pattern, and explain why no `default` is needed.
+2. Take `sealed interface Json permits JNull, JNum, JStr {}`, with records `JNull()`, `JNum(double v)` and `JStr(String s)`. Predict whether a `switch` that handles only `JNum` and `JStr` compiles. If it doesn't, what's the error?
+3. Predict the area that `area(new Rect(2, 5))` prints with the [Section 4](#4-record-patterns) record pattern. Explain why it needs no `default`.
 
 </div>
 
@@ -635,7 +643,7 @@ unknown
 
 **2. A `Json` switch that skips `JNull`**
 
-It doesn't compile. `Json` permits `JNull`, so the compiler knows the `switch` leaves a value unhandled:
+It doesn't compile. `Json` permits `JNull`, so the compiler knows that the `switch` leaves a value unhandled:
 
 ```java run
 import static java.lang.IO.println;
@@ -667,11 +675,11 @@ Main.java:10: error: the switch expression does not cover all possible input val
 1 error
 ```
 
-Add `case JNull n -> "null";` and it compiles.
+If you add `case JNull n -> "null";`, it compiles.
 
 **3. `area(new Rect(2, 5))`**
 
-It prints `10.00`. No `default` is needed: `Shape` permits only `Circle` and `Rect`, and both have a case, so the compiler knows the `switch` is complete.
+It prints `10.00`. It needs no `default`, because `Shape` permits only `Circle` and `Rect`, and both have a case. So the compiler knows that the `switch` is complete.
 
 ```java run
 sealed interface Shape permits Circle, Rect {}

@@ -6,28 +6,29 @@ prereqs: []
 
 # Inheritance & Polymorphism — One Reference, Many Behaviors
 
-[Classes](/synapse/programming-languages/java/classes-and-objects/classes-and-objects) let you model one type of thing. **Inheritance** lets one class build on top of another:
+[Classes](/synapse/programming-languages/java/classes-and-objects/classes-and-objects) let you model one type of thing. **Inheritance** lets you build one class on top of another:
 
 - A **subclass** `extends` a **superclass**. It inherits the superclass's fields and methods, and adds its own.
-- It can **override** an inherited method — that is, redeclare it, so its own version replaces the parent's.
-- The real prize is **polymorphism**. When you call an overridden method through a *superclass* reference, Java runs the version that belongs to the object's *actual* runtime type.
+- It can **override** an inherited method. That means it declares the method again, and its own version replaces the parent's.
+- The biggest benefit is **polymorphism**. When you call an overridden method through a *superclass* reference, Java runs the version that belongs to the object's *actual* type at run time.
 
-Picture a loop over an `Animal[]` that holds a `Dog` and a `Cat`: each one speaks in its own voice. The mechanism behind this is called **dynamic dispatch**. It lets code written against a general type drive specialized behavior it has never even seen.
+Imagine a loop over an `Animal[]` that holds a `Dog` and a `Cat`: each one speaks in its own voice. The mechanism is called **dynamic dispatch**. With it, you can write code for a general type, and that code still runs specialized behavior that it has never seen.
 
-This lesson also shows you where dispatch stops. It stops at fields and `static` methods, at casts back to the specific type, and at `final`. It also covers the methods that *every* object inherits from `Object`.
+This lesson also shows you where dispatch stops: at fields and `static` methods, at casts back to the specific type, and at `final`. It ends with the methods that *every* object inherits from `Object`.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
 💡 **The core idea.**
 
-- A subclass `extends` a superclass, **inheriting** and **overriding** its members.
-- The prize is **polymorphism**: an overridden call through a superclass reference runs the version for the object's runtime type.
-- The mechanism is **dynamic dispatch** — general code drives specialized behavior.
-- It has limits: fields don't dispatch, `final` shuts it off, and every object inherits from `Object`.
+- A subclass `extends` a superclass. It **inherits** the superclass's members, and can **override** its methods.
+- The benefit is **polymorphism**: an overridden call through a superclass reference runs the version for the object's type at run time.
+- The mechanism is **dynamic dispatch**, which lets general code run specialized behavior.
+- It has limits: fields don't dispatch, and `final` turns it off.
+- Every object inherits from `Object`.
 
 </div>
 
-This lesson takes a deeper pass at [classes & objects](/synapse/programming-languages/java/classes-and-objects/classes-and-objects). Every output below was produced by compiling and running the code on Java 25.
+This lesson takes a deeper look at [classes & objects](/synapse/programming-languages/java/classes-and-objects/classes-and-objects). Every output below came from compiling and running the code on Java 25.
 
 **You'll be able to:** trace the order in which a subclass's constructors run, and fix a missing `super(...)` call; predict which version runs when you reach an overridden method, a hidden field or a `static` method through a superclass reference; predict whether a reference cast compiles, succeeds or throws `ClassCastException`, and guard it with `instanceof`; name the compiler error for a misspelled override, a narrowed access level, and an override of a `final` method; choose between inheritance and composition using the "is-a" test.
 
@@ -36,8 +37,8 @@ This lesson takes a deeper pass at [classes & objects](/synapse/programming-lang
 📘 **How each section is built.** After a program's output and its **Analysis**, a section makes three moves:
 
 1. It explains what the compiler and the JVM *do*.
-2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
-3. 💡 **Key Point** gives the decision heuristic, now justified rather than asserted, plus its cost.
+2. **See it in action** shows a specific failure that you can run, often a real compiler error. That way, you see the trap for yourself.
+3. 💡 **Key Point** gives you a rule of thumb for your own decisions, now backed by reasons, plus what the rule costs.
 
 </div>
 
@@ -59,7 +60,7 @@ This lesson takes a deeper pass at [classes & objects](/synapse/programming-lang
 
 ## 1. `extends`: inheriting and adding
 
-A subclass declares `extends Superclass`, and it automatically gets the superclass's fields and methods. Its constructor calls the superclass constructor with `super(...)`. On top of that, the subclass can add members of its own.
+A subclass declares `extends Superclass`, and it automatically gets the superclass's fields and methods. (`private` ones are different, as you'll see below.) Its constructor calls the superclass constructor with `super(...)`. The subclass can also add members of its own.
 
 ```java run
 import static java.lang.IO.println;
@@ -106,14 +107,14 @@ classDiagram
 
 - `Dog` inherited `name` and `describe()` from `Animal`, so `d.describe()` worked even though `Dog` never defines it.
 - `Dog` added its own `fetch()`.
-- `Dog`'s constructor called `super(name)` to run `Animal`'s constructor, which sets `name`.
+- The `Dog` constructor called `super(name)` to run the `Animal` constructor, which sets `name`.
 - The arrow in the diagram (`<|--`) reads "Dog *is an* Animal."
 
-The superclass part of the object is set up before the subclass part. Before JDK 25, the language enforced this by making `super(...)` the first statement in the constructor. Since JDK 25, statements may come before `super(...)`, as long as they don't use the object that's being built <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.8.7">[3]</abbr></a> <a href="https://openjdk.org/jeps/513" target="_blank" rel="noopener noreferrer"><abbr title="JEP 513: Flexible Constructor Bodies (JDK 25)">[15]</abbr></a>. Later in this section, you'll see why that matters.
+Java sets up the superclass part of the object before the subclass part. Before JDK 25, the language enforced this: `super(...)` had to be the first statement in the constructor. Since JDK 25, you can put statements before `super(...)`, as long as they don't use the object that's being built <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.8.7">[3]</abbr></a> <a href="https://openjdk.org/jeps/513" target="_blank" rel="noopener noreferrer"><abbr title="JEP 513: Flexible Constructor Bodies (JDK 25)">[15]</abbr></a>. Later in this section, you'll see why that matters.
 
-`new Dog("Rex")` creates **one** object, with room for both the fields declared in `Animal` and those declared in `Dog` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 12.5">[17]</abbr></a>. Construction runs top-down: the `Animal` constructor initializes the inherited fields first, and then the `Dog` constructor finishes the job.
+`new Dog("Rex")` creates **one** object, with room for the fields declared in `Animal` and the ones declared in `Dog` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 12.5">[17]</abbr></a>. Java builds it from the top down. The `Animal` constructor initializes the inherited fields first, and then the `Dog` constructor finishes the job.
 
-What if you don't write `super(...)` at all? Then javac inserts `super();` — a call to the superclass's no-argument constructor — as the first statement <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.8.7">[3]</abbr></a>. You can see the order when each constructor prints something:
+What if you don't write `super(...)` at all? Then javac inserts `super();` as the first statement, which calls the superclass's constructor with no arguments <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.8.7">[3]</abbr></a>. You can see the order when each constructor prints something:
 
 ```java run
 import static java.lang.IO.println;
@@ -139,9 +140,9 @@ public class Main {
 2. Dog's constructor
 ```
 
-`Dog()` never mentions `Animal`, yet `Animal`'s constructor ran first, because the inserted `super();` called it.
+`Dog()` never mentions `Animal`, yet the `Animal` constructor ran first, because the inserted `super();` called it.
 
-**See it in action.** That inserted call only works if the superclass has a no-argument constructor. `Animal` below has only `Animal(String name)`, so the implicit `super();` has nothing to call:
+**See it in action.** That inserted call works only if the superclass has a no-argument constructor. `Animal` below has only `Animal(String name)`, so the inserted `super();` has nothing to call:
 
 ```java run
 import static java.lang.IO.println;
@@ -172,9 +173,9 @@ Main.java:9: error: constructor Animal in class Animal cannot be applied to give
   reason: actual and formal argument lists differ in length
 ```
 
-The caret points at `Dog`'s body, which is where the invisible `super();` sits. The fix is the `super(name);` from the first example. Note that constructors aren't inherited either: `Dog` gets no `Dog(String)` unless it declares one itself <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.2">[2]</abbr></a>.
+The caret points at the body of the `Dog` constructor, which is where the invisible `super();` sits. The fix is the `super(name);` from the first example. Note that you don't inherit constructors either: `Dog` gets no `Dog(String)` unless it declares one itself <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.2">[2]</abbr></a>.
 
-**Watch out: a superclass constructor calls an overridden method.** `Animal`'s constructor calls `describe()`, and `Dog` overrides it. The call runs `Dog`'s version, before `Dog`'s constructor has set `name`:
+**Watch out: a superclass constructor calls an overridden method.** The `Animal` constructor calls `describe()`, and `Dog` overrides it. The call runs the `Dog` version, before the `Dog` constructor has set `name`:
 
 ```java run
 import static java.lang.IO.println;
@@ -211,9 +212,9 @@ public class Main {
 a dog named null
 ```
 
-The field was still `null`, its default value, even though it's `final` and the constructor sets it. Construction runs top-down, so `Animal()` ran, and called `describe()`, before the line `this.name = name;`.
+The field was still `null`, its default value, even though it's `final` and the constructor sets it. Java builds the object from the top down. So `Animal()` ran, and called `describe()`, before the line `this.name = name;`.
 
-Since JDK 25, a constructor may assign its *own* fields before it calls `super(...)` <a href="https://openjdk.org/jeps/513" target="_blank" rel="noopener noreferrer"><abbr title="JEP 513: Flexible Constructor Bodies (JDK 25)">[15]</abbr></a>. Move the assignment up, and the field is ready by the time the superclass needs it:
+Since JDK 25, a constructor may assign its *own* fields before it calls `super(...)` <a href="https://openjdk.org/jeps/513" target="_blank" rel="noopener noreferrer"><abbr title="JEP 513: Flexible Constructor Bodies (JDK 25)">[15]</abbr></a>. If you move the assignment up, the field is ready by the time the superclass needs it:
 
 ```java run
 import static java.lang.IO.println;
@@ -254,11 +255,11 @@ The code before `super(...)` can assign fields, check arguments and compute valu
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Don't call an overridable method from a constructor: the subclass version runs before the subclass is set up. If you can't avoid it, assign the fields that method needs *before* `super(...)` (JDK 25+).
+💡 **Key Point.** Don't call an overridable method from a constructor, because the subclass version runs before the subclass is set up. If you can't avoid it, assign the fields that the method needs *before* `super(...)` (JDK 25+).
 
 </div>
 
-**Watch out: a `private` field is not inherited.** Members declared `private` are not inherited by subclasses <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.2">[2]</abbr></a>. The field still exists inside a `Dog` object, but `Dog`'s code can't refer to it by name:
+**Watch out: a `private` field is not inherited.** A subclass doesn't inherit `private` members <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.2">[2]</abbr></a>. The field still exists inside a `Dog` object, but the code of `Dog` can't refer to it by name:
 
 ```java run
 import static java.lang.IO.println;
@@ -286,9 +287,11 @@ Main.java:8: error: secret has private access in Animal
 1 error
 ```
 
-To fix it, give the superclass a method that returns the value, or mark the field `protected` so subclasses can see it ([access levels](/synapse/programming-languages/java/classes-and-objects/encapsulation-and-access-modifiers)).
+To fix it, give the superclass a method that returns the value. Or mark the field `protected`, so that subclasses can see it ([access levels](/synapse/programming-languages/java/classes-and-objects/encapsulation-and-access-modifiers)).
 
-**Watch out: inheriting only to reuse code.** The test for whether to inherit is the "is-a" relationship. A `Dog` genuinely *is an* `Animal`. But the JDK's own `java.util.Stack` fails this test: it `extends Vector`, which is a growable list <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Stack.html" target="_blank" rel="noopener noreferrer"><abbr title="java.util.Stack, Java SE 25 API">[14]</abbr></a>. As a result, every list method comes along for the ride — including insert-at-any-position, which breaks "last in, first out":
+**Watch out: inheriting only to reuse code.** Before you inherit, test whether the "is-a" relationship is true. A `Dog` *is an* `Animal`.
+
+But the JDK's own `java.util.Stack` fails this test: it `extends Vector`, which is a growable list <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Stack.html" target="_blank" rel="noopener noreferrer"><abbr title="java.util.Stack, Java SE 25 API">[14]</abbr></a>. So a `Stack` gets every list method too. One of them inserts at any position, which breaks "last in, first out":
 
 ```java run
 import java.util.Stack;
@@ -315,17 +318,17 @@ second
 sneaked in
 ```
 
-`add(0, …)` slipped an element *under* the stack, and `get(0)` read the bottom. A real stack should allow neither.
+`add(0, …)` put an element *under* the stack, and `get(0)` read the bottom. A real stack should allow neither.
 
-In fact, `Stack`'s own API page recommends using the `Deque` interface instead <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Stack.html" target="_blank" rel="noopener noreferrer"><abbr title="java.util.Stack, Java SE 25 API">[14]</abbr></a>. A stack *has* a list; it isn't one. Holding the list in a `private` field is called **composition**, and it exposes only the operations you choose to write.
+In fact, the API page of `Stack` itself recommends the `Deque` interface instead <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Stack.html" target="_blank" rel="noopener noreferrer"><abbr title="java.util.Stack, Java SE 25 API">[14]</abbr></a>. A stack *has* a list, but it isn't one. When you hold the list in a `private` field, that's called **composition**, and you expose only the operations that you choose to write.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Use `extends` only for a true "is-a" specialization, and call `super(...)` to initialize the inherited state.
+💡 **Key Point.** Use `extends` only when the subclass truly "is a" special case of the superclass. Call `super(...)` to initialize the inherited state.
 
-- The cost of inheritance is tight coupling: the subclass depends on the superclass's internals and inherits its entire API.
-- The payoff is genuine specialization, plus the polymorphism that comes with it.
-- So use inheritance for "is-a", and favor composition ("has-a") everywhere else.
+- The cost of inheritance is that it ties the two classes together. The subclass depends on how the superclass works inside, and inherits everything that it exposes.
+- The payoff is real specialization, plus the polymorphism that comes with it.
+- So use inheritance for "is-a", and prefer composition ("has-a") everywhere else.
 
 </div>
 
@@ -333,7 +336,7 @@ In fact, `Stack`'s own API page recommends using the `Deque` interface instead <
 
 ## 2. Overriding and `super`
 
-A subclass **overrides** an inherited method by redeclaring it with the same signature. For objects of that subclass, its version replaces the superclass's. When you need both, `super.method()` still reaches the superclass's version.
+A subclass **overrides** an inherited method by declaring it again with the same signature. For objects of that subclass, its version replaces the superclass's version. When you need both, `super.method()` still reaches the superclass's version.
 
 ```java run
 import static java.lang.IO.println;
@@ -366,13 +369,13 @@ Woof
 **Analysis.**
 
 - `Dog.speak()` overrode `Animal.speak()`, so `d.speak()` is `"Woof"`.
-- Inside `both()`, `super.speak()` called `Animal`'s version (`"..."`), while a plain `speak()` called `Dog`'s (`"Woof"`). Together, they give `"... / Woof"`.
+- Inside `both()`, `super.speak()` called the `Animal` version (`"..."`), while a plain `speak()` called the `Dog` version (`"Woof"`). Together, they give `"... / Woof"`.
 
-`super` is your escape hatch back to the parent's behavior. You'll often use it to *extend* that behavior: "do what the parent does, plus this."
+`super` gets you back to the parent's behavior. You'll often use it to *extend* that behavior: "do what the parent does, plus this."
 
-An override must have the same **signature** as the inherited method: the same name and the same parameter types <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.4.2">[4]</abbr></a>. The `@Override` annotation asks the compiler to verify that for you. If the method doesn't override anything, that's an error <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.6.4.4" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 9.6.4.4">[5]</abbr></a> — which catches typos and signature mismatches.
+An override must have the same **signature** as the inherited method: the same name and the same parameter types <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.4.2">[4]</abbr></a>. The `@Override` annotation asks the compiler to check that for you. If the method doesn't override anything, that's an error <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.6.4.4" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 9.6.4.4">[5]</abbr></a>. That way, you catch typos and wrong signatures.
 
-**See it in action.** Misspell the method name (or get the parameters wrong), and you've written a *new* method, not an override. `@Override` turns that silent mistake into a compile error:
+**See it in action.** If you misspell the method name (or get the parameters wrong), you've written a *new* method, not an override. `@Override` turns that silent mistake into a compile error:
 
 ```java run
 class Animal { String speak() { return "..."; } }
@@ -394,9 +397,9 @@ Main.java:4: error: method does not override or implement a method from a supert
     ^
 ```
 
-`speakk` (note the typo) overrides nothing, so `@Override` flags it. Without the annotation, this would compile as a brand-new method that nobody ever calls, and `speak()` would quietly keep the parent's behavior.
+`speakk` (note the typo) overrides nothing, so `@Override` reports it. Without the annotation, this would compile as a brand-new method that nobody ever calls. `speak()` would quietly keep the parent's behavior.
 
-**Watch out: an override that narrows access.** An override must give at least as much access as the method it replaces <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.4.8.3">[6]</abbr></a>. `Object.toString()` is `public`. If you leave `public` off, the name and parameters still match, but the override is rejected:
+**Watch out: an override that narrows access.** An override must give at least as much access as the method that it replaces <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.4.8.3">[6]</abbr></a>. `Object.toString()` is `public`. If you leave `public` off, the name and parameters still match, but the compiler rejects the override:
 
 ```java run
 import static java.lang.IO.println;
@@ -422,11 +425,13 @@ Main.java:5: error: toString() in Animal cannot override toString() in Object
 1 error
 ```
 
-The fix is to declare it `public String toString()`, as [Section 5](#5-final-and-the-object-methods) does. The return type, by the way, has one degree of freedom: an override may return a *subtype* of the original's return type <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.4.8.3">[6]</abbr></a>.
+The fix is to declare it `public String toString()`, as [Section 5](#5-final-and-the-object-methods) does. The return type can differ in one way: an override may return a *subtype* of the original's return type <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.4.8.3">[6]</abbr></a>.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Always annotate overrides with `@Override`, and use `super.method()` when you need to build on the parent's behavior. The cost is a single annotation. The payoff: a misspelled or mis-signed "override" that would otherwise silently do nothing becomes a compile error you can fix right away.
+💡 **Key Point.** Always mark overrides with `@Override`, and use `super.method()` when you need to build on the parent's behavior.
+
+The cost is a single annotation. The payoff is that a mistake in the name or the parameters becomes a compile error that you can fix right away. Without the annotation, the "override" would silently do nothing.
 
 </div>
 
@@ -434,10 +439,10 @@ The fix is to declare it `public String toString()`, as [Section 5](#5-final-and
 
 ## 3. Dynamic dispatch: polymorphism
 
-Now for the payoff. A variable's *declared* type can be a superclass, while the object it points to is a subclass.
+The *declared* type of a variable can be a superclass, while the object that it points to is a subclass. That's what makes polymorphism work.
 
-- Assigning a `Dog` to an `Animal` variable is called an **upcast**. It needs no cast syntax, because every `Dog` is an `Animal`.
-- When you call an overridden method, Java runs the version for the object's **actual runtime type** — not the declared type. This is **dynamic dispatch**.
+- When you assign a `Dog` to an `Animal` variable, that's called an **upcast**. You don't need to write a cast, because every `Dog` is an `Animal`.
+- When you call an overridden method, Java runs the version for the object's **actual type at run time**, not the declared type. This is **dynamic dispatch**.
 
 ```java run viz=array:animals
 import static java.lang.IO.println;
@@ -473,14 +478,16 @@ Felix: Meow
 Thing: ...
 ```
 
-**Analysis.** Every element is declared as an `Animal`, yet each `a.speak()` ran the *object's* own version: `Dog`'s `Woof`, `Cat`'s `Meow`, `Animal`'s `...`. The loop is written against `Animal` and knows nothing about `Dog` or `Cat`, yet it drives their specialized behavior. That's polymorphism: one interface (`speak()` on `Animal`), many implementations, with the actual type choosing between them at run time.
+**Analysis.** We declared every element as an `Animal`, yet each `a.speak()` ran the *object's* own version: `Woof` for the `Dog`, `Meow` for the `Cat`, and `...` for the `Animal`. The loop is written against `Animal`, and knows nothing about `Dog` or `Cat`, yet it runs their specialized behavior.
 
-Here's how it works: two types are in play at every call, and each one decides one thing:
+That's polymorphism. There's one method to call (`speak()` on `Animal`) and many implementations, and the actual type chooses between them at run time.
 
-- The **declared** type decides, at compile time, which methods you may call at all.
+Here's how it works. Every call involves two types, and each one decides one thing:
+
+- The **declared** type decides, at compile time, which methods you can call at all.
 - For an instance method, the **object's class** decides, at run time, which override runs <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.4.4" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.12.4.4">[7]</abbr></a>.
 
-That's why the loop's `Animal` reference can invoke `Dog.speak()`. But the first rule has a bite of its own: `Dog`'s extra method is out of reach through an `Animal` variable, even when the object is a `Dog`:
+That's why the loop's `Animal` reference can run `Dog.speak()`. But the first rule can catch you out. You can't reach the extra method of `Dog` through an `Animal` variable, even when the object is a `Dog`:
 
 ```java run
 import static java.lang.IO.println;
@@ -515,7 +522,7 @@ Main.java:16: error: cannot find symbol
 
 The compiler looked for `fetch()` in `Animal`, the declared type, and didn't find it. [Section 4](#4-reference-casting-instanceof-and-classcastexception) shows you how to reach it.
 
-**See it in action.** The dynamic rule applies to **methods**, not **fields**. A field access is resolved by the *declared* type, at compile time:
+**See it in action.** The dynamic rule applies to **methods**, not **fields**. When you read a field, Java uses the *declared* type, at compile time:
 
 ```java run
 import static java.lang.IO.println;
@@ -538,11 +545,11 @@ Woof
 animal
 ```
 
-`a.speak()` dispatched dynamically to `Dog` (`"Woof"`), but `a.kind` read `Animal`'s field (`"animal"`). Java uses only the declared type to pick the field, never the object's class <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.11.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.11.1">[8]</abbr></a>.
+`a.speak()` dispatched to `Dog` at run time (`"Woof"`), but `a.kind` read the field from `Animal` (`"animal"`). Java uses only the declared type to pick the field, never the object's class <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.11.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.11.1">[8]</abbr></a>.
 
-`Dog`'s `kind` **hides** `Animal`'s, and both fields exist side by side in the object. Hiding a field like this is a code smell precisely because it causes this confusion. Override *methods*; don't hide fields.
+The `kind` in `Dog` **hides** the one in `Animal`, and both fields exist side by side in the object. Don't hide a field like this, because it causes exactly this confusion. Override *methods*, but don't hide fields.
 
-**Watch out: a `static` method does not dispatch.** A `static` method belongs to the class, not to an object. So a subclass's `static` method with the same signature **hides** the parent's, rather than overriding it <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.4.8.2">[9]</abbr></a>. Like a field, it's picked by the declared type:
+**Watch out: a `static` method does not dispatch.** A `static` method belongs to the class, not to an object. So if a subclass has a `static` method with the same signature, it **hides** the parent's method instead of overriding it <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.4.8.2">[9]</abbr></a>. As with a field, the declared type picks it:
 
 ```java run
 import static java.lang.IO.println;
@@ -572,14 +579,14 @@ Woof
 animal
 ```
 
-`a.kind()` compiled, but it ran `Animal.kind()`. Call a `static` method through its class name instead (`Dog.kind()`), and the code says exactly what it does.
+`a.kind()` compiled, but it ran `Animal.kind()`. Call a `static` method through its class name instead (`Dog.kind()`), so that the code says exactly what it does.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Program against the general (super)type, and let overridden *methods* dispatch to the right behavior. That's how polymorphic code stays open to new subclasses without having to change.
+💡 **Key Point.** Write your code against the general type (the supertype), and let overridden *methods* dispatch to the right behavior. That way, you can add new subclasses without changing the code.
 
-- The cost is an asymmetry: fields and `static` methods bind to the declared type, so never rely on "overriding" them.
-- The payoff is code that works with subclasses written long after it was — as long as they override the methods it calls.
+- The cost is that fields and `static` methods don't follow the same rule. Java picks them by the declared type, so never rely on "overriding" them.
+- The payoff is code that works with subclasses that somebody writes long afterwards, as long as they override the methods that it calls.
 
 </div>
 
@@ -590,8 +597,8 @@ animal
 You met casts on numbers in [Numbers & Arithmetic](/synapse/programming-languages/java/first-steps/numbers-and-arithmetic), and `instanceof` paired with a cast in [equals & hashCode](/synapse/programming-languages/java/core-libraries/equals-and-hashcode). On references, a cast changes only the **declared** type. It never changes the object itself.
 
 - An **upcast** (`Dog` to `Animal`) is always safe, so it happens automatically.
-- A **downcast** (`Animal` to `Dog`) needs the cast syntax, `(Dog) a`. It's a promise that the object is a `Dog`, and the JVM checks that promise at run time <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.6" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 5.1.6">[10]</abbr></a>.
-- `a instanceof Dog` asks the same question without the risk. It's `true` when the object could be cast to `Dog`, and `false` for `null` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.20.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.20.2">[12]</abbr></a>.
+- A **downcast** (`Animal` to `Dog`) needs the cast syntax, `(Dog) a`. With it, you promise that the object is a `Dog`, and the JVM checks that promise at run time <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.6" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 5.1.6">[10]</abbr></a>.
+- `a instanceof Dog` asks the same question without the risk. It's `true` when you could cast the object to `Dog`, and `false` for `null` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.20.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.20.2">[12]</abbr></a>.
 
 ```mermaid
 flowchart LR
@@ -602,7 +609,7 @@ flowchart LR
   Q2 -->|no| E2["ClassCastException"]
 ```
 
-Guard the downcast with `instanceof`, and `fetch()` is back within reach:
+If you guard the downcast with `instanceof`, you can call `fetch()` again:
 
 ```java run
 import static java.lang.IO.println;
@@ -641,11 +648,14 @@ Woof, then fetches the ball
 Meow, and no fetch
 ```
 
-**Analysis.** The `Dog` passed the `instanceof` test, so the cast was safe, and `d.fetch()` compiled because `d` is declared as a `Dog`. The `Cat` failed the test, so the code never attempted the cast. Meanwhile, `a.speak()` dispatched as usual; the cast was needed only for `fetch()`.
+**Analysis.** The `Dog` passed the `instanceof` test, so the cast was safe. `d.fetch()` compiled because we declared `d` as a `Dog`. The `Cat` failed the test, so the code never tried the cast. `a.speak()` dispatched as usual, because only `fetch()` needs the cast.
 
-A downcast gets checked twice. First, the compiler rejects any cast between two types that no object could belong to at once. Then the JVM checks the object's class at the moment of the cast. If the object isn't a `Dog` (or a subclass of `Dog`), the cast throws a `ClassCastException` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.16" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.16">[11]</abbr></a>.
+Java checks a downcast twice:
 
-**See it in action.** This cast compiles, because an `Animal` *could* be a `Dog`. But this particular one is a `Cat`:
+- First, the compiler rejects any cast between two types that no object could belong to at once.
+- Then the JVM checks the object's class at the moment of the cast. If the object isn't a `Dog` (or a subclass of `Dog`), the cast throws a `ClassCastException` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.16" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.16">[11]</abbr></a>.
+
+**See it in action.** This cast compiles, because an `Animal` *could* be a `Dog`. But this one is a `Cat`:
 
 ```java run
 import static java.lang.IO.println;
@@ -670,9 +680,9 @@ about to cast
 Exception in thread "main" java.lang.ClassCastException: class Cat cannot be cast to class Dog (Cat and Dog are in unnamed module of loader 'app')
 ```
 
-The message names both classes: the object's actual class (`Cat`) and the cast's target (`Dog`). The failure happens at run time, on line 11 — far from the line that put a `Cat` into `a`.
+The message names both classes: the object's actual class (`Cat`), and the class that we tried to cast it to (`Dog`). It fails at run time, on line 11. In a real program, that can be far from the line that put a `Cat` into `a`.
 
-**Watch out: a cast between unrelated types.** A `Dog` can never be a `String`. Both are classes, and neither one extends the other, so the compiler refuses the cast outright:
+**Watch out: a cast between unrelated types.** A `Dog` can never be a `String`. Both are classes, and neither one extends the other, so the compiler refuses the cast completely:
 
 ```java run
 class Animal { }
@@ -694,15 +704,15 @@ Main.java:7: error: incompatible types: Dog cannot be converted to String
 1 error
 ```
 
-A cast can't turn an object into a different class of object. If you want text from a `Dog`, call a method that builds it, such as `toString()`.
+A cast can't turn an object into an object of a different class. If you want text from a `Dog`, call a method that builds it, such as `toString()`.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Before a downcast, test with `instanceof` — or know the object's class for certain. Better still, avoid the downcast entirely: move the behavior into an overridden method, and let dispatch pick it.
+💡 **Key Point.** Before a downcast, test with `instanceof`, or know the object's class for certain. Better still, avoid the downcast. Move the behavior into an overridden method, and let dispatch pick it.
 
-- The cost of a downcast is a run-time check that can fail far away from the bug that caused it.
+- The cost of a downcast is a check at run time, which can fail far away from the bug that caused it.
 - `instanceof` turns that failure into an ordinary `if`.
-- [Sealed Classes & Pattern Matching](/synapse/programming-languages/java/robust-oop/sealed-classes-and-pattern-matching) fuses the test and the cast into one step: `a instanceof Dog d`.
+- [Sealed Classes & Pattern Matching](/synapse/programming-languages/java/robust-oop/sealed-classes-and-pattern-matching) combines the test and the cast into one step: `a instanceof Dog d`.
 
 </div>
 
@@ -710,7 +720,9 @@ A cast can't turn an object into a different class of object. If you want text f
 
 ## 5. `final` and the `Object` methods
 
-Putting `final` on a method forbids overriding it, so no subclass can change that behavior. Meanwhile, every class other than `Object` has a superclass — and if you don't write `extends`, that superclass is `Object` itself <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.4" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.1.4">[1]</abbr></a>. So every object already comes with methods like `toString`, `equals`, and `hashCode`, which you override to give them meaning.
+If you put `final` on a method, no subclass can override it, so no subclass can change that behavior.
+
+Every class other than `Object` has a superclass. If you don't write `extends`, that superclass is `Object` itself <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.4" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.1.4">[1]</abbr></a>. So every object already has methods like `toString`, `equals` and `hashCode`, and you override them to give them meaning.
 
 ```java run
 import static java.lang.IO.println;
@@ -740,15 +752,15 @@ unknown
 
 **Analysis.**
 
-- `System.out.println(a)` called the overridden `toString()`, giving `Animal(Rex)`.
-- `Object`'s default would have printed the class name, an `@`, and the hash code in hexadecimal <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" target="_blank" rel="noopener noreferrer"><abbr title="java.lang.Object, Java SE 25 API">[13]</abbr></a> — something like `Animal@1b6d3586`.
-- `species()` is `final`: you can use it, but it's locked against overriding.
+- `println(a)` called the overridden `toString()`, which gave `Animal(Rex)`.
+- The default from `Object` would have printed the class name, an `@`, and the hash code in hexadecimal <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" target="_blank" rel="noopener noreferrer"><abbr title="java.lang.Object, Java SE 25 API">[13]</abbr></a>, something like `Animal@1b6d3586`.
+- `species()` is `final`. You can call it, but you can't override it.
 
-Overriding `toString`/`equals`/`hashCode` is how your types get readable printing and correct [value equality](/synapse/programming-languages/java/core-libraries/equals-and-hashcode). You inherit these methods from `Object` whether you ask for them or not.
+You override `toString`/`equals`/`hashCode` to give your types readable printing and correct [value equality](/synapse/programming-languages/java/core-libraries/equals-and-hashcode). You inherit these methods from `Object` whether you ask for them or not.
 
-`Object` is the root of every class hierarchy, so its methods are always there to override. A `final` method, on the other hand, can't be overridden or hidden: the compiler rejects any attempt <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.3.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.4.3.3">[16]</abbr></a>. Its behavior is fixed for the whole hierarchy.
+`Object` is at the top of every class hierarchy, so you can always override its methods. A `final` method is different. You can't override it or hide it, and the compiler rejects any attempt <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.3.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.4.3.3">[16]</abbr></a>. So its behavior is fixed for the whole hierarchy.
 
-**See it in action.** Try to override a `final` method, and it won't compile:
+**See it in action.** If you try to override a `final` method, the code won't compile:
 
 ```java run
 class Animal { final String species() { return "unknown"; } }
@@ -766,9 +778,9 @@ class Dog extends Animal { @Override String species() { return "dog"; } }
                                             ^
 ```
 
-`Animal.species()` is `final`, so `Dog` can't override it — the lock holds. javac's next line spells out the reason: `overridden method is final`.
+`Animal.species()` is `final`, so `Dog` can't override it. The next line of javac's message gives the reason: `overridden method is final`.
 
-**Watch out: extending a `final` class.** Putting `final` on a *class* forbids subclasses altogether <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.4" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.1.4">[1]</abbr></a>. `String` is one such `final` class:
+**Watch out: extending a `final` class.** If you put `final` on a *class*, it can't have any subclasses at all <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.4" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.1.4">[1]</abbr></a>. `String` is one such `final` class:
 
 ```java run
 class Shout extends String { }
@@ -790,10 +802,10 @@ To add behavior to text, write a class that *has* a `String` field (composition)
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Override `Object`'s `toString` — plus `equals`/`hashCode` for value types — to give your objects meaning. Mark a method `final` when subclasses must not change its behavior, such as for a security or invariant guarantee.
+💡 **Key Point.** Override `toString` to give your objects meaning when you print them, and override `equals`/`hashCode` for value types. Mark a method `final` when subclasses must not change its behavior, for example to guarantee security or an invariant.
 
-- The cost of `final` is lost flexibility: no subclass can specialize that method.
-- The payoff is behavior you can rely on across the whole hierarchy.
+- The cost of `final` is lost flexibility, because no subclass can specialize that method.
+- The payoff is behavior that you can rely on across the whole hierarchy.
 
 </div>
 
@@ -806,7 +818,7 @@ To add behavior to text, write a class that *has* a `String` field (composition)
 | A subclass `extends` a superclass and `super(...)`-initializes it | It inherits fields/methods; use inheritance only for a true "is-a" |
 | With no `super(...)`, javac inserts `super();` | The superclass constructor runs first; with no no-argument constructor, it does not compile |
 | Statements before `super(...)` may set fields but not use the object (JDK 25) | Assign the fields an overridden method needs before `super(...)`, or the superclass sees their defaults |
-| `private` members and constructors are not inherited | A subclass reaches a `private` field through a method or a `protected` field |
+| `private` members and constructors are not inherited | A subclass can't use a `private` field by name; add a method to the superclass, or make the field `protected` |
 | Overriding redeclares an inherited method; `super.m()` reaches the parent | Annotate with `@Override` so a typo'd "override" is a compile error; never narrow the access |
 | The declared type decides which methods compile; the object's class decides which override runs | `a.fetch()` does not compile on an `Animal` variable, even when the object is a `Dog` |
 | Fields and `static` methods bind to the *declared* type | `a.kind` and `a.kind()` use `Animal`'s — they hide, they don't override |
@@ -890,9 +902,9 @@ One check per objective. Answer before you open anything.
 
 🧪 **Predict, then check.**
 
-1. Add a `Bird extends Animal` that overrides `speak()` to return `"Tweet"`. Put a `Dog`, a `Cat`, and a `Bird` in an `Animal[]`, then predict the three lines printed when you call `speak()` on each.
+1. Add a `Bird extends Animal` that overrides `speak()` to return `"Tweet"`. Put a `Dog`, a `Cat` and a `Bird` in an `Animal[]`. Then predict the three lines that print when you call `speak()` on each one.
 2. Predict what `a.speak()` and `a.kind` print for `Animal a = new Dog();`, given the [Section 3](#3-dynamic-dispatch-polymorphism) hidden field.
-3. Predict the compiler's reaction to a subclass overriding a `final` method, and explain why fields and methods resolve differently.
+3. Predict what the compiler does when a subclass overrides a `final` method. Then explain why Java picks fields and methods in different ways.
 
 </div>
 
@@ -901,7 +913,7 @@ One check per objective. Answer before you open anything.
 
 **1. `Bird` in an `Animal[]`**
 
-It prints `Woof`, `Meow`, `Tweet`. Each call runs the override of the object's own class, even though the array's type is `Animal`. That's dynamic dispatch.
+It prints `Woof`, `Meow`, `Tweet`. Each call runs the override from the object's own class, even though the array's type is `Animal`. That's dynamic dispatch.
 
 ```java run
 import static java.lang.IO.println;
@@ -943,7 +955,7 @@ Tweet
 | `a.speak()` | `Woof` | the **object's** class (`Dog`), at run time |
 | `a.kind` | `animal` | the **declared** type (`Animal`), at compile time |
 
-`Dog`'s `kind` field doesn't override `Animal`'s: it **hides** it. Both fields exist in the object.
+The `kind` field in `Dog` doesn't override the one in `Animal`. It **hides** it, and both fields exist in the object.
 
 ```java run
 import static java.lang.IO.println;
@@ -974,7 +986,7 @@ animal
 
 **3. Overriding a `final` method**
 
-It doesn't compile. `final` locks the method against overriding. Delete the first `//` on the marked line to see the rejection:
+It doesn't compile, because `final` means that no subclass can override the method. To see javac reject it, delete the first `//` on the marked line:
 
 ```java run
 import static java.lang.IO.println;
@@ -998,7 +1010,7 @@ public class Main {
 unknown
 ```
 
-**Why fields and methods differ.** Methods are chosen by the object's class at run time; fields are chosen by the declared type at compile time. So only methods are polymorphic.
+**Why fields and methods differ.** The object's class picks the method, at run time. The declared type picks the field, at compile time. So only methods are polymorphic.
 
 </details>
 
