@@ -6,25 +6,25 @@ prereqs: []
 
 # Functional Java & the Streams API — Pipelines Over Data
 
-[Lambdas](/synapse/programming-languages/java/robust-oop/nested-and-anonymous-classes-and-lambdas) turned behavior into a value. The **Streams API** builds on that to let you transform sequences declaratively.
+[Lambdas](/synapse/programming-languages/java/robust-oop/nested-and-anonymous-classes-and-lambdas) turned behavior into a value. The **Streams API** builds on that. With it, you transform a sequence declaratively: you say what you want, not how to loop.
 
-- A **stream** is a *pipeline* of operations over a source, such as `filter`, `map` and `reduce` chained together. It describes **what** to compute, and leaves **how** to iterate up to the library.
-- Pipelines are **lazy**. Nothing runs until a *terminal* operation pulls the data through, so the work is fused into a single pass, and can stop early.
-- **`Optional`** turns "maybe absent" from a [`null` waiting to crash](/synapse/programming-languages/java/classes-and-objects/references-equality-and-the-object-model) into a type you're forced to handle.
-- **Parallel** streams split the work across processor cores. They're fast when the operations are stateless, and wrong when they share mutable state.
+- A **stream** is a *pipeline* of operations over a source, such as `filter`, `map` and `reduce` in a chain. It describes **what** to compute, and the library decides **how** to iterate.
+- Pipelines are **lazy**. Nothing runs until a *terminal* operation pulls the data through. So all the steps happen in a single pass, and that pass can stop early.
+- **`Optional`** turns "maybe absent" from a [`null` waiting to crash](/synapse/programming-languages/java/classes-and-objects/references-equality-and-the-object-model) into a type that you have to handle.
+- **Parallel** streams split the work across processor cores. They can be fast when the operations are stateless, and they give wrong results when they share mutable state.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
 💡 **The core idea.**
 
-- A **stream** is a pipeline (`filter`/`map`/`reduce`) describing **what** to compute, not how to iterate.
-- Pipelines are **lazy** — nothing runs until a terminal operation pulls the data — and they compose.
-- **`Optional`** turns "maybe absent" into a type you must handle.
-- **Parallel** streams split work across cores — fast when stateless, dangerous when sharing mutable state.
+- A **stream** is a pipeline (`filter`/`map`/`reduce`) that describes **what** to compute, not how to iterate.
+- Pipelines are **lazy**: nothing runs until a terminal operation pulls the data. You can also combine their steps freely.
+- **`Optional`** turns "maybe absent" into a type that you must handle.
+- **Parallel** streams split work across cores. They can be fast when stateless, and are dangerous when they share mutable state.
 
 </div>
 
-This lesson builds on [generics](/synapse/programming-languages/java/core-libraries/generics) and [lambdas](/synapse/programming-languages/java/robust-oop/nested-and-anonymous-classes-and-lambdas). Every output below was produced by compiling and running the code.
+This lesson builds on [generics](/synapse/programming-languages/java/core-libraries/generics) and [lambdas](/synapse/programming-languages/java/robust-oop/nested-and-anonymous-classes-and-lambdas). Every output below came from compiling and running the code.
 
 **You'll be able to:** write a pipeline that filters, maps, sorts, flattens and collects, predict its result, and window or scan it with a gatherer; choose `reduce`, a collector or a primitive stream for an aggregate, and name the error you get when a key repeats in `toMap`; trace which elements a lazy pipeline touches, and predict when `peek` prints nothing; consume an `Optional` without `get()`, and predict when `orElse` evaluates its argument; explain why a parallel stream that writes shared state gives a wrong count, and rewrite it as a reduction.
 
@@ -33,8 +33,8 @@ This lesson builds on [generics](/synapse/programming-languages/java/core-librar
 📘 **How each section is built.** After a program's output and its **Analysis**, a section makes three moves:
 
 1. It explains what the compiler and the JVM *do*.
-2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
-3. 💡 **Key Point** gives the decision heuristic, now justified rather than asserted, plus its cost.
+2. **See it in action** shows a specific failure that you can run, often a real compiler error. That way, you see the trap for yourself.
+3. 💡 **Key Point** gives you a rule of thumb for your own decisions, now backed by reasons, plus what the rule costs.
 
 </div>
 
@@ -57,7 +57,7 @@ This lesson builds on [generics](/synapse/programming-languages/java/core-librar
 
 ## 1. A stream pipeline
 
-Calling `collection.stream()` starts a pipeline, which has three parts <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/package-summary.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.stream package summary, &quot;Stream operations and pipelines&quot;">[1]</abbr></a>:
+When you call `collection.stream()`, you start a pipeline, which has three parts <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/package-summary.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.stream package summary, &quot;Stream operations and pipelines&quot;">[1]</abbr></a>:
 
 - A **source** supplies the elements: a collection, an array, or a generator.
 - **Intermediate** operations (`filter`, `map`) each return a new stream, so you can chain them.
@@ -106,18 +106,18 @@ flowchart LR
 
 **Analysis.** The pipeline has three steps:
 
-- `filter` kept the names longer than 3 characters, dropping `"Ada"`.
-- `map` upper-cased each name that was left.
+- `filter` kept the names longer than 3 characters, so it dropped `"Ada"`.
+- `map` turned each name that was left into upper case.
 - `collect(toList())` gathered them into a `List`.
 
-The chain reads like a description: *keep the long names, upper-case them, collect them*. There's no loop, no index and no intermediate variable. Each lambda or method reference supplies the behavior for one step.
+The chain reads like a description: *keep the long names, upper-case them, collect them*. There's no loop, no index and no extra variable. Each lambda or method reference supplies the behavior for one step.
 
-Since Java 16, a stream also has `toList()` as a shorter terminal operation <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.stream.Stream.toList() (since 16)">[2]</abbr></a>. The two differ in one way that can bite you:
+Since Java 16, a stream also has `toList()` as a shorter terminal operation <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.stream.Stream.toList() (since 16)">[2]</abbr></a>. The two differ in one way that can catch you out:
 
 - `Stream.toList()` returns an **unmodifiable** list.
 - `Collectors.toList()` makes "no guarantees on the type, mutability, serializability, or thread-safety" of its list <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.stream.Collectors.toList()">[3]</abbr></a>.
 
-When you need to add to the result, ask for a specific list type by name, using `Collectors.toCollection(ArrayList::new)`:
+When you need to add to the result, ask for a specific type of list by name, with `Collectors.toCollection(ArrayList::new)`:
 
 ```java run
 import java.util.ArrayList;
@@ -144,9 +144,9 @@ toCollection(ArrayList::new): [3, 1, 2, 4]
 Exception in thread "main" java.lang.UnsupportedOperationException
 ```
 
-`stream()` produces a stream object. Each intermediate operation wraps it in another stream that records the operation, but doesn't do anything yet. Only the terminal `collect` drives elements through the whole chain. The pipeline expresses the *what*, and the library owns the *how* (the iteration).
+`stream()` produces a stream object. Each intermediate operation wraps it in another stream that records the operation, but doesn't do anything yet. Only the terminal `collect` sends elements through the whole chain. You write the *what*, and the library takes care of the *how* (the iteration).
 
-**See it in action.** A stream is single-use, and it isn't a collection. The API says a stream "should be operated on (invoking an intermediate or terminal stream operation) only once" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.stream.Stream">[2]</abbr></a>. Use it a second time, and it throws:
+**See it in action.** You can use a stream only once, and it isn't a collection. The API says a stream "should be operated on (invoking an intermediate or terminal stream operation) only once" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.stream.Stream">[2]</abbr></a>. If you use it a second time, it throws:
 
 ```java run
 import java.util.List;
@@ -169,13 +169,15 @@ public class Main {
 Exception in thread "main" java.lang.IllegalStateException: stream has already been operated upon or closed
 ```
 
-The first `count()` consumed the stream. A stream is a *view of a computation*, not data you can come back to. For a fresh pipeline, call `stream()` on the list again.
+The first `count()` used up the stream. A stream is a *view of a computation*, not data that you can come back to. For a new pipeline, call `stream()` on the list again.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Use a stream pipeline when you transform or query a sequence (`filter`/`map`/`collect`). Stick with an explicit loop for side-effecting iteration, or whenever a plain `for` is clearer.
+💡 **Key Point.** Use a stream pipeline when you transform or query a sequence (`filter`/`map`/`collect`). Use an explicit loop when each step has a side effect, or whenever a plain `for` is clearer.
 
-The cost is learning a new mental model, plus the fact that streams are one-shot. The payoff is declarative, composable data processing that reads as intent, and that the library is free to optimize.
+The cost is that you learn a new way of thinking, and that you can use each stream only once.
+
+The payoff is that your code says what it intends, and that you can combine its steps. The library is also free to optimize how it runs them.
 
 </div>
 
@@ -183,9 +185,9 @@ The cost is learning a new mental model, plus the fact that streams are one-shot
 
 ## 2. Sorting, flattening and joining streams
 
-Three more intermediate operations reshape a stream, rather than filtering or transforming single elements <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.stream.Stream">[2]</abbr></a>:
+Three more operations change the shape of a stream, instead of filtering or transforming single elements <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.stream.Stream">[2]</abbr></a>:
 
-- `sorted()` puts the elements in natural order, while `sorted(comparator)` uses the [`Comparator`](/synapse/programming-languages/java/core-libraries/the-collections-framework) you pass in.
+- `sorted()` puts the elements in natural order, while `sorted(comparator)` uses the [`Comparator`](/synapse/programming-languages/java/core-libraries/the-collections-framework) that you pass in.
 - `flatMap(f)` replaces each element with the elements of the stream that `f` returns, so nested lists become one flat stream.
 - `Stream.concat(a, b)` is a static method that joins two streams: all of `a`, then all of `b`.
 
@@ -216,14 +218,14 @@ public class Main {
 [Grace, Ada, Linus, Bo]
 ```
 
-**Analysis.** Three sorts, and one untouched source:
+**Analysis.** There are three sorts here, and the source doesn't change:
 
-- `sorted()` used `String`'s natural order.
-- `sorted(Comparator.comparing(String::length))` ordered by length. `Grace` and `Linus` both have 5 letters, and they kept their original order, because this sort is *stable* for an ordered stream <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.stream.Stream.sorted(Comparator)">[2]</abbr></a>.
-- `limit(2)` kept the first two elements of the reverse-sorted stream.
-- The last line printed `names` itself, unchanged. A stream reads its source, but never reorders it.
+- `sorted()` used the natural order of `String`.
+- `sorted(Comparator.comparing(String::length))` ordered by length. `Grace` and `Linus` both have 5 letters. They kept their original order, because this sort is *stable* for an ordered stream <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.stream.Stream.sorted(Comparator)">[2]</abbr></a>.
+- `limit(2)` kept the first two elements of the stream in reverse order.
+- The last line printed `names` itself, unchanged. A stream reads its source, but never changes the order in it.
 
-`flatMap` is how a stream takes nested data apart. `map` produces exactly one output element per input element, so a stream of lists stays a stream of lists. `flatMap`, on the other hand, produces *zero or more* per input:
+With `flatMap`, a stream takes nested data apart. `map` produces exactly one output element for each input element, so a stream of lists stays a stream of lists. `flatMap` produces *zero or more* for each input:
 
 ```java run
 import java.util.List;
@@ -252,15 +254,15 @@ flatMap: [1, 2, 3]
 concat:  [a, b, c]
 ```
 
-`flatMap(List::stream)` turned each inner list into a stream, and poured all those streams into one. The empty list contributed zero elements, so it vanished. `Stream.of(…)` makes a stream from the values you list, and `concat` ran one stream after the other.
+`flatMap(List::stream)` turned each inner list into a stream, and joined all those streams into one. The empty list added no elements, so it disappeared. `Stream.of(…)` makes a stream from the values that you list, and `concat` ran one stream after the other.
 
-**See it in action.** The `map` line is the trap: it printed `[[1, 2], [3], []]`, still three lists. Asking `map` to flatten does nothing, because `map` never changes the number of elements.
+**See it in action.** The `map` line is the trap. It printed `[[1, 2], [3], []]`, which is still three lists. `map` can't flatten anything, because it never changes the number of elements.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
 💡 **Key Point.** Sort inside a pipeline with `sorted(Comparator.comparing(key))`. Flatten nested data with `flatMap`, not `map`. Join two streams with `Stream.concat`.
 
-The cost: `sorted` must see every element before it passes on the first one, as [Section 4](#4-lazy-evaluation) shows. The payoff is that ordering and flattening become steps in the pipeline, instead of loops wrapped around it.
+The cost is that `sorted` must see every element before it passes on the first one, as [Section 4](#4-lazy-evaluation) shows. The payoff is that sorting and flattening become steps in the pipeline, instead of loops around it.
 
 </div>
 
@@ -268,7 +270,7 @@ The cost: `sorted` must see every element before it passes on the first one, as 
 
 ## 3. `reduce`, collectors and primitive streams
 
-Terminal operations turn a stream into a result. `reduce` folds the elements into a single value using a combining function. **Collectors** gather them into structures: a `List`, a joined `String`, a grouping `Map`.
+Terminal operations turn a stream into a result. `reduce` combines the elements into a single value, with a function that you give it. **Collectors** gather them into structures: a `List`, a joined `String`, or a `Map` of groups.
 
 ```java run viz=hashmap:byParity
 import java.util.List;
@@ -300,15 +302,17 @@ odd=[1, 3, 5]
 even=[2, 4]
 ```
 
-**Analysis.** Three terminals over the same five numbers:
+**Analysis.** Here are three terminal operations over the same five numbers:
 
-- `reduce(0, Integer::sum)` folded `1..5` into `15`. It started at `0`, and combined each element using `sum`.
+- `reduce(0, Integer::sum)` combined `1..5` into `15`. It started at `0`, and added each element with `sum`.
 - `Collectors.joining(", ")` produced `"1, 2, 3, 4, 5"`.
-- `Collectors.groupingBy(...)` built a `Map` from each element's group key (`"odd"`/`"even"`) to the list of elements in that group. It's the stream form of [the counting and grouping idioms](/synapse/programming-languages/java/core-libraries/sets-and-maps), packed into one expression.
+- `Collectors.groupingBy(...)` built a `Map`. Each key is a group (`"odd"`/`"even"`), and its value is the list of elements in that group. It does the same job as [the counting and grouping idioms](/synapse/programming-languages/java/core-libraries/sets-and-maps), in one expression.
 
-`reduce(identity, accumulator)` applies the accumulator over and over, starting from the identity. The API requires that "the `identity` value must be an identity for the accumulator function" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.stream.Stream.reduce(Object, BinaryOperator)">[2]</abbr></a>: `0` for a sum, `""` for concatenation. A `Collector`, meanwhile, is a recipe for gathering elements into a container. `groupingBy`, `toList`, `joining`, `counting` and `partitioningBy` cover most needs <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.stream.Collectors">[3]</abbr></a>.
+`reduce(identity, accumulator)` applies the accumulator again and again, starting from the identity. The API requires that "the `identity` value must be an identity for the accumulator function" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.stream.Stream.reduce(Object, BinaryOperator)">[2]</abbr></a>. In other words, it must change nothing: `0` for a sum, `""` for joining strings.
 
-**See it in action.** Seed a sum with `1` — the identity for *multiplication* — and every result is off by one:
+A `Collector` is a recipe for gathering elements into a container. `groupingBy`, `toList`, `joining`, `counting` and `partitioningBy` cover most needs <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.stream.Collectors">[3]</abbr></a>.
+
+**See it in action.** If you start a sum with `1`, which is the identity for *multiplication*, every result is off by one:
 
 ```java run
 import java.util.List;
@@ -330,7 +334,7 @@ public class Main {
 16
 ```
 
-The seed is part of the computation — the same lesson as the [accumulator-seed trap](/synapse/programming-languages/java/control-flow/loop-control-and-patterns).
+The starting value is part of the computation. It's the same lesson as the [accumulator-seed trap](/synapse/programming-languages/java/control-flow/loop-control-and-patterns).
 
 **Partitioning** is grouping by a yes/no test. `partitioningBy(test)` always returns a map with exactly two keys, `false` and `true`. You can pass a second collector, such as `counting()`, to apply inside each group:
 
@@ -360,7 +364,7 @@ public class Main {
 {false=2, true=3}
 ```
 
-**Watch out: `toMap` with a repeated key.** `Collectors.toMap(keyFn, valueFn)` builds one entry per element. When two elements produce the same key, it throws <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.stream.Collectors.toMap(Function, Function)">[3]</abbr></a>:
+**Watch out: `toMap` with a repeated key.** `Collectors.toMap(keyFn, valueFn)` builds one entry for each element. When two elements produce the same key, it throws <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.stream.Collectors.toMap(Function, Function)">[3]</abbr></a>:
 
 ```java run
 import java.util.List;
@@ -384,9 +388,9 @@ public class Main {
 Exception in thread "main" java.lang.IllegalStateException: Duplicate key A (attempted merging values Ada and Al)
 ```
 
-`"Ada"` and `"Al"` both map to `'A'`. When a key can repeat, use `groupingBy` instead, or pass `toMap` a third argument that merges the two values.
+`"Ada"` and `"Al"` both give the key `'A'`. When a key can repeat, use `groupingBy` instead, or pass `toMap` a third argument that merges the two values.
 
-**Primitive streams.** A `Stream<Integer>` holds boxed `Integer` objects. `IntStream`, `LongStream` and `DoubleStream` hold primitive values instead, and add arithmetic terminals such as `sum()` and `average()` <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/IntStream.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.stream.IntStream">[5]</abbr></a>. `mapToInt` turns a stream of objects into an `IntStream`:
+**Primitive streams.** A `Stream<Integer>` holds boxed `Integer` objects. `IntStream`, `LongStream` and `DoubleStream` hold primitive values instead, and they add terminal operations for arithmetic, such as `sum()` and `average()` <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/IntStream.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.stream.IntStream">[5]</abbr></a>. `mapToInt` turns a stream of objects into an `IntStream`:
 
 ```java run
 import java.util.List;
@@ -416,17 +420,22 @@ OptionalDouble.empty
 0.0
 ```
 
-The `sum()` of no elements is `0`, but an average of no elements has no value at all. That's why `average()` returns an `OptionalDouble`, the primitive cousin of the `Optional` you'll meet in [Section 5](#5-optional).
+The `sum()` of no elements is `0`, but an average of no elements has no value at all. That's why `average()` returns an `OptionalDouble`, the primitive version of the `Optional` that you'll meet in [Section 5](#5-optional).
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Use `reduce` for a single folded value with a neutral identity. Use `Collectors` for structured results: `toList`, `joining`, `groupingBy`, `partitioningBy`. Use `toMap` only when the keys are unique. And use `mapToInt` and friends for arithmetic.
+💡 **Key Point.** Pick the terminal operation by the result that you want:
 
-The cost is learning the collector vocabulary. The payoff is that aggregation, grouping and joining — loops you'd otherwise write by hand — each become one declarative line.
+- Use `reduce` for a single combined value, with an identity that changes nothing.
+- Use `Collectors` for structured results: `toList`, `joining`, `groupingBy`, `partitioningBy`.
+- Use `toMap` only when the keys are unique.
+- Use `mapToInt` and similar methods for arithmetic.
+
+The cost is learning the names of the collectors. The payoff is that totals, groups and joins each become one declarative line, instead of a loop that you write by hand.
 
 </div>
 
-**Gatherers: intermediate operations of your own.** A collector lets you write your own *terminal* step. Since JDK 24, a **gatherer** does the same for an *intermediate* step <a href="https://openjdk.org/jeps/485" target="_blank" rel="noopener noreferrer"><abbr title="JEP 485: Stream Gatherers (JDK 24)">[8]</abbr></a>. You pass one to `Stream.gather`, and the class `Gatherers` already has the common ones, "such as windowing functions, folding functions" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherers.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.stream.Gatherers">[10]</abbr></a>:
+**Gatherers: intermediate operations of your own.** With a collector, you can write your own *terminal* step. Since JDK 24, a **gatherer** does the same for an *intermediate* step <a href="https://openjdk.org/jeps/485" target="_blank" rel="noopener noreferrer"><abbr title="JEP 485: Stream Gatherers (JDK 24)">[8]</abbr></a>. You pass one to `Stream.gather`. The class `Gatherers` already has the common ones, "such as windowing functions, folding functions" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherers.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.stream.Gatherers">[10]</abbr></a>:
 
 ```java run
 import java.util.stream.Gatherers;
@@ -453,9 +462,9 @@ public class Main {
 [1, 3, 6, 10]
 ```
 
-**Analysis.** `windowFixed(3)` grouped the elements into lists of three, and the last window held what was left. `windowSliding(2)` made overlapping pairs. `scan` emitted a running total. None of these fit `map` or `filter`, because each output depends on *earlier* elements, so each step needs state.
+**Analysis.** `windowFixed(3)` grouped the elements into lists of three, and the last window held what was left. `windowSliding(2)` made overlapping pairs. `scan` produced a running total. None of these fit `map` or `filter`, because each output depends on *earlier* elements, so each step needs state.
 
-That's what you write when you build your own gatherer. This one drops an element that repeats the one right before it:
+That state is what you write when you build your own gatherer. This one drops an element that repeats the one right before it:
 
 ```java run
 import java.util.stream.Gatherer;
@@ -494,15 +503,17 @@ public class Main {
 [x, y]
 ```
 
-**Analysis.** `ofSequential` took two parts <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherer.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.stream.Gatherer">[9]</abbr></a>. `Last::new` creates fresh state for each pipeline.
+**Analysis.** `ofSequential` took two parts <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherer.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.stream.Gatherer">[9]</abbr></a>. The first, `Last::new`, creates new state for each pipeline.
 
-The lambda, the *integrator*, runs once per element: it gets the state, the element, and the `downstream` (the next step). Its `boolean` result says whether it wants more elements. `push` returns `false` once the downstream wants no more, so after `limit(2)` was full, the integrator returned `false`, and the stream stopped pulling elements.
+The second is the lambda, called the *integrator*. It runs once for each element, and gets the state, the element, and the `downstream` (the next step). Its `boolean` result says whether it wants more elements.
+
+`push` returns `false` once the downstream wants no more. So when `limit(2)` was full, the integrator returned `false`, and the stream stopped pulling elements.
 
 ---
 
 ## 4. Lazy evaluation
 
-Intermediate operations are **lazy**: they process nothing until a terminal operation runs <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/package-summary.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.stream package summary, &quot;Stream operations and pipelines&quot;">[1]</abbr></a>. Once it does, elements flow through one at a time. That lets the pipeline **short-circuit** — stop as soon as the answer is known.
+Intermediate operations are **lazy**: they process nothing until a terminal operation runs <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/package-summary.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.stream package summary, &quot;Stream operations and pipelines&quot;">[1]</abbr></a>. Then the elements flow through one at a time. That's why the pipeline can **short-circuit**, which means that it stops as soon as it knows the answer.
 
 ```java run
 import java.util.List;
@@ -528,16 +539,16 @@ peek 2
 found: 2
 ```
 
-**Analysis.** `peek` prints each element as it flows by, and the output stops at `peek 2`. The pipeline never even looked at `3`, `4` or `5`. `findFirst` needed only the first even number, so once `filter` let `2` through, the whole pipeline stopped. A loop that first built a filtered list would have visited all five.
+**Analysis.** `peek` prints each element as it goes by, and the output stops at `peek 2`. The pipeline never even looked at `3`, `4` or `5`. `findFirst` needed only the first even number, so once `filter` let `2` through, the whole pipeline stopped. A loop that first built a filtered list would have visited all five.
 
-Here's how it works: the terminal operation pulls elements through the pipeline one at a time, from top to bottom:
+Here's how it works. The terminal operation pulls elements through the pipeline one at a time, from top to bottom:
 
-1. `peek(1)`, then `filter` rejects `1`.
-2. `peek(2)`, then `filter` accepts `2`, and `findFirst` is satisfied and halts.
+1. `peek(1)` runs, and then `filter` rejects `1`.
+2. `peek(2)` runs, and then `filter` accepts `2`. Now `findFirst` has its answer, and it stops.
 
-Stateless steps such as `filter` and `map` remember nothing between elements. A short-circuiting terminal (`findFirst`, `anyMatch`) or intermediate operation (`limit`) stops early.
+Stateless steps such as `filter` and `map` remember nothing between elements. A short-circuiting operation stops early. It can be terminal (`findFirst`, `anyMatch`) or intermediate (`limit`).
 
-**See it in action.** The `peek` output is the proof: only `1` and `2` were processed. This is also why a stream can have an infinite source. `Stream.iterate(1, n -> n * 2)` generates 1, 2, 4, 8, … forever, yet a short-circuiting step still lets it finish:
+**See it in action.** The `peek` output is the proof: the pipeline processed only `1` and `2`. This is also why a stream can have an infinite source. `Stream.iterate(1, n -> n * 2)` generates 1, 2, 4, 8, … without end, yet it still finishes if a step short-circuits:
 
 ```java run
 import java.util.stream.Stream;
@@ -562,7 +573,7 @@ public class Main {
 [1, 2, 4, 8, 16]
 ```
 
-**Watch out: a stateful step breaks the one-at-a-time flow.** `sorted` is **stateful**: it can't pass on the smallest element until it has seen them all <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/package-summary.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.stream package summary, stateless and stateful operations">[1]</abbr></a>. Put it before `findFirst`, and every element gets pulled:
+**Watch out: a stateful step breaks the one-at-a-time flow.** `sorted` is **stateful**: it can't pass on the smallest element until it has seen them all <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/package-summary.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.stream package summary, stateless and stateful operations">[1]</abbr></a>. If you put it before `findFirst`, the pipeline pulls every element:
 
 ```java run
 import java.util.List;
@@ -592,9 +603,9 @@ peek 2
 found: 2
 ```
 
-All five elements were peeked, because `sorted` needed every one of them before `filter` could see any.
+`peek` saw all five elements, because `sorted` needed every one of them before `filter` could see any.
 
-**Watch out: `peek` as logic.** Laziness also means that a side effect inside a pipeline might never run:
+**Watch out: `peek` as logic.** Because pipelines are lazy, a side effect inside one might never run:
 
 ```java run
 import java.util.List;
@@ -625,9 +636,11 @@ The API says `peek` "exists mainly to support debugging" <a href="https://docs.o
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Lean on laziness for efficiency. Put cheap, selective `filter`s early, and end with a short-circuiting terminal (`findFirst`, `anyMatch`) or a `limit`, so the pipeline stops as soon as possible.
+💡 **Key Point.** Use laziness to save work. Put cheap `filter`s that remove a lot of elements early. End with a short-circuiting operation (`findFirst`, `anyMatch`) or a `limit`, so that the pipeline stops as soon as possible.
 
-The cost: side effects inside a pipeline run in a non-obvious order, only as far as needed, and sometimes not at all. So `peek` is for debugging, not logic. And a stateful step such as `sorted` reads the whole source. The payoff is that only the necessary work runs.
+The cost is that side effects inside a pipeline are hard to predict. They run in an order that isn't obvious, only as far as needed, and sometimes not at all. So use `peek` for debugging, not for logic. Also, a stateful step such as `sorted` reads the whole source.
+
+The payoff is that only the necessary work runs.
 
 </div>
 
@@ -635,7 +648,7 @@ The cost: side effects inside a pipeline run in a non-obvious order, only as far
 
 ## 5. `Optional`
 
-A stream query that might find nothing returns an **`Optional<T>`**: a container that either holds a value or is empty. It turns "absent" into a *type*, so you have to handle the missing case, instead of risking a [`NullPointerException`](/synapse/programming-languages/java/classes-and-objects/references-equality-and-the-object-model).
+A stream query that might find nothing returns an **`Optional<T>`**. That's a container that either holds a value or is empty. It turns "absent" into a *type*, so you have to handle the missing case, instead of risking a [`NullPointerException`](/synapse/programming-languages/java/classes-and-objects/references-equality-and-the-object-model).
 
 ```java run
 import java.util.Optional;
@@ -662,17 +675,19 @@ Linus
 none
 ```
 
-**Analysis.** The first query found `"Linus"`, so `found` was present, and `orElse` returned the value. The second query matched nothing, so `missing` was empty, and `orElse("none")` supplied the fallback. The *type* `Optional<String>` made the possibility of absence visible right in the signature. You can't use a missing value by accident, the way you can with `null`.
+**Analysis.** The first query found `"Linus"`, so `found` had a value, and `orElse` returned it. The second query matched nothing, so `missing` was empty, and `orElse("none")` supplied the fallback.
 
-`Optional` wraps the idea of "a value, or nothing" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Optional">[6]</abbr></a>:
+The *type* `Optional<String>` shows in the code that the value might be absent. With `null`, you can use a missing value by accident. Here, you have to open the `Optional` first.
+
+`Optional` stands for the idea of "a value, or nothing" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Optional">[6]</abbr></a>:
 
 - `orElse` and `orElseGet` supply a default.
-- `map` transforms the value only if one is present, and `filter` keeps it only if it passes a test.
-- `ifPresent` runs an action only if a value is present.
+- `map` transforms the value only if there is one, and `filter` keeps it only if it passes a test.
+- `ifPresent` runs an action only if there is a value.
 
-None of them ever exposes a raw `null`.
+None of them gives you a `null`, unless you supply it yourself, as in `orElse(null)`.
 
-**See it in action.** Calling `get()` on an empty `Optional` defeats the whole purpose, and throws:
+**See it in action.** If you call `get()` on an empty `Optional`, you defeat the whole purpose, and it throws:
 
 ```java run
 import java.util.Optional;
@@ -692,9 +707,9 @@ public class Main {
 Exception in thread "main" java.util.NoSuchElementException: No value present
 ```
 
-`empty.get()` is the `Optional` version of dereferencing `null`: it asserts that a value is present when it isn't. Instead of a bare `get()`, use `orElse`, `orElseThrow(...)` with a meaningful exception, or `ifPresent`.
+`empty.get()` is the `Optional` version of using a `null` reference: it claims that there's a value when there isn't. Instead of a bare `get()`, use `orElse`, `orElseThrow(...)` with a meaningful exception, or `ifPresent`.
 
-**Edge: `orElse` always evaluates its argument.** `orElse(x)` is an ordinary method call, so Java computes `x` before making the call — even when the `Optional` already has a value. `orElseGet(supplier)`, by contrast, calls the supplier only when the `Optional` is empty <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Optional.orElseGet(Supplier)">[6]</abbr></a>:
+**Edge: `orElse` always evaluates its argument.** `orElse(x)` is an ordinary method call. So Java computes `x` before it makes the call, even when the `Optional` already has a value. `orElseGet(supplier)` calls the supplier only when the `Optional` is empty <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Optional.orElseGet(Supplier)">[6]</abbr></a>:
 
 ```java run
 import java.util.Optional;
@@ -730,13 +745,15 @@ Linus
 0
 ```
 
-`fallback()` ran for `orElse`, even though its result was thrown away. So use `orElseGet` when the default is costly to compute. The last two lines show `map` on a present value (`5`) and on an empty one (the fallback `0`).
+`fallback()` ran for `orElse`, even though nothing used its result. So use `orElseGet` when the default is expensive to compute. The last two lines show `map` on an `Optional` with a value (`5`) and on an empty one (the fallback `0`).
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Return `Optional<T>` from methods that may find nothing, and consume it with `orElse`/`orElseGet`/`map`/`ifPresent` — never a naked `get()`.
+💡 **Key Point.** Return `Optional<T>` from methods that may find nothing. Read it with `orElse`/`orElseGet`/`map`/`ifPresent`, and never with a bare `get()`.
 
-The cost is the wrapping and unwrapping. Also, `Optional` is meant "primarily … for use as a method return type" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Optional, API note">[6]</abbr></a>, not for fields or parameters. The payoff: "this might be absent" is visible right at the boundary, so a whole class of run-time `NullPointerException`s turns into handled cases.
+The cost is that you wrap and unwrap values. Also, `Optional` is meant "primarily … for use as a method return type" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Optional, API note">[6]</abbr></a>, not for fields or parameters.
+
+The payoff is that callers see "this might be absent" in the method's return type. So a whole group of `NullPointerException`s at run time becomes cases that you handle.
 
 </div>
 
@@ -744,9 +761,9 @@ The cost is the wrapping and unwrapping. Also, `Optional` is meant "primarily �
 
 ## 6. Parallel streams and their hazards
 
-A **thread** is one independent path of execution through a program. A program can run several threads at once, and on a machine with several processor cores, they genuinely run side by side. The [concurrency lessons](/synapse/programming-languages/java/advanced/concurrency-the-basics) cover threads in depth.
+A **thread** is one independent path of execution through a program. A program can run several threads at once, and on a machine with several processor cores, they do run side by side. The [concurrency lessons](/synapse/programming-languages/java/advanced/concurrency-the-basics) cover threads in depth.
 
-`parallelStream()` (or `.parallel()`) splits a stream's work across several threads <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/package-summary.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.stream package summary, &quot;Parallelism&quot;">[1]</abbr></a>. It can speed up **stateless** operations on large data. But it's a trap when the pipeline touches **shared mutable state**, because the threads race each other.
+`parallelStream()` (or `.parallel()`) splits the work of a stream across several threads <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/package-summary.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.stream package summary, &quot;Parallelism&quot;">[1]</abbr></a>. It can speed up **stateless** operations on large data. But it's a trap when the pipeline touches **shared mutable state**, because the threads then race each other.
 
 ```java run
 import java.util.stream.LongStream;
@@ -766,13 +783,13 @@ public class Main {
 500000500000
 ```
 
-**Analysis.** The parallel `sum` over one million numbers gave the correct `500000500000`, on every run. `sum` is a proper reduction: each thread sums its own chunk, and the chunks combine associatively, with no shared state. This is the safe way to parallelize: a stateless pipeline that ends in a reduction or a collector.
+**Analysis.** The parallel `sum` over one million numbers gave the correct `500000500000`, on every run. Each thread adds up its own part, and then the parts are combined, with no shared state. This is the safe way to use parallel streams: a stateless pipeline that ends in a reduction or a collector.
 
-A parallel stream splits the source into chunks, processes them on a pool of threads, and then combines the partial results. That's correct as long as the operations are stateless and the combination is associative <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/package-summary.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.stream package summary, &quot;Associativity&quot;">[1]</abbr></a>. `sum`, `map`, `filter` and `collect` all qualify.
+A parallel stream splits the source into parts, processes them on a pool of threads, and then combines the partial results. That's correct as long as the operations are stateless and the combination is associative (the grouping doesn't change the result) <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/package-summary.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.stream package summary, &quot;Associativity&quot;">[1]</abbr></a>. `sum`, `map`, `filter` and `collect` all qualify.
 
-**See it in action.** Touch shared mutable state, and the threads corrupt it. This is called a **data race**, and it produces no error — only wrong answers.
+**See it in action.** If the threads touch shared mutable state, they corrupt it. This is called a **data race**. It produces no error, only wrong answers.
 
-First, a word on why the example below counts in an `int[]`. A lambda may use a local variable only if it's effectively final <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.27.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.27.2">[7]</abbr></a>, so the obvious `total += n` doesn't compile:
+First, here's why the example below counts in an `int[]`. A lambda may use a local variable only if it's effectively final <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.27.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.27.2">[7]</abbr></a>, so the obvious `total += n` doesn't compile:
 
 ```java run
 import java.util.List;
@@ -796,7 +813,7 @@ Main.java:8: error: local variables referenced from a lambda expression must be 
 1 error
 ```
 
-Here, the compiler is protecting you. An array slot isn't a local variable, though, so `counter[0]++` slips past the rule — and the race below is the result:
+Here, the compiler protects you. But an array slot isn't a local variable, so `counter[0]++` gets past the rule, and you get this race:
 
 ```java run
 import java.util.stream.IntStream;
@@ -819,11 +836,11 @@ public class Main {
 
 Many threads ran `counter[0]++` at the same time, and each `++` is three steps: read, add one, write.
 
-- Two threads read the same value, both write value + 1, and one update is lost.
+- Two threads read the same value, both write that value + 1, and one update is lost.
 - The count is wrong, and *different on every run*.
-- There's no exception, only silent corruption.
+- There's no exception. The data is silently wrong.
 
-The fix is to let the stream do the counting itself, as a reduction. Same scenario, same million elements:
+The fix is to let the stream do the counting itself, as a reduction. Here's the same scenario, with the same million elements:
 
 ```java run
 import java.util.stream.IntStream;
@@ -848,9 +865,9 @@ public class Main {
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Parallelize only stateless pipelines that end in a reduction or collector, and only on data large enough to outweigh the cost of splitting it up. Never let a parallel stream write to shared mutable state.
+💡 **Key Point.** Use a parallel stream only for a stateless pipeline that ends in a reduction or a collector, and only on data large enough to be worth splitting. Never let a parallel stream write to shared mutable state.
 
-The cost is that parallelism is correct only under those conditions, and it can be *slower* on small data. The payoff, when the conditions hold, is a multi-core speedup from a one-word change: `stream()` becomes `parallelStream()`.
+The cost is that parallel streams are correct only under those conditions, and that they can be *slower* on small data. When the conditions hold, the payoff is that you can use several cores after changing one word: `stream()` becomes `parallelStream()`.
 
 </div>
 
@@ -939,8 +956,8 @@ One check per objective. Answer before you open anything.
 🧪 **Predict, then check.**
 
 1. Predict the output of `Stream.of(1,2,3,4).filter(n -> n % 2 == 0).map(n -> n * n).collect(Collectors.toList())`.
-2. Predict the `peek` lines printed by `Stream.of(10,20,30).peek(System.out::println).map(n -> n + 1).findFirst()`.
-3. Predict whether `List.of("a","bb","ccc").stream().filter(s -> s.length() > 5).findFirst()` is present, and what `.orElse("none")` returns. Then explain why `Optional` is safer here than returning `null`.
+2. Predict the `peek` lines that `Stream.of(10,20,30).peek(System.out::println).map(n -> n + 1).findFirst()` prints.
+3. Predict whether `List.of("a","bb","ccc").stream().filter(s -> s.length() > 5).findFirst()` has a value, and what `.orElse("none")` returns. Then explain why `Optional` is safer here than returning `null`.
 
 </div>
 
@@ -974,7 +991,7 @@ public class Main {
 
 **2. The `peek` lines before `findFirst`**
 
-Only `10` is peeked. Streams are lazy and process one element at a time, all the way through the pipeline. `findFirst` stops after the first element, so `20` and `30` never enter it. `map` turns `10` into `11`.
+`peek` prints only `10`. Streams are lazy, and take one element at a time all the way through the pipeline. `findFirst` stops after the first element, so `20` and `30` never enter it. `map` turns `10` into `11`.
 
 ```java run
 import java.util.stream.Stream;
@@ -1024,7 +1041,7 @@ false
 none
 ```
 
-**Why `Optional` is safer than `null`.** A method returning `null` compiles all the same, and fails only when some caller forgets the check. `Optional<String>` puts "might be missing" into the type, so the caller has to decide what happens.
+**Why `Optional` is safer than `null`.** A method that returns `null` compiles without a complaint, and fails only when some caller forgets the check. `Optional<String>` puts "might be missing" into the type, so the caller has to decide what happens.
 
 </details>
 

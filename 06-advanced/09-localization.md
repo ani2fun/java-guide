@@ -6,12 +6,12 @@ prereqs: []
 
 # Localization — `Locale`, formats and resource bundles
 
-The number twelve hundred and thirty-four and a half is written `1,234.5` in the United States. In Germany it's `1.234,5`, and in France it's `1 234,5`. The date 5 March 2024 is `3/5/24` in the United States, but `05/03/2024` in France. A program that prints either one the same way everywhere is wrong somewhere.
+In the United States, you write the number twelve hundred and thirty-four and a half as `1,234.5`. In Germany it's `1.234,5`, and in France it's `1 234,5`. The date 5 March 2024 is `3/5/24` in the United States, but `05/03/2024` in France. If a program prints a number or a date the same way everywhere, it's wrong somewhere.
 
-**Localization** means making a program's output fit the reader's language and region. Java's tools for it all take one key argument, a **`Locale`**:
+**Localization** means that you make a program's output fit the language and region of the reader. Java has several tools for it, and they all depend on one argument, a **`Locale`**:
 
 - `NumberFormat` writes numbers, amounts of money and percentages.
-- `DateTimeFormatter` writes dates and times, which you met in [Dates & Times](/synapse/programming-languages/java/core-libraries/dates-and-times).
+- `DateTimeFormatter` writes dates and times. You met it in [Dates & Times](/synapse/programming-languages/java/core-libraries/dates-and-times).
 - `ResourceBundle` looks up translated text by key.
 - `MessageFormat` puts values into a translated sentence.
 
@@ -19,9 +19,9 @@ The number twelve hundred and thirty-four and a half is written `1,234.5` in the
 
 💡 **The core idea.**
 
-- Text for **people** is formatted with *their* locale, passed in explicitly.
-- Text for **programs** (files, logs, network messages) uses `Locale.ROOT`, so it reads the same on every machine.
-- Any method that takes no locale uses the machine's **default** locale — which you didn't choose.
+- Format text for **people** with *their* locale, and pass it in explicitly.
+- For text that **programs** read (files, logs, network messages), use `Locale.ROOT`, so that it's the same on every machine.
+- Any method that takes no locale uses the **default** locale of the machine, which you didn't choose.
 
 </div>
 
@@ -34,8 +34,8 @@ This lesson uses [nested classes](/synapse/programming-languages/java/robust-oop
 📘 **How each section is built.** After a program's output and its **Analysis**, a section makes three moves:
 
 1. It explains what the library and the JVM *do*.
-2. **See it in action** shows a specific, runnable failure, so the trap is visible.
-3. 💡 **Key Point** gives the decision heuristic, now justified rather than asserted, plus its cost.
+2. **See it in action** shows a specific failure that you can run, often a real compiler error. That way, you see the trap for yourself.
+3. 💡 **Key Point** gives you a rule of thumb for your own decisions, now backed by reasons, plus what the rule costs.
 
 </div>
 
@@ -58,18 +58,18 @@ This lesson uses [nested classes](/synapse/programming-languages/java/robust-oop
 
 ## 1. Locales
 
-A **`Locale`** names a language, and usually a region too <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Locale.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Locale">[1]</abbr></a>. It holds no rules of its own; it's a key that locale-sensitive methods use to look up their rules. Two parts matter most:
+A **`Locale`** names a language, and usually a region too <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Locale.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Locale">[1]</abbr></a>. It contains no rules itself. It's a key that locale-sensitive methods use to look up their rules. Two parts matter most:
 
-- the **language**, a lowercase code such as `fr` (French) or `de` (German);
-- the **country**, an uppercase code such as `FR` (France) or `CA` (Canada).
+- the **language**, a lowercase code such as `fr` (French) or `de` (German)
+- the **country**, an uppercase code such as `FR` (France) or `CA` (Canada)
 
-French in France and French in Canada share a language but differ in the details, so they're different locales. You write a locale as a **language tag**, with the parts joined by a hyphen: `fr-FR`, `fr-CA`, `en-US`.
+French in France and French in Canada share a language, but differ in the details. So they're different locales. You write a locale as a **language tag**, with hyphens between the parts: `fr-FR`, `fr-CA`, `en-US`.
 
-There are three ways to get one:
+You can get one in three ways:
 
-- `Locale.of("fr", "FR")` — from the parts (Java 19 and later; the `new Locale(…)` constructors are deprecated) <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Locale.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Locale, Obtaining a Locale">[1]</abbr></a>;
-- `Locale.forLanguageTag("fr-CA")` — from a tag, such as one a web browser sends;
-- a constant: `Locale.US`, `Locale.FRANCE`, `Locale.GERMANY`, `Locale.JAPAN`.
+- `Locale.of("fr", "FR")` builds one from its parts. It needs Java 19 or later, and the `new Locale(…)` constructors are deprecated <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Locale.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Locale, Obtaining a Locale">[1]</abbr></a>.
+- `Locale.forLanguageTag("fr-CA")` builds one from a tag, such as one that a web browser sends.
+- You can also use a constant: `Locale.US`, `Locale.FRANCE`, `Locale.GERMANY`, `Locale.JAPAN`.
 
 ```java run
 import java.util.Locale;
@@ -103,11 +103,11 @@ japonais (Japon)
 
 **Analysis.**
 
-- `toString()` joins the parts with an underscore (`fr_FR`), while `toLanguageTag()` gives the hyphen form.
-- `getDisplayName` names a locale *in* another locale: France's own name for itself is `français (France)`.
-- The last line is **`Locale.ROOT`**, the locale with no language and no country. Its tag is `und`, for "undetermined". It's the neutral locale for output that isn't meant for any one audience <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Locale.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Locale.ROOT">[1]</abbr></a>.
+- `toString()` joins the parts with an underscore (`fr_FR`), while `toLanguageTag()` gives you the form with a hyphen.
+- `getDisplayName` names a locale *in* another locale. France's own name for itself is `français (France)`.
+- The last line is **`Locale.ROOT`**, the locale with no language and no country. Its tag is `und`, for "undetermined". It's the neutral locale, for output that isn't meant for any particular audience <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Locale.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Locale.ROOT">[1]</abbr></a>.
 
-Every JVM also has a **default locale**, set at startup from the operating system <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Locale.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Locale, Default Locale">[1]</abbr></a>, so it differs from machine to machine:
+Every JVM also has a **default locale**. The JVM takes it from the operating system at startup <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Locale.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Locale, Default Locale">[1]</abbr></a>, so it differs from machine to machine:
 
 ```java run
 import java.util.Locale;
@@ -126,9 +126,9 @@ public class Main {
 default locale: en_US
 ```
 
-`forLanguageTag` reads a **BCP 47** language tag — the web standard — which separates its parts with hyphens. It skips the first part it can't read, along with every part after it <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Locale.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Locale.forLanguageTag">[1]</abbr></a>. A bad tag never makes it throw.
+`forLanguageTag` reads a **BCP 47** language tag, which is the web standard and separates its parts with hyphens. It skips the first part that it can't read, along with every part after it <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Locale.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Locale.forLanguageTag">[1]</abbr></a>. It never throws because of a bad tag.
 
-**Watch out: an underscore in a tag.** `fr_FR` is how a locale *prints*, not how a tag is written. As a tag, that whole string is one unreadable part:
+**Watch out: an underscore in a tag.** `fr_FR` is how a locale *prints*, but it isn't how you write a tag. As a tag, the whole string is one part that Java can't read:
 
 ```java run
 import java.util.Locale;
@@ -152,13 +152,13 @@ wrong: [] und
 right: [fr_FR] fr-FR
 ```
 
-The wrong tag silently gave the empty locale. Every format built from it would use neutral rules, and nothing would tell you why the French text never appeared.
+The wrong tag silently gave you the empty locale. Every format that you build from it would use neutral rules. The French text would never appear, and nothing would tell you why.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Build a locale with `Locale.of(language, country)`, a constant, or `forLanguageTag` with a hyphenated tag. If the tag came from outside the program, check after `forLanguageTag` that `getLanguage()` isn't empty.
+💡 **Key Point.** Build a locale with `Locale.of(language, country)`, a constant, or `forLanguageTag` and a tag with hyphens. If the tag came from outside the program, check after `forLanguageTag` that `getLanguage()` isn't empty.
 
-The cost is one extra check. The payoff is that a malformed tag fails where you can see it — not three calls later, as English text for a French reader.
+The cost is one extra check. The payoff is that you notice a malformed tag immediately. Otherwise, it shows up three calls later, when a French reader gets English text.
 
 </div>
 
@@ -166,11 +166,11 @@ The cost is one extra check. The payoff is that a malformed tag fails where you 
 
 ## 2. Numbers, money and percentages
 
-**`NumberFormat`** (in `java.text`) formats numbers according to a locale's rules. You never build the rules yourself; you ask for a formatter <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/text/NumberFormat.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.text.NumberFormat">[2]</abbr></a>:
+**`NumberFormat`** (in `java.text`) formats numbers by the rules of a locale. You never write the rules yourself. You ask for a formatter <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/text/NumberFormat.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.text.NumberFormat">[2]</abbr></a>:
 
-- `getInstance(locale)` — a plain number;
-- `getCurrencyInstance(locale)` — an amount of money, with the currency symbol;
-- `getPercentInstance(locale)` — a fraction written as a percentage, so `0.75` prints as 75%.
+- `getInstance(locale)` formats a plain number.
+- `getCurrencyInstance(locale)` formats an amount of money, with the currency symbol.
+- `getPercentInstance(locale)` writes a fraction as a percentage, so `0.75` prints as 75%.
 
 ```java run
 import java.text.NumberFormat;
@@ -200,17 +200,17 @@ de_CH: 1’234’567.891 | CHF 1’234.50 | 75%
 fr_FR: 1 234 567,891 | 1 234,50 € | 75 %
 ```
 
-**Analysis.** One number, four spellings:
+**Analysis.** The same number is written in four ways:
 
-- Germany swaps the roles of `.` and `,`;
-- Swiss German groups digits with an apostrophe-like `’`;
+- Germany swaps the roles of `.` and `,`.
+- Swiss German groups digits with `’`, which looks like an apostrophe.
 - France groups digits with a space, and puts `€` after the amount.
 
-These rules come from the **CLDR**, the Unicode Consortium's shared locale data, which the JDK has used by default since Java 9 <a href="https://openjdk.org/jeps/252" target="_blank" rel="noopener noreferrer"><abbr title="JEP 252: Use CLDR Locale Data by Default">[9]</abbr></a>.
+These rules come from the **CLDR**, the shared locale data of the Unicode Consortium. The JDK has used it by default since Java 9 <a href="https://openjdk.org/jeps/252" target="_blank" rel="noopener noreferrer"><abbr title="JEP 252: Use CLDR Locale Data by Default">[9]</abbr></a>.
 
 The "spaces" in the French line aren't the ordinary space character. CLDR uses a **no-break space** there, so that a line break can't split `1 234` in two. France groups digits with U+202F, the *narrow* no-break space.
 
-**See it in action: a string that looks equal, but isn't.** Compare the French output with the same text typed on a keyboard:
+**See it in action: a string that looks equal, but isn't.** This program compares the French output with the same text, typed on a keyboard:
 
 ```java run
 import java.text.NumberFormat;
@@ -241,9 +241,9 @@ false
 U+202F U+00A0 U+20AC 
 ```
 
-The two strings look identical on screen, yet `equals` says `false`. The printed one holds U+202F between the digit groups, and U+00A0 — the ordinary no-break space — before `€`. A test that compares formatted output against a typed string fails for this reason alone.
+The two strings look identical on screen, yet `equals` returns `false`. The printed one contains U+202F between the groups of digits, and U+00A0 (the ordinary no-break space) before `€`. That alone is enough to fail a test that compares formatted output with a typed string.
 
-**Parsing is locale-sensitive too.** `parse` reads text back into a number, following the same locale's rules. It reads from the start of the text, and by default it stops at the first character it can't use <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/text/NumberFormat.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.text.NumberFormat.parse">[2]</abbr></a>. If the text doesn't start with a number, it throws the checked `ParseException`:
+**Parsing is locale-sensitive too.** `parse` turns text back into a number, by the rules of the same locale. It reads from the start of the text, and by default it stops at the first character that it can't use <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/text/NumberFormat.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.text.NumberFormat.parse">[2]</abbr></a>. If the text doesn't start with a number, it throws the checked `ParseException`:
 
 ```java run
 import java.text.NumberFormat;
@@ -273,9 +273,9 @@ public class Main {
 Exception in thread "main" java.text.ParseException: Unparseable number: "abc"
 ```
 
-In France, the comma is the decimal separator, so `"1,234"` means one point two three four, not a thousand. `"12abc"` gave `12` without complaint, because parsing stopped at `a`. Only text with no number at its start throws.
+In France, the comma is the decimal separator, so `"1,234"` means one point two three four, not more than a thousand. `"12abc"` gave `12` without any complaint, because parsing stopped at `a`. It throws only when there's no number at the start of the text.
 
-That forgiving behaviour is called **lenient** parsing, and it's the default. Since JDK 23, you can ask for **strict** parsing instead: `setStrict(true)` makes `parse` reject text that has anything left over after the number <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/text/NumberFormat.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.text.NumberFormat (Leniency; setStrict, since 23)">[2]</abbr></a>:
+This is called **lenient** parsing, and it's the default. Since JDK 23, you can ask for **strict** parsing instead. After `setStrict(true)`, `parse` rejects text that has anything left over after the number <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/text/NumberFormat.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.text.NumberFormat (Leniency; setStrict, since 23)">[2]</abbr></a>:
 
 ```java run
 import java.text.NumberFormat;
@@ -301,9 +301,9 @@ public class Main {
 Exception in thread "main" java.text.ParseException: Unparseable number: "12abc"
 ```
 
-Use strict parsing when you check user input: `"12abc"` is a typo, not the number 12.
+Use strict parsing when you check user input, because `"12abc"` is a typo, not the number 12.
 
-**Money is two things: an amount and a currency.** A currency formatter takes its currency from the locale's *country*, not from your data. `Currency` (in `java.util`) names a currency by its ISO 4217 code, such as `EUR`, and `Currency.getInstance(locale)` gives you the currency of a locale's country <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Currency.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Currency">[3]</abbr></a>:
+**Money is two things: an amount and a currency.** A currency formatter takes its currency from the *country* of the locale, not from your data. `Currency` (in `java.util`) names a currency by its ISO 4217 code, such as `EUR`. `Currency.getInstance(locale)` gives you the currency of a locale's country <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Currency.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Currency">[3]</abbr></a>:
 
 ```java run
 import java.text.NumberFormat;
@@ -343,16 +343,16 @@ JPY has 0 decimal places
 1M 2K
 ```
 
-- A price in euros printed as `$1,234.50`: the amount was right, but the currency was a lie. `setCurrency` keeps the US layout, with the euro sign.
-- The yen has no minor unit, so a yen amount has no decimal places.
-- The formatters use **half-even** rounding <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/text/NumberFormat.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.text.NumberFormat, Implementation Requirements">[2]</abbr></a>, so a value exactly halfway goes to its even neighbour: `2.5` to `2`, and `3.5` to `4`.
+- A price in euros was printed as `$1,234.50`. The amount was right, but the currency was wrong. `setCurrency` keeps the US layout, but uses the euro sign.
+- The yen has no smaller unit, so an amount in yen has no decimal places.
+- The formatters use **half-even** rounding <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/text/NumberFormat.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.text.NumberFormat, Implementation Requirements">[2]</abbr></a>. So a value exactly halfway between two numbers goes to the even one: `2.5` to `2`, and `3.5` to `4`.
 - `getCompactNumberInstance` (Java 12) writes short forms such as `1M`, for display.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Format numbers for people with `NumberFormat` and the reader's locale. Store money as an amount *and* a currency code, and set the currency on the formatter. Parse numbers from people using the locale they typed in, and never compare formatted text against a string typed on a keyboard.
+💡 **Key Point.** Format numbers for people with `NumberFormat` and the reader's locale. Store money as an amount *and* a currency code, and set the currency on the formatter. When people type numbers, parse them with the locale that they typed in. Never compare formatted text with a string typed on a keyboard.
 
-The cost is carrying a locale and a currency through the program. The payoff is that no reader ever sees `1,234` and reads a thousand when you meant one and a quarter.
+The cost is that you pass a locale and a currency through the program. The payoff is that you never mislead a reader, who might see `1,234` and read more than a thousand, when you meant about one and a quarter.
 
 </div>
 
@@ -360,7 +360,9 @@ The cost is carrying a locale and a currency through the program. The payoff is 
 
 ## 3. Dates and times in a locale
 
-In [Dates & Times](/synapse/programming-languages/java/core-libraries/dates-and-times), you wrote patterns such as `dd/MM/yyyy`. A pattern fixes the order of the fields — but the order is itself local: the United States writes the month first. A **localized formatter** takes the order from the locale as well, so all you pick is a **`FormatStyle`**: `FULL`, `LONG`, `MEDIUM` or `SHORT` <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/format/DateTimeFormatter.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.format.DateTimeFormatter.ofLocalizedDate">[4]</abbr></a>.
+In [Dates & Times](/synapse/programming-languages/java/core-libraries/dates-and-times), you wrote patterns such as `dd/MM/yyyy`. A pattern fixes the order of the fields. But that order depends on the region too: the United States writes the month first.
+
+A **localized formatter** takes the order from the locale. All you choose is a **`FormatStyle`**: `FULL`, `LONG`, `MEDIUM` or `SHORT` <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/format/DateTimeFormatter.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.format.DateTimeFormatter.ofLocalizedDate">[4]</abbr></a>.
 
 ```java run
 import java.time.LocalDate;
@@ -392,11 +394,11 @@ MEDIUM: Mar 5, 2024 | 05.03.2024 | 5 mars 2024
 SHORT: 3/5/24 | 05.03.24 | 05/03/2024
 ```
 
-**Analysis.** The same date in `SHORT` style is `3/5/24` in the United States, and `05/03/2024` in France. Read with the wrong convention, that's 3 May. The day and month names get translated too: `Dienstag, 5. März` in German, `mardi 5 mars` in French.
+**Analysis.** In `SHORT` style, the same date is `3/5/24` in the United States, and `05/03/2024` in France. If you read either one by the other country's rules, you get 3 May or May 3, not 5 March. The formatter also translates the names of days and months: `Dienstag, 5. März` in German, `mardi 5 mars` in French.
 
 A localized style is a pattern that the locale's data chooses for you. The `FULL` and `LONG` date-time styles "typically require a time-zone" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/format/DateTimeFormatter.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.time.format.DateTimeFormatter.ofLocalizedDateTime">[4]</abbr></a>, and a `LocalDateTime` has no zone to print.
 
-**See it in action.** `MEDIUM` works fine with a `LocalDateTime`, but `FULL` stops the program (and `LONG` fails the same way):
+**See it in action.** `MEDIUM` works fine with a `LocalDateTime`, but `FULL` throws (and `LONG` fails in the same way):
 
 ```java run
 import java.time.LocalDateTime;
@@ -424,9 +426,9 @@ Mar 5, 2024, 3:30:00 PM
 Exception in thread "main" java.time.DateTimeException: Unable to extract ZoneId from temporal 2024-03-05T15:30
 ```
 
-Use a `ZonedDateTime` for `FULL` or `LONG` date-times, or stick with `MEDIUM` and `SHORT`.
+For `FULL` or `LONG` date-times, use a `ZonedDateTime`. Otherwise, use `MEDIUM` or `SHORT`.
 
-**Watch out: typing the output back in.** Since JDK 20, US English times put a **narrow no-break space** (U+202F) before `AM` and `PM`, a change that came with the move to CLDR version 42 <a href="https://bugs.openjdk.org/browse/JDK-8284840" target="_blank" rel="noopener noreferrer"><abbr title="JDK-8284840: Update CLDR to Version 42.0 (JDK 20)">[10]</abbr></a>. A formatter can parse its own output, but it rejects the same time typed with an ordinary space:
+**Watch out: typing the output back in.** Since JDK 20, US English times have a **narrow no-break space** (U+202F) before `AM` and `PM`. That change came with CLDR version 42 <a href="https://bugs.openjdk.org/browse/JDK-8284840" target="_blank" rel="noopener noreferrer"><abbr title="JDK-8284840: Update CLDR to Version 42.0 (JDK 20)">[10]</abbr></a>. A formatter can parse its own output, but it rejects the same time when you type it with an ordinary space:
 
 ```java run
 import java.time.LocalTime;
@@ -458,13 +460,13 @@ the character before PM is U+202F
 Exception in thread "main" java.time.format.DateTimeParseException: Text '3:30 PM' could not be parsed at index 4
 ```
 
-Index 4 is the space. On JDK 17, the same program prints an ordinary space (U+0020) and parses `"3:30 PM"` without trouble. On JDK 21, it fails with no change to the code at all, because the locale data changed underneath it.
+Index 4 is the space. On JDK 17, the same program prints an ordinary space (U+0020), and parses `"3:30 PM"` without trouble. On JDK 21, the same code fails, because the locale data in the JDK changed.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Show dates to people with `ofLocalizedDate`/`ofLocalizedDateTime` and their locale. Never parse localized output: it's meant for reading, and its exact characters change between JDK versions. Exchange dates between programs in ISO-8601.
+💡 **Key Point.** Show dates to people with `ofLocalizedDate`/`ofLocalizedDateTime` and their locale. Never parse localized output. It's meant for reading, and its exact characters change between JDK versions. When programs exchange dates, use ISO-8601.
 
-The cost is two formats per date, one for people and one for programs. The payoff is that a JDK upgrade can't break the data your program reads.
+The cost is two formats for each date: one for people, and one for programs. The payoff is that a JDK upgrade can't break the data that your program reads.
 
 </div>
 
@@ -472,13 +474,13 @@ The cost is two formats per date, one for people and one for programs. The payof
 
 ## 4. Resource bundles: translated text
 
-Numbers and dates follow rules. Words don't: someone has to translate "Hello". A **`ResourceBundle`** holds one language's text as key–value pairs. The program asks for a key, and the bundle for the reader's locale supplies the answer <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ResourceBundle.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.ResourceBundle">[5]</abbr></a>.
+Numbers and dates follow rules. Words don't: someone has to translate "Hello". A **`ResourceBundle`** holds the text of one language as key–value pairs. The program asks for a key, and the bundle for the reader's locale gives it the text <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ResourceBundle.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.ResourceBundle">[5]</abbr></a>.
 
-Bundles form a family that shares a **base name**, with the locale in each member's name:
+Bundles form a family. They share a **base name**, and each one adds its locale to that name:
 
-- `Messages` — the **base bundle**, the text of last resort;
-- `Messages_fr` — French;
-- `Messages_fr_CA` — Canadian French, holding only what differs from `Messages_fr`.
+- `Messages` is the **base bundle**. Java uses its text when no other bundle has the key.
+- `Messages_fr` is for French.
+- `Messages_fr_CA` is for Canadian French. It holds only what differs from `Messages_fr`.
 
 A bundle is usually a `.properties` file, as shown below. But each Run button compiles a single file, so the runnable examples use a **`ListResourceBundle`** instead. That's a bundle written as a class, which returns its pairs from the abstract method `getContents()` <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ListResourceBundle.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.ListResourceBundle">[6]</abbr></a>. Here, the bundles are nested classes of `Main`, so their names start with `Main$`:
 
@@ -527,15 +529,15 @@ fr-FR: Bonjour, Au revoir   (bundle fr)
 de-DE: Hello, Goodbye   (bundle )
 ```
 
-**Analysis.** Each lookup walks from the most specific bundle to the most general:
+**Analysis.** Each lookup goes from the most specific bundle to the most general one:
 
-- `fr-CA` found `Messages_fr_CA`, which has `greeting`. It has no `farewell`, so the lookup moved on to its **parent**, `Messages_fr`, and found `Au revoir` there.
+- `fr-CA` found `Messages_fr_CA`, which has `greeting`. It has no `farewell`, so the lookup went on to its **parent**, `Messages_fr`, and found `Au revoir` there.
 - `fr-FR` found no `Messages_fr_FR`, so it started at `Messages_fr`.
-- `de-DE` found no German bundle at all, and fell back to the base bundle.
+- `de-DE` found no German bundle at all, so it fell back to the base bundle.
 
-`getBundle` builds a list of candidate names from the requested locale: `Messages_de_DE`, then `Messages_de`. If none of them exists, it doesn't go to the base bundle yet. Instead, it builds a second list from the **default locale**, and searches again. Only after that does it take the base bundle <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ResourceBundle.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, ResourceBundle.getBundle, the lookup algorithm">[5]</abbr></a>.
+`getBundle` builds a list of names to try from the locale that you asked for: `Messages_de_DE`, then `Messages_de`. If none of them exists, it doesn't go to the base bundle yet. Instead, it builds a second list from the **default locale**, and searches again. Only after that does it use the base bundle <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ResourceBundle.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, ResourceBundle.getBundle, the lookup algorithm">[5]</abbr></a>.
 
-**See it in action: the server's locale leaks into the reply.** Here, a German user asks a server whose default locale is French:
+**See it in action: the server's locale affects the reply.** Here, a German user asks a server whose default locale is French:
 
 ```java run
 import java.util.ListResourceBundle;
@@ -577,9 +579,9 @@ asked for de_DE, got: Bonjour
 without the fallback: Hello
 ```
 
-The German user got French, because the *server* was French. The same code on a server in New York would answer in English. `getNoFallbackControl` switches off the default-locale step, so a missing language always gets the base bundle.
+The German user got French, because the *server* was French. The same code on a server in New York would answer in English. `getNoFallbackControl` turns off the step with the default locale, so a missing language always gets the base bundle.
 
-Ask for a key that no bundle in the chain holds, and you get the unchecked `MissingResourceException` <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ResourceBundle.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, ResourceBundle.getString">[5]</abbr></a>:
+If you ask for a key that no bundle in the chain has, you get the unchecked `MissingResourceException` <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ResourceBundle.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, ResourceBundle.getString">[5]</abbr></a>:
 
 ```java run
 import java.util.ListResourceBundle;
@@ -609,9 +611,9 @@ Hello
 Exception in thread "main" java.util.MissingResourceException: Can't find resource for bundle Main$Messages, key greting
 ```
 
-A misspelled key compiles fine, and fails only when that line runs. The base bundle is where every key must exist.
+A misspelled key compiles fine, and fails only when that line runs. That's why every key must exist in the base bundle.
 
-**Bundles as `.properties` files.** In a real project, each bundle is a text file of `key=value` lines, found on the classpath by the same names. Since Java 9 <a href="https://openjdk.org/jeps/226" target="_blank" rel="noopener noreferrer"><abbr title="JEP 226: UTF-8 Property Resource Bundles (JDK 9)">[13]</abbr></a>, these files are read as UTF-8, with a fallback to ISO-8859-1 <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/PropertyResourceBundle.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.PropertyResourceBundle">[7]</abbr></a>, so you can type `ç` as-is. Here's a terminal session with two files:
+**Bundles as `.properties` files.** In a real project, each bundle is a text file of `key=value` lines, which Java finds on the classpath by the same names. Since Java 9 <a href="https://openjdk.org/jeps/226" target="_blank" rel="noopener noreferrer"><abbr title="JEP 226: UTF-8 Property Resource Bundles (JDK 9)">[13]</abbr></a>, Java reads these files as UTF-8, and falls back to ISO-8859-1 <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/PropertyResourceBundle.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.PropertyResourceBundle">[7]</abbr></a>. So you can type `ç` as it is. Here's a terminal session with two files:
 
 ```
 $ cat Messages.properties
@@ -640,9 +642,9 @@ Goodbye
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Put every key in the base bundle, and only the differences in each language's bundle. Always pass the reader's locale to `getBundle`. And on a server, where the default locale belongs to the machine, use a no-fallback `Control`.
+💡 **Key Point.** Put every key in the base bundle, and only the differences in the bundle for each language. Always pass the reader's locale to `getBundle`. On a server, the default locale belongs to the machine, so use a no-fallback `Control`.
 
-The cost is a longer `getBundle` call. The payoff is that what a user reads depends on the user, not on where the program happens to be deployed.
+The cost is a longer `getBundle` call. The payoff is that the text depends on the user who reads it, not on the place where the program runs.
 
 </div>
 
@@ -650,10 +652,10 @@ The cost is a longer `getBundle` call. The payoff is that what a user reads depe
 
 ## 5. Sentences with values: `MessageFormat`
 
-A translated sentence often has values inside it, and word order differs between languages: in French, "Ada has 12 new messages" puts the number first. Gluing strings together with `+` bakes the English word order into the code. **`MessageFormat`** (in `java.text`) puts the order into the translated text instead <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/text/MessageFormat.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.text.MessageFormat">[8]</abbr></a>:
+A translated sentence often has values inside it, and word order can differ between languages. For example, the French message below puts the number first, while the English one puts the name first. If you join strings with `+`, you fix the English word order in the code. With **`MessageFormat`** (in `java.text`), the translated text decides the order <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/text/MessageFormat.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.text.MessageFormat">[8]</abbr></a>:
 
-- `{0}`, `{1}`, … are **placeholders** — argument 0, argument 1 — in any order in the pattern;
-- `{1,number,percent}` formats an argument with a type and a style; the types are `number`, `date`, `time` and `choice`.
+- `{0}`, `{1}`, … are **placeholders** for argument 0, argument 1, and so on. They can come in any order in the pattern.
+- `{1,number,percent}` formats an argument with a type and a style. The types are `number`, `date`, `time` and `choice`.
 
 ```java run
 import java.text.MessageFormat;
@@ -687,11 +689,11 @@ Ada hat 1.234 neue Nachrichten
 50% done, $9.99 paid, year 2024
 ```
 
-**Analysis.** The arguments are the same in every language, and each pattern places them wherever its grammar wants them. A number with no type is formatted by the pattern's locale, so `1234` became `1,234` in English and `1.234` in German. The style `#` means "digits only", with no grouping.
+**Analysis.** The arguments mean the same in every language, and each pattern puts them where the translation needs them. If a number has no type in the pattern, the pattern's locale formats it. So `1234` became `1,234` in English, and `1.234` in German. The style `#` means "digits only", with no grouping.
 
-In a pattern, the single quote `'` starts and ends a **quoted** section, whose text is copied as-is. To print a single apostrophe, you write two: `''` <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/text/MessageFormat.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.text.MessageFormat, Patterns and Their Interpretation">[8]</abbr></a>.
+In a pattern, the single quote `'` starts and ends a **quoted** section, and Java copies that text as it is. To print a single apostrophe, write two: `''` <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/text/MessageFormat.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.text.MessageFormat, Patterns and Their Interpretation">[8]</abbr></a>.
 
-**See it in action: the apostrophe trap.** English is full of apostrophes, and each one opens a quote:
+**See it in action: the apostrophe trap.** English uses a lot of apostrophes, and in a pattern, each one opens or closes a quote:
 
 ```java run
 import java.text.MessageFormat;
@@ -720,10 +722,10 @@ It's Ada's turn
 Copyright 2,024
 ```
 
-- In `It's {0}'s turn`, the first `'` quoted all the text up to the second `'`. So `{0}` was copied as plain text, and both apostrophes vanished.
-- A year passed as a number gets grouped like any other number: `Copyright 2,024`. Use `{0,number,#}`, or pass the year as a String.
+- In `It's {0}'s turn`, the first `'` quoted all the text up to the second `'`. So Java copied `{0}` as plain text, and both apostrophes disappeared.
+- If you pass a year as a number, Java groups it like any other number: `Copyright 2,024`. Use `{0,number,#}`, or pass the year as a String.
 
-**Plurals.** "1 files" is wrong, and the `choice` type solves this by picking the text based on the number. Each option is `limit#text`, where `#` means "from this value" and `<` means "above this value" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/text/MessageFormat.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.text.MessageFormat, choice">[8]</abbr></a>:
+**Plurals.** "1 files" is wrong. The `choice` type solves this, because it picks the text based on the number. Each option is `limit#text`, where `#` means "from this value". With `<` instead of `#`, it means "above this value" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/text/MessageFormat.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.text.MessageFormat, choice">[8]</abbr></a>:
 
 ```java run
 import java.text.MessageFormat;
@@ -750,13 +752,13 @@ public class Main {
 1500 -> 1,500 files
 ```
 
-English has two plural forms. Other languages have more, so each translation carries its own `choice` pattern.
+English has two plural forms. Other languages have more, so each translation contains its own `choice` pattern.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Keep a whole sentence, with numbered placeholders, as a single bundle value — never build it from pieces with `+`. Write every apostrophe as `''`, give years the `#` style, and build the `MessageFormat` with the reader's locale.
+💡 **Key Point.** Store a whole sentence, with numbered placeholders, as a single value in the bundle. Never build it from pieces with `+`. Write every apostrophe as `''`, use the `#` style for years, and build the `MessageFormat` with the reader's locale.
 
-The cost is escaping apostrophes by hand. The payoff is that a translator can reorder the sentence without touching the code.
+The cost is that you have to double every apostrophe by hand. The payoff is that a translator can change the order of the sentence without touching the code.
 
 </div>
 
@@ -764,7 +766,7 @@ The cost is escaping apostrophes by hand. The payoff is that a translator can re
 
 ## 6. The default locale in ordinary code
 
-Many everyday methods are locale-sensitive, yet take no locale: `String.format`, `toUpperCase`, `toLowerCase`, and `MessageFormat.format`. Each of them uses the **default** locale <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html#format(java.lang.String,java.lang.Object...)" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, String.format and Locale.Category.FORMAT">[11]</abbr></a>. That's right for text a person reads on this machine. But it's wrong for text a program reads, because the output changes from machine to machine.
+Many everyday methods are locale-sensitive, but can be called without a locale: `String.format`, `toUpperCase`, `toLowerCase`, and the static `MessageFormat.format`. Each of them then uses the **default** locale <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html#format(java.lang.String,java.lang.Object...)" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, String.format and Locale.Category.FORMAT">[11]</abbr></a>. That's right for text that a person reads on this machine. But it's wrong for text that a program reads, because the output changes from machine to machine.
 
 ```java run
 import java.util.Locale;
@@ -796,12 +798,12 @@ false
 
 **Analysis.**
 
-- On a German machine, `%.2f` wrote a decimal comma. The comma-separated line `1234,50,EUR` now has three fields, so the program that reads it gets `1234`, `50` and `EUR`. `Locale.ROOT`, on the other hand, wrote `1234.50` on every machine.
-- Turkish has both a dotted and a dotless `i`. In Turkish, `toUpperCase` turns `i` into `İ`, and `toLowerCase` turns `I` into `ı` <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html#toLowerCase()" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, String.toLowerCase(): the Turkish &quot;TITLE&quot; example">[12]</abbr></a>. So a key compared after `toLowerCase()` stops matching on a Turkish machine.
+- On a German machine, `%.2f` wrote a decimal comma. The comma-separated line `1234,50,EUR` now has three fields, so the program that reads it gets `1234`, `50` and `EUR`. `Locale.ROOT`, on the other hand, writes `1234.50` on every machine.
+- Turkish has both a dotted and a dotless `i`. In Turkish, `toUpperCase` turns `i` into `İ`, and `toLowerCase` turns `I` into `ı` <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html#toLowerCase()" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, String.toLowerCase(): the Turkish &quot;TITLE&quot; example">[12]</abbr></a>. So if you compare keys after `toLowerCase()`, a key with an `I` stops matching on a Turkish machine.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Decide who reads each piece of output. For a person, pass their locale. For a program — a file format, a log line, a key, a protocol — pass `Locale.ROOT` to `String.format`, `toUpperCase` and `toLowerCase`. Leave the default locale to code whose output nobody else reads.
+💡 **Key Point.** For each piece of output, decide who reads it. If it's a person, pass their locale. If it's a program (a file format, a log line, a key, a protocol), pass `Locale.ROOT` to `String.format`, `toUpperCase` and `toLowerCase`. Use the default locale only for output that nobody else reads.
 
 The cost is an extra argument on everyday calls. The payoff is a program that behaves the same in Ankara, Berlin and New York.
 
@@ -875,9 +877,9 @@ Why does `NumberFormat.getInstance(Locale.FRANCE).parse("1,234")` return `1.234`
 <details>
 <summary>Show the answer</summary>
 
-In French, the comma is the **decimal** separator, so `1,234` reads as one point two three four <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/text/NumberFormat.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.text.NumberFormat">[2]</abbr></a>. The US grouping comma means nothing to a French parser.
+In French, the comma is the **decimal** separator, so `1,234` reads as one point two three four <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/text/NumberFormat.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.text.NumberFormat">[2]</abbr></a>. A French parser doesn't treat it as the comma that groups digits in the US.
 
-The text itself is ambiguous; only its locale says what it means. So parse it with the locale it was written in: `NumberFormat.getInstance(Locale.US).parse("1,234")` returns `1234`.
+The text itself is ambiguous, and only its locale tells you what it means. So parse it with the locale that it was written in: `NumberFormat.getInstance(Locale.US).parse("1,234")` returns `1234`.
 
 </details>
 
@@ -903,7 +905,7 @@ The text itself is ambiguous; only its locale says what it means. So parse it wi
 
 <div style="border-left:4px solid #6d28d9;background:rgba(109,40,217,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-🧪 **Predict, then check.** Take the [Section 4](#4-resource-bundles-translated-text) program with three bundles, and change `Locale.setDefault(Locale.US)` to `Locale.setDefault(Locale.CANADA_FRENCH)`. Before you run it, predict the `de-DE` line: which greeting, which farewell, and which bundle?
+🧪 **Predict, then check.** Take the [Section 4](#4-resource-bundles-translated-text) program with three bundles, and change `Locale.setDefault(Locale.US)` to `Locale.setDefault(Locale.CANADA_FRENCH)`. Before you run it, predict the `de-DE` line. Which greeting, which farewell, and which bundle do you get?
 
 </div>
 
@@ -959,7 +961,7 @@ fr-FR: Bonjour, Au revoir   (bundle fr)
 de-DE: Allo, Au revoir   (bundle fr_CA)
 ```
 
-If you predicted `Allo, Au revoir (bundle fr_CA)`, you've got the lesson's hardest idea. **A missing language falls back to the machine's language before the base bundle, so the reply depends on where the program runs.**
+If you predicted `Allo, Au revoir (bundle fr_CA)`, you've understood the hardest idea in this lesson. **If a language is missing, Java falls back to the machine's language before the base bundle, so the reply depends on where the program runs.**
 
 </details>
 

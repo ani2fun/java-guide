@@ -8,30 +8,30 @@ prereqs: []
 
 You've met the modern features one at a time:
 
-- [records](/synapse/programming-languages/java/core-libraries/enums-and-records) and [sealed types with pattern matching](/synapse/programming-languages/java/robust-oop/sealed-classes-and-pattern-matching);
-- [`Optional` and streams](/synapse/programming-languages/java/advanced/functional-java-and-streams);
-- [`var`](/synapse/programming-languages/java/first-steps/variables-and-primitive-types) and [immutable classes](/synapse/programming-languages/java/classes-and-objects/encapsulation-and-access-modifiers).
+- [records](/synapse/programming-languages/java/core-libraries/enums-and-records) and [sealed types with pattern matching](/synapse/programming-languages/java/robust-oop/sealed-classes-and-pattern-matching)
+- [`Optional` and streams](/synapse/programming-languages/java/advanced/functional-java-and-streams)
+- [`var`](/synapse/programming-languages/java/first-steps/variables-and-primitive-types) and [immutable classes](/synapse/programming-languages/java/classes-and-objects/encapsulation-and-access-modifiers)
 
-This lesson shows that they're not a grab-bag of tricks, but a **coherent design**:
+This lesson shows that they aren't a collection of separate tricks, but a **coherent design**:
 
-- **`record` + `sealed` + pattern matching** give you *data-oriented programming*: model your data as a closed set of immutable shapes, and let the compiler force you to handle every one.
-- **`Optional`** pushes `null` out of your domain, at the edges.
-- **Immutability** makes objects safe to share, and **`var`** removes redundant noise.
+- **`record` + `sealed` + pattern matching** give you *data-oriented programming*. You model your data as a closed set of immutable shapes, and the compiler forces you to handle every one.
+- **`Optional`** keeps `null` out of your domain (the core of your program), because you deal with it at the edges.
+- **Immutability** makes objects safe to share, and **`var`** removes type names that you don't need to repeat.
 
-The thesis is composition. Each feature is good on its own, but the real power lies in how they fit together into code that's concise, safe, and checked.
+The main point is composition, which means how well the features work together. Each one is useful on its own. But when you combine them, you get code that's concise, safe, and checked by the compiler.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
 💡 **The core idea.**
 
-- The modern features aren't a grab-bag — they compose into **one coherent design**.
-- **`record` + `sealed` + pattern matching** give data-oriented programming with compiler-checked exhaustiveness.
-- **`Optional`** pushes `null` out at the edges; **immutability** makes objects safe to share; **`var`** cuts noise.
-- The real power is **composition** — how the features fit together.
+- The modern features aren't separate tricks. They combine into **one coherent design**.
+- **`record` + `sealed` + pattern matching** give you data-oriented programming, and the compiler checks that you handle every case.
+- **`Optional`** keeps `null` at the edges, **immutability** makes objects safe to share, and **`var`** cuts noise.
+- The power comes from **composition**: how the features fit together.
 
 </div>
 
-This lesson draws on the chapters [Core Libraries](/synapse/programming-languages/java/core-libraries/enums-and-records) and [Robust OOP](/synapse/programming-languages/java/robust-oop/sealed-classes-and-pattern-matching), and on [Functional Java & the Streams API](/synapse/programming-languages/java/advanced/functional-java-and-streams). Every output below was produced by compiling and running the code.
+This lesson builds on the chapters [Core Libraries](/synapse/programming-languages/java/core-libraries/enums-and-records) and [Robust OOP](/synapse/programming-languages/java/robust-oop/sealed-classes-and-pattern-matching), and on [Functional Java & the Streams API](/synapse/programming-languages/java/advanced/functional-java-and-streams). Every output below came from compiling and running the code.
 
 **You'll be able to:** predict whether a pattern `switch` over a sealed type still compiles after a new case is added, and explain why a `default` branch hides the new case; choose `Optional` as a return type, and predict what a `null` `Optional` field and a failing `map` do; choose between an unmodifiable view and a copy, and predict what `var` infers from a diamond; write a program that composes records, a sealed interface, a pattern `switch`, a stream and `Optional`.
 
@@ -40,8 +40,8 @@ This lesson draws on the chapters [Core Libraries](/synapse/programming-language
 📘 **How each section is built.** After a program's output and its **Analysis**, a section makes three moves:
 
 1. It explains what the compiler and the JVM *do*.
-2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
-3. 💡 **Key Point** gives the decision heuristic, now justified rather than asserted, plus its cost.
+2. **See it in action** shows a specific failure that you can run, often a real compiler error. That way, you see the trap for yourself.
+3. 💡 **Key Point** gives you a rule of thumb for your own decisions, now backed by reasons, plus what the rule costs.
 
 </div>
 
@@ -62,13 +62,13 @@ This lesson draws on the chapters [Core Libraries](/synapse/programming-language
 
 ## 1. Data-oriented design: records + sealed + patterns
 
-These three features lock together:
+These three features work closely together:
 
-- a **`sealed`** interface defines a closed set of cases;
-- each case is an immutable **`record`**;
-- a **pattern `switch`** consumes them, destructuring their components. Because the set is closed, the compiler checks it for exhaustiveness, with no `default` needed.
+- A **`sealed`** interface defines a closed set of cases.
+- Each case is an immutable **`record`**.
+- A **pattern `switch`** handles the cases, and takes each record apart into its components. Because the set is closed, the compiler checks that the `switch` is exhaustive (that it covers every case). So you don't need a `default`.
 
-A plain class that implements a sealed interface must say `final`, `sealed` or `non-sealed`; otherwise, javac reports `sealed, non-sealed or final modifiers expected`. A record needs none of the three, because a record class is implicitly `final` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.1.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.1.1.2">[2]</abbr></a>.
+A plain class that implements a sealed interface must say `final`, `sealed` or `non-sealed`. Otherwise, javac reports `sealed, non-sealed or final modifiers expected`. A record needs none of the three, because a record class is implicitly `final` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.1.2" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.1.1.2">[2]</abbr></a>.
 
 ```java run viz=array:shapes
 sealed interface Shape permits Circle, Rectangle, Triangle {}
@@ -121,15 +121,15 @@ dop -> exhaustive: "guarantees"
 
 **Analysis.**
 
-- Each shape is a one-line `record`, with private `final` fields, accessors, and generated `equals`/`hashCode`/`toString` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.10.3">[1]</abbr></a>.
+- Each shape is a one-line `record`. It has private `final` fields, accessors, and generated `equals`/`hashCode`/`toString` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.10.3">[1]</abbr></a>.
 - `sealed` declares the *complete* set.
-- The pattern `switch` destructures each shape (`Circle(double r)`) to compute its area, with **no `default`** <a href="https://openjdk.org/jeps/440" target="_blank" rel="noopener noreferrer"><abbr title="JEP 440: Record Patterns (JDK 21)">[5]</abbr></a> <a href="https://openjdk.org/jeps/441" target="_blank" rel="noopener noreferrer"><abbr title="JEP 441: Pattern Matching for switch (JDK 21)">[6]</abbr></a>.
+- The pattern `switch` takes each shape apart (`Circle(double r)`) to compute its area, with **no `default`** <a href="https://openjdk.org/jeps/440" target="_blank" rel="noopener noreferrer"><abbr title="JEP 440: Record Patterns (JDK 21)">[5]</abbr></a> <a href="https://openjdk.org/jeps/441" target="_blank" rel="noopener noreferrer"><abbr title="JEP 441: Pattern Matching for switch (JDK 21)">[6]</abbr></a>.
 
-The data lives in the records, while the behavior lives in the `switch`, outside the data. And the type system guarantees that every case is handled. That's data-oriented programming: a closed algebra of data, with operations added from outside.
+The data is in the records, while the behavior is in the `switch`, outside the data. And the type system guarantees that you handle every case. That's data-oriented programming: a closed set of data types, with operations that you add from outside.
 
-`sealed` gives the compiler the full list of subtypes. A `switch` whose cases cover every permitted subtype is **exhaustive** <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.11.1.1">[3]</abbr></a>, and a `switch` *expression* that isn't exhaustive is a compile-time error <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.28.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.28.1">[4]</abbr></a>.
+`sealed` gives the compiler the full list of subtypes. If the cases of a `switch` cover every permitted subtype, it's **exhaustive** <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.11.1.1">[3]</abbr></a>. A `switch` *expression* that isn't exhaustive is a compile-time error <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.28.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 15.28.1">[4]</abbr></a>.
 
-**See it in action.** The payoff is that the compiler becomes your checklist. Add a fourth permitted shape, `Pentagon`, and leave `area` alone:
+**See it in action.** The payoff is that the compiler becomes your checklist. Here, we add a fourth permitted shape, `Pentagon`, but don't change `area`:
 
 ```java run
 import static java.lang.IO.println;
@@ -165,7 +165,7 @@ Main.java:11: error: the switch expression does not cover all possible input val
 
 Every such `switch` in the program stops compiling until it handles `Pentagon`. You first met this error in [Sealed Classes & Pattern Matching](/synapse/programming-languages/java/robust-oop/sealed-classes-and-pattern-matching).
 
-**Watch out: a `default` over a sealed type.** A `default` makes any `switch` exhaustive <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.11.1.1">[3]</abbr></a> — which also silences the check above:
+**Watch out: a `default` over a sealed type.** A `default` makes any `switch` exhaustive <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.11.1.1">[3]</abbr></a>. But that also turns off the check above:
 
 ```java run
 // ⚠️ ANTI-PATTERN — a default branch over a sealed type.  Do not copy it.
@@ -204,19 +204,19 @@ Pentagon -> 0.00
 Pentagon compiled, and its area is silently wrong
 ```
 
-The `default` caught `Pentagon`, so a pentagon with side 3 got an area of `0.00`. The compile error would have pointed you straight at this `switch`; instead, the `default` turned it into a wrong number at run time.
+The `default` caught `Pentagon`, so a pentagon with side 3 got an area of `0.00`. Without the `default`, the compile error would have pointed you straight to this `switch`. With it, you got a wrong number at run time.
 
-Compare this with the [inheritance](/synapse/programming-languages/java/robust-oop/inheritance-and-polymorphism) alternative, an `abstract double area()` in each subclass:
+Compare this with the [inheritance](/synapse/programming-languages/java/robust-oop/inheritance-and-polymorphism) alternative, where you'd write an `abstract double area()` and override it in each subclass:
 
-- use polymorphism when behavior travels *with* open subtypes;
-- use sealed types + patterns when the type set is *closed*, and operations get added from outside.
+- Use polymorphism when the set of subtypes is open, and the behavior belongs *with* each subtype.
+- Use sealed types + patterns when the set of types is *closed*, and you add operations from outside.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Reach for `record` + `sealed` + pattern `switch` to model closed sets of structured data — results, events, AST nodes, protocol messages — and process them exhaustively. Leave out the `default`, so that a new case is a compile error rather than a silent wrong answer.
+💡 **Key Point.** Use `record` + `sealed` + pattern `switch` to model closed sets of structured data, and to handle every case. Examples are results, events, protocol messages, and AST nodes (the parts of parsed code). Leave out the `default`, so that a new case gives you a compile error instead of a silent wrong answer.
 
-- The cost: choosing this style over class polymorphism, and maintaining the `permits` list (which the compiler enforces).
-- The payoff: concise, immutable data, plus operations that the compiler proves complete. A whole class of "forgot a case" bugs disappears.
+- The cost is that you have to choose between this style and class polymorphism, and maintain the `permits` list (which the compiler enforces).
+- The payoff is concise, immutable data, and operations that the compiler proves complete. Bugs where you "forgot a case" disappear.
 
 </div>
 
@@ -224,10 +224,10 @@ Compare this with the [inheritance](/synapse/programming-languages/java/robust-o
 
 ## 2. `Optional` over `null`
 
-Its own inventor, Tony Hoare, called `null` his "billion dollar mistake" <a href="https://www.infoq.com/presentations/Null-References-The-Billion-Dollar-Mistake-Tony-Hoare/" target="_blank" rel="noopener noreferrer"><abbr title="Tony Hoare, Null References: The Billion Dollar Mistake, QCon 2009">[12]</abbr></a>. It's invisible in the type, and fatal when dereferenced ([References, Equality & the Object Model](/synapse/programming-languages/java/classes-and-objects/references-equality-and-the-object-model)). The idiom is to keep `null` out of your domain entirely:
+Tony Hoare, who invented `null`, called it his "billion dollar mistake" <a href="https://www.infoq.com/presentations/Null-References-The-Billion-Dollar-Mistake-Tony-Hoare/" target="_blank" rel="noopener noreferrer"><abbr title="Tony Hoare, Null References: The Billion Dollar Mistake, QCon 2009">[12]</abbr></a>. The type doesn't show it, and using it as if it were an object crashes the program ([References, Equality & the Object Model](/synapse/programming-languages/java/classes-and-objects/references-equality-and-the-object-model)). The idiom is to keep `null` out of your domain completely:
 
-- wrap a maybe-absent value in `Optional` at the boundary;
-- chain `map`/`filter`/`orElse` to handle absence declaratively.
+- At the boundary, wrap a value that might be absent in an `Optional`.
+- Chain `map`/`filter`/`orElse` to handle absence declaratively.
 
 ```java run viz=hashmap:config
 import java.util.Optional;
@@ -259,15 +259,17 @@ us-east
 8080
 ```
 
-**Analysis.** `lookup` wraps the possibly-`null` result of `map.get` in `Optional.ofNullable`. Absence becomes a typed `Optional.empty()`, never a raw `null` escaping into the program. The callers can then *compose*:
+**Analysis.** The result of `map.get` might be `null`, so `lookup` wraps it in `Optional.ofNullable`. An absent value becomes an `Optional.empty()`, which has a type. A raw `null` never gets out into the program. So the callers can *combine* steps:
 
-- `host` was present, so `map(String::toUpperCase)` ran, and `orElse` was skipped;
-- `region` was absent, so `map` was skipped, and `orElse("us-east")` supplied the default;
-- `port` was present, and got parsed.
+- `host` was present, so `map(String::toUpperCase)` ran, and its result was used instead of the `orElse` default.
+- `region` was absent, so `orElse("us-east")` supplied the default.
+- `port` was present, so `map` parsed it.
 
-There's no `if (x != null)`, and no `NullPointerException`: the chain handles absence for you.
+There's no `if (x != null)`, and no `NullPointerException`, because the chain handles absence for you.
 
-`Optional` makes "might be absent" part of the *type*. An `Optional<String>` isn't a `String`, so the compiler makes you unwrap it before use. `map` transforms the value only if one is present, and `orElse`/`orElseGet` supply defaults. The unsafe unwrap — `get()` on an empty `Optional` — throws `NoSuchElementException` (as [Functional Java & the Streams API](/synapse/programming-languages/java/advanced/functional-java-and-streams) shows).
+`Optional` makes "might be absent" part of the *type*. An `Optional<String>` isn't a `String`, so the compiler makes you unwrap it before you can use it as one. `map` transforms the value only if there is one, and `orElse`/`orElseGet` supply defaults.
+
+The unsafe way to unwrap it is `get()`. On an empty `Optional`, it throws `NoSuchElementException` (as [Functional Java & the Streams API](/synapse/programming-languages/java/advanced/functional-java-and-streams) shows).
 
 **See it in action.** `Optional` is meant as a return type. Its API says it's "primarily intended for use as a method return type where there is a clear need to represent 'no result'" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Optional">[7]</abbr></a>. The same note adds that a variable of type `Optional` "should never itself be `null`".
 
@@ -301,9 +303,9 @@ display:
 Exception in thread "main" java.lang.NullPointerException: Cannot invoke "java.util.Optional.orElse(Object)" because "this.nickname" is null
 ```
 
-The code *looks* null-safe, yet it crashed with the very exception that `Optional` exists to prevent — the worst of both worlds. For a field, use a plain nullable reference or a real default, and return `Optional` from the getter instead.
+The code *looks* safe from `null`, yet it crashed with the very exception that `Optional` is supposed to prevent. For a field, use a plain reference that can be `null`, or a real default value. Then return an `Optional` from the getter.
 
-**Edge: `Optional` handles absence, not failure.** `orElse` covers only the empty case. If the function inside `map` throws, the exception passes straight through:
+**Edge: `Optional` handles absence, not failure.** `orElse` covers only the empty case. If the function inside `map` throws, the exception goes straight through:
 
 ```java run
 import java.util.Map;
@@ -327,14 +329,14 @@ parsing...
 Exception in thread "main" java.lang.NumberFormatException: For input string: "abc"
 ```
 
-`"abc"` was present, so `map` called `Integer.parseInt("abc")`, which threw — and `orElse(80)` never ran. Validate the text first, or catch the exception inside the mapping function.
+`"abc"` was present, so `map` called `Integer.parseInt("abc")`. That threw, and `orElse(80)` never ran. Validate the text first, or catch the exception inside the mapping function.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Return `Optional<T>` from methods that may find nothing. Build it with `ofNullable` at the boundaries, and consume it with `map`/`filter`/`orElse`. Keep `null` out of your domain logic.
+💡 **Key Point.** Return `Optional<T>` from methods that may find nothing. Build it with `ofNullable` at the boundaries, and read it with `map`/`filter`/`orElse`. Keep `null` out of your domain logic.
 
-- The cost: wrapping and unwrapping, plus discipline about where `Optional` belongs (in return types, not fields).
-- The payoff: "absent" becomes a typed, composable case, instead of a run-time crash.
+- The cost is that you wrap and unwrap values, and that you have to be careful where you use `Optional` (in return types, not fields).
+- The payoff is that "absent" becomes a case with a type, which you can combine with other steps. It isn't a crash at run time anymore.
 
 </div>
 
@@ -342,7 +344,9 @@ Exception in thread "main" java.lang.NumberFormatException: For input string: "a
 
 ## 3. Immutability and `var`
 
-Modern Java leans heavily on **immutable** objects: `record`s and `final` fields. An object that can't change is safe to share, to cache, and to use as a key. It needs no defensive copies, and gives you no aliasing surprises. Meanwhile, **`var`** removes redundant type noise wherever the right-hand side already states the type.
+Modern Java relies a lot on **immutable** objects: `record`s and `final` fields. If an object can't change, you can safely share it, cache it, and use it as a key. You don't need defensive copies, and there are no surprises when two variables refer to the same object.
+
+**`var`** removes type names that you don't need, wherever the right-hand side already states the type.
 
 ```java run
 import java.util.List;
@@ -374,17 +378,19 @@ Point[x=3, y=4]
 
 **Analysis.**
 
-- `Point` is immutable, so `translate` doesn't mutate anything. Instead, it returns a *new* `Point`: `origin` is untouched (`Point[x=0, y=0]`), and `moved` holds the new value (`Point[x=3, y=4]`).
-- This "transform by producing a new value" approach is the immutable idiom, like a `String` operation.
-- `var` inferred the types — `Point`, `Point`, `List<String>` — from the initializers. The [static type](/synapse/programming-languages/java/first-steps/variables-and-primitive-types) is still there; you didn't write it.
+- `Point` is immutable, so `translate` doesn't change anything. Instead, it returns a *new* `Point`. `origin` stays the same (`Point[x=0, y=0]`), and `moved` holds the new value (`Point[x=3, y=4]`).
+- This is the immutable idiom: you transform a value by creating a new one, as the methods of `String` do.
+- `var` inferred the types from the initializers: `Point`, `Point`, `List<String>`. The [static type](/synapse/programming-languages/java/first-steps/variables-and-primitive-types) is still there, but you didn't write it.
 
-`var` changes nothing about scope. A `var` local lives in its block like any other local ([Methods, Section 3](/synapse/programming-languages/java/control-flow/methods#3-scope-where-parameters-and-local-variables-live)), and it shadows a field by the same rules ([Classes & Objects](/synapse/programming-languages/java/classes-and-objects/classes-and-objects)).
+`var` changes nothing about scope. A `var` local belongs to its block, like any other local variable ([Methods, Section 3](/synapse/programming-languages/java/control-flow/methods#3-scope-where-parameters-and-local-variables-live)). It also shadows a field by the same rules ([Classes & Objects](/synapse/programming-languages/java/classes-and-objects/classes-and-objects)).
 
-An immutable object's state is fixed at construction, and "changes" allocate a new object. Since nothing can change it behind your back, aliases are harmless. A record's fields are `private final` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.10.3">[1]</abbr></a>, and `final` fields are what make an object safe to hand between threads <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 17.5">[13]</abbr></a> ([The Java Memory Model & Performance](/synapse/programming-languages/java/advanced/the-java-memory-model-and-performance)). `var` is compile-time inference: the variable has a concrete type, which you didn't spell out <a href="https://openjdk.org/jeps/286" target="_blank" rel="noopener noreferrer"><abbr title="JEP 286: Local-Variable Type Inference (JDK 10)">[11]</abbr></a>.
+The state of an immutable object is fixed when you construct it, and a "change" creates a new object. Because no code can change it behind your back, it does no harm to have several references to it.
 
-**See it in action: `final` is shallow.** A record's `final` field fixes the *reference*, not the object it points to. So a record holding a caller's `ArrayList` changes whenever the caller changes the list. [Enums & Records](/synapse/programming-languages/java/core-libraries/enums-and-records) shows this, along with the fix: `List.copyOf` in a compact constructor.
+The fields of a record are `private final` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.10.3">[1]</abbr></a>, and `final` fields make it safe to pass an object between threads <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 17.5">[13]</abbr></a> ([The Java Memory Model & Performance](/synapse/programming-languages/java/advanced/the-java-memory-model-and-performance)). `var` is inference at compile time: the variable has a concrete type, which you didn't write out <a href="https://openjdk.org/jeps/286" target="_blank" rel="noopener noreferrer"><abbr title="JEP 286: Local-Variable Type Inference (JDK 10)">[11]</abbr></a>.
 
-**Watch out: an unmodifiable view is not a copy.** `Collections.unmodifiableList` looks like the same fix, but it returns a **view**, and reads "read through" to the original list <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collections.html#unmodifiableList(java.util.List)" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Collections.unmodifiableList">[8]</abbr></a>. `List.copyOf`, by contrast, returns an unmodifiable list that "will not reflect" later changes <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html#copyOf(java.util.Collection)" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.List.copyOf">[9]</abbr></a>:
+**See it in action: `final` is shallow.** A `final` field in a record fixes the *reference*, not the object that it points to. So if a record holds an `ArrayList` from the caller, the record changes whenever the caller changes the list. [Enums & Records](/synapse/programming-languages/java/core-libraries/enums-and-records) shows this problem and the fix: `List.copyOf` in a compact constructor.
+
+**Watch out: an unmodifiable view is not a copy.** `Collections.unmodifiableList` looks like the same fix. But it returns a **view**, whose reads "read through" to the original list <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collections.html#unmodifiableList(java.util.List)" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.Collections.unmodifiableList">[8]</abbr></a>. `List.copyOf` is different. It returns an unmodifiable list that "will not reflect" later changes <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html#copyOf(java.util.Collection)" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.List.copyOf">[9]</abbr></a>:
 
 ```java run
 import java.util.ArrayList;
@@ -417,9 +423,9 @@ copy: [Ada]
 view.add: UnsupportedOperationException
 ```
 
-Nobody can change the list *through* `view` — `add` threw. But `source` still could, and `view` showed `Linus`. The copy, meanwhile, kept `[Ada]`.
+You can't change the list *through* `view`, because `add` threw. But you could still change it through `source`, and `view` then showed `Linus`. The copy kept `[Ada]`.
 
-**Watch out: `var` with a diamond.** `var` copies its type from the initializer, and `new ArrayList<>()` with nothing to infer from gives `ArrayList<Object>`. OpenJDK's style guide calls this "DANGEROUS" <a href="https://openjdk.org/projects/amber/guides/lvti-style-guide" target="_blank" rel="noopener noreferrer"><abbr title="OpenJDK, Local Variable Type Inference: Style Guidelines, G6">[10]</abbr></a>:
+**Watch out: `var` with a diamond.** `var` takes its type from the initializer. With `new ArrayList<>()`, there's nothing to infer an element type from, so you get `ArrayList<Object>`. OpenJDK's style guide calls this "DANGEROUS" <a href="https://openjdk.org/projects/amber/guides/lvti-style-guide" target="_blank" rel="noopener noreferrer"><abbr title="OpenJDK, Local Variable Type Inference: Style Guidelines, G6">[10]</abbr></a>:
 
 ```java run
 import java.util.ArrayList;
@@ -444,14 +450,14 @@ Main.java:9: error: incompatible types: Object cannot be converted to String
 1 error
 ```
 
-`names` is an `ArrayList<Object>`, so `get(0)` returns an `Object`. The fix is to write the type argument: `var names = new ArrayList<String>();`.
+`names` is an `ArrayList<Object>`, so `get(0)` returns an `Object`. To fix it, write the type argument: `var names = new ArrayList<String>();`.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Default to immutability for data you share or use as keys: `record`s, `final` fields, transform-by-new, and `List.copyOf` for any list you keep. Use `var` where the initializer makes the type obvious — and never with a bare diamond.
+💡 **Key Point.** For data that you share or use as keys, choose immutability by default: `record`s, `final` fields, new objects instead of changes, and `List.copyOf` for any list that you keep. Use `var` where the initializer makes the type obvious, but never with a bare diamond.
 
-- The cost: extra allocations and verbose deep updates (for immutability), and hidden types if you overuse `var`.
-- The payoff: data that's safe to share without defensive copies, and code with less ceremony.
+- The cost of immutability is extra objects, and long code when you update nested data. The cost of `var` is hidden types, if you use it too much.
+- The payoff is data that you can safely share without defensive copies, and code with fewer repeated types.
 
 </div>
 
@@ -459,12 +465,12 @@ Main.java:9: error: incompatible types: Object cannot be converted to String
 
 ## 4. Composing it all
 
-The features earn their keep *together*. Here, a small payments domain uses:
+These features are most useful *together*. The small payments program below uses:
 
-- `sealed` + `record`s for the data;
-- a pattern `switch` for behavior;
-- a [stream](/synapse/programming-languages/java/advanced/functional-java-and-streams) to aggregate;
-- `Optional` for a query that might find nothing.
+- `sealed` + `record`s for the data
+- a pattern `switch` for behavior
+- a [stream](/synapse/programming-languages/java/advanced/functional-java-and-streams) to add up the fees
+- `Optional` for a query that might find nothing
 
 ```java run viz=array:payments
 import java.util.List;
@@ -510,28 +516,30 @@ biggest: Card
 
 **Analysis.** That's five features in one short program:
 
-- `sealed Payment`, a closed set of `record`s (immutable data);
-- a pattern `switch` that computes each payment's `fee`: cash is free, and card is 3%, so `6.00 + 1.50 = 7.50`;
-- `stream().mapToDouble(...).sum()`, which aggregates the fees;
-- `stream().max(...)`, which returns an `Optional<Payment>`, consumed with `map(...).orElse("none")`.
+- `sealed Payment` is a closed set of `record`s (immutable data).
+- A pattern `switch` computes the `fee` of each payment. Cash is free, and a card costs 3%, so `6.00 + 1.50 = 7.50`.
+- `stream().mapToDouble(...).sum()` adds up the fees.
+- `stream().max(...)` returns an `Optional<Payment>`, and `map(...).orElse("none")` reads it.
 
-The compiler checks that both switches are exhaustive, and `null` is nowhere in sight. `amountOf` exists only because `Payment` declares no methods; the ✅ section shows how a record's accessor can replace it.
+The compiler checks that both switches are exhaustive, and there's no `null` anywhere. You need `amountOf` only because `Payment` declares no methods. The ✅ section shows how a record's accessor can replace it.
 
-Why does the composition work? Because the features share a common philosophy:
+Why do the features work so well together? Because they share the same ideas:
 
-- make data explicit and immutable (records);
-- make the set of cases closed and checkable (sealed);
-- make operations declarative (patterns, streams);
-- make absence a type (`Optional`).
+- Make data explicit and immutable (records).
+- Make the set of cases closed, so that the compiler can check it (sealed).
+- Make operations declarative (patterns, streams).
+- Make absence a type (`Optional`).
 
-**See it in action.** This is data-oriented Java: declarative, like the [stream pipelines](/synapse/programming-languages/java/advanced/functional-java-and-streams) from earlier in this chapter, with the compiler enforcing exhaustiveness and types throughout. The trade-off is knowing when to use it. This style shines for data processing, and for modeling closed domains. Classic OOP, with encapsulated mutable objects and polymorphic behavior, is still the better fit for stateful, open-ended designs.
+**See it in action.** This is data-oriented Java. It's declarative, like the [stream pipelines](/synapse/programming-languages/java/advanced/functional-java-and-streams) from earlier in this chapter, and the compiler checks types and exhaustiveness everywhere.
+
+The hard part is knowing when to use it. This style works very well for processing data, and for modeling closed domains. Classic OOP, with encapsulated mutable objects and polymorphic behavior, is still the better fit for designs that are open-ended and hold state.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Compose the modern features when you model and transform data: sealed records for data, pattern switches and streams for operations, and `Optional` for absence. Reach for classic object-oriented design (mutable state, inheritance) when behavior and identity dominate.
+💡 **Key Point.** Combine the modern features when you model and transform data. Use sealed records for the data, pattern switches and streams for the operations, and `Optional` for absence. Use classic object-oriented design (mutable state, inheritance) when behavior and identity matter most.
 
-- The cost: the judgment to know which paradigm fits.
-- The payoff: for the large class of data-shaped problems, modern Java is concise, immutable, and compiler-verified from end to end.
+- The cost is that you need the judgment to know which style fits.
+- The payoff is that, for the many problems that are mostly about data, modern Java is concise and immutable, and the compiler checks it from end to end.
 
 </div>
 
@@ -601,7 +609,7 @@ In [Section 4](#4-composing-it-all), how many payments are cards? Count them wit
 <details>
 <summary>Show the answer</summary>
 
-Two. Now declare `double amount();` in `Payment`. Each record already has a public accessor `amount()` with that exact name and return type <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.10.3">[1]</abbr></a>, so it implements the interface method with no extra code. `Payment::amount` can then replace `amountOf`:
+There are two. Now declare `double amount();` in `Payment`. Each record already has a public accessor `amount()` with exactly that name and return type <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.10.3">[1]</abbr></a>, so it implements the interface method with no extra code. `Payment::amount` can then replace `amountOf`:
 
 ```java run
 import java.util.List;
@@ -658,9 +666,9 @@ total: 350.0
 
 🧪 **Predict, then check.**
 
-1. Add a `Pentagon(double side)` to the [Section 1](#1-data-oriented-design-records--sealed--patterns) `Shape` hierarchy, and predict what the compiler says about `area` until you add its case.
-2. Predict what [Section 2](#2-optional-over-null) prints if `config` held `"port" -> "abc"` and you parsed it with `.map(Integer::parseInt)`. Would `orElse(80)` save you?
-3. Extend [Section 4](#4-composing-it-all) to print the *count* of `Card` payments, using a stream `filter` with `p instanceof Card`, and predict the result.
+1. Add a `Pentagon(double side)` to the [Section 1](#1-data-oriented-design-records--sealed--patterns) `Shape` hierarchy. Predict what the compiler says about `area` until you add its case.
+2. Suppose that `config` in [Section 2](#2-optional-over-null) held `"port" -> "abc"`, and that you parsed it with `.map(Integer::parseInt)`. Predict what the program prints. Would `orElse(80)` save you?
+3. Extend [Section 4](#4-composing-it-all) to print the *count* of `Card` payments, using a stream `filter` with `p instanceof Card`. Predict the result.
 
 </div>
 
@@ -669,7 +677,7 @@ total: 350.0
 
 **1. A `Pentagon` with no case in `area`**
 
-javac rejects `area`: the switch expression no longer covers every `Shape`. The interface is `sealed`, so javac knows the full list of cases and sees that `Pentagon` is missing:
+javac rejects `area`, because the switch expression no longer covers every `Shape`. The interface is `sealed`, so javac knows the full list of cases, and sees that `Pentagon` is missing:
 
 ```java run
 sealed interface Shape permits Circle, Rectangle, Triangle, Pentagon {}
@@ -701,7 +709,7 @@ Main.java:9: error: the switch expression does not cover all possible input valu
 1 error
 ```
 
-Add the case, and the program compiles. A regular pentagon's area is `0.25 × √(5(5 + 2√5)) × side²`:
+If you add the case, the program compiles. The area of a regular pentagon is `0.25 × √(5(5 + 2√5)) × side²`:
 
 ```java run
 sealed interface Shape permits Circle, Rectangle, Triangle, Pentagon {}
@@ -733,7 +741,7 @@ public class Main {
 
 **2. `"port" -> "abc"` with `.map(Integer::parseInt)`**
 
-The program crashes with a `NumberFormatException`, and `orElse(80)` doesn't save you. The value `"abc"` is present, so `map` calls `Integer.parseInt("abc")`, which throws. `orElse` only handles an *empty* `Optional`, and it never runs:
+The program crashes with a `NumberFormatException`, and `orElse(80)` doesn't save you. The value `"abc"` is present, so `map` calls `Integer.parseInt("abc")`, which throws. `orElse` handles only an *empty* `Optional`, and here it never runs:
 
 ```java run
 import java.util.Map;

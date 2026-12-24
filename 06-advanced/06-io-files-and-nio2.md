@@ -6,27 +6,33 @@ prereqs: []
 
 # I/O, Files & NIO.2 — Reading and Writing the World
 
-A program that can't read or write anything outside itself is sealed off from the world. **I/O** (input/output) connects it to files, the network and the console. It comes in two flavours:
+A program that can't read or write anything outside itself is cut off from the world. **I/O** (input/output) connects it to files, the network and the console. There are two types:
 
 - **Byte** I/O moves raw binary data.
-- **Character** I/O moves text: bytes interpreted through a **charset** (an encoding), such as UTF-8.
+- **Character** I/O moves text, which is bytes interpreted through a **charset** (an encoding), such as UTF-8.
 
-The modern file API, **NIO.2** (`java.nio.file`, since JDK 7), is built on `Path` (a location) and `Files` (static operations), and it turns common tasks into one-liners. It also bridges to the [Streams API](/synapse/programming-languages/java/advanced/functional-java-and-streams): `Files.lines()` returns a `java.util.stream.Stream<String>`. That's the perfect moment to clear up a real source of confusion. The word "stream" means two different things in Java: an I/O byte stream, and the functional `Stream` pipeline.
+The modern file API is **NIO.2** (`java.nio.file`, since JDK 7). It's built on `Path` (a location) and `Files` (static operations), and it turns common tasks into one line of code.
 
-Three more realities round out the picture. Text is bytes through an encoding, so one character can take several bytes. **Buffering** batches up the expensive system calls that I/O is made of. And **serialization** turns whole objects into bytes — with a security warning attached.
+It also connects to the [Streams API](/synapse/programming-languages/java/advanced/functional-java-and-streams), because `Files.lines()` returns a `java.util.stream.Stream<String>`. That's a good moment to clear up something that confuses people. The word "stream" means two different things in Java: an I/O byte stream, and the functional `Stream` pipeline.
+
+You also need to know three more things:
+
+- Text is bytes in an encoding, so one character can take several bytes.
+- I/O is made of expensive system calls (requests to the operating system), and **buffering** groups many of them into a few.
+- **Serialization** turns whole objects into bytes, and it comes with a security warning.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
 💡 **The core idea.**
 
 - **I/O** moves **bytes** (binary) or **characters** (text through a charset like UTF-8).
-- **NIO.2** — `Path` and `Files` — is the modern, one-line file API.
-- `Files.lines()` returns a `java.util.stream.Stream`, clearing the "stream" name clash.
-- Text is bytes-through-an-encoding, and **buffering** batches the costly system calls.
+- **NIO.2** (`Path` and `Files`) is the modern file API, with one line per task.
+- `Files.lines()` returns a `java.util.stream.Stream`, which isn't the same as an I/O "stream".
+- Text is bytes in an encoding, and **buffering** groups the expensive system calls.
 
 </div>
 
-This lesson uses [streams](/synapse/programming-languages/java/advanced/functional-java-and-streams) and [try-with-resources](/synapse/programming-languages/java/robust-oop/exceptions). Every output below was produced by compiling and running the code, and each program writes and reads files in its own working directory.
+This lesson uses [streams](/synapse/programming-languages/java/advanced/functional-java-and-streams) and [try-with-resources](/synapse/programming-languages/java/robust-oop/exceptions). Every output below came from compiling and running the code, and each program writes and reads files in its own working directory.
 
 **You'll be able to:** read and write files and list directories with `Path` and `Files`, and predict where a missing file fails; choose between `readAllLines` and `Files.lines`, and close a file-backed stream; predict a file's byte and character counts, and what the wrong charset does to text; read the console and files line by line with a `BufferedReader`, and explain why buffering matters; serialize and deserialize an object, and predict what `transient` and a non-`Serializable` class do.
 
@@ -35,8 +41,8 @@ This lesson uses [streams](/synapse/programming-languages/java/advanced/function
 📘 **How each section is built.** After a program's output and its **Analysis**, a section makes three moves:
 
 1. It explains what the compiler and the JVM *do*.
-2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
-3. 💡 **Key Point** gives the decision heuristic, now justified rather than asserted, plus its cost.
+2. **See it in action** shows a specific failure that you can run, often a real compiler error. That way, you see the trap for yourself.
+3. 💡 **Key Point** gives you a rule of thumb for your own decisions, now backed by reasons, plus what the rule costs.
 
 </div>
 
@@ -60,7 +66,7 @@ This lesson uses [streams](/synapse/programming-languages/java/advanced/function
 
 ## 1. NIO.2: `Path` and `Files`
 
-A `Path` names the location of a file or directory. The `Files` class holds static methods that operate on paths: `writeString`, `readString`, `size`, and dozens more <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.nio.file.Files">[1]</abbr></a>. What used to take many lines of open-a-stream-and-close-it ceremony becomes a single call.
+A `Path` names the location of a file or directory. The `Files` class holds static methods that work on paths: `writeString`, `readString`, `size`, and dozens more <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.nio.file.Files">[1]</abbr></a>. In the past, you needed many lines of code to open a stream, use it and close it. Now you need a single call.
 
 ```java run
 import java.nio.file.*;
@@ -87,16 +93,16 @@ Second line.
 size: 26 bytes
 ```
 
-**Analysis.** Four calls, four jobs:
+**Analysis.** Each of the four calls does one job:
 
 - `Path.of("greeting.txt")` named a file.
-- `Files.writeString` created it and wrote the text — opening, writing and closing, all in one call.
+- `Files.writeString` created it and wrote the text. It opened, wrote and closed the file, all in one call.
 - `Files.readString` read it all back.
 - `Files.size` reported `26` bytes: the 24 visible characters, plus two newlines.
 
-There are no streams to open or close by hand, because `Files` handles the resource management for you. The methods declare `IOException`, a [checked exception](/synapse/programming-languages/java/robust-oop/exceptions), so `main` must handle or declare it.
+You don't open or close any streams yourself, because `Files` does that for you. The methods declare `IOException`, a [checked exception](/synapse/programming-languages/java/robust-oop/exceptions), so `main` must handle or declare it.
 
-A `Path` also has operations of its own, and none of them touches the disk <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.nio.file.Path">[2]</abbr></a>:
+A `Path` also has operations of its own. None of the ones below touches the disk <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.nio.file.Path">[2]</abbr></a>:
 
 ```java run
 import java.nio.file.Path;
@@ -131,9 +137,9 @@ absolute?  false
 - `getFileName` and `getParent` split a path apart, and `relativize` gives the path from one location to another.
 - None of these directories exists, yet nothing failed, because a `Path` is only a name. The output uses `/`, the separator on Linux and macOS.
 
-A `Path` is a value that describes a location; it never touches the disk. The `Files` methods are where the I/O happens. Each one performs the open-operate-close cycle, and translates operating-system errors into Java exceptions.
+A `Path` is a value that describes a location. The `Files` methods do the I/O. Methods such as `readString` open the file, do their work, and close it again. They also turn errors from the operating system into Java exceptions.
 
-**See it in action.** Since a `Path` is only a name, operating on one that doesn't exist fails at the `Files` call, not at `Path.of`:
+**See it in action.** A `Path` is only a name. So if the file doesn't exist, the `Files` call fails, not `Path.of`:
 
 ```java run
 import java.nio.file.*;
@@ -154,13 +160,13 @@ public class Main {
 Exception in thread "main" java.nio.file.NoSuchFileException: does-not-exist.txt
 ```
 
-`Path.of(...)` succeeded, because it's only a name. The failure came when `Files.readString` tried to read a file that isn't there. Constructing a `Path` never throws for a missing file; the `Files` operation does.
+`Path.of(...)` succeeded, because it only makes a name. The failure came when `Files.readString` tried to read a file that isn't there. `Path.of` never throws because a file is missing, but the `Files` operation does.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Use NIO.2 (`Path` + `Files`) for file work: it's concise, it manages resources for you, and it gives precise exceptions. Reach for raw streams only when you need fine-grained control.
+💡 **Key Point.** Use NIO.2 (`Path` + `Files`) for work with files. It's concise, it manages resources for you, and it gives you precise exceptions. Use raw streams only when you need detailed control.
 
-The cost is handling `IOException`, since file I/O can fail — through missing files, permissions or full disks. The payoff is one-line reads and writes, instead of the open-read-close-in-`finally` boilerplate of the old `java.io` API.
+The cost is that you have to handle `IOException`, because file I/O can fail: files are missing, permissions are wrong, or the disk is full. The payoff is that you read and write in one line. With the old `java.io` API, you had to open, read, and close in `finally`.
 
 </div>
 
@@ -168,7 +174,7 @@ The cost is handling `IOException`, since file I/O can fail — through missing 
 
 ## 2. Reading lines as text
 
-Most files are line-oriented text. `Files.write(path, List<String>)` writes each element as a line, and `Files.readAllLines` reads them all back into a `List<String>`.
+Most files are text, organized in lines. `Files.write(path, List<String>)` writes each element as a line, and `Files.readAllLines` reads them all back into a `List<String>`.
 
 ```java run viz=array:lines
 import java.nio.file.*;
@@ -194,17 +200,21 @@ lines: 3
 banana
 ```
 
-**Analysis.** `Files.write` wrote three lines, adding a line separator after each one. `Files.readAllLines` read them into a `List` of three strings, so `lines.get(1)` is the second one, `"banana"`. This is the everyday text-file pattern: write a list of lines, read back a list of lines. The encoding (UTF-8, for these methods) is handled for you, and so is closing the file.
+**Analysis.** `Files.write` wrote three lines, and added a line separator after each one. `Files.readAllLines` read them into a `List` of three strings, so `lines.get(1)` is the second one, `"banana"`.
 
-`readAllLines` reads the *entire* file into memory as a `List<String>`. It splits on line terminators, and decodes bytes into characters through the charset. It's eager: convenient for small and medium files, with everything in memory at once.
+This is the everyday pattern for text files: write a list of lines, and read a list of lines back. The methods take care of the encoding (UTF-8 here), and they close the file.
 
-**See it in action.** "Everything in memory" is exactly the limit. `readAllLines` on a multi-gigabyte log loads the whole thing, and can exhaust the heap. The API says as much about `readString`: "It is not intended for reading very large files" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.nio.file.Files.readString(Path)">[1]</abbr></a>. For large or unbounded files, process them line by line *without* holding them all at once, as the next section shows.
+`readAllLines` reads the *entire* file into memory as a `List<String>`. It decodes the bytes into characters through the charset, and splits them at line terminators. It's eager, which means that everything is in memory at once. That's convenient for small and medium files.
+
+**See it in action.** "Everything in memory" is also the limit. If you call `readAllLines` on a log of several gigabytes, it loads the whole file, and can use up the heap. The API says the same about `readString`: "It is not intended for reading very large files" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.nio.file.Files.readString(Path)">[1]</abbr></a>.
+
+For large files, or files with no size limit, process the lines one by one *without* holding them all at once. The next section shows how.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Use `readAllLines`/`readString` for files that fit comfortably in memory (configuration, small data), and the streaming `Files.lines` for large ones.
+💡 **Key Point.** Use `readAllLines`/`readString` for files that easily fit in memory (configuration, small data), and `Files.lines` for large ones.
 
-The cost of the eager methods is memory in proportion to the file's size. The payoff is simplicity: a whole file as a `String` or a `List`, whenever you can afford to hold it.
+The cost of the eager methods is memory: the larger the file, the more they need. The payoff is simplicity. You get a whole file as a `String` or a `List`, whenever you can afford to hold it.
 
 </div>
 
@@ -212,12 +222,12 @@ The cost of the eager methods is memory in proportion to the file's size. The pa
 
 ## 3. The `Stream` name clash
 
-In Java, "stream" means two unrelated things, and that trips people up:
+In Java, "stream" means two unrelated things, and that confuses people:
 
 - A **java.io stream** (`InputStream`/`OutputStream`) is a flow of *bytes*.
 - A **java.util.stream.Stream** is the *functional pipeline* from [Functional Java & the Streams API](/synapse/programming-languages/java/advanced/functional-java-and-streams).
 
-They're different types, from different packages. `Files.lines()` returns the *second* kind, so you can process a file with a stream pipeline.
+They're different types, from different packages. `Files.lines()` returns the *second* one, so you can process a file with a stream pipeline.
 
 ```java run
 import java.nio.file.*;
@@ -245,19 +255,23 @@ public class Main {
 lines > 2: 3
 ```
 
-**Analysis.** `Files.lines(file)` returned a `java.util.stream.Stream<String>`: a lazy pipeline over the file's lines. So we could `filter` and `count` as with any other stream (3, 4 and 5 are greater than 2).
+**Analysis.** `Files.lines(file)` returned a `java.util.stream.Stream<String>`, which is a lazy pipeline over the lines of the file. So we could `filter` and `count` as with any other stream (3, 4 and 5 are greater than 2).
 
-Crucially, the stream sits in a `try`-with-resources. It's backed by an *open file*, so it must be closed — unlike the in-memory streams from the streams lesson. And because it reads lazily, it never holds the whole file in memory.
+The important part is that the stream is inside a `try`-with-resources. An *open file* is behind it, so you must close it. The in-memory streams from the streams lesson didn't need that. And because it reads lazily, it never holds the whole file in memory.
 
-`Files.lines` opens the file and exposes its lines as a lazy `Stream<String>`, reading on demand as the pipeline pulls. It holds an operating-system file handle, so it has to be closed. The API is explicit about this: "This method must be used within a try-with-resources statement or similar control structure to ensure that the stream's open file is closed promptly" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.nio.file.Files.lines(Path)">[1]</abbr></a>. The unrelated `java.io` byte streams (`FileInputStream` and friends) are a separate, lower-level world for binary data.
+Under the hood, `Files.lines` opens the file, and gives you its lines as a lazy `Stream<String>`. It reads them only as the pipeline asks for them. It holds a file handle from the operating system, so you have to close it. The API says so explicitly: "This method must be used within a try-with-resources statement or similar control structure to ensure that the stream's open file is closed promptly" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.nio.file.Files.lines(Path)">[1]</abbr></a>.
 
-**See it in action.** The name clash causes real confusion. An `InputStream` is *not* a `Stream`: it has no `map` or `filter`, and the two aren't interchangeable. Forgetting `try`-with-resources on `Files.lines` leaks the file handle, whereas a `list.stream()` holds no resource at all. Same word, two meanings, two lifecycles.
+The `java.io` byte streams (`FileInputStream` and similar classes) are something else: a lower-level API for binary data.
+
+**See it in action.** People do mix up the two. An `InputStream` is *not* a `Stream`. It has no `map` or `filter`, and you can't use one in place of the other.
+
+They also differ in how long they live. If you forget the `try`-with-resources around `Files.lines`, you leak the file handle, while a `list.stream()` holds no resource at all.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Read "stream" by its package. `java.util.stream.Stream` is the functional pipeline (`map`/`filter`/`collect`), while `java.io` streams are byte channels. Close `Files.lines`, and any other resource-backed stream, with `try`-with-resources.
+💡 **Key Point.** When you read "stream", look at its package. `java.util.stream.Stream` is the functional pipeline (`map`/`filter`/`collect`), while `java.io` streams move bytes. Close `Files.lines`, and any other stream with a resource behind it, with `try`-with-resources.
 
-The cost is the terminology overhead. The payoff is that `Files.lines` brings the whole Stream API to a file, processing even huge files lazily without loading them.
+The cost is one word with two meanings. The payoff is that `Files.lines` gives you the whole Stream API for a file. You can process even huge files lazily, without loading them.
 
 </div>
 
@@ -265,7 +279,7 @@ The cost is the terminology overhead. The payoff is that `Files.lines` brings th
 
 ## 4. Bytes vs characters
 
-Underneath all text lie bytes. A `String`'s **characters** become **bytes** through a charset, and in UTF-8, a non-ASCII character takes *more than one* byte. So a file's byte count and its character count can differ:
+All text is made of bytes. A charset turns the **characters** of a `String` into **bytes**, and in UTF-8, a non-ASCII character takes *more than one* byte. So the number of bytes in a file and the number of characters can differ:
 
 ```java run
 import java.nio.file.*;
@@ -293,11 +307,13 @@ chars: 4
 
 **Analysis.** `"Café"` is **4 characters**, but **5 bytes** on disk. `C`, `a` and `f` take one byte each in UTF-8, while `é` takes two. `readAllBytes` sees the raw bytes (`5`), and `readString` decodes them back into characters (`4`).
 
-Text is an *interpretation* of bytes, and the charset decides which bytes. The `Files` text methods use UTF-8 unless you pass a different charset <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.nio.file.Files.readString(Path)">[1]</abbr></a>. Since JDK 18, UTF-8 is also Java's default charset everywhere else <a href="https://openjdk.org/jeps/400" target="_blank" rel="noopener noreferrer"><abbr title="JEP 400: UTF-8 by Default (JDK 18)">[3]</abbr></a>. Before that, relying on the platform's default charset was a classic source of "works on my machine" bugs.
+Text is an *interpretation* of bytes, and the charset decides which bytes stand for which character. The `Files` text methods use UTF-8, unless you pass a different charset <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.nio.file.Files.readString(Path)">[1]</abbr></a>.
 
-Encoding turns characters into bytes, and decoding turns bytes back into characters. Both directions need the *same* charset. Decode with a different one, and the bytes get read as different characters.
+Since JDK 18, UTF-8 is also the default charset of the other standard Java APIs, except for console output <a href="https://openjdk.org/jeps/400" target="_blank" rel="noopener noreferrer"><abbr title="JEP 400: UTF-8 by Default (JDK 18)">[3]</abbr></a>. Before that, code often relied on the default charset of the platform. That was a classic source of "works on my machine" bugs.
 
-**See it in action.** Write in one charset and read in another, and the text gets mangled — or rejected:
+Encoding turns characters into bytes, and decoding turns bytes back into characters. Both directions need the *same* charset. If you decode with a different one, the bytes turn into different characters.
+
+**See it in action.** If you write in one charset and read in another, the text is garbled, or Java rejects it:
 
 ```java run
 import java.io.IOException;
@@ -329,14 +345,14 @@ written as ISO-8859-1, read as UTF-8:
 Exception in thread "main" java.nio.charset.MalformedInputException: Input length = 1
 ```
 
-- UTF-8's two bytes for `é`, read as ISO-8859-1, become two characters: `Ã©`. There's no error; the text is silently wrong.
-- ISO-8859-1 writes `é` as a single byte, `0xE9`, which isn't valid UTF-8 on its own. So `readString` refuses it with `MalformedInputException`.
+- In UTF-8, `é` is two bytes. When you read them as ISO-8859-1, they become two characters: `Ã©`. There's no error, but the text is wrong.
+- ISO-8859-1 writes `é` as a single byte, `0xE9`, which isn't valid UTF-8 on its own. So `readString` refuses it with a `MalformedInputException`.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** For text, use character I/O with an explicit charset — UTF-8, unless a file format says otherwise. For binary data, use byte I/O (`readAllBytes`, `InputStream`).
+💡 **Key Point.** For text, use character I/O with an explicit charset. Choose UTF-8, unless a file format says otherwise. For binary data, use byte I/O (`readAllBytes`, `InputStream`).
 
-The cost is being deliberate about encoding at every boundary. The payoff is text that doesn't silently change when it crosses to another machine or file format.
+The cost is that you have to choose the encoding deliberately, wherever text enters or leaves your program. The payoff is text that doesn't silently change when it moves to another machine or file format.
 
 </div>
 
@@ -344,14 +360,19 @@ The cost is being deliberate about encoding at every boundary. The payoff is tex
 
 ## 5. Readers, writers, the console and buffering
 
-Underneath the one-line `Files` helpers sit four families of classes in `java.io` <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/package-summary.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.io package summary">[4]</abbr></a>:
+The one-line `Files` methods are built on four families of classes in `java.io` <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/package-summary.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.io package summary">[4]</abbr></a>:
 
 | | Bytes | Characters |
 |---|---|---|
 | In | `InputStream` | `Reader` |
 | Out | `OutputStream` | `Writer` |
 
-A **`BufferedReader`** reads characters in large blocks, and hands them out a line at a time through `readLine()`, which returns `null` at the end of the input. A **`BufferedWriter`** collects writes in memory and sends them out in large blocks. `Files.newBufferedReader` and `Files.newBufferedWriter` open one of these on a file, using the charset you name:
+There are two buffered classes for text:
+
+- A **`BufferedReader`** reads characters in large blocks. Its `readLine()` gives you one line at a time, and returns `null` at the end of the input.
+- A **`BufferedWriter`** collects what you write in memory, and sends it out in large blocks.
+
+`Files.newBufferedReader` and `Files.newBufferedWriter` open one of these on a file, with the charset that you name:
 
 ```java run
 import java.io.BufferedReader;
@@ -389,7 +410,7 @@ read: event 2
 read: event 3
 ```
 
-**The console.** `System.in` is an `InputStream`, so it delivers bytes. An `InputStreamReader` decodes it into characters, and a `BufferedReader` wrapped around that reads whole lines. This is the classic alternative to the [`Scanner`](/synapse/programming-languages/java/first-steps/input-and-output) from the first chapter:
+**The console.** `System.in` is an `InputStream`, so it gives you bytes. An `InputStreamReader` decodes them into characters, and a `BufferedReader` around that reads whole lines. This is the classic alternative to the [`Scanner`](/synapse/programming-languages/java/first-steps/input-and-output) from the first chapter:
 
 ```java
 import java.io.BufferedReader;
@@ -416,7 +437,9 @@ Your name: Hello, Ada!
 next readLine: null
 ```
 
-After `Ada`, the input ended, so the second `readLine()` returned `null`. The page doesn't show your keystrokes; in a terminal, you'd see `Ada` after the prompt. Here's the **runnable twin**: the same `BufferedReader`, reading from a fixed `String` instead of the keyboard:
+After `Ada`, the input ended, so the second `readLine()` returned `null`. The page doesn't show your keystrokes. In a terminal, you'd see `Ada` after the prompt.
+
+Here's the **runnable twin**. It uses the same `BufferedReader`, but reads from a fixed `String` instead of the keyboard:
 
 ```java run
 import java.io.BufferedReader;
@@ -443,9 +466,9 @@ next readLine: null
 
 A `BufferedReader` works the same way over any `Reader`: a file, the console, or a `String`.
 
-Each `read` or `write` on an unbuffered file stream can be a **system call** — a request to the operating system, which is slow. A buffer turns many small requests into a few large ones.
+Each `read` or `write` on an unbuffered file stream can be a **system call**, which is a request to the operating system, and slow. A buffer turns many small requests into a few large ones.
 
-**See it in action.** Count the bytes of a 2 MB file one `read()` at a time, first without a buffer and then with one:
+**See it in action.** This program counts the bytes of a 2 MB file, one `read()` at a time. It does so first without a buffer, and then with one:
 
 ```java run
 import java.io.BufferedInputStream;
@@ -488,13 +511,13 @@ unbuffered: 2000000 bytes in 977 ms
 buffered:   2000000 bytes in 20 ms
 ```
 
-It's the same two million `read()` calls, but about 50 times faster with a buffer. (`read()` returns `-1` at the end of a stream, which is how the loop knows to stop.)
+Both runs made the same two million `read()` calls, but the one with a buffer was about 50 times faster. (`read()` returns `-1` at the end of a stream, which is how the loop knows when to stop.)
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Wrap raw file streams, readers and writers in their buffered forms, or use `Files.newBufferedReader`/`newBufferedWriter`. Read text line by line with `readLine()` until it returns `null`.
+💡 **Key Point.** Wrap raw file streams, readers and writers in their buffered forms, or use `Files.newBufferedReader`/`newBufferedWriter`. Read text line by line with `readLine()`, until it returns `null`.
 
-The cost is one more wrapper, plus remembering that a `BufferedWriter` holds onto data until it's flushed or closed (`try`-with-resources closes it). The payoff is I/O that doesn't crawl along one system call at a time.
+The cost is one more wrapper. You also have to remember that a `BufferedWriter` holds on to data until you flush or close it (`try`-with-resources closes it). The payoff is I/O that isn't slowed down by one system call after another.
 
 </div>
 
@@ -502,10 +525,10 @@ The cost is one more wrapper, plus remembering that a `BufferedWriter` holds ont
 
 ## 6. Directories: `Files.list` and `Files.walk`
 
-`Files.createDirectories` creates a directory, along with any missing parents. Two methods read a directory as a `Stream<Path>`, and both hold it open, so both belong in a `try`-with-resources <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.nio.file.Files.list(Path) and walk(Path, FileVisitOption...)">[1]</abbr></a>:
+`Files.createDirectories` creates a directory, along with any missing parents. Two methods read a directory as a `Stream<Path>`. Both hold the directory open, so put both in a `try`-with-resources <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.nio.file.Files.list(Path) and walk(Path, FileVisitOption...)">[1]</abbr></a>:
 
-- `Files.list(dir)` gives the entries directly inside `dir`.
-- `Files.walk(dir)` gives `dir` itself, then everything below it, at every depth.
+- `Files.list(dir)` gives you the entries directly inside `dir`.
+- `Files.walk(dir)` gives you `dir` itself, and then everything below it, at every depth.
 
 ```java run
 import java.io.IOException;
@@ -541,13 +564,13 @@ walk: src/app
 walk: src/app/Main.java
 ```
 
-**Analysis.** `list` saw the two entries at the top level: `README.md` and the directory `src`. `walk` saw five paths: the root itself (which, relative to itself, is the empty path), then every file and directory below it. The program sorts the names, because a directory's entries come back "in no specific order" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/DirectoryStream.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.nio.file.DirectoryStream">[9]</abbr></a>.
+**Analysis.** `list` saw the two entries at the top level: `README.md` and the directory `src`. `walk` saw five paths. The first is the root itself (relative to itself, it's the empty path), and then come all files and directories below it. The program sorts the names, because the entries of a directory come back "in no specific order" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/DirectoryStream.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.nio.file.DirectoryStream">[9]</abbr></a>.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Use `Files.list` for one level and `Files.walk` for a whole tree, always inside `try`-with-resources, and sort whenever order matters.
+💡 **Key Point.** Use `Files.list` for one level, and `Files.walk` for a whole tree. Always put them in a `try`-with-resources, and sort whenever the order matters.
 
-The cost is that `walk` visits everything below the root, which could be millions of entries; pass a maximum depth, as in `Files.walk(dir, 2)`, to limit it. The payoff is a directory tree as an ordinary stream, ready for `filter` and `map`.
+The cost is that `walk` visits everything below the root, which could be millions of entries. To limit it, pass a maximum depth, as in `Files.walk(dir, 2)`. The payoff is that you get a directory tree as an ordinary stream, ready for `filter` and `map`.
 
 </div>
 
@@ -555,12 +578,12 @@ The cost is that `walk` visits everything below the root, which could be million
 
 ## 7. Serialization
 
-**Serialization** turns an object into a stream of bytes, and **deserialization** rebuilds an object from those bytes. "Serializability of a class is enabled by the class implementing the `java.io.Serializable` interface" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/Serializable.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.io.Serializable">[5]</abbr></a>. `Serializable` has no methods; it's only a marker.
+**Serialization** turns an object into a stream of bytes, and **deserialization** rebuilds an object from those bytes. "Serializability of a class is enabled by the class implementing the `java.io.Serializable` interface" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/Serializable.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.io.Serializable">[5]</abbr></a>. `Serializable` has no methods, because it's only a marker.
 
 - `ObjectOutputStream.writeObject` writes an object, and "Objects referenced by this object are written transitively" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/ObjectOutputStream.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.io.ObjectOutputStream.writeObject(Object)">[11]</abbr></a>.
 - `ObjectInputStream.readObject` reads one back, as an `Object` that you then cast.
-- A field marked `transient` is "not part of the persistent state of an object" <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.1.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.3.1.3">[6]</abbr></a>: it isn't written, and comes back with its default value.
-- `serialVersionUID` is a version number for the class's serialized form. If you change the class in an incompatible way, bump it.
+- A field marked `transient` is "not part of the persistent state of an object" <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.1.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.3.1.3">[6]</abbr></a>. Java doesn't write it, and it comes back with its default value.
+- `serialVersionUID` is a version number for the serialized form of the class. If you change the class in an incompatible way, increase it.
 
 This program serializes into a byte array in memory, so it doesn't need a file:
 
@@ -610,9 +633,9 @@ owner=Ada balance=120 sessionToken=null
 same object? false
 ```
 
-**Analysis.** The `Account` became 82 bytes, and then a *new* object with the same `owner` and `balance`. The `transient` token wasn't written, so it came back as `null`. `readObject` declares `ClassNotFoundException`, because the reading JVM must have the class in order to rebuild the object.
+**Analysis.** The `Account` became 82 bytes, and then a *new* object with the same `owner` and `balance`. Java didn't write the `transient` token, so it came back as `null`. `readObject` declares `ClassNotFoundException`, because the JVM that reads the bytes must have the class to rebuild the object.
 
-**Watch out: a class that isn't `Serializable`.** Every object in the graph must be serializable. Otherwise, `writeObject` throws:
+**Watch out: a class that isn't `Serializable`.** Every object that gets written must be serializable. Otherwise, `writeObject` throws:
 
 ```java run
 import java.io.*;
@@ -638,7 +661,7 @@ Exception in thread "main" java.io.NotSerializableException: Main$Point
 
 `Main$Point` is the binary name of the nested class `Point`.
 
-**Edge: records.** A record gets rebuilt through its canonical constructor: "During deserialization the record's canonical constructor is invoked to construct the record object" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/ObjectInputStream.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.io.ObjectInputStream, &quot;Records&quot;">[7]</abbr></a>. That means a record's validation runs again on the way in:
+**Edge: records.** Java rebuilds a record through its canonical constructor: "During deserialization the record's canonical constructor is invoked to construct the record object" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/ObjectInputStream.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.io.ObjectInputStream, &quot;Records&quot;">[7]</abbr></a>. That means that the record validates its values again when you read it:
 
 ```java run
 import java.io.*;
@@ -672,19 +695,21 @@ canonical constructor ran for x=3
 read back: Point[x=3, y=4]
 ```
 
-The constructor ran twice: once for `new Point(3, 4)`, and once during `readObject`. An ordinary class, by contrast, is rebuilt *without* its own constructor: "the no-arg constructor for the first non-serializable supertype is run" <a href="https://docs.oracle.com/en/java/javase/25/docs/specs/serialization/input.html" target="_blank" rel="noopener noreferrer"><abbr title="Java Object Serialization Specification, Java SE 25, Section 3.1">[10]</abbr></a>. Its own checks never run, so carefully crafted bytes can bypass them.
+The constructor ran twice: once for `new Point(3, 4)`, and once during `readObject`. An ordinary class is different. Java rebuilds it *without* its own constructor: "the no-arg constructor for the first non-serializable supertype is run" <a href="https://docs.oracle.com/en/java/javase/25/docs/specs/serialization/input.html" target="_blank" rel="noopener noreferrer"><abbr title="Java Object Serialization Specification, Java SE 25, Section 3.1">[10]</abbr></a>. The checks in its own constructor never run, so an attacker can craft bytes that get around them.
 
 <div style="border-left:4px solid #da5233;background:rgba(218,82,51,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-⚠️ **Security warning.** The `ObjectInputStream` docs open with this warning: "Deserialization of untrusted data is inherently dangerous and should be avoided" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/ObjectInputStream.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.io.ObjectInputStream">[7]</abbr></a>. `readObject` can build objects of any serializable class on the classpath, from bytes that an attacker controls. If you must read serialized data from outside, restrict the classes it may contain with an `ObjectInputFilter` <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/ObjectInputFilter.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.io.ObjectInputFilter">[8]</abbr></a>. For data that crosses a trust boundary, prefer an explicit format such as JSON, and validate it.
+⚠️ **Security warning.** The `ObjectInputStream` docs open with this warning: "Deserialization of untrusted data is inherently dangerous and should be avoided" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/ObjectInputStream.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.io.ObjectInputStream">[7]</abbr></a>. `readObject` can build objects of any serializable class on the classpath, from bytes that an attacker controls.
+
+If you must read serialized data from outside, use an `ObjectInputFilter` to restrict which classes it may contain <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/ObjectInputFilter.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.io.ObjectInputFilter">[8]</abbr></a>. For data that comes from someone you don't fully trust, prefer an explicit format such as JSON, and validate it.
 
 </div>
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Use Java serialization only between programs you trust, for classes you control. Mark fields that must not be saved as `transient`, declare a `serialVersionUID`, and prefer records, whose constructor checks run again on the way in.
+💡 **Key Point.** Use Java serialization only between programs that you trust, and for classes that you control. Mark fields that you must not save as `transient`, and declare a `serialVersionUID`. Prefer records, because their constructor checks run again when you read them.
 
-The cost of serialization is its security and versioning traps. The payoff is a whole object graph saved and restored in only two calls.
+The cost of serialization is its traps, in security and in versioning. The payoff is that you save and restore a whole object graph (an object, and everything it refers to) in only two calls.
 
 </div>
 
@@ -776,9 +801,9 @@ One check per objective. Answer before you open anything.
 
 🧪 **Predict, then check.**
 
-1. Predict the byte count and character count that `Files.writeString`, followed by `readAllBytes`/`readString`, report for the string `"a€b"` (the euro sign `€` is 3 bytes in UTF-8).
+1. You write the string `"a€b"` with `Files.writeString`. Predict the number of bytes that `readAllBytes` reports, and the number of characters that `readString` reports. (The euro sign `€` is 3 bytes in UTF-8.)
 2. Predict whether `Files.readString(Path.of("nope.txt"))` throws at `Path.of` or at `readString`, and which exception it throws.
-3. Rewrite the [Section 3](#3-the-stream-name-clash) example to *sum* the numbers in the file with a stream, and work out why the `Files.lines` stream needs a `try`-with-resources where a `List.stream()` wouldn't.
+3. Rewrite the [Section 3](#3-the-stream-name-clash) example so that it *sums* the numbers in the file with a stream. Then explain why the `Files.lines` stream needs a `try`-with-resources, while a `List.stream()` wouldn't.
 
 </div>
 
@@ -787,7 +812,7 @@ One check per objective. Answer before you open anything.
 
 **1. Bytes and characters in `"a€b"`**
 
-It's 3 characters but 5 bytes. In UTF-8, `a` and `b` take one byte each, and `€` takes three.
+It's 3 characters, but 5 bytes. In UTF-8, `a` and `b` take one byte each, and `€` takes three.
 
 ```java run
 import java.io.IOException;
@@ -814,7 +839,7 @@ chars: 3
 
 **2. Reading a missing file**
 
-It throws at `readString`, not at `Path.of`. `Path.of` only builds a name and never touches the disk ([Section 1](#1-nio2-path-and-files)). The exception is `NoSuchFileException`:
+It throws at `readString`, not at `Path.of`. `Path.of` only builds a name, and never touches the disk ([Section 1](#1-nio2-path-and-files)). The exception is `NoSuchFileException`:
 
 ```java run
 // expects-exception: nope.txt does not exist, so readString throws
@@ -841,7 +866,7 @@ Exception in thread "main" java.nio.file.NoSuchFileException: nope.txt
 
 **3. Summing the numbers in a file**
 
-`Files.lines` holds an open file, so it needs `try`-with-resources to close it. `List.stream()` reads a list that's already in memory, and holds nothing to close.
+`Files.lines` holds an open file, so it needs `try`-with-resources to close it. `List.stream()` reads a list that's already in memory, so there's nothing to close.
 
 ```java run
 import java.io.IOException;

@@ -6,25 +6,25 @@ prereqs: []
 
 # Concurrency: the Basics — Threads and Shared State
 
-A **thread** is an independent path of execution. With several of them, your program can do things *at the same time* — and on a machine with several cores, truly in parallel. That's both power and peril.
+A **thread** is an independent path of execution. With several of them, your program can do things *at the same time*, and on a machine with several cores, they do run in parallel. That's powerful, and it's also dangerous.
 
-- The moment two threads touch the same mutable data without coordination, you get a **race condition**. Operations interleave, updates clobber each other, and one thread may not even *see* another's writes.
-- These bugs are silent and nondeterministic. They often pass every test, then fail in production.
-- The fix is coordination. **`synchronized`** lets only one thread at a time run a critical section (**mutual exclusion**). Through the **Java Memory Model's** happens-before rule, it also makes one thread's writes visible to the next.
+- As soon as two threads touch the same mutable data without coordination, you get a **race condition**. Their steps mix, one update overwrites another, and one thread may not even *see* what another one wrote.
+- These bugs are silent, and they don't happen on every run. They often pass every test, and then fail in production.
+- The fix is coordination. **`synchronized`** lets only one thread at a time run a critical section (**mutual exclusion**). Through the happens-before rule of the **Java Memory Model**, it also makes one thread's writes visible to the next.
 
-This lesson lays the foundation. Next comes [coordination between threads](/synapse/programming-languages/java/advanced/concurrency-coordination) (waiting, multiple locks, the synchronizers), followed by the [higher-level tools](/synapse/programming-languages/java/advanced/concurrency-high-level-and-virtual-threads) and [the memory model in depth](/synapse/programming-languages/java/advanced/the-java-memory-model-and-performance).
+This lesson covers the basics. Next comes [coordination between threads](/synapse/programming-languages/java/advanced/concurrency-coordination) (waiting, multiple locks, the synchronizers). After that come the [higher-level tools](/synapse/programming-languages/java/advanced/concurrency-high-level-and-virtual-threads) and [the memory model in depth](/synapse/programming-languages/java/advanced/the-java-memory-model-and-performance).
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
 💡 **The core idea.**
 
-- A **thread** runs code concurrently, truly in parallel on multiple cores.
-- Sharing mutable state without coordination produces a **race condition** — silent and nondeterministic.
-- **`synchronized`** gives mutual exclusion *and*, via **happens-before**, visibility of one thread's writes to another.
+- A **thread** runs code at the same time as other threads, and in parallel on several cores.
+- If threads share mutable state without coordination, you get a **race condition**, which is silent and changes from run to run.
+- **`synchronized`** gives you mutual exclusion. Through **happens-before**, it *also* makes one thread's writes visible to another.
 
 </div>
 
-This lesson ties together [shared references](/synapse/programming-languages/java/classes-and-objects/references-equality-and-the-object-model), [lambdas as `Runnable`s](/synapse/programming-languages/java/robust-oop/nested-and-anonymous-classes-and-lambdas), and the [parallel-stream race](/synapse/programming-languages/java/advanced/functional-java-and-streams) from the last lesson. Thread scheduling is nondeterministic, so some outputs below vary from run to run. Those are **labeled illustrative**, and each one shows a single real captured run.
+This lesson combines [shared references](/synapse/programming-languages/java/classes-and-objects/references-equality-and-the-object-model), [lambdas as `Runnable`s](/synapse/programming-languages/java/robust-oop/nested-and-anonymous-classes-and-lambdas), and the [parallel-stream race](/synapse/programming-languages/java/advanced/functional-java-and-streams) from the last lesson. You can't predict how threads are scheduled, so some outputs below change from run to run. Those are **labeled illustrative**, and each one shows a single real captured run.
 
 **You'll be able to:** start a thread and wait for it, and predict what `run()` does instead of `start()`; name a thread's state from what it's doing, and trace its lifecycle; explain why an unsynchronized `counter++` from several threads loses updates; fix the race with `synchronized` on one shared lock, and predict what happens with a lock per thread; name the happens-before edges that make one thread's write visible to another.
 
@@ -33,8 +33,8 @@ This lesson ties together [shared references](/synapse/programming-languages/jav
 📘 **How each section is built.** After a program's output and its **Analysis**, a section makes three moves:
 
 1. It explains what the compiler and the JVM *do*.
-2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
-3. 💡 **Key Point** gives the decision heuristic, now justified rather than asserted, plus its cost.
+2. **See it in action** shows a specific failure that you can run, often a real compiler error. That way, you see the trap for yourself.
+3. 💡 **Key Point** gives you a rule of thumb for your own decisions, now backed by reasons, plus what the rule costs.
 
 </div>
 
@@ -56,16 +56,16 @@ This lesson ties together [shared references](/synapse/programming-languages/jav
 
 ## 1. Threads and `Runnable`
 
-Before the API, let's look at the thing itself. Your program runs inside a **process**: the operating system (OS) gives it a private memory space and at least one **thread**.
+Before the API, let's look at what a thread is. Your program runs inside a **process**. The operating system (OS) gives it a private memory space and at least one **thread**.
 
 - A thread is the unit that the OS *schedules*. It's a call stack plus a saved position in the code.
 - The OS can pause and resume a thread at any moment, without asking. That's called **preemptive** scheduling.
-- The stack's default size depends on the platform. The `java` docs list 1024 KB for Linux/x64 and 2048 KB for macOS/Aarch64 <a href="https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html" target="_blank" rel="noopener noreferrer"><abbr title="The java command, JDK 25 documentation, -Xss">[1]</abbr></a>.
+- The default size of the stack depends on the platform. The `java` docs list 1024 KB for Linux/x64 and 2048 KB for macOS/Aarch64 <a href="https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html" target="_blank" rel="noopener noreferrer"><abbr title="The java command, JDK 25 documentation, -Xss">[1]</abbr></a>.
 - A Java `Thread` created with `new Thread(…)` is a **platform thread**, "typically mapped 1:1 to kernel threads scheduled by the operating system" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.lang.Thread, &quot;Platform threads&quot;">[2]</abbr></a>.
 
-So two Java threads on two cores do run at the same instant. Everything in this lesson follows from one fact: the JVM's heap "is shared among all Java Virtual Machine threads", while each thread has "a private Java Virtual Machine stack" <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.5.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Virtual Machine Specification, Java SE 25, Section 2.5.2 and Section 2.5.3">[3]</abbr></a>. Separate stacks, shared objects.
+So two Java threads on two cores do run at the same instant. Everything in this lesson follows from one fact. The JVM's heap "is shared among all Java Virtual Machine threads", while each thread has "a private Java Virtual Machine stack" <a href="https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.5.3" target="_blank" rel="noopener noreferrer"><abbr title="The Java Virtual Machine Specification, Java SE 25, Section 2.5.2 and Section 2.5.3">[3]</abbr></a>. In short, stacks are separate, and objects are shared.
 
-You can see the layering for yourself: one process id, several thread ids.
+You can see this for yourself. There's one process id, and several thread ids:
 
 ```java run
 import static java.lang.IO.println;
@@ -88,13 +88,13 @@ main   -> pid=82858 threadId=1
 worker -> pid=82858 threadId=20
 ```
 
-**Analysis.** Same `pid`, different `threadId`s. Both threads live inside one process, so they see the same heap: the same objects, and the same `static` fields.
+**Analysis.** The `pid` is the same, and the `threadId`s are different. Both threads live inside one process, so they see the same heap: the same objects, and the same `static` fields.
 
-The worker isn't a copy of your program. It's a second path of execution *through the same memory*. That shared heap makes passing data between threads free — and makes *changing* shared data dangerous.
+The worker isn't a copy of your program. It's a second path of execution *through the same memory*. Because of that shared heap, it costs nothing to pass data between threads, but it's dangerous to *change* shared data.
 
-Now for the API. A `Thread` runs a `Runnable`, which is a functional interface, so a lambda fits nicely. `start()` launches it alongside the caller, and `join()` waits for it to finish.
+Now for the API. A `Thread` runs a `Runnable`, which is a functional interface, so you can write it as a lambda. `start()` launches it alongside the caller, and `join()` waits for it to finish.
 
-`main` declares `throws InterruptedException` because `join()` can throw that checked exception. It's thrown if another thread *interrupts* the waiting thread — a polite request to stop <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.lang.Thread.join() and interrupt()">[2]</abbr></a>. You'll see one in [Section 2](#2-the-six-thread-states).
+`main` declares `throws InterruptedException` because `join()` can throw that checked exception. It does so if another thread *interrupts* the waiting thread, which is a polite request to stop <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.lang.Thread.join() and interrupt()">[2]</abbr></a>. You'll see one in [Section 2](#2-the-six-thread-states).
 
 ```java run
 import static java.lang.IO.println;
@@ -116,11 +116,11 @@ worker thread: worker-1
 main thread: main
 ```
 
-**Analysis.** `t.start()` ran `task` on a new thread named `worker-1`. `t.join()` made `main` wait until that thread finished, so the two lines printed in a fixed order. Without `join`, `main` could print first — the lines could come out in either order.
+**Analysis.** `t.start()` ran `task` on a new thread named `worker-1`. `t.join()` made `main` wait until that thread finished, so the two lines printed in a fixed order. Without `join`, `main` could print first, and you could see the lines in either order.
 
-`start()` asks the JVM to schedule a new thread that runs the `Runnable`'s `run()`. The scheduler decides when each thread runs, and interleaves them however it likes. So *the order between threads isn't guaranteed* unless you coordinate them — for example, with `join`.
+`start()` asks the JVM to schedule a new thread that runs the `run()` method of the `Runnable`. The scheduler decides when each thread runs, and can switch between them at any time. So *nothing guarantees the order between threads*, unless you coordinate them, for example with `join`.
 
-**See it in action.** `start()` and `run()` are different methods. `t.run()` is only an ordinary method call on the *current* thread: no new thread, no concurrency.
+**See it in action.** `start()` and `run()` are different methods. `t.run()` is only an ordinary method call on the *current* thread. It creates no new thread, and nothing runs at the same time.
 
 ```java run
 import static java.lang.IO.println;
@@ -141,7 +141,7 @@ running on: main
 after run(), state = NEW
 ```
 
-The task ran on `main`, and the `Thread` object is still `NEW`, because it never started. The code "works" — sequentially — which hides the mistake until the moment concurrency was the whole point.
+The task ran on `main`, and the `Thread` object is still `NEW`, because it never started. The code "works", but one step after another. So you may not notice the mistake until you need the two tasks to run at the same time.
 
 **Watch out: starting a thread twice.** "A thread can be started at most once" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.lang.Thread.start()">[2]</abbr></a>. Once a thread finishes, you can't restart it:
 
@@ -170,7 +170,9 @@ To run the task again, create a new `Thread`.
 
 💡 **Key Point.** Create threads with a `Runnable`, `start()` each one exactly once, and use `join()` to wait for them.
 
-The cost is that coordination is now your job: without it, order and visibility between threads are undefined. The payoff is genuine parallelism. In practice, you'll rarely manage raw `Thread`s, because the [executors](/synapse/programming-languages/java/advanced/concurrency-high-level-and-virtual-threads) do it better — but the model here underlies all of them.
+The cost is that you now have to coordinate the threads. If you don't, nothing defines their order, or what each one sees of the others' writes. The payoff is that work can run in parallel.
+
+In practice, you'll rarely manage raw `Thread`s, because the [executors](/synapse/programming-languages/java/advanced/concurrency-high-level-and-virtual-threads) do it better. But they're all built on the model that you see here.
 
 </div>
 
@@ -178,7 +180,7 @@ The cost is that coordination is now your job: without it, order and visibility 
 
 ## 2. The six thread states
 
-At any moment, a thread is in exactly one of six states — the constants of the enum `Thread.State` <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.State.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.lang.Thread.State">[4]</abbr></a>:
+At any moment, a thread is in exactly one of six states. They're the constants of the enum `Thread.State` <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.State.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.lang.Thread.State">[4]</abbr></a>:
 
 | State | The thread is… |
 |---|---|
@@ -213,9 +215,9 @@ stateDiagram-v2
   TERMINATED --> [*]
 ```
 
-`Thread.sleep(ms)` pauses the current thread for that many milliseconds. `wait()` and its notification are the subject of the [next lesson](/synapse/programming-languages/java/advanced/concurrency-coordination). Note that a woken `wait()` goes to `BLOCKED`, not `RUNNABLE`, because it must re-acquire the lock first <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.State.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.lang.Thread.State.BLOCKED">[4]</abbr></a>.
+`Thread.sleep(ms)` pauses the current thread for that many milliseconds. The [next lesson](/synapse/programming-languages/java/advanced/concurrency-coordination) covers `wait()` and how to wake a waiting thread. Note that a thread that wakes from `wait()` goes to `BLOCKED`, not `RUNNABLE`, because it must get the lock back first <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.State.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.lang.Thread.State.BLOCKED">[4]</abbr></a>.
 
-`t.getState()` reports a thread's state. The program below puts one thread into each state and prints it. Each `while` loop waits until the other thread has reached the target state, and `Thread.onSpinWait()` is a hint that the loop is only waiting.
+`t.getState()` reports a thread's state. The program below puts a thread into each state and prints it. Each `while` loop waits until the other thread has reached the state that we want. `Thread.onSpinWait()` is a hint to the JVM that the loop is only waiting.
 
 ```java run
 import static java.lang.IO.println;
@@ -272,17 +274,17 @@ after it ends:    TERMINATED
 
 **Analysis.** Each line shows one state:
 
-- `sleeper` was `NEW` until `start()`, then `TIMED_WAITING` inside a 60-second `sleep`.
+- `sleeper` was `NEW` until `start()`, and then `TIMED_WAITING` inside a `sleep` of 60 seconds.
 - `main` asked about itself while it was running, so it saw `RUNNABLE`.
 - `blocked` tried to enter `synchronized (lock)` while `main` held that lock, so it was `BLOCKED`.
-- `joiner` sat in `sleeper.join()`, which has no time limit, so it was `WAITING`.
-- `sleeper.interrupt()` cut the sleep short: `sleep` threw `InterruptedException`, the catch printed its line, and `run()` returned. After that, `sleeper` was `TERMINATED`.
+- `joiner` waited in `sleeper.join()`, which has no time limit, so it was `WAITING`.
+- `sleeper.interrupt()` ended the sleep early. `sleep` threw `InterruptedException`, the catch printed its line, and `run()` returned. After that, `sleeper` was `TERMINATED`.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** When a program hangs, check each thread's state. `BLOCKED` means it's waiting for a lock that someone else holds; `WAITING` means it's waiting for another thread to act.
+💡 **Key Point.** When a program hangs, check the state of each thread. `BLOCKED` means that it's waiting for a lock that another thread holds. `WAITING` means that it's waiting for another thread to act.
 
-The cost: a state is only a snapshot, and it may change the moment you read it. That's why the program above waits in a loop for each state, instead of reading it once. The payoff is a precise vocabulary for "stuck" — which you'll need for the next lesson's deadlocks.
+The cost is that a state is only a snapshot, and it may change right after you read it. That's why the program above waits in a loop for each state, instead of reading it once. The payoff is that you have exact words for "stuck". You'll need them for the deadlocks in the next lesson.
 
 </div>
 
@@ -290,7 +292,7 @@ The cost: a state is only a snapshot, and it may change the moment you read it. 
 
 ## 3. Race conditions
 
-When several threads update the same shared variable without coordination, their operations interleave, and updates get lost. Here, four threads each increment a shared `counter` 100,000 times. The correct total should be 400,000.
+When several threads update the same shared variable without coordination, their steps mix, and updates get lost. Here, four threads each add one to a shared `counter` 100,000 times. The correct total is 400,000.
 
 ```java run
 import static java.lang.IO.println;
@@ -316,7 +318,7 @@ public class Main {
 142847
 ```
 
-Here's a single lost update, frame by frame. The run above produced collisions like this one hundreds of thousands of times:
+Here's a single lost update, step by step. The run above lost more than 250,000 updates in this way:
 
 ```mermaid
 ---
@@ -344,21 +346,21 @@ sequenceDiagram
   Note over A,B: two increments, one effect — counter ends at 6, not 7
 ```
 
-**Analysis.** The result is far below 400,000, and it's different on each run. The culprit is that `counter++` is *not atomic*. It's three steps: read `counter`, add one, and write it back.
+**Analysis.** The result is far below 400,000, and it's different on each run. The cause is that `counter++` is *not atomic* (not one single step). It's three steps: read `counter`, add one, and write it back.
 
-- The diagram traces one collision. Both threads read `5` before either one writes, both compute `6`, and B's write lands right on top of A's.
-- The scheduler can pause a thread *between any two of those steps* — that's exactly what preemptive scheduling ([Section 1](#1-threads-and-runnable)) means.
-- Out of 400,000 increments, most were lost. Yet nothing threw: the program "succeeded" and printed a wrong number.
+- The diagram shows one collision. Both threads read `5` before either one writes, and both compute `6`. Then B's write overwrites A's.
+- The scheduler can pause a thread *between any two of those steps*. That's exactly what preemptive scheduling ([Section 1](#1-threads-and-runnable)) means.
+- Out of 400,000 increments, most were lost. Yet nothing threw. The program "succeeded", and printed a wrong number.
 
-`counter++` is a read-modify-write. With no coordination, the steps of different threads interleave in any order. One thread's write gets overwritten by another thread that read the old value: a **lost update**. The same lack of coordination also allows a **stale read**, where a thread doesn't see another thread's recent write at all ([Section 5](#5-the-java-memory-model-and-happens-before)).
+`counter++` is a read-modify-write. With no coordination, the steps of different threads can mix in any order. When one thread's write is overwritten by another thread that read the old value, that's called a **lost update**. The same lack of coordination can also cause a **stale read**, where a thread doesn't see another thread's recent write at all ([Section 5](#5-the-java-memory-model-and-happens-before)).
 
-**See it in action.** Those varying, sub-400,000 outputs are the race made visible. It's the [parallel-stream data race](/synapse/programming-languages/java/advanced/functional-java-and-streams) from the last lesson, now in raw threads. It's also why "it passed in testing" means little for concurrent code. A race might show up once in a thousand runs, then constantly under production load.
+**See it in action.** Those changing outputs below 400,000 are the race itself. It's the [parallel-stream data race](/synapse/programming-languages/java/advanced/functional-java-and-streams) from the last lesson, now with raw threads. It's also why "it passed in testing" means little for concurrent code. A race might show up once in a thousand runs, and then all the time under production load.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Treat *any* unsynchronized access to shared mutable state from several threads as a bug — even if it seems to work.
+💡 **Key Point.** Treat *any* unsynchronized access to shared mutable state from several threads as a bug, even if it seems to work.
 
-The cost is a healthy pessimism about shared state. The payoff is that, by coordinating access, you avoid the hardest category of bug: nondeterministic corruption that slips past your tests. The next section shows how.
+The cost is that you have to be suspicious of all shared state. The payoff is that you avoid the hardest type of bug, where data goes wrong at random and your tests don't notice. The next section shows you how to coordinate the threads.
 
 </div>
 
@@ -366,7 +368,7 @@ The cost is a healthy pessimism about shared state. The payoff is that, by coord
 
 ## 4. `synchronized`
 
-`synchronized` turns a method or block into a **critical section**: only one thread at a time can hold its lock and execute it. Wrap the increment in a `synchronized` method, and the updates are serialized — the race disappears.
+`synchronized` turns a method or block into a **critical section**. Only one thread at a time can hold its lock and run it. If you put the increment in a `synchronized` method, the updates happen one after another, and the race disappears.
 
 ```java run
 import static java.lang.IO.println;
@@ -394,15 +396,15 @@ public class Main {
 400000
 ```
 
-**Analysis.** Now the total is **always** exactly 400,000, run after run. `synchronized` lets only one thread execute `increment()` at a time, so each read-modify-write completes before the next one begins. No two threads interleave inside it, so no update is lost. A single keyword turned random wrong answers into a correct, deterministic result.
+**Analysis.** Now the total is **always** exactly 400,000, run after run. `synchronized` lets only one thread run `increment()` at a time, so each read-modify-write completes before the next one begins. No two threads mix inside it, so no update is lost. One keyword turned random wrong answers into a result that's correct every time.
 
 "Each object in Java is associated with a monitor, which a thread can lock or unlock. Only one thread at a time may hold a lock on a monitor" <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.1" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 17.1">[5]</abbr></a>. A monitor is also called an object's intrinsic **lock**.
 
-- A `synchronized` method locks a monitor on entry and unlocks it on exit. A `static` method uses the monitor of its class's `Class` object, while an instance method uses `this` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.3.6" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.4.3.6">[6]</abbr></a>.
-- A `synchronized (obj) { … }` **block** locks the monitor of whichever object you name <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.19" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.19">[7]</abbr></a>.
-- A second thread that tries to lock a monitor that's already held is `BLOCKED` ([Section 2](#2-the-six-thread-states)) until the monitor is free.
+- A `synchronized` method locks a monitor when it starts, and unlocks it when it ends. A `static` method uses the monitor of its class's `Class` object, while an instance method uses `this` <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.3.6" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 8.4.3.6">[6]</abbr></a>.
+- A `synchronized (obj) { … }` **block** locks the monitor of the object that you name <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.19" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 14.19">[7]</abbr></a>.
+- If a second thread tries to lock a monitor that another thread holds, it's `BLOCKED` ([Section 2](#2-the-six-thread-states)) until the monitor is free.
 
-The block form, using one shared lock object, is as correct as the method:
+The block form, with one shared lock object, is as correct as the method:
 
 ```java run
 import static java.lang.IO.println;
@@ -432,7 +434,7 @@ public class Main {
 400000
 ```
 
-**See it in action: a lock per thread.** `synchronized` excludes only threads that lock the *same* monitor. Give each thread its own lock object, and each thread only ever excludes itself:
+**See it in action: a lock per thread.** `synchronized` excludes only threads that lock the *same* monitor. If you give each thread its own lock object, each thread excludes only itself:
 
 ```java run
 // ⚠️ ANTI-PATTERN — each thread locks its own object, so nothing is excluded.  Do not copy it.
@@ -465,13 +467,13 @@ public class Main {
 violation: four locks guard one counter, so updates are still lost
 ```
 
-The code *looks* synchronized, yet it still loses updates. Locking is a discipline that every single access must follow, on one consistent lock. One unguarded write, or one wrong lock, reopens the race.
+The code *looks* synchronized, yet it still loses updates. Every single access must use a lock, and it must be the same lock every time. One write without the lock, or with the wrong one, brings the race back.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Guard every read and write of shared mutable state with synchronization on a *consistent* lock: a `synchronized` method or block, or one of the [higher-level tools](/synapse/programming-languages/java/advanced/concurrency-high-level-and-virtual-threads).
+💡 **Key Point.** Protect every read and write of shared mutable state with synchronization on *one consistent* lock. Use a `synchronized` method or block, or one of the [higher-level tools](/synapse/programming-languages/java/advanced/concurrency-high-level-and-virtual-threads).
 
-The cost is contention and less parallelism, because threads queue up at the lock. Holding several locks carelessly also risks deadlock, the subject of the next lesson. The payoff is correctness: atomic critical sections instead of silent corruption.
+The cost is that threads wait in line at the lock, so less work runs in parallel. If you hold several locks carelessly, you also risk deadlock, which the next lesson covers. The payoff is correct data: each critical section runs as one unit.
 
 </div>
 
@@ -479,7 +481,9 @@ The cost is contention and less parallelism, because threads queue up at the loc
 
 ## 5. The Java Memory Model and happens-before
 
-`synchronized` did two jobs: mutual exclusion *and* **visibility**. The **Java Memory Model** (JMM) defines when one thread's writes are guaranteed to be visible to another, through the **happens-before** relation <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.4.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 17.4.5">[8]</abbr></a>. Without such a relationship, a thread may read an older value. With one, it's guaranteed to see the other thread's writes.
+`synchronized` did two jobs: mutual exclusion *and* **visibility**. The **Java Memory Model** (JMM) defines when one thread is guaranteed to see what another thread wrote. It does that through the **happens-before** relation <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.4.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 17.4.5">[8]</abbr></a>.
+
+Without such a relationship, a thread may read an older value. With one, it's guaranteed to see the other thread's writes.
 
 ```mermaid
 ---
@@ -502,37 +506,37 @@ sequenceDiagram
   B->>B: reads counter, sees 1
 ```
 
-**Analysis.** The diagram shows the rule that makes [Section 4](#4-synchronized) correct, beyond mutual exclusion:
+**Analysis.** The diagram shows the second rule, besides mutual exclusion, that makes [Section 4](#4-synchronized) correct:
 
 - Thread A *unlocks* a monitor, and Thread B later *locks the same monitor*.
 - "An unlock on a monitor happens-before every subsequent lock on that monitor" <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.4.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 17.4.5">[8]</abbr></a>.
-- So every write A made before unlocking is visible to B after locking.
+- So B sees, after it locks, every write that A made before it unlocked.
 
-That's why each `increment()` sees the running total: the lock both serializes the updates *and* publishes them. Without a happens-before edge, as in the [Section 3](#3-race-conditions) race, the JMM allows B to read an older value of `counter`.
+That's why each `increment()` sees the running total. The lock makes the updates happen one after another, *and* it makes each one visible to the next thread. Without a happens-before edge (a link between two actions), as in the [Section 3](#3-race-conditions) race, the JMM allows B to read an older value of `counter`.
 
-For the sake of speed, the JMM lets compilers and processors reorder and cache memory operations, so a write by one thread isn't automatically visible to another. Happens-before edges are the guarantees you get. The four this book uses most are in JLS Section 17.4.5 <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.4.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 17.4.5">[8]</abbr></a>:
+To make programs faster, the JMM lets compilers and processors reorder and cache memory operations. So another thread doesn't automatically see what one thread writes. Happens-before edges are the guarantees that you do get. The four that this book uses most are in JLS Section 17.4.5 <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.4.5" target="_blank" rel="noopener noreferrer"><abbr title="The Java Language Specification, Java SE 25, Section 17.4.5">[8]</abbr></a>:
 
 1. An unlock of a monitor happens-before every later lock of that monitor.
 2. A write to a `volatile` field happens-before every later read of that field.
 3. A call to `start()` happens-before any action in the started thread.
 4. Every action in a thread happens-before another thread returns from `join()` on it.
 
-No edge, no guarantee.
+If there's no edge, there's no guarantee.
 
-**See it in action.** This is why every program in this lesson reads `counter` only after `join()`: edge 4 makes all four threads' writes visible to `main`.
+**See it in action.** This is why every program in this lesson reads `counter` only after `join()`. Edge 4 makes the writes of all four threads visible to `main`.
 
-It's also why a shared flag without `volatile` or a lock can loop forever:
+It's also why a loop on a shared flag can run forever, if the flag has no `volatile` and no lock:
 
-- One thread sets `stop = true`, but the reader, with no edge, may keep reading `false`.
-- The bug isn't about atomicity (a `boolean` write is atomic); it's about *visibility*.
+- One thread sets `stop = true`. But the reader has no edge, so it may keep reading `false`.
+- The bug isn't about atomicity (a `boolean` write is atomic). It's about *visibility*.
 
-[The memory-model lesson](/synapse/programming-languages/java/advanced/the-java-memory-model-and-performance) runs that bug and fixes it with `volatile`.
+[The memory-model lesson](/synapse/programming-languages/java/advanced/the-java-memory-model-and-performance) runs that bug, and fixes it with `volatile`.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Establish a happens-before relationship for *every* piece of state that threads share: `synchronized`, `volatile`, `start`/`join`, or the `java.util.concurrent` tools. That prevents lost updates, and it also guarantees visibility.
+💡 **Key Point.** Make sure that there's a happens-before relationship for *every* piece of state that threads share. Use `synchronized`, `volatile`, `start`/`join`, or the `java.util.concurrent` tools. That guarantees visibility. To prevent lost updates too, you need a lock or an atomic operation, because `volatile` alone doesn't make `counter++` atomic.
 
-The cost is that you have to think in happens-before edges, rather than "the variable has a value." The payoff is that your reads see the writes you depend on, instead of an older value.
+The cost is that you have to think in happens-before edges, instead of "the variable has a value." The payoff is that you read the values that you depend on, instead of older ones.
 
 </div>
 
@@ -613,9 +617,9 @@ One check per objective. Answer before you open anything.
 
 🧪 **Predict, then check.**
 
-1. Predict whether two threads, each doing `counter += 1` a million times without synchronization, can ever print exactly `2000000` — and why it usually won't.
+1. Two threads each run `counter += 1` a million times, without synchronization. Predict whether they can ever print exactly `2000000`, and explain why they usually won't.
 2. Predict the difference between `t.start()` and `t.run()` for a task that prints the current thread's name.
-3. Explain, in terms of happens-before, why a `boolean running` flag that one thread sets and another polls should be `volatile`, even though a boolean write is atomic.
+3. One thread sets a `boolean running` flag, and another one checks it in a loop. Explain, in terms of happens-before, why the flag should be `volatile`, even though a boolean write is atomic.
 
 </div>
 
@@ -624,9 +628,9 @@ One check per objective. Answer before you open anything.
 
 **1. Two threads, a million unsynchronized increments each**
 
-It *can* print exactly `2000000`, if no two read-modify-writes happen to interleave. But it usually won't: with two million chances, the collision from [Section 3](#3-race-conditions) happens often. The [Section 3](#3-race-conditions) runs lost most of their 400,000 updates.
+It *can* print exactly `2000000`, if no two read-modify-writes happen to overlap. But it usually won't. With two million chances, the collision from [Section 3](#3-race-conditions) happens often. The [Section 3](#3-race-conditions) runs lost most of their 400,000 updates.
 
-The cause: `counter += 1` is three steps — read, add, write. Two threads can read the same value, and then one write overwrites the other.
+The cause is that `counter += 1` is three steps: read, add, write. Two threads can read the same value, and then one write overwrites the other.
 
 **2. `t.start()` against `t.run()`**
 
@@ -656,10 +660,10 @@ running in main
 
 **3. Why a `running` flag should be `volatile`**
 
-A `boolean` write is atomic, but atomicity isn't the problem: **visibility** is.
+A `boolean` write is atomic, but atomicity isn't the problem. **Visibility** is.
 
-- Without a happens-before edge, the polling thread may never see the write. It may keep reading a cached `true` forever.
-- A `volatile` write happens-before every later read of that field (edge 2 in [Section 5](#5-the-java-memory-model-and-happens-before)). So the reader sees `false` promptly, and the loop stops.
+- Without a happens-before edge, the thread that checks the flag may never see the write. It may keep reading an old `true` forever.
+- A `volatile` write happens-before every later read of that field (edge 2 in [Section 5](#5-the-java-memory-model-and-happens-before)). So after the write, the reader sees `false`, and the loop stops.
 
 </details>
 

@@ -6,27 +6,29 @@ prereqs: []
 
 # Concurrency: High-Level & Virtual Threads
 
-The last two lessons showed you the raw material: first [threads, races, and `synchronized`](/synapse/programming-languages/java/advanced/concurrency-the-basics), then [waiting, multiple locks, and the synchronizers](/synapse/programming-languages/java/advanced/concurrency-coordination). Those tools are correct, but low-level and error-prone: manual lifecycles, manual locking, even a real deadlock. The `java.util.concurrent` library packages those primitives up, so you mostly stop writing them yourself:
+The last two lessons showed you the raw tools: first [threads, races, and `synchronized`](/synapse/programming-languages/java/advanced/concurrency-the-basics), and then [waiting, multiple locks, and the synchronizers](/synapse/programming-languages/java/advanced/concurrency-coordination). They're correct, but low-level and easy to get wrong. You start threads and lock by hand, and you even saw a real deadlock.
 
-- An **`ExecutorService`** manages a pool of threads that you *submit* tasks to, and hands back a **`Future`** for each result.
+The `java.util.concurrent` library packages these tools, so you mostly don't have to write such code yourself:
+
+- An **`ExecutorService`** manages a pool of threads. You *submit* tasks to it, and it gives you a **`Future`** for each result.
 - **Atomics** such as `AtomicInteger` fix the counter race without a lock.
-- **`CompletableFuture`** composes asynchronous steps into pipelines.
+- **`CompletableFuture`** combines asynchronous steps into pipelines.
 - **Concurrent collections** such as `ConcurrentHashMap` are safe to share.
 
-Then there's **virtual threads**, final since JDK 21, which change the economics entirely. A virtual thread is so cheap that blocking one costs almost nothing, so you can have *millions* of them. You write simple blocking code, and get massive scalability.
+Then there are **virtual threads**, final since JDK 21, which change what you can afford. A virtual thread is so cheap that it costs almost nothing to block one, so you can have *millions* of them. You write simple blocking code, and it still scales very well.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
 💡 **The core idea.**
 
-- `java.util.concurrent` packages the raw primitives, so you stop writing them.
-- An **`ExecutorService`** runs a thread pool that returns a **`Future`**; **atomics** fix races without locks.
-- **`CompletableFuture`** composes async steps; concurrent collections are safe to share.
-- **Virtual threads** make blocking nearly free — run *millions*; **scoped values** carry context to them.
+- `java.util.concurrent` packages the raw tools, so you don't have to write them.
+- An **`ExecutorService`** runs a thread pool, and returns a **`Future`** for each task. **Atomics** fix races without locks.
+- **`CompletableFuture`** combines async steps, and concurrent collections are safe to share.
+- **Virtual threads** make blocking nearly free, so you can run *millions*. **Scoped values** carry context to them.
 
 </div>
 
-This lesson takes a deeper pass at [concurrency basics](/synapse/programming-languages/java/advanced/concurrency-the-basics), using [lambdas](/synapse/programming-languages/java/robust-oop/nested-and-anonymous-classes-and-lambdas) as tasks. Every output below was produced by compiling and running the code. Timings are illustrative, and vary from machine to machine.
+This lesson takes a deeper look at [concurrency basics](/synapse/programming-languages/java/advanced/concurrency-the-basics), with [lambdas](/synapse/programming-languages/java/robust-oop/nested-and-anonymous-classes-and-lambdas) as tasks. Every output below came from compiling and running the code. Timings are illustrative, and differ from machine to machine.
 
 **You'll be able to:** submit a `Callable` and a `Runnable` to an executor, predict what each `Future` holds and what `get()` throws when a task fails, and shut the executor down cleanly; fix a shared counter with an atomic, and explain why `set(get() + 1)` still races; compose asynchronous steps with `thenCombine`, `thenCompose` and `exceptionally`, and know when to choose `thenCompose` over `thenApply`; predict when virtual threads help, and when they don't (CPU-bound work, a pinned carrier); pass context to a call with a scoped value.
 
@@ -35,8 +37,8 @@ This lesson takes a deeper pass at [concurrency basics](/synapse/programming-lan
 📘 **How each section is built.** After a program's output and its **Analysis**, a section makes three moves:
 
 1. It explains what the compiler and the JVM *do*.
-2. **See it in action** shows a specific, runnable failure (often a real compiler error), so the trap is visible.
-3. 💡 **Key Point** gives the decision heuristic, now justified rather than asserted, plus its cost.
+2. **See it in action** shows a specific failure that you can run, often a real compiler error. That way, you see the trap for yourself.
+3. 💡 **Key Point** gives you a rule of thumb for your own decisions, now backed by reasons, plus what the rule costs.
 
 </div>
 
@@ -57,7 +59,7 @@ This lesson takes a deeper pass at [concurrency basics](/synapse/programming-lan
 
 ## 1. `ExecutorService` and `Future`
 
-Instead of creating `Thread`s by hand, you **submit** tasks to an `ExecutorService`, which is a managed thread pool. Each `submit` returns a `Future`: a handle to a result that may not exist yet. Calling `get()` blocks until it does <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ExecutorService.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.concurrent.ExecutorService and Future">[1]</abbr></a>.
+Instead of creating `Thread`s by hand, you **submit** tasks to an `ExecutorService`, which is a managed thread pool. Each `submit` returns a `Future`, which stands for a result that may not exist yet. If you call `get()`, it blocks until the result is ready <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ExecutorService.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.concurrent.ExecutorService and Future">[1]</abbr></a>.
 
 ```java run
 import java.util.concurrent.*;
@@ -105,13 +107,13 @@ queue -> pool.w2: "dequeue + run"
 pool.w1 -> result: "completes"
 ```
 
-**Analysis.** Two tasks (lambdas that return a value) were submitted to a pool of two threads, and each `Future.get()` returned its task's result (`42`, `101`).
+**Analysis.** We submitted two tasks (lambdas that return a value) to a pool of two threads, and each `Future.get()` returned the result of its task (`42`, `101`).
 
-- We never created or started a `Thread` ourselves: the pool owns its threads and reuses them across tasks.
-- The diagram shows the model: tasks queue up, idle workers pull them off and run them, and the `Future` is how you retrieve each result.
+- We never created or started a `Thread` ourselves. The pool owns its threads, and uses them again for other tasks.
+- The diagram shows the model. Tasks wait in a queue, free workers take them and run them, and you read each result through its `Future`.
 - `shutdown()` lets the pool finish its work and stop. Without it, the pool's threads would keep the JVM alive.
 
-**Two kinds of task.** A lambda that returns a value is a **`Callable<V>`**, whose one method is `V call() throws Exception`. A lambda that returns nothing is a `Runnable`. The API sums up the difference in one sentence: "A `Runnable`, however, does not return a result and cannot throw a checked exception" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Callable.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.concurrent.Callable">[2]</abbr></a>. That's why `submit(runnable)` gives you a `Future<?>` whose `get()` returns `null`:
+**Two kinds of task.** A lambda that returns a value is a **`Callable<V>`**, whose one method is `V call() throws Exception`. A lambda that returns nothing is a `Runnable`. The API sums up the difference: "A `Runnable`, however, does not return a result and cannot throw a checked exception" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Callable.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.concurrent.Callable">[2]</abbr></a>. That's why `submit(runnable)` gives you a `Future<?>` whose `get()` returns `null`:
 
 ```java run
 import java.util.concurrent.Callable;
@@ -146,7 +148,7 @@ runnable's future holds: null
 callable returned: 42
 ```
 
-The `Callable` called `Thread.sleep`, which throws the checked `InterruptedException`, without any `try`. That's fine, because `call()` is declared `throws Exception`. The same body as a `Runnable` doesn't compile, because `run()` declares no checked exception:
+The `Callable` called `Thread.sleep`, which throws the checked `InterruptedException`, without any `try`. That's fine, because `call()` is declared `throws Exception`. The same body in a `Runnable` doesn't compile, because `run()` declares no checked exception:
 
 ```java run
 import static java.lang.IO.println;
@@ -170,9 +172,9 @@ Main.java:6: error: unreported exception InterruptedException; must be caught or
 1 error
 ```
 
-Mechanically, an `ExecutorService` holds a queue, plus a set of worker threads that loop, pulling tasks off it. `submit` enqueues a task and returns a `Future`. A worker runs the task and stores the result in the `Future`, and `get()` blocks to retrieve it. This separates thread *creation* (expensive) from task *submission* (cheap).
+Mechanically, an `ExecutorService` holds a queue and a set of worker threads that take tasks from it in a loop. `submit` puts a task in the queue and returns a `Future`. A worker runs the task and stores the result in the `Future`, and `get()` blocks until it can return that result. So you create *threads* rarely, which is expensive, and submit *tasks* often, which is cheap.
 
-**See it in action.** A task's exception doesn't get lost. The `Future` captures it, and `get()` re-throws it, wrapped in an `ExecutionException`:
+**See it in action.** You don't lose an exception from a task. The `Future` stores it, and `get()` throws it again, wrapped in an `ExecutionException`:
 
 ```java run
 import java.util.concurrent.*;
@@ -197,13 +199,15 @@ public class Main {
 Exception in thread "main" java.util.concurrent.ExecutionException: java.lang.ArithmeticException: / by zero
 ```
 
-The task threw `ArithmeticException` on its worker thread. The `Future` stored it, and `get()` re-threw it wrapped in `ExecutionException`; call `getCause()` to get the original. A raw `Thread` has no caller to hand an exception to, so its uncaught exception gets printed, and the thread ends. A pool, by contrast, delivers the exception to whoever is waiting for the result.
+The task threw `ArithmeticException` on its worker thread. The `Future` stored it, and `get()` threw it again, wrapped in `ExecutionException`. Call `getCause()` to get the original.
 
-Shutting down involves three distinct methods, and production code uses all three:
+A raw `Thread` has no caller that could receive an exception. So Java prints the uncaught exception, and the thread ends. A pool delivers the exception to whoever waits for the result.
 
-- `shutdown()` stops *intake*, but lets queued tasks finish.
+To shut a pool down, there are three methods, and production code uses all three:
+
+- `shutdown()` stops *accepting* tasks, but lets the queued ones finish.
 - `shutdownNow()` also interrupts running tasks, and returns the ones that never started.
-- `awaitTermination(timeout)` is how the caller *waits* for the wind-down.
+- `awaitTermination(timeout)` is how the caller *waits* until everything has finished.
 
 Note that neither `shutdown()` nor `shutdownNow()` waits by itself <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ExecutorService.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.concurrent.ExecutorService">[1]</abbr></a>:
 
@@ -242,15 +246,22 @@ task 4 done
 awaitTermination returned true: isTerminated=true
 ```
 
-`isShutdown` flipped immediately, because intake closed. `isTerminated` stayed `false` while the four queued tasks drained through the two workers. It became `true` only after `awaitTermination` saw the last task finish. The graceful-shutdown idiom is this sequence: `shutdown()`, then `awaitTermination(deadline)`, and `shutdownNow()` only if the deadline passes.
+`isShutdown` changed immediately, because the pool stopped accepting tasks. `isTerminated` stayed `false` while the two workers finished the four tasks. It became `true` only after the last task finished, which is what `awaitTermination` waited for.
 
-Since Java 19, an `ExecutorService` is also `AutoCloseable`. Its `close()` "invokes `shutdown()` and waits for tasks to complete" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ExecutorService.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.concurrent.ExecutorService.close() (since 19)">[1]</abbr></a>, so a `try`-with-resources block handles the whole idiom for you. The `Callable` example above used exactly that.
+For a clean shutdown, always use this order: `shutdown()`, then `awaitTermination(deadline)`, and `shutdownNow()` only if the deadline passes.
+
+Since Java 19, an `ExecutorService` is also `AutoCloseable`. Its `close()` "invokes `shutdown()` and waits for tasks to complete" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ExecutorService.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.concurrent.ExecutorService.close() (since 19)">[1]</abbr></a>. So a `try`-with-resources block shuts the pool down for you, and the `Callable` example above used exactly that.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Use an `ExecutorService` instead of raw `Thread`s. Submit tasks, collect results through `Future`, and shut down deliberately: `shutdown()` → `awaitTermination` → `shutdownNow()`, or `try`-with-resources. For CPU-bound work, size a fixed pool near the core count. For work that mostly *blocks*, don't tune a bigger pool — use [Section 4](#4-virtual-threads)'s virtual threads instead.
+💡 **Key Point.** Use an `ExecutorService` instead of raw `Thread`s:
 
-The cost is owning the lifecycle, and unwrapping `ExecutionException`. The payoff is pooled, reusable threads, queued tasks, and exceptions that reach the caller instead of disappearing.
+- Submit tasks, and collect results through `Future`.
+- Shut down deliberately: `shutdown()` → `awaitTermination` → `shutdownNow()`, or `try`-with-resources.
+- For CPU-bound work, give a fixed pool about as many threads as there are cores.
+- For work that mostly *blocks*, don't tune a bigger pool. Use the virtual threads from [Section 4](#4-virtual-threads) instead.
+
+The cost is that you're responsible for the pool's lifecycle, and that you have to unwrap `ExecutionException`. The payoff is threads that you use again, tasks that wait in a queue, and exceptions that reach the caller instead of disappearing.
 
 </div>
 
@@ -258,7 +269,7 @@ The cost is owning the lifecycle, and unwrapping `ExecutionException`. The payof
 
 ## 2. Atomics and concurrent collections
 
-The [counter race](/synapse/programming-languages/java/advanced/concurrency-the-basics) has a fix that needs no lock: `AtomicInteger`. Its `incrementAndGet()` performs the read-modify-write as a single, indivisible operation. Four threads incrementing it land on the correct total, without any `synchronized`.
+The [counter race](/synapse/programming-languages/java/advanced/concurrency-the-basics) has a fix that needs no lock: `AtomicInteger`. Its `incrementAndGet()` does the read-modify-write as one single operation. Four threads that use it reach the correct total, without any `synchronized`.
 
 ```java run
 import java.util.concurrent.atomic.AtomicInteger;
@@ -286,11 +297,13 @@ public class Main {
 400000
 ```
 
-**Analysis.** It's always exactly 400,000 — the same workload that gave random, too-small totals with a plain `int++` in [the basics lesson](/synapse/programming-languages/java/advanced/concurrency-the-basics). `incrementAndGet()` is atomic, so no two threads interleave inside it, and no update is lost. No thread blocks, either: the package describes itself as "a small toolkit of classes that support lock-free thread-safe programming on single variables" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/atomic/package-summary.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.concurrent.atomic package summary">[3]</abbr></a>.
+**Analysis.** It's always exactly 400,000. In [the basics lesson](/synapse/programming-languages/java/advanced/concurrency-the-basics), the same work with a plain `int++` gave random totals that were too small. `incrementAndGet()` is atomic, so no two threads can mix inside it, and no update is lost.
 
-An `AtomicInteger` holds a value that it updates using the processor's atomic instructions, so each operation is all-or-nothing. Each one also has the memory effects of a `volatile` read or write <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.concurrent.atomic.AtomicInteger">[4]</abbr></a>, so it's both atomic *and* visible, without a lock.
+No thread blocks, either. The package describes itself as "a small toolkit of classes that support lock-free thread-safe programming on single variables" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/atomic/package-summary.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.concurrent.atomic package summary">[3]</abbr></a>.
 
-**See it in action.** Atomicity applies per *operation*. `get()` is atomic, and `set()` is atomic, but the pair `counter.set(counter.get() + 1)` isn't. Another thread can change the value between the `get` and the `set`:
+An `AtomicInteger` holds a value, and updates it with the processor's atomic instructions. So each operation happens completely or not at all. Each one also has the memory effects of a `volatile` read or write <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.concurrent.atomic.AtomicInteger">[4]</abbr></a>. So it's both atomic *and* visible, without a lock.
+
+**See it in action.** Each single *operation* is atomic, but not a pair of them. `get()` is atomic, and `set()` is atomic, but `counter.set(counter.get() + 1)` isn't. Another thread can change the value between the `get` and the `set`:
 
 ```java run
 // ⚠️ ANTI-PATTERN — get() and set() are each atomic, but the pair is not.  Do not copy it.
@@ -322,10 +335,10 @@ public class Main {
 violation: a read and a write, each atomic, are still a race together
 ```
 
-For a compound update, use a single atomic method that does the whole thing:
+For an update with several steps, use a single atomic method that does the whole thing:
 
 - `compareAndSet(expected, next)` sets the new value only if the current value is still `expected`, and returns whether it did.
-- `updateAndGet(f)` applies a function atomically, retrying if another thread got there first.
+- `updateAndGet(f)` applies a function atomically, and tries again if another thread got there first.
 
 ```java run
 import java.util.concurrent.atomic.AtomicInteger;
@@ -349,9 +362,11 @@ false -> 4
 40
 ```
 
-The second `compareAndSet` failed: it expected `5`, but the value was `4`. So it changed nothing, and said so.
+The second `compareAndSet` failed. It expected `5`, but the value was `4`. So it changed nothing, and returned `false`.
 
-The same idea applies to collections. The `HashMap` docs require that a map changed by several threads "must be synchronized externally" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/HashMap.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.HashMap">[5]</abbr></a>. **`ConcurrentHashMap`** is the safe replacement, with atomic compound operations such as `merge` and `computeIfAbsent` <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.concurrent.ConcurrentHashMap">[6]</abbr></a>. Here, four threads count words into one shared map:
+The same idea applies to collections. The `HashMap` docs require that a map that several threads change "must be synchronized externally" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/HashMap.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.HashMap">[5]</abbr></a>. **`ConcurrentHashMap`** is the safe replacement. It has methods that do several steps atomically, such as `merge` and `computeIfAbsent` <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.concurrent.ConcurrentHashMap">[6]</abbr></a>.
+
+Here, four threads count words into one shared map:
 
 ```java run
 import java.util.Map;
@@ -389,9 +404,9 @@ Each `merge` reads the old count and writes the new one in a single atomic step.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Use atomics (`AtomicInteger`, `AtomicLong`, `AtomicReference`) for single shared values, and concurrent collections (`ConcurrentHashMap`) for shared maps. Save `synchronized` for critical sections that span several steps.
+💡 **Key Point.** Use atomics (`AtomicInteger`, `AtomicLong`, `AtomicReference`) for single shared values, and concurrent collections (`ConcurrentHashMap`) for shared maps. Save `synchronized` for critical sections with several steps.
 
-The cost is that atomics make only *individual* operations atomic, so compound logic needs `compareAndSet`, `updateAndGet`, `merge`, or a lock. The payoff is correctness without blocking, for the common case of one shared counter or reference.
+The cost is that atomics make only *individual* operations atomic. For logic with several steps, you need `compareAndSet`, `updateAndGet`, `merge`, or a lock. The payoff is correct results without blocking, for the common case of one shared counter or reference.
 
 </div>
 
@@ -399,7 +414,7 @@ The cost is that atomics make only *individual* operations atomic, so compound l
 
 ## 3. `CompletableFuture`
 
-A plain `Future` only lets you *block* while waiting for a result. **`CompletableFuture`** lets you *compose* asynchronous work instead. You describe a pipeline of steps (`supplyAsync` → `thenApply` → …) that each run as their predecessor completes, with no blocking until the very end.
+With a plain `Future`, you can only *block* while you wait for a result. With **`CompletableFuture`**, you can *combine* asynchronous work instead. You describe a pipeline of steps (`supplyAsync` → `thenApply` → …). Each step runs when the one before it completes, and nothing blocks until the very end.
 
 ```java run
 import java.util.concurrent.CompletableFuture;
@@ -421,15 +436,17 @@ public class Main {
 42
 ```
 
-**Analysis.** `supplyAsync(() -> 21)` ran a task on a pool — the `ForkJoinPool.commonPool()`, unless you pass in an executor <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/CompletableFuture.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.concurrent.CompletableFuture.supplyAsync(Supplier)">[7]</abbr></a> — and produced `21`. `thenApply(n -> n * 2)` scheduled a *follow-up* that runs once the first step completes, giving `42`. The pipeline reads like a [stream](/synapse/programming-languages/java/advanced/functional-java-and-streams), but over *asynchronous* values. Each stage is a callback wired to its predecessor's completion, so nothing blocks until the final `get()`.
+**Analysis.** `supplyAsync(() -> 21)` ran a task on a pool, and produced `21`. That pool is the `ForkJoinPool.commonPool()`, unless you pass in an executor <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/CompletableFuture.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.util.concurrent.CompletableFuture.supplyAsync(Supplier)">[7]</abbr></a>. `thenApply(n -> n * 2)` added a *next step* that runs once the first one completes, which gave `42`.
 
-The real power shows up when the pipeline branches and rejoins:
+The pipeline reads like a [stream](/synapse/programming-languages/java/advanced/functional-java-and-streams), but over *asynchronous* values. Each stage starts when the one before it completes, so nothing blocks until the final `get()`.
+
+It gets more useful when the pipeline splits and joins again:
 
 - `thenCombine` **joins two independent** async results.
-- `thenCompose` **chains a dependent** async call. The next call needs the previous result, and returns a `CompletableFuture` itself, which `thenCompose` flattens instead of nesting.
-- `exceptionally` catches a failure anywhere upstream and substitutes a fallback value.
+- `thenCompose` **chains a dependent** async call. The next call needs the previous result, and returns a `CompletableFuture` itself. `thenCompose` gives you that one, instead of a future inside a future.
+- `exceptionally` catches a failure anywhere earlier in the pipeline, and supplies a fallback value.
 
-Here's a full composition in action:
+Here are all three in one pipeline:
 
 ```java run
 import java.util.concurrent.CompletableFuture;
@@ -484,11 +501,11 @@ flowchart LR
   D -. any failure .-> X
 ```
 
-**Analysis.** The two `supplyAsync` calls started *concurrently*, and neither waited for the other.
+**Analysis.** The two `supplyAsync` calls ran *at the same time*, and neither waited for the other.
 
-- `thenCombine` fired only once both were ready.
-- `thenCompose` then launched the score lookup that *needed* the combined label: `"user-7 (premium)"` is 16 characters, which gives 160.
-- The diagram is the dependency graph that the executor drives. Work advances edge by edge as results arrive, and no thread sits blocked between stages.
+- `thenCombine` ran only once both results were ready.
+- `thenCompose` then started the score lookup, which *needed* the combined label. `"user-7 (premium)"` is 16 characters, which gives 160.
+- The diagram shows which step depends on which. Each step runs as soon as its inputs arrive, and no thread is blocked between stages.
 
 When a stage fails, the error takes the dotted path instead:
 
@@ -514,11 +531,13 @@ public class Main {
 fallback: service down
 ```
 
-The `thenApply` stage never ran. A failed stage completes the future *exceptionally*, later value stages get skipped, and the exception travels down the chain until `exceptionally` turns it back into a value. The handler receives it wrapped in a `CompletionException`, which is why the code calls `getCause()`. Without the handler, the exception would surface at `get()`, wrapped in `ExecutionException`, as in [Section 1](#1-executorservice-and-future).
+The `thenApply` stage never ran. A stage that fails completes the future *exceptionally*. Java then skips the later stages that need a value, and passes the exception along until `exceptionally` turns it back into a value. The handler gets it wrapped in a `CompletionException`, which is why the code calls `getCause()`.
 
-A `CompletableFuture` represents a value that will be ready later, plus a graph of continuations. `thenApply`, `thenCompose` and `thenCombine` register callbacks that fire on completion. So instead of blocking thread by thread, you build a dependency graph that the executor drives. Failures travel through the same graph as values do: every stage completes either *normally* or *exceptionally*.
+Without the handler, you would get the exception from `get()`, wrapped in `ExecutionException`, as in [Section 1](#1-executorservice-and-future).
 
-**See it in action.** Here's the classic type error: `thenApply` where you meant `thenCompose`. When the function you apply itself returns a `CompletableFuture`, `thenApply` wraps it again, giving you a future *of a future*:
+A `CompletableFuture` stands for a value that will be ready later, plus the steps that depend on it. `thenApply`, `thenCompose` and `thenCombine` register callbacks that run when it completes. So instead of blocking one thread after another, you describe the dependencies, and the executor runs them. Failures travel the same way as values: every stage completes either *normally* or *exceptionally*.
+
+**See it in action.** Here's the classic mistake: `thenApply` where you meant `thenCompose`. If the function that you apply returns a `CompletableFuture` itself, `thenApply` wraps it again, and you get a future *of a future*:
 
 ```java run
 import java.util.concurrent.CompletableFuture;
@@ -547,7 +566,7 @@ thenApply:   CompletableFuture
 thenCompose: 60
 ```
 
-`nested.get()` returned another future, not a number. Declare the result as `CompletableFuture<Integer>` while still using `thenApply`, and javac refuses:
+`nested.get()` returned another future, not a number. If you declare the result as `CompletableFuture<Integer>` but still use `thenApply`, javac refuses:
 
 ```java run
 import java.util.concurrent.CompletableFuture;
@@ -576,13 +595,13 @@ Main.java:12: error: incompatible types: inference variable U has incompatible b
     lower bounds: CompletableFuture<Integer>
 ```
 
-It's the same map-vs-flatMap distinction you saw with [`map` and `flatMap` on streams](/synapse/programming-languages/java/advanced/functional-java-and-streams).
+It's the same difference as between [`map` and `flatMap` on streams](/synapse/programming-languages/java/advanced/functional-java-and-streams).
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Use `CompletableFuture` to compose several asynchronous operations (calling services, combining results) without blocking between them. A plain `Future.get()` is fine for a single result you need right away. And use `thenCompose` whenever the next step returns a future.
+💡 **Key Point.** Use `CompletableFuture` to combine several asynchronous operations (calling services, joining results) without blocking between them. A plain `Future.get()` is fine for a single result that you need right away. Use `thenCompose` whenever the next step returns a future.
 
-The cost is a richer API, plus careful exception handling (`exceptionally`, `handle`). The payoff is non-blocking pipelines that scale far better than a thread blocked at every step.
+The cost is a larger API, and careful exception handling (`exceptionally`, `handle`). The payoff is pipelines that don't block, and that scale far better than a thread that blocks at every step.
 
 </div>
 
@@ -590,9 +609,11 @@ The cost is a richer API, plus careful exception handling (`exceptionally`, `han
 
 ## 4. Virtual threads
 
-A platform thread maps to an OS thread, with a large stack: 1024 KB or 2048 KB by default, depending on the platform ([the basics lesson](/synapse/programming-languages/java/advanced/concurrency-the-basics) lists them). That means you can have thousands of them, but not millions.
+A platform thread uses an OS thread, with a large stack: 1024 KB or 2048 KB by default, depending on the platform ([the basics lesson](/synapse/programming-languages/java/advanced/concurrency-the-basics) lists them). So you can have thousands of them, but not millions.
 
-A **virtual thread**, final as of JDK 21 <a href="https://openjdk.org/jeps/444" target="_blank" rel="noopener noreferrer"><abbr title="JEP 444: Virtual Threads (JDK 21)">[8]</abbr></a>, is scheduled by the JVM onto a small pool of OS threads, called its **carriers**. It *unmounts* from its carrier whenever it blocks, so blocking is nearly free, and you can run **millions** of them. Here, 10,000 virtual threads each sleep for 10 ms:
+A **virtual thread**, final since JDK 21 <a href="https://openjdk.org/jeps/444" target="_blank" rel="noopener noreferrer"><abbr title="JEP 444: Virtual Threads (JDK 21)">[8]</abbr></a>, is different. The JVM schedules it onto a small pool of OS threads, called its **carriers**. Whenever it blocks, it *unmounts* from its carrier (it lets go of it). So blocking is nearly free, and you can run **millions** of virtual threads.
+
+Here, 10,000 of them each sleep for 10 ms:
 
 ```java run
 import java.util.concurrent.*;
@@ -621,10 +642,10 @@ public class Main {
 completed: 10000
 ```
 
-**Analysis.** Ten thousand threads, each blocking for 10 ms, all finished — and the whole program took a fraction of a second.
+**Analysis.** Ten thousand threads each blocked for 10 ms, and all of them finished. The whole program took a fraction of a second.
 
-- Virtual threads make the blocking `Thread.sleep` cheap. Each one unmounts from its carrier while sleeping, so a handful of OS threads can serve all 10,000.
-- `newVirtualThreadPerTaskExecutor()` gives each task its own virtual thread, and the `try`-with-resources `close()` waits for all of them.
+- Virtual threads make the blocking `Thread.sleep` cheap. Each one unmounts from its carrier while it sleeps, so a few OS threads can serve all 10,000.
+- `newVirtualThreadPerTaskExecutor()` gives each task its own virtual thread, and `close()`, which `try`-with-resources calls, waits for all of them.
 - With platform threads, the same work would need 10,000 OS threads, or a pool that runs them in batches.
 
 Those batches cost real time. Here are the same 10,000 sleeps, timed inside the program, on virtual threads and then on a pool of 100 platform threads:
@@ -660,9 +681,9 @@ virtual:        64 ms
 100 platform:   1390 ms
 ```
 
-100 platform threads run the sleeps in batches of 100, and 100 batches × 10 ms comes to at least 1 second. The virtual threads, on the other hand, all slept at once.
+100 platform threads run the sleeps in batches of 100, and 100 batches × 10 ms is at least 1 second. The virtual threads all slept at once.
 
-A virtual thread is still a `Thread`. `Thread.ofVirtual()` builds one, and `isVirtual()` tells the two kinds apart. But one difference can bite: "Virtual threads are daemon threads" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.lang.Thread, &quot;Virtual threads&quot;">[9]</abbr></a>, so they don't keep the JVM alive. Always `join` them, or close their executor:
+A virtual thread is still a `Thread`. `Thread.ofVirtual()` builds one, and `isVirtual()` tells you which type you have. But one difference can surprise you: "Virtual threads are daemon threads" <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html" target="_blank" rel="noopener noreferrer"><abbr title="Java SE 25 API, java.lang.Thread, &quot;Virtual threads&quot;">[9]</abbr></a>, so they don't keep the JVM alive. Always `join` them, or close their executor:
 
 ```java run
 import static java.lang.IO.println;
@@ -687,9 +708,11 @@ platform: isVirtual=false isDaemon=false
 inside: isVirtual=true
 ```
 
-A virtual thread can't always unmount. When it can't, it's **pinned** to its carrier. If it blocks while pinned, it holds on to that OS thread for the whole wait. That quietly costs you the very scalability you came for.
+Sometimes a virtual thread can't unmount. Then it's **pinned** to its carrier. If it blocks while it's pinned, it keeps that OS thread for the whole wait. So without any warning, you lose the scalability that you wanted.
 
-In JDK 21, the common cause was `synchronized`: a virtual thread was pinned "when it executes code inside a `synchronized` block or method" <a href="https://openjdk.org/jeps/444" target="_blank" rel="noopener noreferrer"><abbr title="JEP 444: Virtual Threads, &quot;Pinning&quot;">[8]</abbr></a>. JDK 24 reimplemented monitors, so a virtual thread that blocks inside `synchronized` now unmounts like any other <a href="https://openjdk.org/jeps/491" target="_blank" rel="noopener noreferrer"><abbr title="JEP 491: Synchronize Virtual Threads without Pinning (JDK 24)">[10]</abbr></a>. This program makes the difference visible. It limits the JVM to **one** carrier thread, then runs 100 virtual threads that each sleep for 50 ms while holding a monitor:
+In JDK 21, the common cause was `synchronized`. A virtual thread was pinned "when it executes code inside a `synchronized` block or method" <a href="https://openjdk.org/jeps/444" target="_blank" rel="noopener noreferrer"><abbr title="JEP 444: Virtual Threads, &quot;Pinning&quot;">[8]</abbr></a>. JDK 24 changed how monitors work inside the JVM, so a virtual thread that blocks inside `synchronized` now unmounts like any other <a href="https://openjdk.org/jeps/491" target="_blank" rel="noopener noreferrer"><abbr title="JEP 491: Synchronize Virtual Threads without Pinning (JDK 24)">[10]</abbr></a>.
+
+This program shows the difference. It limits the JVM to **one** carrier thread, and then runs 100 virtual threads that each sleep for 50 ms while they hold a monitor:
 
 ```java run
 import java.util.concurrent.Executors;
@@ -726,25 +749,35 @@ public class Main {
 overlapped (under 1 s): true
 ```
 
-On JDK 25, each virtual thread unmounted while it slept, even inside `synchronized`, so the 100 sleeps overlapped on the single carrier. We ran the same program on JDK 21, and it printed `overlapped (under 1 s): false`. There, each thread stayed pinned for its whole sleep. So the sleeps ran one after another, and the run took about 5.4 s.
+On JDK 25, each virtual thread unmounted while it slept, even inside `synchronized`. So the 100 sleeps overlapped on the single carrier.
 
-Pinning hasn't gone away entirely. A virtual thread is still pinned when it blocks inside native code that calls back into Java, and in a few cases during class loading and initialization <a href="https://openjdk.org/jeps/491" target="_blank" rel="noopener noreferrer"><abbr title="JEP 491: Synchronize Virtual Threads without Pinning (JDK 24)">[10]</abbr></a>.
+We ran the same program on JDK 21, and it printed `overlapped (under 1 s): false`. There, each thread stayed pinned for its whole sleep. So the sleeps ran one after another, and the run took about 5.4 s.
 
-These are rare in application code. To find them, record a JDK Flight Recorder (JFR) session and look for `jdk.VirtualThreadPinned` events. The JDK 21 flag `-Djdk.tracePinnedThreads` no longer does anything.
+Pinning hasn't gone away completely. A virtual thread is still pinned when it blocks inside native code that calls back into Java, and in a few cases while Java loads and initializes classes <a href="https://openjdk.org/jeps/491" target="_blank" rel="noopener noreferrer"><abbr title="JEP 491: Synchronize Virtual Threads without Pinning (JDK 24)">[10]</abbr></a>.
 
-A virtual thread occupies a carrier OS thread only while it's executing. The moment it blocks (on I/O, `sleep`, or a lock), the JVM *unmounts* it and frees the carrier for another virtual thread. Blocking parks a cheap object rather than an expensive OS thread, so the thread count is limited by memory, not by the OS. A native frame on the stack prevents the unmount; on JDK 21, so did a held monitor.
+These cases are rare in application code. To find them, record a JDK Flight Recorder (JFR) session, and look for `jdk.VirtualThreadPinned` events. The JDK 21 flag `-Djdk.tracePinnedThreads` no longer does anything.
 
-**See it in action.** Virtual threads speed up **I/O-bound** and blocking workloads, where each thread spends most of its time waiting. They don't speed up **CPU-bound** ones: a million threads doing pure computation still share the same few cores. Pinning is the second bite. If your code runs on JDK 21, a library that blocks inside `synchronized` can silently turn your million-thread design back into a handful of pinned carriers.
+A virtual thread uses a carrier only while it runs code. When it blocks (on I/O, `sleep`, or a lock), the JVM *unmounts* it, and another virtual thread can use the carrier. So what waits is a cheap object, not an expensive OS thread, and memory limits the number of threads, not the OS.
+
+A native frame (a call into native code) on the stack prevents the unmount. On JDK 21, so did a monitor that the thread held.
+
+**See it in action.** Virtual threads speed up **I/O-bound** and other blocking work, where each thread spends most of its time waiting. They don't speed up **CPU-bound** work, because a million threads that only compute still share the same few cores.
+
+Pinning is the second problem. If your code runs on JDK 21, a library that blocks inside `synchronized` can leave you with a few pinned carriers, instead of your million threads. Nothing warns you.
 
 <div style="border-left:4px solid #195045;background:rgba(25,80,69,0.08);padding:0.6rem 1rem;border-radius:0 0.5rem 0.5rem 0;margin:1.25rem 0">
 
-💡 **Key Point.** Use virtual threads (one per task, through `newVirtualThreadPerTaskExecutor`) for high-concurrency *blocking* workloads: servers handling thousands of requests, or fan-out I/O. Write simple blocking code instead of callback chains.
+💡 **Key Point.** Use virtual threads (one per task, with `newVirtualThreadPerTaskExecutor`) when a lot of tasks *block* at the same time. Examples are servers that handle thousands of requests, or code that makes many I/O calls at once. Write simple blocking code instead of chains of callbacks.
 
-The cost: they don't help CPU-bound work, and on JDK 21, blocking inside a monitor pins the carrier (there, use a `ReentrantLock` around blocking calls). The payoff is large: thread-per-request blocking code that scales to millions of concurrent tasks on a handful of cores.
+The cost is that they don't help with CPU-bound work. Also, on JDK 21, blocking inside a monitor pins the carrier (there, use a `ReentrantLock` around blocking calls).
+
+The payoff is large. You write blocking code with one thread per request, and it scales to millions of concurrent tasks on a few cores.
 
 </div>
 
-**Scoped values: context without parameters.** A request handler often needs some context, such as the current user, deep inside the code it calls. Passing it as a parameter through every method is noisy. A **scoped value**, final as of JDK 25, binds a value for the duration of one call <a href="https://openjdk.org/jeps/506" target="_blank" rel="noopener noreferrer"><abbr title="JEP 506: Scoped Values (JDK 25)">[12]</abbr></a>. Every method that call reaches can read it, and nothing outside it can:
+**Scoped values: context without parameters.** Code that handles a request often needs some context, such as the current user, deep inside the methods that it calls. It's noisy to pass that as a parameter through every method.
+
+A **scoped value**, final since JDK 25, binds a value for the duration of one call <a href="https://openjdk.org/jeps/506" target="_blank" rel="noopener noreferrer"><abbr title="JEP 506: Scoped Values (JDK 25)">[12]</abbr></a>. Every method that this call reaches can read it, and nothing outside it can:
 
 ```java run
 import static java.lang.IO.println;
@@ -779,9 +812,9 @@ Exception in thread "main" java.util.NoSuchElementException: ScopedValue not bou
 
 `where(USER, "alice").run(…)` bound `USER` only while `run` was executing. `audit` read it with `get()`, two calls deep, without a parameter.
 
-Once `run` returned, the binding was gone, so the last `audit` call threw. The binding is also immutable: code inside `run` can read `USER`, but it can't change it for its caller. That's what makes a scoped value safe to share with millions of virtual threads.
+Once `run` returned, the binding was gone, so the last `audit` call threw. The binding also can't change. Code inside `run` can read `USER`, but it can't change it for its caller. That's why it's safe to share a scoped value with millions of virtual threads.
 
-**Structured concurrency.** One more thing to look out for, because you'll meet it in code review. `StructuredTaskScope` is still a *preview* API in JDK 25 <a href="https://openjdk.org/jeps/505" target="_blank" rel="noopener noreferrer"><abbr title="JEP 505: Structured Concurrency (Fifth Preview) (JDK 25)">[11]</abbr></a>. It needs `--enable-preview`, so this block has no working Run button here. A scope owns its forked subtasks the way a `try` block owns a resource:
+**Structured concurrency.** There's one more thing to know, because you'll meet it in code review. `StructuredTaskScope` is still a *preview* API in JDK 25 <a href="https://openjdk.org/jeps/505" target="_blank" rel="noopener noreferrer"><abbr title="JEP 505: Structured Concurrency (Fifth Preview) (JDK 25)">[11]</abbr></a>. It needs `--enable-preview`, so this block has no Run button here. A scope owns the subtasks that it starts, in the way that a `try` block owns a resource:
 
 ```java
 // requires: --enable-preview (a preview API in JDK 25), and fetchUser/fetchScore from your code
@@ -795,9 +828,9 @@ try (var scope = StructuredTaskScope.open()) {
 }
 ```
 
-We ran this with `fetchUser` returning `"alice"` and `fetchScore` returning `42`, and it printed `alice: 42`. When `fetchScore` threw an `IllegalStateException` instead, `join()` cancelled the other subtask and threw a `StructuredTaskScope.FailedException` that wrapped it.
+We ran this with a `fetchUser` that returned `"alice"` and a `fetchScore` that returned `42`, and it printed `alice: 42`. When `fetchScore` threw an `IllegalStateException` instead, `join()` cancelled the other subtask, and threw a `StructuredTaskScope.FailedException` that wrapped it.
 
-Concurrent work starts together, ends together, and can't leak a runaway thread. The API has changed between previews: JDK 21's version used `new StructuredTaskScope.ShutdownOnFailure()` and `throwIfFailed()`, so code written for one preview won't compile on another. The shape is worth recognizing, even before the API is final.
+The concurrent tasks start together and end together, and no thread is left running by accident. The API has changed between previews. In JDK 21, you used `new StructuredTaskScope.ShutdownOnFailure()` and `throwIfFailed()`, so code for one preview may not compile on another. Learn to recognize the pattern, even before the API is final.
 
 ---
 
@@ -885,9 +918,9 @@ One check per objective. Answer before you open anything.
 
 🧪 **Predict, then check.**
 
-1. Predict the two lines printed by submitting `() -> "a".repeat(3)` and `() -> 2 + 2` to a pool and printing each `Future.get()`.
-2. Predict whether an `AtomicInteger` incremented 100,000 times by each of 5 threads prints exactly `500000`, and explain why.
-3. In terms of mounting and unmounting, explain why 100,000 virtual threads each doing `Thread.sleep(100)` finish in under a second, not 100,000 × 100 ms. Then explain why 100,000 platform threads couldn't.
+1. You submit `() -> "a".repeat(3)` and `() -> 2 + 2` to a pool, and print each `Future.get()`. Predict the two lines.
+2. Each of 5 threads increments one `AtomicInteger` 100,000 times. Predict whether it prints exactly `500000`, and explain why.
+3. 100,000 virtual threads that each do `Thread.sleep(100)` finish in under a second, not in 100,000 × 100 ms. Explain why, in terms of mounting and unmounting. Then explain why 100,000 platform threads couldn't.
 
 </div>
 
@@ -896,7 +929,7 @@ One check per objective. Answer before you open anything.
 
 **1. Two `Future`s from a pool**
 
-The two tasks return `aaa` and `4`. Each `get()` blocks until its task finishes, then hands back the task's result.
+The two tasks return `aaa` and `4`. Each `get()` blocks until its task finishes, and then returns the task's result.
 
 ```java run
 import java.util.concurrent.ExecutorService;
@@ -952,11 +985,11 @@ public class Main {
 
 **3. 100,000 sleeping virtual threads**
 
-In three runs on JDK 25, 100,000 virtual threads each sleeping 100 ms finished in 659–703 ms — not 100,000 × 100 ms.
+In three runs on JDK 25, 100,000 virtual threads that each slept for 100 ms finished in 659–703 ms, not in 100,000 × 100 ms.
 
 - A virtual thread **unmounts** from its carrier thread while it sleeps, so the carrier is free to run another virtual thread.
-- All the sleeps therefore overlap, on a few carriers. The remaining time goes into creating and scheduling 100,000 threads.
-- 100,000 platform threads, by contrast, would each need an OS thread with its own large stack.
+- So all the sleeps overlap, on a few carriers. The rest of the time goes into creating and scheduling 100,000 threads.
+- 100,000 platform threads would each need an OS thread, with its own large stack.
 
 </details>
 
