@@ -406,10 +406,6 @@ Most of this stage is algorithms. DS&A (data structures and algorithms) is the m
 
 **On Synapse**
 
-- [Time and Space Complexity](/synapse/dsa/complexity/time-complexity) (DSA)
-- [Merge Sorting](/synapse/dsa/sorting-algorithms/merge-sorting/merge-sorting) (DSA)
-- [Understanding Recursion in Data Structures and Algorithms](/synapse/dsa/basic-problem-set-1/recursion/recursion-concepts) (DSA)
-- [The Algorithm Design Canvas](/synapse/dsa/appendix/algorithm-design-canvas) (DSA)
 - [The Collections Framework](/synapse/programming-languages/java/core-libraries/the-collections-framework) (Java)
 - [equals & hashCode](/synapse/programming-languages/java/core-libraries/equals-and-hashcode) (Java)
 
