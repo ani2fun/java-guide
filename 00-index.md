@@ -134,11 +134,7 @@ flowchart TD
 36. [Testing, Tooling & Packaging](/synapse/programming-languages/java/advanced/testing-tooling-and-packaging)
 37. [Localization](/synapse/programming-languages/java/advanced/localization)
 
-**Chapter 7: Next Steps** *(optional, after the book)*. This is where to go once the language is yours. It isn't part of the strict reading order.
-
-- [Java Backend Engineer Roadmap](/synapse/programming-languages/java/next-steps/java-backend-engineer-roadmap): a module-by-module path from this book to a job-ready backend developer, then on to senior, staff and principal engineer.
-
-**Chapter 8: Deep Dives** *(optional, in any order)*. Each one is a stand-alone story about one surprising thing Java does, and says which lessons it assumes.
+**Chapter 7: Deep Dives** *(optional, in any order)*. Each one is a stand-alone story about one surprising thing Java does, and says which lessons it assumes.
 
 - [Why Does 0.1 + 0.2 = 0.30000000000000004 in Java?!](/synapse/programming-languages/java/deep-dives/floating-point-and-money): how a `double` stores decimals, and how payment systems keep every cent.
 - [Why Does 120 + 10 = -126 in Java?!](/synapse/programming-languages/java/deep-dives/byte-overflow-and-twos-complement): two's complement, hidden casts and overflow.
